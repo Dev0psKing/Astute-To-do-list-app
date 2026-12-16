@@ -1,6 +1,7 @@
 import json
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
@@ -26,6 +27,12 @@ class TodoAppTests(TestCase):
         self.client_b = Client()
         self.client_a.force_login(self.user_a)
         self.client_b.force_login(self.user_b)
+
+    def test_pooled_postgres_disables_server_side_cursors(self):
+        self.assertTrue(
+            settings.DATABASES["default"].get("DISABLE_SERVER_SIDE_CURSORS"),
+            "PgBouncer pools drop named cursors; keep server-side cursors disabled.",
+        )
 
     def post_json(self, client, url, payload):
         return client.post(url, data=json.dumps(payload), content_type="application/json")

@@ -110,6 +110,12 @@ if "test" in sys.argv and not os.getenv("CI"):
         "NAME": BASE_DIR / "test_db.sqlite3",
     }
 
+# Neon and other PgBouncer-backed pools run in transaction mode, where named
+# server-side cursors can be dropped between fetches. Django's QuerySet.iterator()
+# uses them by default, which surfaced as InvalidCursorName during sign-in.
+# Set after the test override so the safeguard stays verifiable in the suite.
+DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+
 # Password Validation (prevents weak passwords on signup)
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
