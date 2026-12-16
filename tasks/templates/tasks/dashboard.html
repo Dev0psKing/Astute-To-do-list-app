@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My lists | Todo-List{% endblock %}
+
+{% block content %}
+<header class="topbar">
+  <div class="row">
+    <button id="mobile-menu-btn" type="button" class="btn btn-line btn-small menu-btn" aria-label="Toggle lists menu">Lists</button>
+    <span class="mark">Todo-List</span>
+  </div>
+  <div class="row">
+    <span class="email">{{ request.user.email }}</span>
+    <button id="theme-toggle" type="button" class="btn-text" aria-label="Switch between light and dark"></button>
+    <form method="POST" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-line btn-small">Log out</button>
+    </form>
+  </div>
+</header>
+
+<div class="shell">
+  <div id="sidebar-backdrop" class="backdrop hidden"></div>
+
+  <aside id="sidebar" class="sidebar -translate-x-full" aria-label="Your lists">
+    <h2>Your lists</h2>
+    <form id="new-list-form" class="new-list">
+      <label for="new-list-input" class="sr-only">New list name</label>
+      <input id="new-list-input" type="text" class="field" placeholder="New list name" maxlength="150" required />
+      <button type="submit" class="btn btn-go btn-small" aria-label="Create list">+</button>
+    </form>
+    <nav id="lists-nav" aria-label="Lists"></nav>
+  </aside>
+
+  <main class="workspace">
+    <div id="status-banner" role="status" aria-live="polite" class="hidden"></div>
+
+    <div id="empty-workspace" class="empty hidden">
+      <h2>No lists yet</h2>
+      <p>Name your first list under "Your lists", then add tasks to it.</p>
+    </div>
+
+    <section id="active-list-view" class="sheet hidden">
+      <div class="list-head">
+        <div class="tally"><span id="active-list-open-badge"></span><small>open</small></div>
+        <div>
+          <h1 id="active-list-title"></h1>
+          <p id="active-list-meta" class="meta"></p>
+        </div>
+      </div>
+      <div class="list-actions">
+        <button id="rename-list-btn" type="button" class="btn btn-line btn-small">Rename</button>
+        <button id="share-list-btn" type="button" class="btn btn-line btn-small">Share</button>
+        <button id="delete-list-btn" type="button" class="btn btn-text">Delete list</button>
+      </div>
+
+      <form id="new-item-form" class="add">
+        <label for="new-item-input" class="sr-only">New task</label>
+        <input id="new-item-input" type="text" class="field grow" placeholder="What needs doing?" maxlength="500" required />
+        <label for="new-item-due" class="sr-only">Due date (optional)</label>
+        <input id="new-item-due" type="date" class="field due" />
+        <button type="submit" class="btn btn-go">Add</button>
+      </form>
+
+      <div class="toolbar">
+        <div role="group" aria-label="Filter tasks">
+          <button type="button" data-filter="all" class="filter-btn">All</button>
+          <button type="button" data-filter="open" class="filter-btn">Open</button>
+          <button type="button" data-filter="done" class="filter-btn">Done</button>
+        </div>
+        <button id="clear-completed-btn" type="button" class="btn-text">Clear completed</button>
+      </div>
+
+      <ul id="items-list" class="tasks" aria-label="Tasks"></ul>
+    </section>
+  </main>
+</div>
+
+<div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="dialog">
+    <h2 id="delete-modal-title">Delete list?</h2>
+    <p id="delete-modal-desc"></p>
+    <div class="dialog-actions">
+      <button id="cancel-delete-btn" type="button" class="btn btn-line">Cancel</button>
+      <button id="confirm-delete-btn" type="button" class="btn btn-danger">Delete list</button>
+    </div>
+  </div>
+</div>
+
+<div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+  <div class="dialog">
+    <h2 id="share-modal-title">Share this list</h2>
+    <p>Enter the email of someone who already has a Todo-List account.</p>
+    <form id="share-form">
+      <label for="share-email-input" class="sr-only">Their email</label>
+      <input id="share-email-input" type="email" class="field" placeholder="teammate@example.com" required />
+      <button type="submit" class="btn btn-go">Share</button>
+    </form>
+    <div id="shared-users-list" class="note"></div>
+    <div class="dialog-actions">
+      <button id="close-share-btn" type="button" class="btn btn-line">Done</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/app.js' %}"></script>
+{% endblock %}

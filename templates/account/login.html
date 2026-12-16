@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}Sign in | Todo-List{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <div>
+    <span class="mark">Todo-List</span>
+    <h1>Pick up where you left off.</h1>
+    <ul class="steps">
+      <li class="is-done">Make an account</li>
+      <li class="is-now">Sign in</li>
+      <li class="">Tick something off</li>
+    </ul>
+  </div>
+  <div class="card">
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+    <form method="POST" action="{% url 'account_login' %}" novalidate>
+      {% csrf_token %}
+      {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />{% endif %}
+      <div class="group">
+        <label for="id_login">Email address</label>
+        <input id="id_login" name="login" type="email" autocomplete="email" class="field" required value="{{ form.login.value|default:'' }}" />
+        {% if form.login.errors %}<p class="error">{{ form.login.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="group">
+        <div class="label-row"><label for="id_password">Password</label><a href="{% url 'account_reset_password' %}">Forgot password?</a></div>
+        <input id="id_password" name="password" type="password" autocomplete="current-password" class="field" required />
+        {% if form.password.errors %}<p class="error">{{ form.password.errors.0 }}</p>{% endif %}
+      </div>
+      <input type="hidden" name="remember" value="on" />
+      <button type="submit" class="btn btn-go btn-wide">Sign in</button>
+    </form>
+    {% get_providers as socialaccount_providers %}
+    {% if socialaccount_providers %}
+      <div class="providers">
+        <p class="after">Or continue with</p>
+        {% for provider in socialaccount_providers %}
+          <form method="post" action="{% provider_login_url provider.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-line btn-wide">Continue with {{ provider.name }}</button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <p class="after">New here? <a href="{% url 'account_signup' %}">Create an account</a></p>
+  </div>
+</main>
+{% endblock %}
