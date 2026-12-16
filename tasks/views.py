@@ -1,11 +1,13 @@
 # Create your views here.
 
+import hmac
 import json
 from datetime import date
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.management import call_command
 from django.db import connection, transaction
 from django.db.models import Max, Q
 from django.http import HttpResponse, JsonResponse
@@ -792,6 +794,22 @@ def health(request):
     except Exception:
         return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
     return JsonResponse({"status": "ok", "database": "ok"})
+
+
+@require_http_methods(["GET"])
+def cron_reminders(request):
+    """
+    Vercel Cron target: sends the daily due-date digest.
+
+    Vercel attaches `Authorization: Bearer $CRON_SECRET`; a request without the
+    matching secret is rejected, and an unset secret disables the endpoint.
+    """
+    secret = settings.CRON_SECRET
+    authorization = request.headers.get("Authorization", "")
+    if not secret or not hmac.compare_digest(authorization, f"Bearer {secret}"):
+        return JsonResponse({"error": "Not found."}, status=401)
+    call_command("send_due_reminders", days=1)
+    return JsonResponse({"status": "ok"})
 
 
 # ---------------------------------------------------------------------------

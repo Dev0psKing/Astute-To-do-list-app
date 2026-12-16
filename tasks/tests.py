@@ -514,3 +514,24 @@ class TodoAppTests(TestCase):
         res = Client().get(reverse("health"))
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json(), {"status": "ok", "database": "ok"})
+
+    @override_settings(
+        CRON_SECRET="test-cron-secret",
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
+    def test_cron_reminders_requires_secret_and_sends_digest(self):
+        mail.outbox.clear()
+        list_id = self.make_list("Cron reminders")
+        self.make_item(list_id, "Cron task", due_date=timezone.localdate().isoformat())
+
+        url = reverse("api_cron_reminders")
+        self.assertEqual(Client().get(url).status_code, 401)
+        self.assertEqual(
+            Client().get(url, HTTP_AUTHORIZATION="Bearer wrong").status_code, 401
+        )
+
+        res = Client().get(url, HTTP_AUTHORIZATION="Bearer test-cron-secret")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), {"status": "ok"})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Cron task", mail.outbox[0].body)

@@ -8,6 +8,9 @@ urlpatterns = [
     # Public health probe (no login required)
     path("health", views.health, name="health"),
 
+    # Vercel Cron entry point (bearer-secret protected, no login session)
+    path("api/cron/reminders", views.cron_reminders, name="api_cron_reminders"),
+
     # List endpoints
     path("api/lists/", views.list_create_or_get, name="api_lists"),
     path("api/lists/<uuid:list_id>/", views.list_detail_update_delete, name="api_list_detail"),

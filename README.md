@@ -135,7 +135,7 @@ dev.cmd send_due_reminders --days 1              # today + tomorrow + overdue
 - `--dry-run` prints the digests and recipients without sending anything.
 - Real delivery needs an SMTP backend — see [Environment variables](#environment-variables). In development the console backend prints the message.
 
-Schedule it with any cron runner. On Render, add a **Cron Job** whose command is `python manage.py send_due_reminders --days 1`; on a VPS:
+Schedule it with any cron runner. On Render, add a **Cron Job** whose command is `python manage.py send_due_reminders --days 1`. On Vercel, `vercel.json` registers the secured `/api/cron/reminders` endpoint at 08:00 UTC and Vercel authenticates with `Authorization: Bearer $CRON_SECRET`; Hobby schedules run once a day. On a VPS:
 
 ```cron
 0 8 * * * cd /srv/astute && ./.venv/bin/python manage.py send_due_reminders --days 1
@@ -174,10 +174,10 @@ Schedule it with any cron runner. On Render, add a **Cron Job** whose command is
 | Drag & drop | **SortableJS** | Accessible pointer and touch reordering with a small footprint |
 | PWA | Hand-written **service worker** | Offline fallback and read-through caching without Workbox |
 | Database | **PostgreSQL 16** (Neon in production) | Real constraints; SQLite accepted for local development |
-| Static files | **WhiteNoise** | Compressed, manifest-hashed assets served straight from the app |
-| Reminders | **Management command + SMTP** | Cron-friendly digests without a background worker |
-| Throttling cache | **Django cache** (LocMem locally) | Dependency-free per-IP counters; swap in Redis for multiple workers |
-| Hosting | **Render** | `build.sh` runs npm build, collectstatic and migrate on deploy |
+| Static files | **WhiteNoise** / Vercel CDN | Manifest-hashed assets served by WhiteNoise on a VPS/Render and by Vercel's CDN on Vercel |
+| Reminders | **Management command + SMTP** | Cron-friendly digests without a background worker; Vercel Cron hits a secured endpoint |
+| Throttling cache | **Django cache** (LocMem locally, database cache on Vercel) | Per-IP counters that stay global across serverless instances |
+| Hosting | **Vercel** or **Render** | Vercel auto-detects Django and serves static from its CDN; `build.sh` covers Render and VPS deploys |
 | CI | **GitHub Actions** | Type-check, bundle, then the Django suite against a real Postgres 16 service |
 
 ## Architecture
@@ -296,6 +296,7 @@ All `/api/*` endpoints are `@login_required` and return JSON. Access is resolved
 | `GET` | `/manifest.webmanifest` | PWA manifest (public) |
 | `GET` | `/sw.js` | Service worker, root scope (public) |
 | `GET` | `/health` | Public health probe; checks the database and returns `503` when it is unreachable |
+| `GET` | `/api/cron/reminders` | Vercel Cron digest trigger; requires `Authorization: Bearer $CRON_SECRET` |
 
 <details>
 <summary><strong>Example — create a high-priority subtask</strong></summary>
@@ -429,7 +430,10 @@ Open **http://127.0.0.1:8000/** and sign in.
 | `DATABASE_URL` | yes | — | `postgresql://…?sslmode=require` for Neon, or a `sqlite:///` URL locally |
 | `ALLOWED_HOSTS` | yes | `localhost,127.0.0.1` | Comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | production | empty | Comma-separated `https://` origins |
-| `RENDER_EXTERNAL_HOSTNAME` | production | — | Injected by Render; appended to allowed hosts and CSRF origins automatically |
+| `RENDER_EXTERNAL_HOSTNAME` | Render | — | Injected by Render; appended to allowed hosts and CSRF origins automatically |
+| `VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | Vercel | — | Injected by Vercel; appended to allowed hosts and CSRF origins automatically |
+| `CRON_SECRET` | Vercel cron | empty | Bearer token Vercel sends to `/api/cron/reminders`; leave unset to disable the endpoint |
+| `USE_DB_CACHE` | no | `False` | Set `True` to force the shared database cache; automatic when `VERCEL` is set |
 | `LOGIN_RATE_LIMIT` | no | `10` | Failed login attempts per client IP before `429` |
 | `LOGIN_RATE_WINDOW` | no | `300` | Throttle window in seconds |
 | `EMAIL_BACKEND` | no | console backend | Set `django.core.mail.backends.smtp.EmailBackend` for real mail |
@@ -472,7 +476,7 @@ Astute-To-do-list-app/
 │   ├── views.py                # JSON endpoints with ownership and soft-delete scoping
 │   ├── urls.py                 # API + PWA routes
 │   ├── middleware.py           # cache-backed login throttle
-│   ├── tests.py                # 19 tests across all tiers
+│   ├── tests.py                # 20 tests across all tiers
 │   ├── templates/tasks/        # dashboard + rate-limited page
 │   ├── migrations/             # schema for priorities, subtasks, repeats, soft delete
 │   └── management/commands/    # seed_judge · send_due_reminders
@@ -485,6 +489,7 @@ Astute-To-do-list-app/
 │   └── js/app.js               # compiled bundle (generated)
 ├── .github/workflows/ci.yml    # type-check, build, test on Postgres 16
 ├── build.sh                    # production build for Render
+├── vercel.json                 # Vercel build command, function timeout and cron
 └── dev.cmd                     # Windows shortcut for manage.py commands
 ```
 
@@ -495,14 +500,14 @@ dev.cmd test        # Windows
 python manage.py test     # macOS / Linux
 ```
 
-The suite has **19 integration tests**:
+The suite has **20 integration tests**:
 
 | Area | Tests |
 |---|---|
 | Original requirements | anonymous redirects; list CRUD + open count; cross-user isolation and sharing |
 | Tier 1 | share revocation; item soft delete/restore/trash; list soft delete/restore; search scoping; login throttle |
 | Tier 2 | priorities and activity; subtask nesting/completion/counting; recurrence and month-end clamping; activity log; dashboard controls |
-| Tier 3 | export/import round trip; reminder command; manifest + service worker; MFA routes; auth guards on the new endpoints |
+| Tier 3 | export/import round trip; reminder command and secured cron endpoint; manifest + service worker; MFA routes; health probe; auth guards on the new endpoints |
 
 Locally the suite runs against SQLite for speed; CI swaps in PostgreSQL 16 so production-only SQL problems surface before a deploy.
 
@@ -517,6 +522,31 @@ Beyond the unit suite, the project was verified over real HTTP with a 41-check r
 3. `python manage.py check` → `python manage.py test` against a `postgres:16` service container.
 
 ## Deployment
+
+Both targets run the same code and the same Neon database; pick one.
+
+### Vercel
+
+Vercel detects Django from `manage.py` and `WSGI_APPLICATION`, runs the build command in `vercel.json`, publishes the collected static files to its CDN, and serves the app as one Vercel Function.
+
+1. Import the repository at [vercel.com/new](https://vercel.com/new). Leave the framework preset on auto-detect.
+2. Add environment variables for **Production** (and Preview if you use it): `DEBUG=False`, `SECRET_KEY`, `DATABASE_URL` (Neon, ending in `?sslmode=require`), `CRON_SECRET` (16+ header-safe characters), and the optional `EMAIL_*` values.
+3. Deploy. The build runs `npm ci`, bundles TypeScript, collects static files, creates the cache table and applies migrations against Neon.
+4. Seed the demo account once against the same database:
+
+   ```powershell
+   $env:DATABASE_URL='postgresql://...'
+   dev.cmd seed_judge
+   ```
+
+Notes:
+
+- With `VERCEL` set, the app switches from per-process LocMem to Neon-backed `DatabaseCache`, so the login throttle is shared by every function instance. `createcachetable` runs in the build step.
+- Serverless invocations use short-lived database connections (`conn_max_age=0`); use Neon's pooled connection string.
+- `vercel.json` registers `/api/cron/reminders` at 08:00 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET`; if `CRON_SECRET` is unset the endpoint answers `401`. Cron jobs run only on production deployments, and Hobby plans run them once a day.
+- `/health` is a database-backed probe for uptime monitors.
+
+### Render or a VPS
 
 `build.sh` is the whole deploy contract:
 
@@ -537,7 +567,7 @@ For reminder emails, add a Render **Cron Job** running `python manage.py send_du
 |---|---|
 | Cross-tenant reads | Every list and item lookup filters by owner or share membership at the queryset level — including search, trash, activity and export |
 | Enumeration | Unauthorised access returns `404`, so record existence is never confirmed |
-| Brute force | Per-IP failed-login throttle (`10/5 min` by default) returns `429` before the auth view runs; success clears the counter. allauth adds its own per-account and per-IP limits |
+| Brute force | Per-IP failed-login throttle (`10/5 min` by default) returns `429` before the auth view runs; success clears the counter. On Vercel the counter lives in the shared database cache. allauth adds its own per-account and per-IP limits |
 | Account takeover | Optional TOTP 2FA with recovery codes; enabling it requires password re-entry |
 | CSRF | All mutating endpoints require a token; logout is POST-only |
 | Session hijacking surface | `HttpOnly` session cookies, 14-day expiry, refreshed each request; secure cookies in production |

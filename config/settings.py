@@ -28,6 +28,13 @@ CSRF_TRUSTED_ORIGINS = [
 if render_host := os.getenv("RENDER_EXTERNAL_HOSTNAME"):
     CSRF_TRUSTED_ORIGINS.append(f"https://{render_host}")
 
+# Vercel injects these hostnames at build time and at runtime. Register them
+# automatically so a fresh deploy works without copying the domain by hand.
+for host_var in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    if vercel_host := os.getenv(host_var):
+        ALLOWED_HOSTS.append(vercel_host)
+        CSRF_TRUSTED_ORIGINS.append(f"https://{vercel_host}")
+
 # Application Definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -91,7 +98,7 @@ _db_url = os.getenv("DATABASE_URL", "")
 DATABASES = {
     "default": dj_database_url.config(
         default=_db_url or None,
-        conn_max_age=0 if "test" in sys.argv else 600,
+        conn_max_age=0 if ("test" in sys.argv or os.getenv("VERCEL")) else 600,
         # Only Postgres understands sslmode. This keeps SQLite usable even when
         # DEBUG=False (e.g. a small self-hosted install).
         ssl_require=not DEBUG
@@ -150,6 +157,16 @@ CACHES = {
         "LOCATION": "todo-login-throttle",
     }
 }
+# Vercel Functions do not share LocMem between instances, which would make the
+# throttle per-instance. The database cache is shared through Neon instead;
+# `createcachetable` runs in vercel.json's build step.
+if os.getenv("VERCEL") or os.getenv("USE_DB_CACHE") == "True":
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "django_cache",
+        }
+    }
 LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "10"))
 LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "300"))
 
@@ -165,7 +182,11 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
 
-# Production HTTPS Hardening (automatically activates when DEBUG=False on Render)
+# Vercel Cron attaches `Authorization: Bearer $CRON_SECRET` to scheduled runs.
+# Without this the reminder endpoint refuses every request.
+CRON_SECRET = os.getenv("CRON_SECRET", "")
+
+# Production HTTPS Hardening (automatically activates when DEBUG=False)
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
