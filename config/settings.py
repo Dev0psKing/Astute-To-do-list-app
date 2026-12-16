@@ -172,17 +172,44 @@ if os.getenv("VERCEL") or os.getenv("USE_DB_CACHE") == "True":
 LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "10"))
 LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "300"))
 
-# Email (console in development; point EMAIL_BACKEND at SMTP in production so
-# password resets and due reminders can actually be delivered).
-EMAIL_BACKEND = os.getenv(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+# Email (console in development; set RESEND_API_KEY for the Resend HTTPS API,
+# or set EMAIL_HOST for SMTP, so password resets and due reminders can actually
+# be delivered). An explicit EMAIL_BACKEND always takes precedence.
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+SITE_NAME = os.getenv("SITE_NAME", "Astute").strip() or "Astute"
+_custom_subject_prefix = os.getenv("ACCOUNT_EMAIL_SUBJECT_PREFIX", "").strip()
+ACCOUNT_EMAIL_SUBJECT_PREFIX = (
+    f"{_custom_subject_prefix} " if _custom_subject_prefix else f"[{SITE_NAME}] "
 )
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@todoapp.local")
-EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "").strip()
+_raw_email_backend = os.getenv("EMAIL_BACKEND", "").strip()
+_raw_email_host = os.getenv("EMAIL_HOST", "").strip()
+DEFAULT_FROM_EMAIL = (
+    os.getenv("DEFAULT_FROM_EMAIL", "").strip() or "Astute <noreply@todoapp.local>"
+)
+EMAIL_HOST = _raw_email_host or "localhost"
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
+EMAIL_USE_SSL = _env_bool("EMAIL_USE_SSL", default=EMAIL_PORT == 465)
+EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", default=not EMAIL_USE_SSL)
+EMAIL_TIMEOUT = float(os.getenv("EMAIL_TIMEOUT", "10"))
+
+if _raw_email_backend:
+    EMAIL_BACKEND = _raw_email_backend
+elif RESEND_API_KEY:
+    EMAIL_BACKEND = "tasks.email_backends.ResendEmailBackend"
+elif _raw_email_host:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Vercel Cron attaches `Authorization: Bearer $CRON_SECRET` to scheduled runs.
 # Without this the reminder endpoint refuses every request.

@@ -594,7 +594,7 @@ python manage.py send_due_reminders
 
 - `--days N` defaults to `1` and is clamped to a minimum of `0`. The default therefore covers overdue tasks, today and tomorrow.
 - `--dry-run` prints each preview with a `--- user@example.com ---` header, subject and body, then reports `Previewed X reminder email(s) covering Y task(s).` A real run reports `Sent X reminder email(s) covering Y task(s).`
-- The default email backend is Django's console backend, so development digests print in the terminal. Configure the `EMAIL_*` variables with SMTP details to deliver real mail. See [Environment variables](#environment-variables).
+- The default email backend is Django's console backend, so development digests print in the terminal. Set `RESEND_API_KEY` (HTTPS API, recommended on Vercel) or the SMTP `EMAIL_*` variables with `DEFAULT_FROM_EMAIL` to deliver real mail. See [Email delivery and password resets](#email-delivery) and [Environment variables](#environment-variables).
 
 **Cron endpoint**
 
@@ -605,7 +605,7 @@ python manage.py send_due_reminders
 
 **How to use it**
 
-1. Configure SMTP env vars in production and set a header-safe `CRON_SECRET` in the deployment environment.
+1. Configure Resend or SMTP email variables in production and set a header-safe `CRON_SECRET` in the deployment environment.
 2. Test locally with `python manage.py send_due_reminders --dry-run` to see exactly who would receive which tasks.
 3. Trigger manually with `curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.example/api/cron/reminders`, or let the configured cron call it.
 
@@ -706,7 +706,7 @@ Django allauth adds its own defaults on top of the custom login throttle:
 
 **Production hardening**
 
-When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), `config/settings.py` enables `SECURE_SSL_REDIRECT`, secure session and CSRF cookies, `SECURE_PROXY_SSL_HEADER` for `X-Forwarded-Proto: https`, and HSTS for 31,536,000 seconds with `includeSubDomains` and `preload`. The app also includes Django's CSRF middleware, clickjacking protection and WhiteNoise static serving. Password reset and reminder emails use Django's email backend; the default console backend prints them locally, so configure SMTP in production.
+When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), `config/settings.py` enables `SECURE_SSL_REDIRECT`, secure session and CSRF cookies, `SECURE_PROXY_SSL_HEADER` for `X-Forwarded-Proto: https`, and HSTS for 31,536,000 seconds with `includeSubDomains` and `preload`. The app also includes Django's CSRF middleware, clickjacking protection and WhiteNoise static serving. Password reset and reminder emails use Django's email backend; the default console backend prints them locally, so configure Resend or SMTP in production.
 
 **How to use it**
 
@@ -907,7 +907,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
 | Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
-| Quality | 28 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
+| Quality | 33 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
 
 ### Runtime flow
 
@@ -988,7 +988,7 @@ erDiagram
 
 ### Code map
 
-- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle; `urls.py` maps every route; `management/commands/` holds `seed_judge` and `send_due_reminders`; `tests.py` holds the 28-test suite.
+- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle; `email_backends.py` adds the Resend HTTPS backend; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the 33-test suite.
 - **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data and refreshes the app; `api.ts` wraps fetch calls; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation and theme state; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
 - **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
 - **Static assets (`static/`):** `css/` holds the styles; `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
@@ -1112,17 +1112,50 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `LOGIN_RATE_WINDOW` | `300` | Seconds the login throttle counter lives in the cache |
 | `CRON_SECRET` | empty | Bearer secret for `GET /api/cron/reminders`; when empty or mismatched the endpoint returns `401 {"error":"Not found."}` |
 | `USE_DB_CACHE` | unset; `True` selects database cache | Uses `DatabaseCache` in table `django_cache` outside Vercel; run `python manage.py createcachetable` first |
-| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` | Set `django.core.mail.backends.smtp.EmailBackend` for real delivery |
-| `DEFAULT_FROM_EMAIL` | `noreply@todoapp.local` | From address for password resets and reminders |
-| `EMAIL_HOST` | `localhost` | SMTP host when using the SMTP backend |
-| `EMAIL_PORT` | `587` | SMTP port |
+| `SITE_NAME` | `Astute` | Brand name used in the default account email subject prefix |
+| `ACCOUNT_EMAIL_SUBJECT_PREFIX` | `[Astute] ` | Prefix for allauth account email subjects; a trailing space is added automatically |
+| `EMAIL_BACKEND` | Auto: Resend if `RESEND_API_KEY` is set, SMTP if `EMAIL_HOST` is set, otherwise `django.core.mail.backends.console.EmailBackend` | Explicit Django email backend path overrides auto-selection; the console backend only prints messages to the terminal |
+| `RESEND_API_KEY` | empty | Resend API key; setting it selects `tasks.email_backends.ResendEmailBackend` automatically (HTTPS API, recommended on Vercel) |
+| `DEFAULT_FROM_EMAIL` | `Astute <noreply@todoapp.local>` | Sender for password resets, account emails and reminders; use a verified sender/domain in production |
+| `EMAIL_HOST` | unset/`localhost` | SMTP host; setting it selects Django's SMTP backend automatically |
+| `EMAIL_PORT` | `587` | SMTP port; use `465` with SSL or `587` with STARTTLS |
 | `EMAIL_HOST_USER` | empty | SMTP username |
-| `EMAIL_HOST_PASSWORD` | empty | SMTP password |
-| `EMAIL_USE_TLS` | `True`; only the literal string `True` enables TLS | SMTP STARTTLS setting |
+| `EMAIL_HOST_PASSWORD` | empty | SMTP password or provider API key |
+| `EMAIL_USE_TLS` | `True` unless `EMAIL_USE_SSL` is enabled or `EMAIL_PORT=465` | STARTTLS toggle; accepts `true`/`1`/`yes`/`on` |
+| `EMAIL_USE_SSL` | `True` when `EMAIL_PORT=465`, otherwise `False` | Implicit SSL toggle; disable TLS when using SSL |
+| `EMAIL_TIMEOUT` | `10` | Seconds before SMTP or Resend requests time out |
 | `VERCEL` | injected by Vercel when present | Switches cache to `DatabaseCache` and database `conn_max_age` to `0` |
 | `VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | injected by Vercel | Each value is appended to `ALLOWED_HOSTS` and as `https://<host>` to `CSRF_TRUSTED_ORIGINS` |
 
 **Testing overrides:** when `manage.py test` is run without the `CI` environment variable, the test database is always overridden to SQLite at `test_db.sqlite3`. With `CI=true` the suite uses `DATABASE_URL`; GitHub Actions points it at the PostgreSQL 16 service database `todo_test`.
+
+<a id="email-delivery"></a>
+
+### Email delivery and password resets
+
+Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management and the daily due-task digest. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
+
+**Option A — Resend HTTPS API (recommended on Vercel)**
+
+1. Create a [Resend](https://resend.com) account and verify a sending domain. For a quick test without a domain, `onboarding@resend.dev` only delivers to the Resend account owner's email address.
+2. Set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (for example `Astute <noreply@your-domain.com>`). The Resend backend is selected automatically; `EMAIL_BACKEND` is not needed.
+3. Verify delivery with `python manage.py send_test_email you@example.com`, then open `/accounts/password/reset/` and request a reset for a real account.
+
+**Option B — SMTP (Gmail, Brevo, SendGrid, Mailgun, etc.)**
+
+Set `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`. Port `587` uses STARTTLS by default; port `465` uses SSL automatically. Gmail example with a 16-character app password (2-Step Verification required):
+
+```dotenv
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=you@gmail.com
+EMAIL_HOST_PASSWORD=your-16-character-app-password
+EMAIL_USE_TLS=True
+EMAIL_USE_SSL=False
+DEFAULT_FROM_EMAIL=Astute <you@gmail.com>
+```
+
+On Vercel, add the variables under **Project → Settings → Environment Variables** for Production and redeploy so the functions pick them up. `DEFAULT_FROM_EMAIL` must use a Resend-verified domain or an SMTP-verified sender or the provider rejects the message. Password reset links are built from the request's HTTPS host, so request the reset from the production URL when testing production email. Check spam or promotions once if a delivered test message is not in the inbox.
 
 ---
 
@@ -1176,7 +1209,7 @@ Astute-To-do-list-app/
 │   ├── admin.py
 │   ├── middleware.py               # LoginRateLimitMiddleware
 │   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog
-│   ├── tests.py                    # 28 Django tests
+│   ├── tests.py                    # 33 Django tests
 │   ├── urls.py                     # App, API, cron and PWA routes
 │   └── views.py                    # Permissions, JSON API and page views
 ├── static/
@@ -1213,8 +1246,8 @@ npx tsc --noEmit
 npm run build
 ```
 
-- The Django suite currently contains 28 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
-- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 28 test(s).` followed by the test summary.
+- The Django suite currently contains 33 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
+- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 33 test(s).` followed by the test summary.
 - `npx tsc --noEmit` type-checks the TypeScript modules without emitting files, and `npm run build` verifies that esbuild produces the browser bundle.
 
 ### What CI runs
@@ -1244,7 +1277,7 @@ The repository includes `vercel.json`, so importing the repository into Vercel g
    - `CRON_SECRET`: a header-safe random secret, 16 or more characters.
    - `DEBUG`: leave unset or set `False`.
    - `ALLOWED_HOSTS`: optional; Vercel's `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are appended automatically, and custom domains should be added here.
-   - Email variables: set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` and `DEFAULT_FROM_EMAIL` values if you want password reset and reminder emails delivered.
+   - Email: set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (Resend HTTPS API, recommended), or set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`/`EMAIL_USE_SSL` and `DEFAULT_FROM_EMAIL` for SMTP. See [Email delivery and password resets](#email-delivery).
 3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
 4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache` and database `conn_max_age` to `0`.
 5. **Cron:** `vercel.json` schedules `GET /api/cron/reminders` at `0 8 * * *` (08:00 UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run cron once daily.
@@ -1267,7 +1300,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - [ ] `DATABASE_URL` points to a reachable PostgreSQL database and migrations ran during the build or release step.
 - [ ] `ALLOWED_HOSTS` covers your custom domain, and `CSRF_TRUSTED_ORIGINS` covers any non-Vercel proxy origin.
 - [ ] `CRON_SECRET` is set in both the deployment and any external scheduler; the scheduler calls `/api/cron/reminders` with a matching Bearer header.
-- [ ] SMTP email variables are set if password resets or reminders should leave the server; test with `send_due_reminders --dry-run` first.
+- [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets or reminders should leave the server; verify with `python manage.py send_test_email you@example.com` and preview digests with `send_due_reminders --dry-run` first.
 - [ ] A staff account exists for `/admin/` if you need to configure OAuth providers or inspect data.
 - [ ] The `/health` endpoint is wired to your uptime monitor.
 - [ ] `seed_judge` was not run on a production database unless you intentionally want public demo credentials there.
@@ -1281,7 +1314,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 ### Authentication and sessions
 
 - `django-allauth` handles email-based sign-in, signup, password change and reset, social connections and MFA. Email addresses are unique, signup requires email plus a repeated password, and password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords.
-- Email verification is intentionally `none` by default so signup logs the user in immediately and 2FA can be enabled without a verified address. If your threat model requires verified email ownership, add an email backend and change the allauth verification setting.
+- Email verification is intentionally `none` by default so signup logs the user in immediately and 2FA can be enabled without a verified address. If your threat model requires verified email ownership, configure an email backend and change the allauth verification setting.
 - Sessions last 14 days (`SESSION_COOKIE_AGE = 1209600`) and are saved on every request (`SESSION_SAVE_EVERY_REQUEST = True`). Logout requires POST and is CSRF protected (`ACCOUNT_LOGOUT_ON_GET = False`).
 - TOTP two-factor authentication is available from `/accounts/2fa/` with 6-digit 30-second codes and one-time recovery codes. Sensitive changes require reauthentication by default in allauth.
 
@@ -1320,7 +1353,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 | Local app redirects to HTTPS or cookies do not stick | `DEBUG` is not the literal string `True` | Set `DEBUG=True` in `.env`, restart the server, and use `http://127.0.0.1:8000/` |
 | UI has no styles or `static/js/app.js` returns 404 | Frontend bundle was not built, or `DEBUG=False` has no collected static files | Run `npm ci && npm run build`; with `DEBUG=False` run `python manage.py collectstatic --noinput`; `dev.cmd` auto-builds a missing bundle |
 | Login page shows `429` | The custom login throttle or an allauth rate limit was reached | Wait `LOGIN_RATE_WINDOW` seconds (default 300) or review `LOGIN_RATE_LIMIT`; ensure `django_cache` exists with `python manage.py createcachetable` when using the database cache |
-| Password reset or reminder email does not arrive | Default email backend is the console backend | Set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_*` variables; preview digests with `python manage.py send_due_reminders --dry-run` |
+| Password reset or reminder email does not arrive | Default console backend, missing provider variables, or unverified sender/domain | Set `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` or the SMTP `EMAIL_*` variables; verify the sender/domain with the provider and run `python manage.py send_test_email you@example.com`; preview digests with `python manage.py send_due_reminders --dry-run` |
 | Cron call returns `401 {"error":"Not found."}` | `CRON_SECRET` is unset or the Bearer header does not match | Set the same header-safe secret in the app environment and caller, then send `Authorization: Bearer <secret>` |
 | Import reports an error or nothing is added | File is not valid JSON, not an Astute export, has zero lists, or exceeds 200 lists | Use an Astute JSON export with at least one list and at most 200 lists; other existing boards remain untouched |
 | Enabling 2FA asks for the password again | Allauth requires reauthentication for sensitive changes | Re-enter the account password to continue; unverified email is allowed for MFA because `MFA_ALLOW_UNVERIFIED_EMAIL = True` |

@@ -1,0 +1,11 @@
+{% extends "account/email/base_message.txt" %}
+{% load account %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% user_display user as user_display %}{% blocktranslate %}You're receiving this email because {{ user_display }} added your email address to an Astute account.{% endblocktranslate %}
+
+{% if code %}{% blocktranslate %}Your email verification code is listed below. Please enter it in your open browser window.{% endblocktranslate %}
+
+{{ code }}{% else %}{% blocktranslate %}To confirm this email address, open the link below:
+
+{{ activate_url }}{% endblocktranslate %}{% endif %}{% endautoescape %}{% endblock content %}

@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}Hello,
+
+{% block content %}{% endblock content %}
+
+Thanks,
+Astute
+{% endautoescape %}

@@ -1,15 +1,21 @@
+import base64
 import json
 from datetime import timedelta
+from unittest.mock import Mock, patch
+from urllib.parse import urlparse
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
+from django.core.exceptions import ImproperlyConfigured
+from django.core.mail import EmailMessage, EmailMultiAlternatives
 from django.core.management import call_command
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from .email_backends import ResendEmailBackend
 from .models import ActivityLog, Board, BoardMember, ListShare, TodoItem, TodoList
 
 User = get_user_model()
@@ -945,6 +951,68 @@ class TodoAppTests(TestCase):
         self.assertIn("Due today", message.body)
         self.assertNotIn("Done already", message.body)
 
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"
+    )
+    def test_send_test_email_command(self):
+        mail.outbox.clear()
+
+        call_command("send_test_email", "owner@example.com")
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["owner@example.com"])
+        self.assertEqual(message.from_email, settings.DEFAULT_FROM_EMAIL)
+        self.assertIn("test message from Astute", message.body)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        ACCOUNT_EMAIL_SUBJECT_PREFIX="[Astute] ",
+        DEFAULT_FROM_EMAIL="Astute <noreply@example.com>",
+    )
+    def test_password_reset_email_delivers_branded_link_and_changes_password(self):
+        mail.outbox.clear()
+        client = Client()
+
+        res = client.post(
+            reverse("account_reset_password"), {"email": self.user_a.email}
+        )
+
+        self.assertRedirects(res, reverse("account_reset_password_done"))
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.user_a.email])
+        self.assertEqual(message.from_email, "Astute <noreply@example.com>")
+        self.assertEqual(message.subject, "[Astute] Reset your password")
+        self.assertIn("password reset for your Astute account", message.body)
+        self.assertNotIn("example.com", message.body.replace(self.user_a.email, ""))
+        reset_url = next(
+            line.strip()
+            for line in message.body.splitlines()
+            if "/accounts/password/reset/key/" in line
+        )
+        self.assertTrue(reset_url.startswith("http://testserver/"))
+
+        opened = client.get(urlparse(reset_url).path, follow=True)
+        self.assertEqual(opened.status_code, 200)
+        self.assertContains(opened, "Save password")
+        set_password_url = opened.redirect_chain[-1][0]
+        new_password = "FreshPass9876!"
+        posted = client.post(
+            set_password_url,
+            {"password1": new_password, "password2": new_password},
+        )
+        self.assertEqual(posted.status_code, 302)
+
+        self.user_a.refresh_from_db()
+        self.assertTrue(self.user_a.check_password(new_password))
+        login = client.post(
+            reverse("account_login"),
+            {"login": self.user_a.email, "password": new_password},
+        )
+        self.assertEqual(login.status_code, 302)
+        self.assertNotIn("/accounts/login/", login.get("Location", ""))
+
     def test_pwa_manifest_and_service_worker(self):
         manifest = self.client.get(reverse("pwa_manifest"))
         self.assertEqual(manifest.status_code, 200)
@@ -1034,3 +1102,80 @@ class TodoAppTests(TestCase):
         self.assertEqual(res.json(), {"status": "ok"})
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Cron task", mail.outbox[0].body)
+
+
+class ResendEmailBackendTests(SimpleTestCase):
+    @override_settings(
+        RESEND_API_KEY="re_test_key",
+        DEFAULT_FROM_EMAIL="Astute <noreply@example.com>",
+        EMAIL_TIMEOUT=12,
+    )
+    @patch("tasks.email_backends.requests.post")
+    def test_posts_resend_payload(self, post):
+        response = Mock(status_code=200)
+        response.json.return_value = {"id": "email_123"}
+        post.return_value = response
+        message = EmailMultiAlternatives(
+            subject="Reset your password",
+            body="Plain body https://example.test/reset",
+            from_email="Astute <noreply@example.com>",
+            to=["user@example.com"],
+            cc=["cc@example.com"],
+            bcc=["bcc@example.com"],
+            reply_to=["support@example.com"],
+        )
+        message.extra_headers["X-Entity-Ref-ID"] = "abc"
+        message.attach_alternative("<p>Hello</p>", "text/html")
+        message.attach("note.txt", "hello", "text/plain")
+
+        sent = ResendEmailBackend().send_messages([message])
+
+        self.assertEqual(sent, 1)
+        args, kwargs = post.call_args
+        self.assertEqual(args[0], "https://api.resend.com/emails")
+        self.assertEqual(kwargs["headers"]["Authorization"], "Bearer re_test_key")
+        self.assertEqual(kwargs["headers"]["Content-Type"], "application/json")
+        self.assertEqual(kwargs["timeout"], 12)
+        payload = kwargs["json"]
+        self.assertEqual(payload["from"], "Astute <noreply@example.com>")
+        self.assertEqual(payload["to"], ["user@example.com"])
+        self.assertEqual(payload["cc"], ["cc@example.com"])
+        self.assertEqual(payload["bcc"], ["bcc@example.com"])
+        self.assertEqual(payload["reply_to"], ["support@example.com"])
+        self.assertEqual(payload["subject"], "Reset your password")
+        self.assertEqual(payload["text"], "Plain body https://example.test/reset")
+        self.assertEqual(payload["html"], "<p>Hello</p>")
+        self.assertEqual(payload["headers"], {"X-Entity-Ref-ID": "abc"})
+        attachment = payload["attachments"][0]
+        self.assertEqual(attachment["filename"], "note.txt")
+        self.assertEqual(attachment["content_type"], "text/plain")
+        self.assertEqual(base64.b64decode(attachment["content"]), b"hello")
+
+    @override_settings(
+        RESEND_API_KEY="re_test_key",
+        DEFAULT_FROM_EMAIL="Astute <noreply@example.com>",
+    )
+    @patch("tasks.email_backends.requests.post")
+    def test_surfaces_api_errors_and_supports_fail_silently(self, post):
+        response = Mock(status_code=422)
+        response.json.return_value = {"message": "The from address is not verified"}
+        post.return_value = response
+        message = EmailMessage(
+            subject="Subject",
+            body="Body",
+            from_email="Astute <noreply@example.com>",
+            to=["user@example.com"],
+        )
+
+        with self.assertRaisesMessage(
+            RuntimeError, "Resend API error 422: The from address is not verified"
+        ):
+            ResendEmailBackend().send_messages([message])
+
+        with self.assertLogs("tasks.email_backends", level="ERROR"):
+            sent = ResendEmailBackend(fail_silently=True).send_messages([message])
+        self.assertEqual(sent, 0)
+
+    def test_requires_api_key(self):
+        with self.assertRaises(ImproperlyConfigured):
+            ResendEmailBackend(api_key="")
