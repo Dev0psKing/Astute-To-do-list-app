@@ -40,6 +40,7 @@ urlpatterns = [
     # Item endpoints
     path("api/lists/<uuid:list_id>/items/", views.item_create, name="api_item_create"),
     path("api/items/<uuid:item_id>/", views.item_update_delete, name="api_item_detail"),
+    path("api/items/<uuid:item_id>/move/", views.item_move, name="api_item_move"),
     path("api/items/<uuid:item_id>/restore/", views.item_restore, name="api_item_restore"),
 
     # Cross-list features

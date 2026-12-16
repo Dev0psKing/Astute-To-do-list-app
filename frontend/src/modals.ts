@@ -1,0 +1,625 @@
+import { api } from "./api";
+import { refresh } from "./controller";
+import {
+  $,
+  $$,
+  ICONS,
+  closeModal,
+  confirmAction,
+  esc,
+  initials,
+  openModal,
+  showError,
+  timeAgo,
+  toast,
+} from "./dom";
+import { state } from "./state";
+import { BoardMember, MemberRole, Priority, Recurrence } from "./types";
+
+let lastComposerListId: string | null = null;
+
+function emptyHTML(title: string, body: string): string {
+  return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(body)}</div>`;
+}
+
+function avatarHTML(member: BoardMember): string {
+  const role = member.role ? ` · ${member.role}` : "";
+  return `<span class="avatar" title="${esc(member.name + role)}" aria-label="${esc(
+    member.name + role
+  )}">${esc(initials(member.name || member.email))}</span>`;
+}
+
+// ---------------------------------------------------------------------------
+// Sharing: board members and single-list guests
+// ---------------------------------------------------------------------------
+
+function memberRowHTML(member: BoardMember, canManage: boolean): string {
+  const owner = member.role === "owner";
+  let control = `<span class="role-tag">${esc(member.role)}</span>`;
+  if (owner) {
+    control = '<span class="role-tag owner">Owner</span>';
+  } else if (canManage) {
+    control = `
+      <select class="role-select" data-member-role="${member.user_id}" aria-label="Role for ${esc(
+        member.email
+      )}">
+        <option value="editor" ${member.role === "editor" ? "selected" : ""}>Editor</option>
+        <option value="viewer" ${member.role === "viewer" ? "selected" : ""}>Viewer</option>
+      </select>
+      <button class="icon-plain" type="button" data-remove-member="${member.user_id}" aria-label="Remove ${esc(
+        member.email
+      )}">${ICONS.close}</button>`;
+  }
+
+  return `
+    <div class="member-row">
+      ${avatarHTML(member)}
+      <div class="member-id">
+        <strong>${esc(member.name || member.email)}</strong>
+        <span>${esc(member.email)}</span>
+      </div>
+      ${control}
+    </div>`;
+}
+
+function boardPanelHTML(): string {
+  const board = state.board;
+  if (!board) return emptyHTML("No board selected", "Pick a board from the sidebar first.");
+  const canManage = board.can_manage;
+  const members = board.members.length
+    ? board.members
+    : [
+        {
+          id: 0,
+          user_id: 0,
+          email: board.owner_email,
+          name: board.owner_email,
+          role: "owner" as const,
+        },
+      ];
+
+  const invite = canManage
+    ? `<form class="invite-form" id="board-invite-form">
+         <label class="sr-only" for="board-invite-email">Email address</label>
+         <input class="field-control" id="board-invite-email" type="email" placeholder="teammate@example.com" required />
+         <select class="field-control" id="board-invite-role" aria-label="Role">
+           <option value="editor">Editor</option>
+           <option value="viewer">Viewer</option>
+         </select>
+         <button class="btn btn-primary" type="submit">Invite</button>
+       </form>
+       <p class="form-error hidden" id="board-invite-error"></p>
+       <p class="member-list-note">Editors add and edit cards. Viewers can read everything but cannot change it.</p>`
+    : `<p class="member-list-note">${
+        board.role === "viewer"
+          ? "You have view-only access to this board."
+          : "You have editor access to this board."
+      } Only the board owner can change who has access.</p>`;
+
+  const listRows = canManage
+    ? board.lists
+        .map((list) => {
+          const shared = list.shared_users.length;
+          return `<div class="list-share-row">
+            <span class="list-share-name">${esc(list.title)}</span>
+            <span class="list-share-meta">${
+              shared ? `${shared} ${shared === 1 ? "person" : "people"}` : "Board only"
+            }</span>
+            <button class="btn-text" type="button" data-manage-list="${esc(list.id)}">Manage</button>
+          </div>`;
+        })
+        .join("")
+    : "";
+
+  const listSection = canManage
+    ? `<div class="share-block">
+         <h3>Single-list access</h3>
+         <p class="modal-note">A list share lets someone edit that one list without seeing the rest of the board.</p>
+         <div class="list-share-grid">${listRows}</div>
+       </div>`
+    : "";
+
+  return `
+    <p class="modal-lead">${canManage
+      ? "Invite people to the whole board, or give someone access to a single list."
+      : "People with access to this board."}</p>
+    <h3 class="modal-subhead">Board members</h3>
+    <div class="member-list">${members.map((member) => memberRowHTML(member, canManage)).join("")}</div>
+    ${invite}
+    ${listSection}`;
+}
+
+function listPanelHTML(listId: string): string {
+  const board = state.board;
+  const list = board?.lists.find((entry) => entry.id === listId);
+  if (!board || !list) {
+    return emptyHTML("List not found", "It may have been deleted.");
+  }
+
+  const rows = list.shared_users.length
+    ? list.shared_users
+        .map(
+          (user) => `<div class="member-row">
+            <span class="avatar" aria-hidden="true">${esc(initials(user.email))}</span>
+            <div class="member-id">
+              <strong>${esc(user.email)}</strong>
+              <span>Can edit cards in this list</span>
+            </div>
+            <button class="icon-plain" type="button" data-unshare-user="${user.id}" aria-label="Remove access for ${esc(
+              user.email
+            )}">${ICONS.close}</button>
+          </div>`
+        )
+        .join("")
+    : '<p class="modal-note">Only board members can see this list right now.</p>';
+
+  return `
+    <button class="btn-text" type="button" data-share-back>${ICONS.arrowLeft}Back to board access</button>
+    <h3 class="modal-subhead">${esc(list.title)}</h3>
+    <p class="modal-lead">People here can add and edit cards on this list. They cannot see the rest of the board.</p>
+    <div class="member-list" style="margin-top:12px">${rows}</div>
+    <form class="invite-form" id="list-invite-form">
+      <label class="sr-only" for="list-invite-email">Email address</label>
+      <input class="field-control" id="list-invite-email" type="email" placeholder="teammate@example.com" required />
+      <button class="btn btn-primary" type="submit">Share list</button>
+    </form>
+    <p class="form-error hidden" id="list-invite-error"></p>`;
+}
+
+function guestPanelHTML(): string {
+  const board = state.board;
+  if (!board) return emptyHTML("No board selected", "Pick a board from the sidebar first.");
+  const names = board.lists.map((list) => list.title).join(", ");
+  return `
+    <p class="modal-lead">You were invited to <strong>${esc(names || "one list")}</strong> on “${esc(
+      board.name
+    )}”. You can edit the cards on that list, but the rest of the board stays private.</p>
+    <p class="member-list-note">Ask the board owner if you need access to more lists.</p>`;
+}
+
+function bindSharePanel(listId?: string): void {
+  const body = $("#share-modal-body");
+  if (!body) return;
+  const board = state.board;
+  if (!board) return;
+
+  const errorFor = (id: string, message: string): void => {
+    const target = document.getElementById(id);
+    if (!target) {
+      toast(message, undefined, true);
+      return;
+    }
+    target.textContent = message;
+    target.classList.remove("hidden");
+  };
+
+  const invite = body.querySelector<HTMLFormElement>("#board-invite-form");
+  invite?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = (invite.querySelector<HTMLInputElement>("#board-invite-email")?.value || "").trim();
+    const role = (invite.querySelector<HTMLSelectElement>("#board-invite-role")?.value ||
+      "editor") as MemberRole;
+    if (!email) {
+      errorFor("board-invite-error", "Enter an email address.");
+      return;
+    }
+    const submit = invite.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    api
+      .addBoardMember(board.id, email, role)
+      .then(async () => {
+        await refresh();
+        openShareModal();
+        toast(`Invited ${email} as ${role}`);
+      })
+      .catch((error: unknown) => {
+        showError(error);
+        if (submit) submit.disabled = false;
+      });
+  });
+
+  const listInvite = body.querySelector<HTMLFormElement>("#list-invite-form");
+  listInvite?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = (listInvite.querySelector<HTMLInputElement>("#list-invite-email")?.value || "").trim();
+    if (!email) {
+      errorFor("list-invite-error", "Enter an email address.");
+      return;
+    }
+    const submit = listInvite.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    api
+      .shareList(listId as string, email)
+      .then(async () => {
+        await refresh();
+        openShareModal(listId);
+        toast(`Shared with ${email}`);
+      })
+      .catch((error: unknown) => {
+        showError(error);
+        if (submit) submit.disabled = false;
+      });
+  });
+
+  $$<HTMLSelectElement>("[data-member-role]", body).forEach((select) => {
+    select.addEventListener("change", () => {
+      const userId = Number(select.dataset.memberRole);
+      if (!userId) return;
+      select.disabled = true;
+      api
+        .updateBoardMember(board.id, userId, select.value as MemberRole)
+        .then(async () => {
+          await refresh();
+          openShareModal();
+          toast("Access updated");
+        })
+        .catch((error: unknown) => {
+          showError(error);
+          select.disabled = false;
+        });
+    });
+  });
+
+  $$<HTMLButtonElement>("[data-remove-member]", body).forEach((button) => {
+    button.addEventListener("click", () => {
+      const userId = Number(button.dataset.removeMember);
+      if (!userId) return;
+      confirmAction({
+        title: "Remove access?",
+        message: "They will lose access to this board and its lists immediately.",
+        confirmLabel: "Remove",
+      }).then(async (ok) => {
+        if (!ok) return;
+        try {
+          await api.removeBoardMember(board.id, userId);
+          await refresh();
+          openShareModal();
+          toast("Access removed");
+        } catch (error) {
+          showError(error);
+        }
+      });
+    });
+  });
+
+  $$<HTMLButtonElement>("[data-manage-list]", body).forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.manageList;
+      if (id) openShareModal(id);
+    });
+  });
+
+  body.querySelector<HTMLButtonElement>("[data-share-back]")?.addEventListener("click", () => {
+    openShareModal();
+  });
+
+  $$<HTMLButtonElement>("[data-unshare-user]", body).forEach((button) => {
+    button.addEventListener("click", () => {
+      const userId = Number(button.dataset.unshareUser);
+      if (!listId || !userId) return;
+      confirmAction({
+        title: "Revoke list access?",
+        message: "They will lose access to this list and its cards immediately.",
+        confirmLabel: "Revoke",
+      }).then(async (ok) => {
+        if (!ok) return;
+        try {
+          await api.unshareList(listId, userId);
+          await refresh();
+          openShareModal(listId);
+          toast("List access revoked");
+        } catch (error) {
+          showError(error);
+        }
+      });
+    });
+  });
+}
+
+export function openShareModal(listId?: string): void {
+  const board = state.board;
+  if (!board) {
+    toast("Pick a board first.", undefined, true);
+    return;
+  }
+  const title = $("#share-modal-title");
+  const body = $("#share-modal-body");
+  if (!title || !body) return;
+
+  const canManage = board.can_manage;
+  if (listId) {
+    const list = board.lists.find((entry) => entry.id === listId);
+    if (!list) {
+      toast("That list no longer exists.", undefined, true);
+      return;
+    }
+    title.textContent = "List access";
+    body.innerHTML = canManage
+      ? listPanelHTML(listId)
+      : emptyHTML("List access", "Only the board owner can manage who sees this list.");
+  } else if (board.role === "guest") {
+    title.textContent = "List access";
+    body.innerHTML = guestPanelHTML();
+  } else {
+    title.textContent = "Share";
+    body.innerHTML = boardPanelHTML();
+  }
+
+  openModal("share-modal");
+  bindSharePanel(listId);
+}
+
+// ---------------------------------------------------------------------------
+// Activity
+// ---------------------------------------------------------------------------
+
+export async function openBoardActivity(): Promise<void> {
+  const board = state.board;
+  if (!board) return;
+  const list = $("#activity-list");
+  if (list) list.innerHTML = '<p class="modal-note">Loading activity…</p>';
+  openModal("activity-modal");
+
+  try {
+    const { activity } = await api.getBoardActivity(board.id);
+    if (state.board?.id !== board.id) return;
+    const feed = $("#activity-list");
+    if (!feed) return;
+    if (!activity.length) {
+      feed.innerHTML = emptyHTML("No activity yet", "Create a card or invite someone to get started.");
+      return;
+    }
+    feed.innerHTML = activity
+      .map(
+        (entry) => `<div class="activity-row">
+          <span class="activity-dot" aria-hidden="true"></span>
+          <div class="activity-body">
+            <strong>${esc(entry.actor_email)}</strong> ${esc(entry.detail)}
+            <span class="activity-when">${esc(timeAgo(entry.created_at))}${
+              entry.list_title ? ` · ${esc(entry.list_title)}` : ""
+            }</span>
+          </div>
+        </div>`
+      )
+      .join("");
+  } catch (error) {
+    showError(error);
+    const feed = $("#activity-list");
+    if (feed) feed.innerHTML = emptyHTML("Could not load activity", "Close this dialog and try again.");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Trash
+// ---------------------------------------------------------------------------
+
+async function renderTrash(): Promise<void> {
+  try {
+    const trash = await api.getTrash();
+    const boards = $("#trash-boards");
+    const lists = $("#trash-lists");
+    const items = $("#trash-items");
+    if (!boards || !lists || !items) return;
+
+    boards.innerHTML = trash.boards.length
+      ? trash.boards
+          .map(
+            (board) => `<div class="trash-row">
+              <div class="trash-id">
+                <strong>${esc(board.name)}</strong>
+                <span>${board.list_count} ${board.list_count === 1 ? "list" : "lists"} · archived ${esc(
+                  timeAgo(board.archived_at)
+                )}</span>
+              </div>
+              <button class="btn-text" type="button" data-restore-board="${esc(board.id)}">Restore</button>
+            </div>`
+          )
+          .join("")
+      : '<p class="modal-note">No archived boards.</p>';
+
+    lists.innerHTML = trash.lists.length
+      ? trash.lists
+          .map(
+            (entry) => `<div class="trash-row">
+              <div class="trash-id">
+                <strong>${esc(entry.title)}</strong>
+                <span>on ${esc(entry.board_name)} · deleted ${esc(timeAgo(entry.deleted_at))}</span>
+              </div>
+              <button class="btn-text" type="button" data-restore-list="${esc(entry.id)}">Restore</button>
+            </div>`
+          )
+          .join("")
+      : '<p class="modal-note">No deleted lists.</p>';
+
+    items.innerHTML = trash.items.length
+      ? trash.items
+          .map(
+            (entry) => `<div class="trash-row">
+              <div class="trash-id">
+                <strong>${esc(entry.text)}</strong>
+                <span>${esc(entry.board_name)} · ${esc(entry.list_title)} · deleted ${esc(
+                  timeAgo(entry.deleted_at)
+                )}</span>
+              </div>
+              <button class="btn-text" type="button" data-restore-item="${esc(entry.id)}">Restore</button>
+            </div>`
+          )
+          .join("")
+      : '<p class="modal-note">No deleted cards.</p>';
+
+    boards.onclick = (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-restore-board]");
+      if (!button?.dataset.restoreBoard) return;
+      button.disabled = true;
+      api
+        .restoreBoard(button.dataset.restoreBoard)
+        .then(async () => {
+          await refresh();
+          await renderTrash();
+          toast("Board restored");
+        })
+        .catch((error: unknown) => {
+          showError(error);
+          button.disabled = false;
+        });
+    };
+
+    lists.onclick = (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-restore-list]");
+      if (!button?.dataset.restoreList) return;
+      button.disabled = true;
+      api
+        .restoreList(button.dataset.restoreList)
+        .then(async () => {
+          await refresh();
+          await renderTrash();
+          toast("List restored");
+        })
+        .catch((error: unknown) => {
+          showError(error);
+          button.disabled = false;
+        });
+    };
+
+    items.onclick = (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-restore-item]");
+      if (!button?.dataset.restoreItem) return;
+      button.disabled = true;
+      api
+        .restoreItem(button.dataset.restoreItem)
+        .then(async () => {
+          await refresh();
+          await renderTrash();
+          toast("Card restored");
+        })
+        .catch((error: unknown) => {
+          showError(error);
+          button.disabled = false;
+        });
+    };
+  } catch (error) {
+    showError(error);
+  }
+}
+
+export function openTrash(): void {
+  openModal("trash-modal");
+  const groups = ["#trash-boards", "#trash-lists", "#trash-items"];
+  groups.forEach((selector) => {
+    const group = $(selector);
+    if (group) group.innerHTML = '<p class="modal-note">Loading…</p>';
+  });
+  void renderTrash();
+}
+
+// ---------------------------------------------------------------------------
+// Full card composer
+// ---------------------------------------------------------------------------
+
+export function openCardModal(listId?: string): void {
+  const board = state.board;
+  if (!board) {
+    toast("Pick a board first.", undefined, true);
+    return;
+  }
+  const lists = board.lists.filter((list) => list.can_edit);
+  if (!lists.length) {
+    toast("You have view-only access to this board.", undefined, true);
+    return;
+  }
+
+  const select = $("#card-list-select") as HTMLSelectElement | null;
+  const title = $("#card-modal-title");
+  if (!select) return;
+
+  const chosen = lists.find((list) => list.id === listId) ?? lists.find((list) => list.id === lastComposerListId) ?? lists[0];
+  select.innerHTML = lists
+    .map(
+      (list) =>
+        `<option value="${esc(list.id)}" ${list.id === chosen.id ? "selected" : ""}>${esc(
+          list.title
+        )}</option>`
+    )
+    .join("");
+
+  const input = $("#new-item-input") as HTMLInputElement | null;
+  const due = $("#new-item-due") as HTMLInputElement | null;
+  const priority = $("#new-item-priority") as HTMLSelectElement | null;
+  const recurrence = $("#new-item-recurrence") as HTMLSelectElement | null;
+  if (input) input.value = "";
+  if (due) due.value = "";
+  if (priority) priority.value = "2";
+  if (recurrence) recurrence.value = "none";
+  if (title) title.textContent = "New card";
+
+  lastComposerListId = chosen.id;
+  openModal("card-modal");
+}
+
+function initCardComposer(): void {
+  const form = $("#new-card-form") as HTMLFormElement | null;
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const listId = ($("#card-list-select") as HTMLSelectElement | null)?.value;
+    const text = ($("#new-item-input") as HTMLInputElement | null)?.value.trim() || "";
+    const due = ($("#new-item-due") as HTMLInputElement | null)?.value || "";
+    const priority = Number(
+      ($("#new-item-priority") as HTMLSelectElement | null)?.value || 2
+    ) as Priority;
+    const recurrence = (($("#new-item-recurrence") as HTMLSelectElement | null)?.value ||
+      "none") as Recurrence;
+
+    if (!listId) {
+      toast("Pick a list for this card.", undefined, true);
+      return;
+    }
+    if (!text) {
+      toast("Give the card a title.", undefined, true);
+      const input = $("#new-item-input");
+      input?.focus();
+      return;
+    }
+
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    api
+      .createItem(listId, {
+        text,
+        due_date: due || null,
+        priority,
+        recurrence,
+      })
+      .then(async ({ item }) => {
+        lastComposerListId = listId;
+        state.flashItemId = item.id;
+        closeModal("card-modal");
+        await refresh();
+        toast(`Added “${text}”`);
+      })
+      .catch((error: unknown) => {
+        showError(error);
+        if (submit) submit.disabled = false;
+      });
+  });
+}
+
+export function openNewCardForCurrentList(): void {
+  const first = state.board?.lists.find((list) => list.can_edit);
+  openCardModal(first?.id);
+}
+
+export function initModals(): void {
+  $("#trash-btn")?.addEventListener("click", () => openTrash());
+  $("#close-share-btn")?.addEventListener("click", () => closeModal("share-modal"));
+  $("#close-activity-btn")?.addEventListener("click", () => closeModal("activity-modal"));
+  $("#close-trash-btn")?.addEventListener("click", () => closeModal("trash-modal"));
+
+  $$<HTMLElement>("[data-close-modal]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const modal = button.closest<HTMLElement>(".modal");
+      if (modal) closeModal(modal);
+    });
+  });
+
+  initCardComposer();
+}

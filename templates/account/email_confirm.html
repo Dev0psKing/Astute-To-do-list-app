@@ -1,0 +1,42 @@
+{% extends "settings_gate.html" %}
+{% load account %}
+
+{% block title %}Confirm email address · Astute{% endblock %}
+
+{% block gate_head %}
+<h1>Confirm email address</h1>
+{% if confirmation %}
+  {% user_display confirmation.email_address.user as user_display %}
+  {% if can_confirm %}
+    <p class="settings-lede">Please confirm that <strong>{{ confirmation.email_address.email }}</strong> is an email address for <strong>{{ user_display }}</strong>.</p>
+  {% else %}
+    <p class="settings-lede">This email address cannot be confirmed.</p>
+  {% endif %}
+{% else %}
+  <p class="settings-lede">This confirmation link is no longer valid.</p>
+{% endif %}
+{% endblock %}
+
+{% block gate_body %}
+{% if confirmation %}
+  {% if can_confirm %}
+    <form class="form-stack" method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+      {% csrf_token %}
+      {{ redirect_field }}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Confirm email</button>
+      </div>
+    </form>
+  {% else %}
+    <div class="notice">Unable to confirm {{ confirmation.email_address.email }} because it is already confirmed by a different account.</div>
+    <div class="form-actions">
+      <a class="btn btn-line" href="{% url 'account_email' %}">Manage email addresses</a>
+    </div>
+  {% endif %}
+{% else %}
+  <div class="notice">This email confirmation link expired or is invalid. Please issue a new email confirmation request.</div>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{% url 'account_email' %}">Issue a new confirmation request</a>
+  </div>
+{% endif %}
+{% endblock %}

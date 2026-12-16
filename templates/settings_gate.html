@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirm access · Astute{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/board.css' %}" />
+<link rel="stylesheet" href="{% static 'css/settings.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="gate">
+  <div class="gate-card">
+    <div class="gate-head">
+      <div class="gate-top">
+        <a class="brand" href="{% url 'dashboard' %}" aria-label="Astute boards">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+          </span>
+          <span>Astute</span>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
+      </div>
+      {% block gate_head %}{% endblock %}
+    </div>
+    <div class="panel-body">
+      {% block gate_body %}{% endblock %}
+    </div>
+    {% block gate_foot %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var toggle = document.getElementById("theme-toggle");
+    if (!toggle) return;
+    function syncLabel() {
+      var light = document.documentElement.classList.contains("light");
+      toggle.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    }
+    syncLabel();
+    toggle.addEventListener("click", function () {
+      var isLight = document.documentElement.classList.toggle("light");
+      document.documentElement.classList.toggle("dark", !isLight);
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+      syncLabel();
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "settings_base.html" %}
+{% load socialaccount %}
+
+{% block title %}Account connections · Astute{% endblock %}
+{% block nav_connections %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Account</span>
+  <h1>Account connections</h1>
+  <p class="settings-lede">Connect third-party sign-in providers so you can get into Todo-List with one click. You can disconnect them at any time.</p>
+</header>
+
+<section class="panel" aria-labelledby="connections-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="connections-title">Connected accounts</h2>
+      <p>You can sign in with any of the following third-party accounts.</p>
+    </div>
+    {% if form.accounts %}
+      <span class="status on">{{ form.accounts|length }} connected</span>
+    {% else %}
+      <span class="status">None</span>
+    {% endif %}
+  </div>
+  {% if form.accounts %}
+    <form method="post" action="{% url 'socialaccount_connections' %}">
+      {% csrf_token %}
+      <div class="panel-body">
+        {% if form.non_field_errors %}
+          <div class="notice notice-error" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        <fieldset class="choice-list">
+          <legend class="field-label">Connected accounts</legend>
+          {% for acc in form.fields.account.choices %}
+            {% with account=acc.0.instance.get_provider_account %}
+              <label class="choice" for="id_account_{{ account.account.pk }}">
+                <input type="radio" id="id_account_{{ account.account.pk }}" name="account" value="{{ account.account.pk }}" required />
+                <span class="choice-main">
+                  <span class="choice-title">{{ account }}</span>
+                  <span class="choice-tags"><span class="status">{{ account.get_brand.name }}</span></span>
+                </span>
+              </label>
+            {% endwith %}
+          {% endfor %}
+        </fieldset>
+        {% if form.account.errors %}<p class="form-error">{{ form.account.errors.0 }}</p>{% endif %}
+      </div>
+      <div class="panel-foot">
+        <button class="btn btn-danger" type="submit">Remove</button>
+        <span class="panel-note">Make sure you have another way to sign in before disconnecting.</span>
+      </div>
+    </form>
+  {% else %}
+    <div class="panel-body">
+      <div class="empty-state">
+        <strong>No third-party accounts connected</strong>
+        You currently have no third-party accounts connected to this account.
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+{% get_providers as socialaccount_providers %}
+<section class="panel" aria-labelledby="add-connection-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="add-connection-title">Add a third-party account</h2>
+      <p>Choose a provider to connect.</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    {% if socialaccount_providers %}
+      <ul class="provider-grid">
+        {% for provider in socialaccount_providers %}
+          {% if provider.id == "openid" %}
+            {% for brand in provider.get_brands %}
+              {% provider_login_url provider openid=brand.openid_url process="connect" as href %}
+              <li><a class="btn btn-line" href="{{ href }}">Connect {{ brand.name }}</a></li>
+            {% endfor %}
+          {% endif %}
+          {% provider_login_url provider process="connect" as href %}
+          <li><a class="btn btn-line" href="{{ href }}">Connect {{ provider.name }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty-state">
+        <strong>No providers configured</strong>
+        Third-party sign-in providers are not set up for this site yet.
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

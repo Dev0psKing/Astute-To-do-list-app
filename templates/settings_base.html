@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Account settings · Astute{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/board.css' %}" />
+<link rel="stylesheet" href="{% static 'css/settings.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="{% url 'dashboard' %}" aria-label="Astute boards">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+        </span>
+        <span>Astute</span>
+      </a>
+    </div>
+
+    <span class="settings-topbar-title">Account settings</span>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
+      <details class="menu user-menu">
+        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
+        <div class="menu-panel user-panel">
+          <div class="user-id">
+            <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+            <span>{{ request.user.email }}</span>
+          </div>
+          <a href="{% url 'dashboard' %}">Back to boards</a>
+          <a href="{% url 'mfa_index' %}">Security &amp; two-factor</a>
+          <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="settings-shell">
+    <aside class="settings-side">
+      <h2>Settings</h2>
+      <nav class="settings-nav" aria-label="Account settings">
+        <a href="{% url 'account_email' %}"{% block nav_email %}{% endblock %}>Email addresses</a>
+        <a href="{% url 'account_change_password' %}"{% block nav_password %}{% endblock %}>Password</a>
+        <a href="{% url 'socialaccount_connections' %}"{% block nav_connections %}{% endblock %}>Connections</a>
+        <a href="{% url 'mfa_index' %}"{% block nav_security %}{% endblock %}>Security &amp; 2FA</a>
+      </nav>
+      <p class="settings-side-note">Signed in as {{ request.user.email }}. Changes apply immediately.</p>
+    </aside>
+
+    <main class="settings-main">
+      <div class="settings-wrap">
+        {% for message in messages %}
+          <div class="notice{% if message.level_tag == 'error' %} notice-error{% endif %}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% block settings_content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var toggle = document.getElementById("theme-toggle");
+    if (!toggle) return;
+    function syncLabel() {
+      var light = document.documentElement.classList.contains("light");
+      toggle.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    }
+    syncLabel();
+    toggle.addEventListener("click", function () {
+      var isLight = document.documentElement.classList.toggle("light");
+      document.documentElement.classList.toggle("dark", !isLight);
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+      syncLabel();
+    });
+  })();
+</script>
+{% endblock %}

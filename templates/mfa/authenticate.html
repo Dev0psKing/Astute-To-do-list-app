@@ -1,0 +1,32 @@
+{% extends "settings_gate.html" %}
+
+{% block title %}Two-factor authentication · Astute{% endblock %}
+
+{% block gate_head %}
+<h1>Two-factor authentication</h1>
+<p class="settings-lede">Your account is protected by two-factor authentication. Enter an authenticator or recovery code to continue.</p>
+{% endblock %}
+
+{% block gate_body %}
+<form class="form-stack" method="post" action="{% url 'mfa_authenticate' %}" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="notice notice-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="field-group">
+    <label class="field-label" for="id_code">Authentication code</label>
+    <input class="field-control" id="id_code" name="code" type="text" autocomplete="one-time-code" placeholder="6-digit or recovery code" required autofocus{% if form.code.errors %} aria-invalid="true" aria-describedby="code-error"{% endif %} />
+    {% if form.code.errors %}<p class="form-error" id="code-error">{{ form.code.errors.0 }}</p>{% endif %}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Sign in</button>
+    <button class="btn btn-text" type="submit" form="logout-from-stage">Cancel</button>
+  </div>
+</form>
+<form id="logout-from-stage" method="post" action="{% url 'account_logout' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{% url 'account_login' %}" />
+</form>
+{% endblock %}

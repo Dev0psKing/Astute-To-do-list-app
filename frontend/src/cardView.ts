@@ -1,0 +1,72 @@
+import { ICONS, dueInfo, esc, recurrenceShort } from "./dom";
+import { TodoItem } from "./types";
+
+export const PRIORITY_LABEL: Record<number, string> = {
+  1: "High",
+  2: "Medium",
+  3: "Low",
+};
+
+export const RECURRENCE_LABEL: Record<string, string> = {
+  none: "Never",
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+};
+
+export function cardHTML(item: TodoItem, editable: boolean): string {
+  const due = dueInfo(item);
+  const total = item.subtasks.length;
+  const doneSubtasks = item.subtasks.filter((subtask) => subtask.is_done).length;
+
+  const tags: string[] = [];
+  tags.push(
+    `<span class="card-tag prio-label p${item.priority}">${PRIORITY_LABEL[item.priority]}</span>`
+  );
+  if (due) {
+    tags.push(
+      `<span class="card-tag ${due.cls}" title="Due ${esc(item.due_date || "")}">${ICONS.calendar}${esc(
+        due.label
+      )}</span>`
+    );
+  }
+  if (item.recurrence !== "none") {
+    tags.push(
+      `<span class="card-tag" title="Repeats ${esc(RECURRENCE_LABEL[item.recurrence] || "")}">${ICONS.repeat}${esc(
+        recurrenceShort(item.recurrence)
+      )}</span>`
+    );
+  }
+  if (total > 0) {
+    tags.push(
+      `<span class="card-tag subtasks ${doneSubtasks === total ? "is-complete" : ""}" title="${doneSubtasks} of ${total} subtasks done">${ICONS.subtasks}${doneSubtasks}/${total}</span>`
+    );
+  }
+
+  const label = [
+    item.text,
+    item.is_done ? "Done." : "",
+    `${PRIORITY_LABEL[item.priority]} priority.`,
+    due ? `Due ${due.label}.` : "",
+    item.recurrence !== "none" ? `Repeats ${RECURRENCE_LABEL[item.recurrence]}.` : "",
+    total ? `${doneSubtasks} of ${total} subtasks done.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return `
+    <article class="card ${item.is_done ? "done" : ""} prio-${item.priority} ${
+      editable ? "" : "readonly"
+    }" data-card-id="${esc(item.id)}" tabindex="0" aria-label="${esc(label)}">
+      <div class="card-title-row">
+        <h3 class="card-title">${esc(item.text)}</h3>
+        <button class="card-check" type="button" data-check-card="${esc(item.id)}"
+          aria-pressed="${item.is_done}" aria-label="${
+            item.is_done ? "Mark open" : "Mark complete"
+          }: ${esc(item.text)}" ${editable ? "" : "disabled"}>
+          ${ICONS.check}
+        </button>
+      </div>
+      <div class="card-meta">${tags.join("")}</div>
+    </article>`;
+}

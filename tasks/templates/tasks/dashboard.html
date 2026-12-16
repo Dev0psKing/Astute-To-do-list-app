@@ -1,185 +1,289 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}My lists | Todo-List{% endblock %}
+{% block title %}Boards · Astute{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/board.css' %}" />
+{% endblock %}
 
 {% block content %}
-<header class="topbar">
-  <div class="row">
-    <button id="mobile-menu-btn" type="button" class="btn btn-line btn-small menu-btn" aria-label="Toggle lists menu">Lists</button>
-    <span class="mark">Todo-List</span>
-  </div>
-
-  <div id="search-wrap" class="search-wrap">
-    <label for="search-input" class="sr-only">Search tasks</label>
-    <input id="search-input" type="search" class="field search-field" placeholder="Search tasks…" autocomplete="off" />
-    <div id="search-results" class="search-results hidden" role="listbox" aria-label="Search results"></div>
-  </div>
-
-  <div class="row topbar-actions">
-    <button id="palette-hint-btn" type="button" class="btn-text kbd-hint" title="Open the command palette (Ctrl+K)">Ctrl K</button>
-    <a class="btn-text security-link" href="/accounts/2fa/">Security</a>
-    <span class="email">{{ request.user.email }}</span>
-    <button id="theme-toggle" type="button" class="btn-text" aria-label="Switch between light and dark"></button>
-    <form method="POST" action="{% url 'account_logout' %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-line btn-small">Log out</button>
-    </form>
-  </div>
-</header>
-
-<div class="shell">
-  <div id="sidebar-backdrop" class="backdrop hidden"></div>
-
-  <aside id="sidebar" class="sidebar -translate-x-full" aria-label="Your lists">
-    <h2>Your lists</h2>
-    <form id="new-list-form" class="new-list">
-      <label for="new-list-input" class="sr-only">New list name</label>
-      <input id="new-list-input" type="text" class="field" placeholder="New list name" maxlength="150" required />
-      <button type="submit" class="btn btn-go btn-small" aria-label="Create list">+</button>
-    </form>
-    <nav id="lists-nav" aria-label="Lists"></nav>
-
-    <div class="sidebar-tools">
-      <button id="trash-btn" type="button" class="btn-text">Trash</button>
-      <button id="export-btn" type="button" class="btn-text">Export</button>
-      <button id="import-btn" type="button" class="btn-text">Import</button>
-      <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
-    </div>
-  </aside>
-
-  <main class="workspace">
-    <div id="status-banner" role="status" aria-live="polite" class="hidden"></div>
-
-    <div id="empty-workspace" class="empty hidden">
-      <h2>No lists yet</h2>
-      <p>Name your first list under "Your lists", then add tasks to it.</p>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <a class="brand" href="/" aria-label="Astute boards">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+        </span>
+        <span>Astute</span>
+      </a>
     </div>
 
-    <section id="active-list-view" class="sheet hidden">
-      <div class="list-head">
-        <div class="tally"><span id="active-list-open-badge"></span><small>open</small></div>
+    <div class="search-box" id="search-wrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
+      <label class="sr-only" for="search-input">Search cards</label>
+      <input id="search-input" type="search" placeholder="Search cards on this board…" autocomplete="off" />
+      <button id="palette-hint-btn" class="kbd-btn" type="button" title="Open the command palette (Ctrl+K)">Ctrl K</button>
+      <div id="search-results" class="search-results hidden" role="listbox" aria-label="Search results"></div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
+      <details class="menu user-menu">
+        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
+        <div class="menu-panel user-panel">
+          <div class="user-id">
+            <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+            <span>{{ request.user.email }}</span>
+          </div>
+          <a href="/accounts/2fa/">Security &amp; two-factor</a>
+          <form method="POST" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Your boards">
+      <section class="side-section">
+        <div class="side-head">
+          <h2>Boards</h2>
+          <button class="icon-btn small" id="new-board-btn" type="button" aria-label="Create board">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        </div>
+
+        <div class="inline-form hidden" id="new-board-wrap">
+          <form id="new-board-form">
+            <label class="sr-only" for="new-board-input">Board name</label>
+            <input id="new-board-input" maxlength="150" placeholder="Board name" required />
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Create</button>
+              <button type="button" class="btn-text" id="cancel-board">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <nav id="board-nav" class="board-nav" aria-label="Boards you own"></nav>
+      </section>
+
+      <section class="side-section" id="shared-section">
+        <div class="side-head"><h2>Shared with me</h2></div>
+        <nav id="shared-nav" class="board-nav" aria-label="Boards shared with you"></nav>
+      </section>
+
+      <div class="side-tools">
+        <button id="trash-btn" type="button">Trash</button>
+        <button id="export-btn" type="button">Export</button>
+        <button id="import-btn" type="button">Import</button>
+        <a href="/accounts/2fa/" class="security-link">Security</a>
+        <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+
+      <div class="side-user">
+        <span class="avatar" aria-hidden="true">{{ request.user.email|first|upper }}</span>
         <div>
-          <h1 id="active-list-title"></h1>
-          <p id="active-list-meta" class="meta"></p>
+          <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+          <span>{{ request.user.email }}</span>
         </div>
       </div>
-      <div class="list-actions">
-        <button id="rename-list-btn" type="button" class="btn btn-line btn-small">Rename</button>
-        <button id="share-list-btn" type="button" class="btn btn-line btn-small">Share</button>
-        <button id="activity-btn" type="button" class="btn btn-line btn-small">Activity</button>
-        <button id="delete-list-btn" type="button" class="btn btn-text">Delete list</button>
-      </div>
+    </aside>
 
-      <form id="new-item-form" class="add">
-        <label for="new-item-input" class="sr-only">New task</label>
-        <input id="new-item-input" type="text" class="field grow" placeholder="What needs doing?" maxlength="500" required />
+    <main class="main">
+      <header class="board-header">
+        <div class="board-head-main">
+          <div class="board-tally" aria-hidden="true">
+            <strong id="board-open-count">0</strong><span>open</span>
+          </div>
 
-        <label for="new-item-due" class="sr-only">Due date (optional)</label>
-        <input id="new-item-due" type="date" class="field due" />
+          <div class="board-title-block">
+            <div class="board-kicker">Board <span class="guest-pill hidden" id="guest-pill">Guest</span></div>
+            <h1 id="board-title" tabindex="0">Boards</h1>
+            <p id="board-meta">Loading…</p>
+          </div>
 
-        <label for="new-item-priority" class="sr-only">Priority</label>
-        <select id="new-item-priority" class="field select" title="Priority">
-          <option value="1">P1 · High</option>
-          <option value="2" selected>P2 · Medium</option>
-          <option value="3">P3 · Low</option>
-        </select>
-
-        <label for="new-item-recurrence" class="sr-only">Repeat</label>
-        <select id="new-item-recurrence" class="field select" title="Repeat">
-          <option value="none">Does not repeat</option>
-          <option value="daily">Every day</option>
-          <option value="weekly">Every week</option>
-          <option value="monthly">Every month</option>
-        </select>
-
-        <button type="submit" class="btn btn-go">Add</button>
-      </form>
-
-      <div class="toolbar">
-        <div role="group" aria-label="Filter tasks">
-          <button type="button" data-filter="all" class="filter-btn">All</button>
-          <button type="button" data-filter="open" class="filter-btn">Open</button>
-          <button type="button" data-filter="done" class="filter-btn">Done</button>
+          <div class="board-actions">
+            <div class="avatar-stack" id="board-people" role="group" aria-label="People with access"></div>
+            <button class="btn btn-line" id="share-board-btn" type="button">Share</button>
+            <button class="btn btn-primary hidden" id="new-card-btn" type="button">+ New card</button>
+            <button class="btn btn-primary hidden" id="add-list-btn" type="button">+ Add list</button>
+            <details class="menu board-menu hidden" id="board-menu">
+              <summary class="icon-btn" aria-label="Board actions">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg>
+              </summary>
+              <div class="menu-panel">
+                <button type="button" data-board-action="rename">Rename board</button>
+                <button type="button" data-board-action="people">People</button>
+                <button type="button" data-board-action="activity">Activity</button>
+                <button type="button" data-board-action="export">Export board</button>
+                <div class="sep"></div>
+                <button type="button" data-board-action="archive" class="danger">Archive board</button>
+              </div>
+            </details>
+          </div>
         </div>
-        <div class="row">
-          <button id="sort-priority-btn" type="button" class="btn-text" aria-pressed="false">Sort by priority</button>
-          <button id="clear-completed-btn" type="button" class="btn-text">Clear completed</button>
-        </div>
-      </div>
 
-      <ul id="items-list" class="tasks" aria-label="Tasks"></ul>
-    </section>
-  </main>
+        <div class="board-toolbar">
+          <div class="filter-tabs" id="filter-tabs" role="group" aria-label="Filter cards">
+            <button type="button" data-filter="all" aria-pressed="true">All <span id="filter-count-all">0</span></button>
+            <button type="button" data-filter="open" aria-pressed="false">Open <span id="filter-count-open">0</span></button>
+            <button type="button" data-filter="done" aria-pressed="false">Done <span id="filter-count-done">0</span></button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn-text" id="sort-priority-btn" type="button" aria-pressed="false">Sort: Manual</button>
+            <button class="btn-text" id="activity-btn" type="button">Activity</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="board-scroll" id="board-scroll">
+        <div class="board" id="board"></div>
+        <div class="board-hint" id="board-hint">Drag cards between lists · <kbd>Ctrl K</kbd> for commands</div>
+      </div>
+    </main>
+  </div>
 </div>
 
-<div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-  <div class="dialog">
-    <h2 id="delete-modal-title">Delete list?</h2>
-    <p id="delete-modal-desc"></p>
-    <div class="dialog-actions">
-      <button id="cancel-delete-btn" type="button" class="btn btn-line">Cancel</button>
-      <button id="confirm-delete-btn" type="button" class="btn btn-danger">Move to trash</button>
-    </div>
+<div class="overlay" id="modal-overlay"></div>
+<div class="overlay" id="drawer-overlay"></div>
+<div class="overlay" id="palette-overlay"></div>
+
+<aside class="drawer" id="card-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title-label" aria-hidden="true">
+  <div id="drawer-content"></div>
+</aside>
+
+<div id="card-modal" class="modal modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+  <div class="modal-head">
+    <h2 id="card-modal-title">New card</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form id="new-card-form" class="modal-form">
+      <div class="field-grid">
+        <div class="field-group full">
+          <label class="field-label" for="new-item-input">Card title</label>
+          <input id="new-item-input" class="field-control" type="text" maxlength="500" placeholder="What needs doing?" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="card-list-select">List</label>
+          <select id="card-list-select" class="field-control"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-item-due">Due date</label>
+          <input id="new-item-due" class="field-control" type="date" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-item-priority">Priority</label>
+          <select id="new-item-priority" class="field-control">
+            <option value="1">P1 · High</option>
+            <option value="2" selected>P2 · Medium</option>
+            <option value="3">P3 · Low</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="new-item-recurrence">Repeat</label>
+          <select id="new-item-recurrence" class="field-control">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Every day</option>
+            <option value="weekly">Every week</option>
+            <option value="monthly">Every month</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-line" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Add card</button>
+      </div>
+    </form>
   </div>
 </div>
 
 <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
-  <div class="dialog">
-    <h2 id="share-modal-title">Share this list</h2>
-    <p>Enter the email of someone who already has a Todo-List account. You can revoke access at any time.</p>
-    <form id="share-form">
-      <label for="share-email-input" class="sr-only">Their email</label>
-      <input id="share-email-input" type="email" class="field" placeholder="teammate@example.com" required />
-      <button type="submit" class="btn btn-go">Share</button>
-    </form>
-    <div id="shared-users-list" class="note"></div>
-    <div class="dialog-actions">
-      <button id="close-share-btn" type="button" class="btn btn-line">Done</button>
-    </div>
+  <div class="modal-head">
+    <h2 id="share-modal-title">Share</h2>
+    <button class="icon-btn" type="button" id="close-share-btn" aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
   </div>
+  <div class="modal-body" id="share-modal-body"></div>
 </div>
 
 <div id="activity-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
-  <div class="dialog dialog-wide">
-    <h2 id="activity-modal-title">List activity</h2>
-    <p>Who changed what on this list, newest first.</p>
+  <div class="modal-head">
+    <h2 id="activity-modal-title">Activity</h2>
+    <button class="icon-btn" type="button" id="close-activity-btn" aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body">
     <div id="activity-list" class="activity-feed"></div>
-    <div class="dialog-actions">
-      <button id="close-activity-btn" type="button" class="btn btn-line">Close</button>
-    </div>
   </div>
 </div>
 
 <div id="trash-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="trash-modal-title">
-  <div class="dialog dialog-wide">
+  <div class="modal-head">
     <h2 id="trash-modal-title">Trash</h2>
-    <p>Deleted lists and tasks stay here until you restore them.</p>
+    <button class="icon-btn" type="button" id="close-trash-btn" aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <p class="modal-lead">Deleted cards, lists and archived boards stay here until you restore them.</p>
+    <h3 class="modal-subhead">Archived boards</h3>
+    <div id="trash-boards" class="trash-group"></div>
     <h3 class="modal-subhead">Lists</h3>
     <div id="trash-lists" class="trash-group"></div>
-    <h3 class="modal-subhead">Tasks</h3>
+    <h3 class="modal-subhead">Cards</h3>
     <div id="trash-items" class="trash-group"></div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-head">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <button class="icon-btn" type="button" id="confirm-cancel" aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <p class="modal-lead" id="confirm-desc"></p>
     <div class="dialog-actions">
-      <button id="close-trash-btn" type="button" class="btn btn-line">Close</button>
+      <button type="button" class="btn btn-line" id="confirm-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
     </div>
   </div>
 </div>
 
-<div id="palette-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="palette-input">
-  <div class="palette">
-    <label for="palette-input" class="sr-only">Command palette</label>
-    <input id="palette-input" class="palette-input" type="text" placeholder="Jump to a list or run a command…" autocomplete="off" />
-    <div id="palette-results" class="palette-results" role="listbox" aria-label="Commands"></div>
-    <p class="palette-footer">↑ ↓ to navigate · Enter to run · Esc to close</p>
-  </div>
+<div id="palette-modal" class="palette hidden" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true">
+  <label class="sr-only" for="palette-input">Search commands</label>
+  <input id="palette-input" placeholder="Type a command…" autocomplete="off" />
+  <div id="palette-results" class="palette-results" role="listbox" aria-label="Commands"></div>
+  <div class="palette-foot">↑ ↓ navigate · Enter run · Esc close</div>
 </div>
 
-<div id="toast" class="toast hidden" role="status" aria-live="polite">
+<div id="toast" class="toast" role="status" aria-live="polite">
   <span id="toast-message"></span>
-  <button id="toast-action" type="button" class="toast-action hidden">Undo</button>
+  <button id="toast-action" class="toast-action hidden" type="button">Undo</button>
 </div>
 {% endblock %}
 
 {% block scripts %}
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
+</script>
 <script src="{% static 'js/app.js' %}"></script>
 {% endblock %}

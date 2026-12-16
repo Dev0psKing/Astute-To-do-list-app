@@ -1,0 +1,89 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Security &amp; two-factor · Astute{% endblock %}
+{% block nav_security %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Account</span>
+  <h1>Security &amp; two-factor</h1>
+  <p class="settings-lede">Add a second step to sign-in with an authenticator app, and keep one-time recovery codes somewhere safe.</p>
+</header>
+
+{% if "totp" in MFA_SUPPORTED_TYPES %}
+<section class="panel" aria-labelledby="totp-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="totp-title">Authenticator app</h2>
+      <p>Use a time-based code from Google Authenticator, 1Password, Authy or any TOTP app.</p>
+    </div>
+    {% if authenticators.totp %}
+      <span class="status on">On</span>
+    {% else %}
+      <span class="status">Off</span>
+    {% endif %}
+  </div>
+  <div class="panel-body">
+    {% if authenticators.totp %}
+      <p>Authentication using an authenticator app is active. Signing in will ask for a six-digit code from your app.</p>
+    {% else %}
+      <p>An authenticator app is not active. Set one up to require a one-time code each time you sign in.</p>
+    {% endif %}
+  </div>
+  <div class="panel-foot">
+    {% if authenticators.totp %}
+      <a class="btn btn-danger" href="{% url 'mfa_deactivate_totp' %}">Deactivate</a>
+      <span class="panel-note">You may be asked to confirm your password first.</span>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'mfa_activate_totp' %}">Activate</a>
+      <span class="panel-note">You'll scan a QR code and verify one code.</span>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
+{% with total_count=authenticators.recovery_codes.generate_codes|length unused_count=authenticators.recovery_codes.get_unused_codes|length %}
+<section class="panel" aria-labelledby="recovery-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="recovery-title">Recovery codes</h2>
+      <p>One-time codes to sign in if you lose access to your authenticator app.</p>
+    </div>
+    {% if authenticators.recovery_codes %}
+      {% if unused_count > 0 %}
+        <span class="status on">{{ unused_count }} left</span>
+      {% else %}
+        <span class="status warn">0 left</span>
+      {% endif %}
+    {% else %}
+      <span class="status">Not set up</span>
+    {% endif %}
+  </div>
+  <div class="panel-body">
+    {% if authenticators.recovery_codes %}
+      <p>You have <strong>{{ unused_count }}</strong> unused recovery code{{ unused_count|pluralize }} out of {{ total_count }}.</p>
+    {% else %}
+      <p>No recovery codes set up.</p>
+    {% endif %}
+  </div>
+  {% if is_mfa_enabled %}
+  <div class="panel-foot">
+    {% if authenticators.recovery_codes %}
+      {% if unused_count > 0 and not MFA_RECOVERY_CODES_SHOW_ONCE %}
+        <a class="btn btn-line" href="{% url 'mfa_view_recovery_codes' %}">View</a>
+        <a class="btn btn-line" href="{% url 'mfa_download_recovery_codes' %}">Download</a>
+      {% endif %}
+    {% endif %}
+    <a class="btn btn-line" href="{% url 'mfa_generate_recovery_codes' %}">Generate</a>
+    <span class="panel-note">Generating new codes invalidates the old ones.</span>
+  </div>
+  {% else %}
+  <div class="panel-foot">
+    <span class="panel-note">Turn on the authenticator app first to generate recovery codes.</span>
+  </div>
+  {% endif %}
+</section>
+{% endwith %}
+{% endif %}
+{% endblock %}

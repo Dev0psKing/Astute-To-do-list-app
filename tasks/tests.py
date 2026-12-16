@@ -486,6 +486,135 @@ class TodoAppTests(TestCase):
         self.assertEqual(legacy_lists[0]["title"], "Legacy import")
         self.assertEqual(len(legacy_lists), 4)
 
+    def test_cards_move_between_lists_and_keep_subtasks(self):
+        board = self.create_board()
+        board_id = board["id"]
+        source = board["lists"][0]
+        target = board["lists"][1]
+        parent = self.make_item(source["id"], "Move me")
+        self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[source["id"]]),
+            {"text": "Coming along", "parent_id": parent["id"]},
+        )
+        other = self.make_item(source["id"], "Stay here")
+        self.make_item(target["id"], "Already there")
+
+        moved = self.post_json(
+            self.client_a,
+            reverse("api_item_move", args=[parent["id"]]),
+            {"list_id": target["id"], "position": 0},
+        )
+        self.assertEqual(moved.status_code, 200)
+        self.assertEqual(moved.json()["to_list_id"], target["id"])
+        self.assertEqual(
+            [subtask["text"] for subtask in moved.json()["item"]["subtasks"]],
+            ["Coming along"],
+        )
+
+        detail = self.client_a.get(
+            reverse("api_board_detail", args=[board_id])
+        ).json()["board"]
+        source_after = detail["lists"][0]
+        target_after = detail["lists"][1]
+        self.assertEqual(
+            [item["text"] for item in source_after["items"]], ["Stay here"]
+        )
+        self.assertEqual(target_after["items"][0]["text"], "Move me")
+        self.assertEqual(
+            [sub["text"] for sub in target_after["items"][0]["subtasks"]],
+            ["Coming along"],
+        )
+        self.assertEqual(other["text"], "Stay here")
+
+        # Same-list moves are reorders and stay inside the list.
+        reordered = self.post_json(
+            self.client_a,
+            reverse("api_item_move", args=[parent["id"]]),
+            {"list_id": target["id"], "position": 1},
+        )
+        self.assertEqual(reordered.status_code, 200)
+        detail = self.client_a.get(
+            reverse("api_board_detail", args=[board_id])
+        ).json()["board"]
+        self.assertEqual(
+            [item["text"] for item in detail["lists"][1]["items"]],
+            ["Already there", "Move me"],
+        )
+
+        activity = self.client_a.get(
+            reverse("api_board_activity", args=[board_id])
+        ).json()["activity"]
+        self.assertIn("item.move", [entry["action"] for entry in activity])
+
+        # Subtasks are not columns cards: they cannot be moved on their own.
+        subtask_id = target_after["items"][0]["subtasks"][0]["id"]
+        self.assertEqual(
+            self.post_json(
+                self.client_a,
+                reverse("api_item_move", args=[subtask_id]),
+                {"list_id": source["id"]},
+            ).status_code,
+            400,
+        )
+
+    def test_card_move_permissions_stay_on_board(self):
+        board = self.create_board("Move rules")
+        board_id = board["id"]
+        source = board["lists"][0]
+        target = board["lists"][1]
+        card = self.make_item(source["id"], "Guarded card")
+        foreign_board = self.create_board("Elsewhere")
+        foreign_list = foreign_board["lists"][0]
+
+        self.invite(board_id, role="editor")
+        editor_move = self.post_json(
+            self.client_b,
+            reverse("api_item_move", args=[card["id"]]),
+            {"list_id": target["id"]},
+        )
+        self.assertEqual(editor_move.status_code, 200)
+
+        # Cross-board moves are rejected even for owners of both boards.
+        cross_board = self.post_json(
+            self.client_a,
+            reverse("api_item_move", args=[card["id"]]),
+            {"list_id": foreign_list["id"]},
+        )
+        self.assertEqual(cross_board.status_code, 400)
+
+        # Viewers and list guests cannot move cards they cannot edit.
+        self.patch_json(
+            self.client_a,
+            reverse("api_board_member_detail", args=[board_id, self.user_b.id]),
+            {"role": "viewer"},
+        )
+        self.assertEqual(
+            self.post_json(
+                self.client_b,
+                reverse("api_item_move", args=[card["id"]]),
+                {"list_id": source["id"]},
+            ).status_code,
+            403,
+        )
+
+        self.post_json(
+            self.client_a,
+            reverse("api_list_share", args=[source["id"]]),
+            {"email": "bob@example.com"},
+        )
+        guest = Client()
+        guest.force_login(self.user_b)
+        # A direct list share grants edits on that one list, not its neighbours.
+        self.assertEqual(
+            self.post_json(
+                guest,
+                reverse("api_item_move", args=[card["id"]]),
+                {"list_id": target["id"]},
+            ).status_code,
+            403,
+        )
+
     # ------------------------------------------------------------------
     # Tier 1
     # ------------------------------------------------------------------
@@ -860,6 +989,7 @@ class TodoAppTests(TestCase):
             reverse("api_export"),
             reverse("api_list_activity", args=[list_id]),
             reverse("api_item_restore", args=[item["id"]]),
+            reverse("api_item_move", args=[item["id"]]),
             reverse("api_boards"),
             reverse("api_board_detail", args=[board.id]),
             reverse("api_board_activity", args=[board.id]),

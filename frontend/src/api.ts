@@ -1,6 +1,10 @@
 import {
   ActivityEntry,
+  Board,
+  BoardMember,
+  BoardSummary,
   CreateItemPayload,
+  MemberRole,
   Recurrence,
   SearchResult,
   TodoItem,
@@ -41,16 +45,92 @@ export interface UpdateItemPayload {
   recurrence?: Recurrence;
 }
 
+export interface MoveItemResponse {
+  moved: boolean;
+  item: TodoItem;
+  from_list_id: string;
+  to_list_id: string;
+  open_count: number;
+}
+
 export const api = {
-  getLists(query = ""): Promise<{ lists: TodoList[] }> {
-    const suffix = query ? `?q=${encodeURIComponent(query)}` : "";
+  getBoards(archived = false): Promise<{ boards: BoardSummary[] }> {
+    return request(`/api/boards/${archived ? "?archived=1" : ""}`);
+  },
+
+  createBoard(name: string): Promise<{ board: Board }> {
+    return request("/api/boards/", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  getBoard(boardId: string): Promise<{ board: Board }> {
+    return request(`/api/boards/${boardId}/`);
+  },
+
+  renameBoard(boardId: string, name: string): Promise<{ board: BoardSummary }> {
+    return request(`/api/boards/${boardId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  archiveBoard(boardId: string): Promise<{ archived: boolean; id: string; name: string }> {
+    return request(`/api/boards/${boardId}/`, { method: "DELETE" });
+  },
+
+  restoreBoard(boardId: string): Promise<{ board: Board }> {
+    return request(`/api/boards/${boardId}/restore/`, { method: "POST" });
+  },
+
+  addBoardMember(
+    boardId: string,
+    email: string,
+    role: MemberRole
+  ): Promise<{ board: BoardSummary }> {
+    return request(`/api/boards/${boardId}/members/`, {
+      method: "POST",
+      body: JSON.stringify({ email, role }),
+    });
+  },
+
+  updateBoardMember(
+    boardId: string,
+    userId: number,
+    role: MemberRole
+  ): Promise<{ board: BoardSummary }> {
+    return request(`/api/boards/${boardId}/members/${userId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    });
+  },
+
+  removeBoardMember(
+    boardId: string,
+    userId: number
+  ): Promise<{ board: BoardSummary }> {
+    return request(`/api/boards/${boardId}/members/${userId}/`, {
+      method: "DELETE",
+    });
+  },
+
+  getBoardActivity(boardId: string): Promise<{ activity: ActivityEntry[] }> {
+    return request(`/api/boards/${boardId}/activity/`);
+  },
+
+  getLists(query = "", boardId?: string): Promise<{ lists: TodoList[] }> {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (boardId) params.set("board_id", boardId);
+    const suffix = params.toString() ? `?${params.toString()}` : "";
     return request(`/api/lists/${suffix}`);
   },
 
-  createList(title: string): Promise<{ list: TodoList }> {
+  createList(title: string, boardId?: string): Promise<{ list: TodoList }> {
     return request("/api/lists/", {
       method: "POST",
-      body: JSON.stringify({ title }),
+      body: JSON.stringify(boardId ? { title, board_id: boardId } : { title }),
     });
   },
 
@@ -113,6 +193,17 @@ export const api = {
     });
   },
 
+  moveItem(
+    itemId: string,
+    listId: string,
+    position: number | null = null
+  ): Promise<MoveItemResponse> {
+    return request(`/api/items/${itemId}/move/`, {
+      method: "POST",
+      body: JSON.stringify({ list_id: listId, position }),
+    });
+  },
+
   deleteItem(
     itemId: string
   ): Promise<{ deleted: boolean; open_count: number; type: string; id: string }> {
@@ -146,3 +237,5 @@ export const api = {
     });
   },
 };
+
+export type { BoardMember };

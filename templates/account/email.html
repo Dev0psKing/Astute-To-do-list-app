@@ -1,0 +1,84 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Email addresses · Astute{% endblock %}
+{% block nav_email %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Account</span>
+  <h1>Email addresses</h1>
+  <p class="settings-lede">This is where you sign in and receive notifications. Change your primary address or add another one below.</p>
+</header>
+
+{% if emailaddresses %}
+<section class="panel" aria-labelledby="email-list-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="email-list-title">Your email addresses</h2>
+      <p>Select an address, then choose what to do with it.</p>
+    </div>
+  </div>
+  <form method="post" action="{% url 'account_email' %}">
+    {% csrf_token %}
+    <div class="panel-body">
+      <fieldset class="choice-list">
+        <legend class="field-label">Email addresses on this account</legend>
+        {% for radio in emailaddress_radios %}
+          {% with emailaddress=radio.emailaddress %}
+            <label class="choice" for="{{ radio.id }}">
+              <input type="radio" id="{{ radio.id }}" name="email" value="{{ emailaddress.email }}"{% if radio.checked %} checked{% endif %} />
+              <span class="choice-main">
+                <span class="choice-title">{{ emailaddress.email }}</span>
+                <span class="choice-tags">
+                  {% if emailaddress.primary %}<span class="status on">Primary</span>{% endif %}
+                  {% if emailaddress.verified %}<span class="status">Verified</span>{% else %}<span class="status warn">Unverified</span>{% endif %}
+                </span>
+              </span>
+            </label>
+          {% endwith %}
+        {% endfor %}
+      </fieldset>
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-line" type="submit" name="action_primary">Make primary</button>
+      <button class="btn btn-line" type="submit" name="action_send">Re-send verification</button>
+      <button class="btn btn-danger" type="submit" name="action_remove" onclick="return confirm('Do you really want to remove the selected email address?');">Remove</button>
+    </div>
+  </form>
+</section>
+{% else %}
+<div class="empty-state">
+  <strong>No email addresses</strong>
+  Add an email address below to secure your account.
+</div>
+{% endif %}
+
+{% if can_add_email %}
+<section class="panel" aria-labelledby="add-email-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="add-email-title">Add an email address</h2>
+      <p>We'll send a verification link to the new address.</p>
+    </div>
+  </div>
+  <form method="post" action="{% url 'account_email' %}" novalidate>
+    {% csrf_token %}
+    <div class="panel-body">
+      {% if form.non_field_errors %}
+        <div class="notice notice-error" role="alert">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="field-group">
+        <label class="field-label" for="id_email">New email address</label>
+        <input class="field-control" id="id_email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ form.email.value|default:'' }}" required{% if form.email.errors %} aria-invalid="true" aria-describedby="email-error"{% endif %} />
+        {% if form.email.errors %}<p class="form-error" id="email-error">{{ form.email.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-primary" type="submit" name="action_add">Add email</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

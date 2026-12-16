@@ -1,0 +1,41 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Generate recovery codes · Astute{% endblock %}
+{% block nav_security %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Security</span>
+  <h1>Generate new recovery codes</h1>
+  <p class="settings-lede">New codes replace any existing recovery codes. Make sure you can store the new set safely.</p>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Generate a new set of codes?</h2>
+      <p>This cannot be undone.</p>
+    </div>
+    <span class="status warn">Confirm</span>
+  </div>
+  <div class="panel-body">
+    {% if form.non_field_errors %}
+      <div class="notice notice-error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    <p>You are about to generate a new set of recovery codes for your account.</p>
+    {% if unused_code_count %}
+      <div class="notice">This action will invalidate your existing <strong>{{ unused_code_count }}</strong> unused recovery code{{ unused_code_count|pluralize }}.</div>
+    {% endif %}
+    <p>Are you sure?</p>
+  </div>
+  <div class="panel-foot">
+    <form method="post" action="{% url 'mfa_generate_recovery_codes' %}">
+      {% csrf_token %}
+      <button class="btn {% if unused_code_count %}btn-danger{% else %}btn-primary{% endif %}" type="submit">Generate</button>
+    </form>
+    <a class="btn btn-line" href="{% url 'mfa_view_recovery_codes' %}">Cancel</a>
+  </div>
+</section>
+{% endblock %}

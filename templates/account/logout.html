@@ -1,0 +1,25 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Sign out · Astute{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Account</span>
+  <h1>Sign out</h1>
+  <p class="settings-lede">Are you sure you want to sign out of Todo-List on this device?</p>
+</header>
+
+<section class="panel">
+  <div class="panel-body">
+    <p>Signing out ends this session. You'll need to enter your credentials again to get back to your boards.</p>
+  </div>
+  <div class="panel-foot">
+    <form method="post" action="{% url 'account_logout' %}">
+      {% csrf_token %}
+      {{ redirect_field }}
+      <button class="btn btn-primary" type="submit">Sign out</button>
+    </form>
+    <a class="btn btn-line" href="{% url 'dashboard' %}">Stay signed in</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "account/base_reauthenticate.html" %}
+
+{% block reauthenticate_content %}
+<p>Enter a code from your authenticator app, or one of your recovery codes.</p>
+<form class="form-stack" method="post" action="{% url 'mfa_reauthenticate' %}" novalidate>
+  {% csrf_token %}
+  {{ redirect_field }}
+  {% if form.non_field_errors %}
+    <div class="notice notice-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="field-group">
+    <label class="field-label" for="id_code">Authentication or recovery code</label>
+    <input class="field-control" id="id_code" name="code" type="text" autocomplete="one-time-code" placeholder="6-digit or recovery code" required{% if form.code.errors %} aria-invalid="true" aria-describedby="code-error"{% endif %} />
+    {% if form.code.errors %}<p class="form-error" id="code-error">{{ form.code.errors.0 }}</p>{% endif %}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Confirm</button>
+  </div>
+</form>
+{% endblock %}

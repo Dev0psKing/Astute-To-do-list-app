@@ -1,0 +1,22 @@
+{% extends "account/base_reauthenticate.html" %}
+
+{% block reauthenticate_content %}
+<p>Enter your password to continue.</p>
+<form class="form-stack" method="post" action="{% url 'account_reauthenticate' %}" novalidate>
+  {% csrf_token %}
+  {{ redirect_field }}
+  {% if form.non_field_errors %}
+    <div class="notice notice-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+  <div class="field-group">
+    <label class="field-label" for="id_password">Password</label>
+    <input class="field-control" id="id_password" name="password" type="password" autocomplete="current-password" required{% if form.password.errors %} aria-invalid="true" aria-describedby="password-error"{% endif %} />
+    {% if form.password.errors %}<p class="form-error" id="password-error">{{ form.password.errors.0 }}</p>{% endif %}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">Confirm</button>
+  </div>
+</form>
+{% endblock %}

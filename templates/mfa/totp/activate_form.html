@@ -1,0 +1,49 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Activate authenticator app · Astute{% endblock %}
+{% block nav_security %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Security</span>
+  <h1>Set up an authenticator app</h1>
+  <p class="settings-lede">Scan the QR code with your authenticator app, then enter the six-digit code it shows to finish turning on two-factor authentication.</p>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <h2>Scan and verify</h2>
+      <p>Use Google Authenticator, 1Password, Authy or any TOTP app.</p>
+    </div>
+    <span class="status">Step 1 of 2</span>
+  </div>
+  <div class="panel-body">
+    {% if form.non_field_errors %}
+      <div class="notice notice-error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    <div class="totp-layout">
+      <img class="totp-qr" src="{{ totp_svg_data_uri }}" alt="QR code to add this account to your authenticator app" width="200" height="200" />
+      <form class="form-stack" method="post" action="{% url 'mfa_activate_totp' %}" novalidate>
+        {% csrf_token %}
+        <div class="field-group">
+          <label class="field-label" for="authenticator_secret">Authenticator secret</label>
+          <input class="field-control" id="authenticator_secret" type="text" value="{{ form.secret }}" readonly />
+          <p class="field-hint">You can store this secret to reinstall your authenticator app later.</p>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="id_code">Verification code</label>
+          <input class="field-control" id="id_code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" required{% if form.code.errors %} aria-invalid="true" aria-describedby="code-error"{% endif %} />
+          {% if form.code.errors %}<p class="form-error" id="code-error">{{ form.code.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Activate</button>
+          <a class="btn btn-text" href="{% url 'mfa_index' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

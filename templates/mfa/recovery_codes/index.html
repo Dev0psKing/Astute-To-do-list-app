@@ -1,0 +1,50 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Recovery codes · Astute{% endblock %}
+{% block nav_security %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Security</span>
+  <h1>Recovery codes</h1>
+  <p class="settings-lede">Keep these one-time codes somewhere safe. Each code can be used once if you lose access to your authenticator app.</p>
+</header>
+
+<section class="panel" aria-labelledby="recovery-codes-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="recovery-codes-title">Unused codes</h2>
+      <p>There {{ unused_codes|length|pluralize:"is,are" }} {{ unused_codes|length }} of {{ total_count }} recovery code{{ total_count|pluralize:"s" }} available.</p>
+    </div>
+    {% if unused_codes|length > 0 %}
+      <span class="status on">{{ unused_codes|length }} left</span>
+    {% else %}
+      <span class="status warn">Used up</span>
+    {% endif %}
+  </div>
+  <div class="panel-body">
+    {% if can_view_codes %}
+      <div class="field-group">
+        <label class="field-label" for="recovery_codes">Your recovery codes</label>
+        <textarea class="field-control codes" id="recovery_codes" rows="{{ unused_codes|length }}" readonly spellcheck="false">{% for code in unused_codes %}{% if not forloop.first %}
+{% endif %}{{ code }}{% endfor %}</textarea>
+        <p class="field-hint">Save these codes now. Keep them somewhere offline and private.</p>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <strong>Codes hidden</strong>
+        Recovery codes are only shown once. Download them or generate a new set if you need them again.
+      </div>
+    {% endif %}
+  </div>
+  <div class="panel-foot">
+    {% if can_download_codes %}
+      <a class="btn btn-line" href="{% url 'mfa_download_recovery_codes' %}">Download codes</a>
+    {% endif %}
+    {% if can_generate_codes %}
+      <a class="btn btn-primary" href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>
+    {% endif %}
+    <a class="btn btn-text" href="{% url 'mfa_index' %}">Back to security</a>
+  </div>
+</section>
+{% endblock %}

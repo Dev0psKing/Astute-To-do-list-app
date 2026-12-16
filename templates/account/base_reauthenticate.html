@@ -1,0 +1,36 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Confirm access · Astute{% endblock %}
+{% block nav_security %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Security</span>
+  <h1>Confirm access</h1>
+  <p class="settings-lede">Please reauthenticate to safeguard your account.</p>
+</header>
+
+<section class="panel">
+  <div class="panel-body">
+    {% block reauthenticate_content %}{% endblock %}
+  </div>
+</section>
+
+{% if reauthentication_alternatives %}
+<section class="panel" aria-labelledby="reauth-alt-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="reauth-alt-title">Alternative options</h2>
+      <p>Use another way to confirm it's you.</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div class="form-actions">
+      {% for alt in reauthentication_alternatives %}
+        <a class="btn btn-line" href="{{ alt.url }}">{{ alt.description }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

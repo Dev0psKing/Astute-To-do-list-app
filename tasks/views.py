@@ -334,6 +334,7 @@ def _serialize_board(board, current_user, role=None, include_lists=False):
             todo_list__in=visible_lists.values("id"),
             is_done=False,
             deleted_at__isnull=True,
+            parent__isnull=True,
         ).count(),
         "created_at": board.created_at.isoformat(),
         "updated_at": board.updated_at.isoformat(),
@@ -986,6 +987,119 @@ def item_update_delete(request, item_id):
 
 @login_required
 @require_http_methods(["POST"])
+def item_move(request, item_id):
+    """Moves a top-level card to another list on the same board.
+
+    The drag handle, the column selector in the drawer and the keyboard
+    fallback all call this endpoint. Subtasks travel with their parent.
+    """
+    item = _get_accessible_item(request.user, item_id)
+    if item.parent_id is not None:
+        return JsonResponse(
+            {"error": "Only top-level cards can move between lists."}, status=400
+        )
+    source_list = item.todo_list
+    if not _can_edit_list(request.user, source_list):
+        return _read_only_response()
+
+    data, error = _json_body(request)
+    if error:
+        return error
+
+    target_uuid = _parse_uuid(data.get("list_id"))
+    if target_uuid is None:
+        return JsonResponse({"error": "Invalid target list id."}, status=400)
+    target_list = _get_accessible_list(request.user, target_uuid)
+    if target_list.board_id != source_list.board_id:
+        return JsonResponse(
+            {"error": "Cards can only move within the same board."}, status=400
+        )
+    if not _can_edit_list(request.user, target_list):
+        return _read_only_response()
+
+    raw_position = data.get("position")
+    if raw_position is None:
+        position = None
+    else:
+        try:
+            position = int(raw_position)
+        except (TypeError, ValueError):
+            return JsonResponse({"error": "Position must be a number."}, status=400)
+        if position < 0:
+            position = 0
+
+    with transaction.atomic():
+        if source_list.id == target_list.id:
+            sibling_ids = list(
+                TodoItem.objects.filter(
+                    todo_list=target_list,
+                    deleted_at__isnull=True,
+                    parent__isnull=True,
+                )
+                .exclude(id=item.id)
+                .order_by("position", "created_at")
+                .values_list("id", flat=True)
+            )
+        else:
+            sibling_ids = list(
+                TodoItem.objects.filter(
+                    todo_list=target_list,
+                    deleted_at__isnull=True,
+                    parent__isnull=True,
+                )
+                .order_by("position", "created_at")
+                .values_list("id", flat=True)
+            )
+
+        insert_at = len(sibling_ids) if position is None else position
+        insert_at = max(0, min(insert_at, len(sibling_ids)))
+        sibling_ids.insert(insert_at, item.id)
+
+        if source_list.id != target_list.id:
+            item.todo_list = target_list
+            item.save(update_fields=["todo_list"])
+            item.subtasks.filter(deleted_at__isnull=True).update(
+                todo_list=target_list
+            )
+
+        for index, sibling_id in enumerate(sibling_ids):
+            TodoItem.objects.filter(id=sibling_id).update(position=index)
+
+        if source_list.id != target_list.id:
+            source_ids = list(
+                TodoItem.objects.filter(
+                    todo_list=source_list,
+                    deleted_at__isnull=True,
+                    parent__isnull=True,
+                )
+                .order_by("position", "created_at")
+                .values_list("id", flat=True)
+            )
+            for index, source_id in enumerate(source_ids):
+                TodoItem.objects.filter(id=source_id).update(position=index)
+            _log(
+                target_list,
+                request.user,
+                "item.move",
+                f'moved "{item.text}" from "{source_list.title}" '
+                f'to "{target_list.title}"',
+            )
+
+    return JsonResponse(
+        {
+            "moved": True,
+            "item": _serialize_item(
+                item, item.subtasks.filter(deleted_at__isnull=True)
+            ),
+            "from_list_id": str(source_list.id),
+            "to_list_id": str(target_list.id),
+            "open_count": target_list.open_items_count,
+        }
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
 def item_restore(request, item_id):
     """Restores a soft-deleted item (and any subtasks removed with it)."""
     item = _get_accessible_item(request.user, item_id, include_deleted=True)
@@ -1257,7 +1371,7 @@ def export_data(request):
         ]
         serialized_lists = [list_payload(todo_list) for todo_list in board_lists]
         payload["boards"].append(
-            {"name": board.name, "lists": serialized_lists}
+            {"id": str(board.id), "name": board.name, "lists": serialized_lists}
         )
         # The same lists also stay at the top level: the flat array is the
         # stable v1 contract used by external importers and the live audit.

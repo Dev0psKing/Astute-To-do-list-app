@@ -1,6 +1,9 @@
 export type FilterMode = "all" | "open" | "done";
 export type Priority = 1 | 2 | 3;
 export type Recurrence = "none" | "daily" | "weekly" | "monthly";
+export type SortMode = "manual" | "priority" | "due";
+export type BoardRole = "owner" | "editor" | "viewer" | "guest";
+export type MemberRole = "editor" | "viewer";
 
 export interface TodoItem {
   id: string;
@@ -23,10 +26,26 @@ export interface SharedUser {
   email: string;
 }
 
+export interface BoardMember {
+  id: number;
+  user_id: number;
+  email: string;
+  name: string;
+  role: BoardRole;
+}
+
 export interface TodoList {
   id: string;
   title: string;
+  board_id: string;
+  board_name: string;
   is_owner: boolean;
+  is_list_owner: boolean;
+  is_board_owner: boolean;
+  can_manage: boolean;
+  can_edit: boolean;
+  read_only: boolean;
+  role: BoardRole | null;
   owner_email: string;
   shared_with: string[];
   shared_users: SharedUser[];
@@ -34,23 +53,57 @@ export interface TodoList {
   items: TodoItem[];
 }
 
+export interface BoardSummary {
+  id: string;
+  name: string;
+  owner_email: string;
+  role: BoardRole | null;
+  is_owner: boolean;
+  is_board_owner: boolean;
+  can_manage: boolean;
+  member_count: number;
+  members: BoardMember[];
+  list_count: number;
+  open_count: number;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+}
+
+export interface Board extends BoardSummary {
+  lists: TodoList[];
+}
+
 export interface SearchResult {
   list_id: string;
   list_title: string;
+  board_id: string;
+  board_name: string;
   item: TodoItem;
 }
 
 export interface ActivityEntry {
   id: string;
+  list_id?: string | null;
+  list_title?: string | null;
   actor_email: string;
   action: string;
   detail: string;
   created_at: string;
 }
 
+export interface TrashBoard {
+  id: string;
+  name: string;
+  archived_at: string;
+  list_count: number;
+}
+
 export interface TrashList {
   id: string;
   title: string;
+  board_id: string;
+  board_name: string;
   deleted_at: string;
 }
 
@@ -59,10 +112,13 @@ export interface TrashItem {
   text: string;
   list_id: string;
   list_title: string;
+  board_id: string;
+  board_name: string;
   deleted_at: string;
 }
 
 export interface TrashContents {
+  boards: TrashBoard[];
   lists: TrashList[];
   items: TrashItem[];
 }
