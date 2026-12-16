@@ -373,6 +373,11 @@ function setupSortables(): void {
       animation: 150,
       draggable: ".card",
       disabled,
+      // On touch, a short press scrolls the board or taps the card; a held
+      // press picks the card up. This keeps horizontal column swipes natural.
+      delay: 200,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 5,
       onStart: (event) => {
         event.item.classList.add("is-dragging");
       },

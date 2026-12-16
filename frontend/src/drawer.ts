@@ -57,6 +57,9 @@ export function openCard(itemId: string): void {
     const title = $("#card-title-input") as HTMLTextAreaElement | null;
     if (!title) return;
     growTextarea(title);
+    // On touch devices, focusing the title would summon the keyboard and hide
+    // the card the moment it opens. Desktop keeps the original quick-edit flow.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
     title.focus();
     title.setSelectionRange(title.value.length, title.value.length);
   });
@@ -201,7 +204,7 @@ export function renderDrawer(): void {
           </select>
         </div>
 
-        <div class="field-group">
+        <div class="field-group move-quick-group">
           <span class="field-label">Move quickly</span>
           <span class="field-control" style="display:flex;align-items:center;color:var(--faint);font-size:.7rem">${
             editable ? "Ctrl ← / → on a focused card" : "View only"
@@ -231,7 +234,7 @@ export function renderDrawer(): void {
         ${
           editable
             ? `<button class="btn-text danger-text" type="button" data-delete-card>${ICONS.trash} Move to trash</button>
-               <span class="btn-text">Changes save automatically</span>`
+               <span class="btn-text drawer-save-note">Changes save automatically</span>`
             : `<span class="btn-text">${ICONS.lock} View only — ask the board owner for edit access</span>`
         }
       </div>

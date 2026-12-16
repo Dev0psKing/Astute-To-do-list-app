@@ -41,6 +41,8 @@ export function applyThemeIcon(): void {
   button.innerHTML = light ? ICONS.moon : ICONS.sun;
   button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
   button.title = light ? "Switch to dark mode" : "Switch to light mode";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", light ? "#e8eff2" : "#012a40");
 }
 
 export function initTheme(): void {

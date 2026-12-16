@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="csrf-token" content="{{ csrf_token }}" />
   <title>{% block title %}Todo-List{% endblock %}</title>
   <meta name="theme-color" content="#012a40" />
@@ -16,12 +16,26 @@
   <link rel="stylesheet" href="{% static 'css/theme.css' %}" />
   {% block extra_head %}{% endblock %}
   <script>
-    // Navy is the default. Apply the light choice before paint.
-    if (localStorage.getItem("theme") === "light") {
-      document.documentElement.classList.add("light");
-    } else {
-      document.documentElement.classList.add("dark");
-    }
+    // Navy is the default. Apply the light choice before paint and keep the
+    // browser/status-bar theme color in step with it.
+    (function () {
+      function syncThemeColor() {
+        var light = document.documentElement.classList.contains("light");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", light ? "#e8eff2" : "#012a40");
+      }
+      try {
+        if (localStorage.getItem("theme") === "light") {
+          document.documentElement.classList.add("light");
+        } else {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (error) {
+        document.documentElement.classList.add("dark");
+      }
+      syncThemeColor();
+      window.astuteSyncThemeColor = syncThemeColor;
+    })();
   </script>
 </head>
 <body>

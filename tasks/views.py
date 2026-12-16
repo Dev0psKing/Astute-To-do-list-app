@@ -1577,7 +1577,7 @@ def manifest(request):
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "orientation": "portrait-primary",
+        "orientation": "any",
         "background_color": "#012a40",
         "theme_color": "#012a40",
         "icons": [

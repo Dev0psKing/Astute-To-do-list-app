@@ -51,6 +51,9 @@ function initBoardsSidebar(): void {
     }
   });
   $("#sidebar-backdrop")?.addEventListener("click", closeSidebar);
+  // Trash opens a sheet over the board; tuck the mobile drawer away first so
+  // dismissing the sheet lands back on the board, not the menu.
+  $("#trash-btn")?.addEventListener("click", closeSidebar);
 
   const wrap = $("#new-board-wrap");
   const input = $("#new-board-input") as HTMLInputElement | null;
