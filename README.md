@@ -142,7 +142,7 @@ dev.cmd send_due_reminders --days 1              # today + tomorrow + overdue
 - `--dry-run` prints the digests and recipients without sending anything.
 - Real delivery needs an SMTP backend — see [Environment variables](#environment-variables). In development the console backend prints the message.
 
-Schedule it with any cron runner. On Render, add a **Cron Job** whose command is `python manage.py send_due_reminders --days 1`. On Vercel, `vercel.json` registers the secured `/api/cron/reminders` endpoint at 08:00 UTC and Vercel authenticates with `Authorization: Bearer $CRON_SECRET`; Hobby schedules run once a day. On a VPS:
+Schedule it with any cron runner. On Vercel, `vercel.json` registers the secured `/api/cron/reminders` endpoint at 08:00 UTC and Vercel authenticates with `Authorization: Bearer $CRON_SECRET`; Hobby schedules run once a day. On a VPS:
 
 ```cron
 0 8 * * * cd /srv/astute && ./.venv/bin/python manage.py send_due_reminders --days 1
@@ -181,10 +181,10 @@ Schedule it with any cron runner. On Render, add a **Cron Job** whose command is
 | Drag & drop | **SortableJS** | Accessible pointer and touch reordering with a small footprint |
 | PWA | Hand-written **service worker** | Offline fallback and read-through caching without Workbox |
 | Database | **PostgreSQL 16** (Neon in production) | Real constraints; SQLite accepted for local development |
-| Static files | **WhiteNoise** / Vercel CDN | Manifest-hashed assets served by WhiteNoise on a VPS/Render and by Vercel's CDN on Vercel |
+| Static files | **WhiteNoise** / Vercel CDN | Manifest-hashed assets served by WhiteNoise on a VPS and by Vercel's CDN on Vercel |
 | Reminders | **Management command + SMTP** | Cron-friendly digests without a background worker; Vercel Cron hits a secured endpoint |
 | Throttling cache | **Django cache** (LocMem locally, database cache on Vercel) | Per-IP counters that stay global across serverless instances |
-| Hosting | **Vercel** or **Render** | Vercel auto-detects Django and serves static from its CDN; `build.sh` covers Render and VPS deploys |
+| Hosting | **Vercel** (primary) or a VPS | Vercel auto-detects Django and serves static from its CDN; `build.sh` covers self-hosted VPS deploys |
 | CI | **GitHub Actions** | Type-check, bundle, then the Django suite against a real Postgres 16 service |
 
 ## Architecture
@@ -224,6 +224,10 @@ flowchart LR
 
 ```mermaid
 erDiagram
+    USER ||--o{ BOARD : owns
+    USER ||--o{ BOARDMEMBER : receives
+    BOARD ||--o{ BOARDMEMBER : grants
+    BOARD ||--o{ TODOLIST : contains
     USER ||--o{ TODOLIST : owns
     USER ||--o{ LISTSHARE : receives
     TODOLIST ||--o{ LISTSHARE : grants
@@ -232,8 +236,24 @@ erDiagram
     USER ||--o{ ACTIVITYLOG : acts
     TODOITEM ||--o{ TODOITEM : "parent of"
 
+    BOARD {
+        uuid id PK
+        string name
+        uuid owner_id FK
+        datetime archived_at
+        datetime created_at
+        datetime updated_at
+    }
+    BOARDMEMBER {
+        int id PK
+        uuid board_id FK
+        uuid user_id FK
+        string role
+        datetime created_at
+    }
     TODOLIST {
         uuid id PK
+        uuid board_id FK
         string title
         uuid owner_id FK
         datetime deleted_at
@@ -269,26 +289,38 @@ erDiagram
     }
 ```
 
-Three invariants hold this together:
+Four invariants hold this together:
 
 1. **UUID primary keys** — list and task URLs are unguessable, and ownership is still checked on every request.
-2. **Position ordering** — `TodoItem.Meta.ordering` is `(is_done, position, created_at)`, so completed work sorts itself to the bottom without a client-side sort.
-3. **Soft delete everywhere** — `deleted_at` filters are applied to lists, items, search, trash and export, so a deleted row can never leak back into a normal query.
+2. **Board permissions compose** — `Board.owner` controls the board and its lists; `BoardMember` adds editor or viewer access; `ListShare` remains a single-list guest grant that allows card editing. Every list lives on exactly one board.
+3. **Position ordering** — `TodoItem.Meta.ordering` is `(is_done, position, created_at)`, so completed work sorts itself to the bottom without a client-side sort.
+4. **Soft delete everywhere** — `deleted_at` filters are applied to lists, items, search, trash and export, while `archived_at` hides whole boards; neither ever hard-deletes user content.
 
 ## API reference
 
-All `/api/*` endpoints are `@login_required` and return JSON. Access is resolved through two helpers — `_get_accessible_list()` and `_get_accessible_item()` — that return `404` rather than `403`, so a non-owner cannot tell whether a record exists. Validation failures return `400`.
+All `/api/*` endpoints are `@login_required` and return JSON. Access is resolved through `_get_accessible_board()`, `_get_accessible_list()` and `_get_accessible_item()`. Records you cannot see return `404`, so existence is never confirmed; actions on a record you can see but cannot change (viewer card edits, editor list settings) return `403`. Validation failures return `400`.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/api/lists/` | Every list owned by or shared with you, with nested items and open counts |
+| `GET` | `/api/boards/` | Boards you own, belong to, or reach through a list share |
+| `POST` | `/api/boards/` | Create a board with **To do / Doing / Done** columns |
+| `GET` | `/api/boards/<uuid>/` | Board detail: lists with nested cards, members and your role |
+| `PATCH` | `/api/boards/<uuid>/` | Rename a board (owner only) |
+| `DELETE` | `/api/boards/<uuid>/` | Archive a board (owner only) |
+| `POST` | `/api/boards/<uuid>/restore/` | Restore an archived board (owner only) |
+| `GET` | `/api/boards/<uuid>/activity/` | Board-wide activity across all visible lists |
+| `POST` | `/api/boards/<uuid>/members/` | Invite an editor or viewer by email (owner only) |
+| `PATCH` | `/api/boards/<uuid>/members/<user_id>/` | Change a member's role (owner only) |
+| `DELETE` | `/api/boards/<uuid>/members/<user_id>/` | Remove a member (owner only) |
+| `GET` | `/api/lists/` | Every list on a board you own or belong to, plus lists shared with you directly; includes `board_id`, `role`, `can_edit` and `read_only` |
 | `GET` | `/api/lists/?q=term` | The same payload filtered by list title or active task text |
-| `POST` | `/api/lists/` | Create a list |
-| `PATCH` | `/api/lists/<uuid>/` | Rename a list (owner only) |
-| `DELETE` | `/api/lists/<uuid>/` | Soft-delete a list (owner only) |
-| `POST` | `/api/lists/<uuid>/restore/` | Restore a deleted list from the trash (owner only) |
-| `POST` | `/api/lists/<uuid>/share/` | Share with an existing user by email (owner only) |
-| `DELETE` | `/api/lists/<uuid>/share/<user_id>/` | Revoke a collaborator's access (owner only) |
+| `GET` | `/api/lists/?board=<uuid>` | Only the lists on one board |
+| `POST` | `/api/lists/` | Create a list on `board_id` (owner only); omitting `board_id` uses your oldest active board |
+| `PATCH` | `/api/lists/<uuid>/` | Rename a list (board owner only) |
+| `DELETE` | `/api/lists/<uuid>/` | Soft-delete a list (board owner only) |
+| `POST` | `/api/lists/<uuid>/restore/` | Restore a deleted list from the trash (board owner only) |
+| `POST` | `/api/lists/<uuid>/share/` | Share one list with an existing user by email (board owner only) |
+| `DELETE` | `/api/lists/<uuid>/share/<user_id>/` | Revoke a list guest's access (board owner only) |
 | `GET` | `/api/lists/<uuid>/activity/` | Newest 100 activity entries for an accessible list |
 | `POST` | `/api/lists/<uuid>/clear-completed/` | Soft-delete all completed tasks and return their ids |
 | `POST` | `/api/lists/<uuid>/reorder/` | Persist a new task order |
@@ -296,14 +328,25 @@ All `/api/*` endpoints are `@login_required` and return JSON. Access is resolved
 | `PATCH` | `/api/items/<uuid>/` | Edit text, `is_done`, `due_date`, `priority` or `recurrence` |
 | `DELETE` | `/api/items/<uuid>/` | Soft-delete a task (subtasks travel with it) |
 | `POST` | `/api/items/<uuid>/restore/` | Restore a deleted task and its subtasks |
-| `GET` | `/api/search/?q=term` | Global task search across accessible lists (max 50), with list context |
-| `GET` | `/api/trash/` | Deleted lists you own and deleted items you can access |
-| `GET` | `/api/export/` | Download all owned lists as a JSON attachment |
+| `GET` | `/api/search/?q=term` | Global task search across accessible boards and lists (max 50), with list and board context |
+| `GET` | `/api/trash/` | Deleted lists, deleted cards you can edit, and archived boards you own |
+| `GET` | `/api/export/` | Download all owned boards and lists as a JSON attachment |
 | `POST` | `/api/import/` | Import an exported JSON document into the current account |
 | `GET` | `/manifest.webmanifest` | PWA manifest (public) |
 | `GET` | `/sw.js` | Service worker, root scope (public) |
 | `GET` | `/health` | Public health probe; checks the database and returns `503` when it is unreachable |
 | `GET` | `/api/cron/reminders` | Vercel Cron digest trigger; requires `Authorization: Bearer $CRON_SECRET` |
+
+### Board permissions
+
+| Role | Sees | Can change | Cannot change |
+|---|---|---|---|
+| **Owner** (`Board.owner`) | Every list and card, members, trash, archive | Board name, lists, sharing, every card | — |
+| **Editor** (`BoardMember.role=editor`) | Every list and card, members | Add, edit, complete, reorder and delete cards | Board settings, list names, sharing, archive |
+| **Viewer** (`BoardMember.role=viewer`) | Every list and card, members | Nothing — the drawer is read-only | Cards, lists, sharing, archive |
+| **Guest** (`ListShare`) | Exactly the one list shared with them | Cards on that one list | Other lists, list settings, sharing, board |
+
+The legacy `TodoList.owner` field is preserved for compatibility, but management authority now comes from the board. A direct `ListShare` still grants card editing on that single list, even for a board viewer.
 
 <details>
 <summary><strong>Example — create a high-priority subtask</strong></summary>
@@ -437,7 +480,6 @@ Open **http://127.0.0.1:8000/** and sign in.
 | `DATABASE_URL` | yes | — | `postgresql://…?sslmode=require` for Neon, or a `sqlite:///` URL locally |
 | `ALLOWED_HOSTS` | yes | `localhost,127.0.0.1` | Comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | production | empty | Comma-separated `https://` origins |
-| `RENDER_EXTERNAL_HOSTNAME` | Render | — | Injected by Render; appended to allowed hosts and CSRF origins automatically |
 | `VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | Vercel | — | Injected by Vercel; appended to allowed hosts and CSRF origins automatically |
 | `CRON_SECRET` | Vercel cron | empty | Bearer token Vercel sends to `/api/cron/reminders`; leave unset to disable the endpoint |
 | `USE_DB_CACHE` | no | `False` | Set `True` to force the shared database cache; automatic when `VERCEL` is set |
@@ -473,19 +515,20 @@ Astute-To-do-list-app/
 ├── assets/
 │   └── banner.svg              # animated README banner (self-hosted)
 ├── config/                     # Django project: settings, URLs, WSGI/ASGI
+├── prototype/                  # approved board-first concept (HTML/CSS/JS reference)
 ├── frontend/src/
 │   ├── main.ts                 # dashboard logic, palette, undo, search, drag & drop
 │   ├── api.ts                  # typed fetch wrappers + CSRF handling
 │   ├── types.ts                # shared JSON shapes
 │   └── input.css               # stylesheet entry
 ├── tasks/
-│   ├── models.py               # TodoList · TodoItem · ListShare · ActivityLog
-│   ├── views.py                # JSON endpoints with ownership and soft-delete scoping
-│   ├── urls.py                 # API + PWA routes
+│   ├── models.py               # Board · BoardMember · TodoList · TodoItem · ListShare · ActivityLog
+│   ├── views.py                # board roles, JSON endpoints, ownership and soft-delete scoping
+│   ├── urls.py                 # board, list, item, PWA and cron routes
 │   ├── middleware.py           # cache-backed login throttle
-│   ├── tests.py                # 20 tests across all tiers
+│   ├── tests.py                # 25 tests across all tiers, including board permissions
 │   ├── templates/tasks/        # dashboard + rate-limited page
-│   ├── migrations/             # schema for priorities, subtasks, repeats, soft delete
+│   ├── migrations/             # boards, default-board backfill, priorities, repeats, soft delete
 │   └── management/commands/    # seed_judge · send_due_reminders
 ├── templates/                  # base layout + allauth page overrides
 ├── static/
@@ -495,7 +538,7 @@ Astute-To-do-list-app/
 │   ├── offline.html            # offline fallback page
 │   └── js/app.js               # compiled bundle (generated)
 ├── .github/workflows/ci.yml    # type-check, build, test on Postgres 16
-├── build.sh                    # production build for Render
+├── build.sh                    # production build for self-hosted VPS deploys
 ├── vercel.json                 # Vercel build command, function timeout and cron
 └── dev.cmd                     # Windows shortcut for manage.py commands
 ```
@@ -507,11 +550,12 @@ dev.cmd test        # Windows
 python manage.py test     # macOS / Linux
 ```
 
-The suite has **20 integration tests**:
+The suite has **25 integration tests**:
 
 | Area | Tests |
 |---|---|
 | Original requirements | anonymous redirects; list CRUD + open count; cross-user isolation and sharing |
+| Boards | default **To do / Doing / Done** columns; legacy list landing; owner/editor/viewer permissions; single-list guests; board archive/restore; board-aware export/import and reminders |
 | Tier 1 | share revocation; item soft delete/restore/trash; list soft delete/restore; search scoping; login throttle |
 | Tier 2 | priorities and activity; subtask nesting/completion/counting; recurrence and month-end clamping; activity log; dashboard controls |
 | Tier 3 | export/import round trip; reminder command and secured cron endpoint; manifest + service worker; MFA routes; health probe; auth guards on the new endpoints |
@@ -530,7 +574,7 @@ Beyond the unit suite, the project was verified over real HTTP with a 41-check r
 
 ## Deployment
 
-Both targets run the same code and the same Neon database; pick one.
+The app runs on Vercel in production; the same code and Neon database can also be self-hosted on a VPS.
 
 ### Vercel
 
@@ -553,7 +597,7 @@ Notes:
 - `vercel.json` registers `/api/cron/reminders` at 08:00 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET`; if `CRON_SECRET` is unset the endpoint answers `401`. Cron jobs run only on production deployments, and Hobby plans run them once a day.
 - `/health` is a database-backed probe for uptime monitors.
 
-### Render or a VPS
+### Self-hosted VPS
 
 `build.sh` is the whole deploy contract:
 
@@ -564,9 +608,9 @@ python manage.py collectstatic --no-input
 python manage.py migrate
 ```
 
-On Render, set the required environment variables, let Neon provide `DATABASE_URL` with `?sslmode=require`, and WhiteNoise serves the hashed static files — no separate CDN or static host. Point the service health check at `/health`; it returns `200` only when the database is reachable.
+Set the required environment variables, point `DATABASE_URL` at Neon (ending in `?sslmode=require`), and let WhiteNoise serve the hashed static files — no separate CDN or static host. Point the service health check at `/health`; it returns `200` only when the database is reachable. Run the Python service under Gunicorn (or any WSGI server) behind an HTTPS reverse proxy.
 
-For reminder emails, add a Render **Cron Job** running `python manage.py send_due_reminders --days 1` and configure the `EMAIL_*` variables. For multiple web workers, configure a shared `CACHES` backend so the login throttle is enforced across processes; the default LocMem cache is intentionally per-process.
+For reminder emails, schedule `python manage.py send_due_reminders --days 1` with system cron and configure the `EMAIL_*` variables. For multiple web workers, configure a shared `CACHES` backend so the login throttle is enforced across processes; the default LocMem cache is intentionally per-process.
 
 ## Security model
 

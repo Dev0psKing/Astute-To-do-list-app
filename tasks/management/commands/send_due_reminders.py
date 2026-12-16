@@ -1,7 +1,7 @@
 """Email reminders for tasks that are due today, tomorrow, or overdue.
 
-Designed to be run once a day (Render Cron Job, GitHub Actions schedule, or a
-system cron entry):
+Designed to be run once a day (Vercel Cron, GitHub Actions schedule, a system
+cron entry, or any other scheduler):
 
     python manage.py send_due_reminders
 
@@ -45,15 +45,21 @@ class Command(BaseCommand):
 
         items = (
             TodoItem.objects.filter(
-                Q(todo_list__owner__is_active=True) | Q(todo_list__shares__user__is_active=True),
+                Q(todo_list__owner__is_active=True)
+                | Q(todo_list__board__owner__is_active=True)
+                | Q(todo_list__shares__user__is_active=True)
+                | Q(todo_list__board__members__user__is_active=True),
                 is_done=False,
                 deleted_at__isnull=True,
                 due_date__isnull=False,
                 due_date__lte=horizon,
                 todo_list__deleted_at__isnull=True,
+                todo_list__board__archived_at__isnull=True,
             )
-            .select_related("todo_list", "todo_list__owner")
-            .prefetch_related("todo_list__shares__user")
+            .select_related("todo_list", "todo_list__owner", "todo_list__board")
+            .prefetch_related(
+                "todo_list__shares__user", "todo_list__board__members__user"
+            )
             .order_by("due_date", "priority", "text")
             .distinct()
         )
@@ -61,8 +67,11 @@ class Command(BaseCommand):
         digests = defaultdict(list)
         seen = set()
         for item in items:
-            recipients = {item.todo_list.owner}
+            recipients = {item.todo_list.owner, item.todo_list.board.owner}
             recipients.update(share.user for share in item.todo_list.shares.all())
+            recipients.update(
+                member.user for member in item.todo_list.board.members.all()
+            )
             for user in recipients:
                 key = (user.id, item.id)
                 if key in seen or not user.email or not user.is_active:

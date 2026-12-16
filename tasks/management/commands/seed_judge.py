@@ -1,14 +1,16 @@
 from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from tasks.models import TodoItem, TodoList
+
+from tasks.models import Board, TodoItem, TodoList
 
 User = get_user_model()
 
 
 class Command(BaseCommand):
-    help = "Creates or resets the Judge test account with sample lists and tasks."
+    help = "Creates or resets the Judge test account with sample boards, lists and tasks."
 
     def handle(self, *args, **options):
         email = "judge@todoapp.demo"
@@ -21,12 +23,18 @@ class Command(BaseCommand):
         user.set_password(password)
         user.save()
 
-        # Clear existing lists on this demo account so re-running is idempotent
+        # Clear existing demo content on this account so re-running is idempotent.
+        # Boards cascade to their lists, and deleting the lists first also clears
+        # any legacy list left on another board.
         TodoList.objects.filter(owner=user).delete()
+        Board.objects.filter(owner=user).delete()
 
         today = timezone.localdate()
 
-        work_list = TodoList.objects.create(title="Product Launch Checklist", owner=user)
+        launch_board = Board.objects.create(name="Product launch", owner=user)
+        work_list = TodoList.objects.create(
+            title="Product Launch Checklist", board=launch_board, owner=user
+        )
         TodoItem.objects.create(
             todo_list=work_list,
             text="Review deployment security & HTTPS headers",
@@ -48,7 +56,10 @@ class Command(BaseCommand):
             position=2,
         )
 
-        personal_list = TodoList.objects.create(title="Weekend Errands", owner=user)
+        personal_board = Board.objects.create(name="Personal", owner=user)
+        personal_list = TodoList.objects.create(
+            title="Weekend Errands", board=personal_board, owner=user
+        )
         TodoItem.objects.create(
             todo_list=personal_list,
             text="Buy coffee beans and oat milk",

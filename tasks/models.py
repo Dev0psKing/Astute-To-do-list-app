@@ -7,9 +7,79 @@ from django.db import models
 from django.utils import timezone
 
 
+class Board(models.Model):
+    """A Trello-style board: the permission boundary above lists.
+
+    Boards are soft-archived rather than deleted so a mistaken archive can be
+    undone. Lists always belong to exactly one board.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=150)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="owned_boards",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["owner", "archived_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.owner.email})"
+
+    @property
+    def is_archived(self):
+        return self.archived_at is not None
+
+
+class BoardMember(models.Model):
+    """Editor/viewer membership on a board. Owners are represented by Board.owner."""
+
+    ROLE_EDITOR = "editor"
+    ROLE_VIEWER = "viewer"
+    ROLE_CHOICES = [
+        (ROLE_EDITOR, "Editor"),
+        (ROLE_VIEWER, "Viewer"),
+    ]
+
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="members",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="board_memberships",
+    )
+    role = models.CharField(
+        max_length=10, choices=ROLE_CHOICES, default=ROLE_EDITOR
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("board", "user")
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.user.email} ({self.role}) on {self.board.name}"
+
+
 class TodoList(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=150)
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="lists",
+    )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

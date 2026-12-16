@@ -2,6 +2,7 @@
 
 import hmac
 import json
+import uuid
 from datetime import date
 
 from django.conf import settings
@@ -15,41 +16,161 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from .models import ActivityLog, ListShare, TodoItem, TodoList
+from .models import ActivityLog, Board, BoardMember, ListShare, TodoItem, TodoList
 
 User = get_user_model()
 
 VALID_PRIORITIES = {TodoItem.PRIORITY_HIGH, TodoItem.PRIORITY_MEDIUM, TodoItem.PRIORITY_LOW}
 VALID_RECURRENCES = {choice[0] for choice in TodoItem.RECURRENCE_CHOICES}
+VALID_BOARD_ROLES = {BoardMember.ROLE_EDITOR, BoardMember.ROLE_VIEWER}
+
+# Roles are resolved per list because a user can reach a list in three ways:
+# they own it, they are a board member, or it was shared with them directly.
+ROLE_OWNER = "owner"
+ROLE_EDITOR = BoardMember.ROLE_EDITOR
+ROLE_VIEWER = BoardMember.ROLE_VIEWER
+ROLE_GUEST = "guest"
+
+
+def _parse_uuid(value):
+    """Returns a UUID for well-formed ids, or None for anything invalid."""
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+def _board_role(user, board):
+    """Returns owner/editor/viewer/guest for a board, or None without access.
+
+    A guest is someone who only received a direct list share on the board; they
+    may open the board shell but only ever see their shared list(s).
+    """
+    if board.owner_id == user.id:
+        return ROLE_OWNER
+    membership = board.members.filter(user=user).only("role").first()
+    if membership:
+        return membership.role
+    if board.lists.filter(shares__user=user).exists():
+        return ROLE_GUEST
+    return None
+
+
+def _board_roles_map(user, board_ids):
+    """Resolves many boards in three queries instead of one per board."""
+    roles = {
+        board_id: ROLE_OWNER
+        for board_id in Board.objects.filter(
+            id__in=board_ids, owner=user
+        ).values_list("id", flat=True)
+    }
+    for board_id, role in BoardMember.objects.filter(
+        user=user, board_id__in=board_ids
+    ).values_list("board_id", "role"):
+        roles.setdefault(board_id, role)
+    for board_id in TodoList.objects.filter(
+        board_id__in=board_ids, shares__user=user
+    ).values_list("board_id", flat=True):
+        roles.setdefault(board_id, ROLE_GUEST)
+    return roles
+
+
+def _get_accessible_board(user, board_id, owner_only=False, include_archived=False):
+    """Fetches a board the user owns, belongs to, or has a list share on."""
+    queryset = Board.objects.select_related("owner")
+    if owner_only:
+        queryset = queryset.filter(owner=user)
+    else:
+        queryset = queryset.filter(
+            Q(owner=user)
+            | Q(members__user=user)
+            | Q(lists__shares__user=user)
+        ).distinct()
+    if not include_archived:
+        queryset = queryset.filter(archived_at__isnull=True)
+    return get_object_or_404(queryset, id=board_id)
 
 
 def _get_accessible_list(user, list_id, owner_only=False, include_deleted=False):
     """
-    Fetches a TodoList only if the user owns it or it was shared with them.
-    If owner_only=True, restricts access strictly to the creator of the list.
-    Soft-deleted lists are hidden unless include_deleted=True (trash/restore only).
+    Fetches a TodoList only if the user owns it, is a board member, or it was
+    shared with them directly. Soft-deleted lists and lists on archived boards
+    are hidden unless include_deleted=True (trash/restore only).
     """
-    queryset = TodoList.objects.all()
+    queryset = TodoList.objects.select_related("board", "owner")
     if owner_only:
         queryset = queryset.filter(owner=user)
     else:
-        queryset = queryset.filter(Q(owner=user) | Q(shares__user=user)).distinct()
+        queryset = queryset.filter(
+            Q(owner=user)
+            | Q(board__owner=user)
+            | Q(shares__user=user)
+            | Q(board__members__user=user)
+        ).distinct()
     if not include_deleted:
-        queryset = queryset.filter(deleted_at__isnull=True)
+        queryset = queryset.filter(
+            deleted_at__isnull=True, board__archived_at__isnull=True
+        )
     return get_object_or_404(queryset, id=list_id)
 
 
 def _get_accessible_item(user, item_id, include_deleted=False):
     """
-    Fetches a TodoItem only if its parent list is owned by or shared with the user.
+    Fetches a TodoItem only if its parent list is owned by, shared with, or on a
+    board accessible to the user.
     """
     queryset = TodoItem.objects.filter(
-        Q(todo_list__owner=user) | Q(todo_list__shares__user=user),
+        Q(todo_list__owner=user)
+        | Q(todo_list__board__owner=user)
+        | Q(todo_list__shares__user=user)
+        | Q(todo_list__board__members__user=user),
         todo_list__deleted_at__isnull=True,
+        todo_list__board__archived_at__isnull=True,
     ).distinct()
     if not include_deleted:
         queryset = queryset.filter(deleted_at__isnull=True)
     return get_object_or_404(queryset, id=item_id)
+
+
+def _can_edit_list(user, todo_list, board_role=None):
+    """Board owners/editors and list guests can change cards; viewers cannot.
+
+    A direct list share always grants card editing on that single list, even
+    when the person is a board viewer or not a board member at all.
+    """
+    if todo_list.board.owner_id == user.id:
+        return True
+    if todo_list.shares.filter(user=user).exists():
+        return True
+    if board_role is None:
+        board_role = _board_role(user, todo_list.board)
+    return board_role == ROLE_EDITOR
+
+
+def _read_only_response():
+    return JsonResponse(
+        {"error": "You have view-only access to this board."}, status=403
+    )
+
+
+def _board_owner_only_response(message="Only the board owner can do that."):
+    return JsonResponse({"error": message}, status=403)
+
+
+def _default_board(user):
+    """Old clients create lists without a board: file them on the oldest board.
+
+    A brand-new account gets a "My board" on demand, so the legacy API keeps
+    working while every list still lives on a real board.
+    """
+    board = (
+        Board.objects.filter(owner=user, archived_at__isnull=True)
+        .order_by("created_at")
+        .first()
+    )
+    if board is None:
+        board = Board.objects.create(name="My board", owner=user)
+    return board
 
 
 def _json_body(request):
@@ -111,27 +232,119 @@ def _active_items(todo_list):
     return items, children
 
 
-def _serialize_list(todo_list, current_user):
+def _serialize_list(todo_list, current_user, board_role=None):
     items, children = _active_items(todo_list)
     open_count = sum(1 for item in items if not item.is_done)
     top_level = [item for item in items if item.parent_id is None]
+    shares = list(todo_list.shares.select_related("user"))
+    shared_user_ids = {share.user_id for share in shares}
+    is_board_owner = todo_list.board.owner_id == current_user.id
+
+    if is_board_owner:
+        role = ROLE_OWNER
+    elif board_role is not None:
+        role = board_role
+    elif current_user.id in shared_user_ids:
+        role = ROLE_GUEST
+    else:
+        role = None
+    can_edit = role in (ROLE_OWNER, ROLE_EDITOR) or current_user.id in shared_user_ids
+
     return {
         "id": str(todo_list.id),
         "title": todo_list.title,
-        "is_owner": todo_list.owner_id == current_user.id,
+        "board_id": str(todo_list.board_id),
+        "board_name": todo_list.board.name,
+        "is_owner": is_board_owner,
+        "is_list_owner": todo_list.owner_id == current_user.id,
+        "is_board_owner": is_board_owner,
+        "can_manage": is_board_owner,
+        "can_edit": can_edit,
+        "read_only": not can_edit,
+        "role": role,
         "owner_email": todo_list.owner.email,
-        "shared_with": [
-            share.user.email for share in todo_list.shares.select_related("user")
-        ],
-        "shared_users": [
-            {"id": share.user_id, "email": share.user.email}
-            for share in todo_list.shares.select_related("user")
-        ],
+        "shared_with": (
+            [share.user.email for share in shares] if is_board_owner else []
+        ),
+        "shared_users": (
+            [
+                {"id": share.user_id, "email": share.user.email}
+                for share in shares
+            ]
+            if is_board_owner
+            else []
+        ),
         "open_count": open_count,
         "items": [
             _serialize_item(item, children.get(item.id)) for item in top_level
         ],
     }
+
+
+def _user_payload(user, role):
+    name = user.get_full_name().strip() or user.username or user.email
+    return {
+        "id": user.id,
+        "user_id": user.id,
+        "email": user.email,
+        "name": name,
+        "role": role,
+    }
+
+
+def _board_visible_lists(board, user, role):
+    """Lists on a board that this role may see, in column order."""
+    lists = (
+        board.lists.filter(deleted_at__isnull=True)
+        .select_related("board", "owner")
+        .prefetch_related("items", "shares__user")
+        .order_by("created_at", "id")
+    )
+    if role == ROLE_GUEST:
+        lists = lists.filter(shares__user=user)
+    return lists
+
+
+def _serialize_board(board, current_user, role=None, include_lists=False):
+    if role is None:
+        role = _board_role(current_user, board)
+    is_owner = board.owner_id == current_user.id
+    visible_lists = _board_visible_lists(board, current_user, role)
+
+    members = []
+    if role and role != ROLE_GUEST:
+        members.append(_user_payload(board.owner, ROLE_OWNER))
+        members.extend(
+            _user_payload(member.user, member.role)
+            for member in board.members.select_related("user")
+        )
+
+    payload = {
+        "id": str(board.id),
+        "name": board.name,
+        "owner_email": board.owner.email,
+        "role": role,
+        "is_owner": is_owner,
+        "is_board_owner": is_owner,
+        "can_manage": is_owner,
+        "member_count": len(members),
+        "members": members,
+        "list_count": visible_lists.count(),
+        "open_count": TodoItem.objects.filter(
+            todo_list__in=visible_lists.values("id"),
+            is_done=False,
+            deleted_at__isnull=True,
+        ).count(),
+        "created_at": board.created_at.isoformat(),
+        "updated_at": board.updated_at.isoformat(),
+        "archived_at": board.archived_at.isoformat() if board.archived_at else None,
+    }
+    if include_lists:
+        payload["lists"] = [
+            _serialize_list(todo_list, current_user, board_role=role)
+            for todo_list in visible_lists
+        ]
+    return payload
 
 
 def _next_position(todo_list, parent=None):
@@ -147,19 +360,279 @@ def dashboard(request):
     return render(request, "tasks/dashboard.html")
 
 
+# ---------------------------------------------------------------------------
+# Boards: the permission boundary above lists
+# ---------------------------------------------------------------------------
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def board_create_or_get(request):
+    if request.method == "GET":
+        boards = (
+            Board.objects.filter(
+                Q(owner=request.user)
+                | Q(members__user=request.user)
+                | Q(lists__shares__user=request.user)
+            )
+            .select_related("owner")
+            .distinct()
+        )
+        archived = request.GET.get("archived") in ("1", "true", "yes")
+        if archived:
+            boards = boards.filter(
+                owner=request.user, archived_at__isnull=False
+            )
+        else:
+            boards = boards.filter(archived_at__isnull=True)
+        roles = _board_roles_map(request.user, {board.id for board in boards})
+        return JsonResponse(
+            {
+                "boards": [
+                    _serialize_board(
+                        board, request.user, roles.get(board.id)
+                    )
+                    for board in boards
+                ]
+            }
+        )
+
+    data, error = _json_body(request)
+    if error:
+        return error
+    name = (data.get("name") or "").strip()
+    if not name:
+        return JsonResponse({"error": "Board name cannot be empty."}, status=400)
+
+    with transaction.atomic():
+        board = Board.objects.create(name=name[:150], owner=request.user)
+        for title in ("To do", "Doing", "Done"):
+            todo_list = TodoList.objects.create(
+                title=title, board=board, owner=request.user
+            )
+            _log(
+                todo_list,
+                request.user,
+                "list.create",
+                f'created the list "{title}"',
+            )
+    return JsonResponse(
+        {"board": _serialize_board(board, request.user, ROLE_OWNER, include_lists=True)},
+        status=201,
+    )
+
+
+@login_required
+@require_http_methods(["GET", "PATCH", "DELETE"])
+def board_detail(request, board_id):
+    board = _get_accessible_board(request.user, board_id)
+    role = _board_role(request.user, board)
+
+    if request.method == "GET":
+        return JsonResponse(
+            {
+                "board": _serialize_board(
+                    board, request.user, role, include_lists=True
+                )
+            }
+        )
+
+    if board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can change board settings."
+        )
+
+    if request.method == "DELETE":
+        # Archive instead of deleting: every card and list stays recoverable.
+        if board.archived_at is None:
+            board.archived_at = timezone.now()
+            board.save(update_fields=["archived_at", "updated_at"])
+        return JsonResponse(
+            {
+                "archived": True,
+                "type": "board",
+                "id": str(board.id),
+                "name": board.name,
+            }
+        )
+
+    data, error = _json_body(request)
+    if error:
+        return error
+    name = (data.get("name") or "").strip()
+    if not name:
+        return JsonResponse({"error": "Board name cannot be empty."}, status=400)
+    board.name = name[:150]
+    board.save(update_fields=["name", "updated_at"])
+    return JsonResponse(
+        {"board": _serialize_board(board, request.user, role)}
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def board_restore(request, board_id):
+    """Brings an archived board and all of its lists back."""
+    board = _get_accessible_board(
+        request.user, board_id, owner_only=True, include_archived=True
+    )
+    if board.archived_at is not None:
+        board.archived_at = None
+        board.save(update_fields=["archived_at", "updated_at"])
+    return JsonResponse(
+        {
+            "board": _serialize_board(
+                board, request.user, ROLE_OWNER, include_lists=True
+            )
+        }
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def board_member_create(request, board_id):
+    """Invites a registered user to a board as editor or viewer."""
+    board = _get_accessible_board(request.user, board_id)
+    if board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can invite people."
+        )
+
+    data, error = _json_body(request)
+    if error:
+        return error
+    email = (data.get("email") or "").strip().lower()
+    if not email:
+        return JsonResponse({"error": "Please enter an email address."}, status=400)
+    if email == request.user.email.lower():
+        return JsonResponse({"error": "You already own this board."}, status=400)
+
+    role = (data.get("role") or ROLE_EDITOR).strip().lower()
+    if role not in VALID_BOARD_ROLES:
+        return JsonResponse(
+            {"error": "Role must be editor or viewer."}, status=400
+        )
+
+    target_user = User.objects.filter(email__iexact=email).first()
+    if not target_user:
+        return JsonResponse(
+            {"error": "No user found with that email address."}, status=404
+        )
+
+    membership, created = BoardMember.objects.get_or_create(
+        board=board, user=target_user, defaults={"role": role}
+    )
+    if not created and membership.role != role:
+        membership.role = role
+        membership.save(update_fields=["role"])
+    return JsonResponse(
+        {"board": _serialize_board(board, request.user, ROLE_OWNER)}
+    )
+
+
+@login_required
+@require_http_methods(["PATCH", "DELETE"])
+def board_member_detail(request, board_id, user_id):
+    """Changes a board member's role, or removes their access entirely."""
+    board = _get_accessible_board(request.user, board_id)
+    if board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can change access."
+        )
+
+    membership = get_object_or_404(
+        BoardMember, board=board, user_id=user_id
+    )
+
+    if request.method == "DELETE":
+        membership.delete()
+        return JsonResponse(
+            {"board": _serialize_board(board, request.user, ROLE_OWNER)}
+        )
+
+    data, error = _json_body(request)
+    if error:
+        return error
+    role = (data.get("role") or "").strip().lower()
+    if role not in VALID_BOARD_ROLES:
+        return JsonResponse(
+            {"error": "Role must be editor or viewer."}, status=400
+        )
+    if membership.role != role:
+        membership.role = role
+        membership.save(update_fields=["role"])
+    return JsonResponse(
+        {"board": _serialize_board(board, request.user, ROLE_OWNER)}
+    )
+
+
+@login_required
+@require_http_methods(["GET"])
+def board_activity(request, board_id):
+    """Board-wide activity: list changes plus a synthetic board-created entry."""
+    board = _get_accessible_board(request.user, board_id)
+    role = _board_role(request.user, board)
+    visible_lists = _board_visible_lists(board, request.user, role)
+    entries = (
+        ActivityLog.objects.filter(todo_list__in=visible_lists.values("id"))
+        .select_related("todo_list", "actor")
+        .order_by("-created_at")[:100]
+    )
+
+    activity = [
+        {
+            "id": str(entry.id),
+            "list_id": str(entry.todo_list_id),
+            "list_title": entry.todo_list.title,
+            "actor_email": entry.actor_email,
+            "action": entry.action,
+            "detail": entry.detail,
+            "created_at": entry.created_at.isoformat(),
+        }
+        for entry in entries
+    ]
+    activity.append(
+        {
+            "id": f"board-{board.id}",
+            "list_id": None,
+            "list_title": None,
+            "actor_email": board.owner.email,
+            "action": "board.create",
+            "detail": f'created the board "{board.name}"',
+            "created_at": board.created_at.isoformat(),
+        }
+    )
+    activity.sort(key=lambda entry: entry["created_at"], reverse=True)
+    return JsonResponse({"activity": activity[:100]})
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def list_create_or_get(request):
     if request.method == "GET":
         lists = (
             TodoList.objects.filter(
-                Q(owner=request.user) | Q(shares__user=request.user),
+                Q(owner=request.user)
+                | Q(board__owner=request.user)
+                | Q(shares__user=request.user)
+                | Q(board__members__user=request.user),
                 deleted_at__isnull=True,
+                board__archived_at__isnull=True,
             )
             .prefetch_related("items", "shares__user")
-            .select_related("owner")
+            .select_related("owner", "board")
             .distinct()
         )
+
+        # Optional board filter keeps the old endpoint usable by the board UI.
+        board_filter = (
+            request.GET.get("board") or request.GET.get("board_id") or ""
+        ).strip()
+        if board_filter:
+            board_uuid = _parse_uuid(board_filter)
+            if board_uuid is None:
+                return JsonResponse({"error": "Invalid board id."}, status=400)
+            lists = lists.filter(board_id=board_uuid)
 
         # Optional server-side search: ?q=milk narrows by list title or item text.
         query = (request.GET.get("q") or "").strip()
@@ -172,9 +645,21 @@ def list_create_or_get(request):
                 )
             ).distinct()
 
-        return JsonResponse({"lists": [_serialize_list(lst, request.user) for lst in lists]})
+        board_ids = {todo_list.board_id for todo_list in lists}
+        roles = _board_roles_map(request.user, board_ids)
+        return JsonResponse(
+            {
+                "lists": [
+                    _serialize_list(
+                        todo_list, request.user, roles.get(todo_list.board_id)
+                    )
+                    for todo_list in lists
+                ]
+            }
+        )
 
-    # POST: Create a new list
+    # POST: Create a new list on a board. Old clients omit board_id and land on
+    # the user's oldest active board, with "My board" created on demand.
     data, error = _json_body(request)
     if error:
         return error
@@ -183,7 +668,22 @@ def list_create_or_get(request):
     if not title:
         return JsonResponse({"error": "List name cannot be empty."}, status=400)
 
-    todo_list = TodoList.objects.create(title=title[:150], owner=request.user)
+    board_id = data.get("board_id")
+    if board_id:
+        board_uuid = _parse_uuid(board_id)
+        if board_uuid is None:
+            return JsonResponse({"error": "Invalid board id."}, status=400)
+        board = _get_accessible_board(request.user, board_uuid)
+        if board.owner_id != request.user.id:
+            return _board_owner_only_response(
+                "Only the board owner can add lists."
+            )
+    else:
+        board = _default_board(request.user)
+
+    todo_list = TodoList.objects.create(
+        title=title[:150], board=board, owner=request.user
+    )
     _log(todo_list, request.user, "list.create", f'created the list "{todo_list.title}"')
     return JsonResponse({"list": _serialize_list(todo_list, request.user)}, status=201)
 
@@ -191,17 +691,21 @@ def list_create_or_get(request):
 @login_required
 @require_http_methods(["PATCH", "DELETE"])
 def list_detail_update_delete(request, list_id):
+    todo_list = _get_accessible_list(request.user, list_id)
+    if todo_list.board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can rename or delete lists."
+        )
+
     if request.method == "DELETE":
-        # Only the list owner can delete the list. Deleting is a soft delete so it
-        # can be undone from the toast or restored from the trash.
-        todo_list = _get_accessible_list(request.user, list_id, owner_only=True)
+        # Deleting is a soft delete so it can be undone from the toast or
+        # restored from the trash.
         todo_list.deleted_at = timezone.now()
         todo_list.save(update_fields=["deleted_at"])
         _log(todo_list, request.user, "list.delete", f'deleted the list "{todo_list.title}"')
         return JsonResponse({"deleted": True, "type": "list", "id": str(todo_list.id)})
 
     # PATCH: Rename the list
-    todo_list = _get_accessible_list(request.user, list_id)
     data, error = _json_body(request)
     if error:
         return error
@@ -226,8 +730,12 @@ def list_detail_update_delete(request, list_id):
 @login_required
 @require_http_methods(["POST"])
 def list_share(request, list_id):
-    """Shares a list with another registered user by email (owner only)."""
-    todo_list = _get_accessible_list(request.user, list_id, owner_only=True)
+    """Shares a list with another registered user by email (board owner only)."""
+    todo_list = _get_accessible_list(request.user, list_id)
+    if todo_list.board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can share lists."
+        )
     data, error = _json_body(request)
     if error:
         return error
@@ -257,7 +765,11 @@ def list_share(request, list_id):
 @require_http_methods(["DELETE"])
 def list_unshare(request, list_id, user_id):
     """Revokes a previously granted share. Restores owner-only access instantly."""
-    todo_list = _get_accessible_list(request.user, list_id, owner_only=True)
+    todo_list = _get_accessible_list(request.user, list_id)
+    if todo_list.board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can revoke list access."
+        )
     share = get_object_or_404(ListShare, todo_list=todo_list, user_id=user_id)
     email = share.user.email
     share.delete()
@@ -268,10 +780,14 @@ def list_unshare(request, list_id, user_id):
 @login_required
 @require_http_methods(["POST"])
 def list_restore(request, list_id):
-    """Brings a soft-deleted list back from the trash (owner only)."""
+    """Brings a soft-deleted list back from the trash (board owner only)."""
     todo_list = _get_accessible_list(
-        request.user, list_id, owner_only=True, include_deleted=True
+        request.user, list_id, include_deleted=True
     )
+    if todo_list.board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can restore lists."
+        )
     if todo_list.deleted_at is not None:
         todo_list.deleted_at = None
         todo_list.save(update_fields=["deleted_at"])
@@ -283,6 +799,8 @@ def list_restore(request, list_id):
 @require_http_methods(["POST"])
 def item_create(request, list_id):
     todo_list = _get_accessible_list(request.user, list_id)
+    if not _can_edit_list(request.user, todo_list):
+        return _read_only_response()
     data, error = _json_body(request)
     if error:
         return error
@@ -349,6 +867,8 @@ def item_create(request, list_id):
 def item_update_delete(request, item_id):
     item = _get_accessible_item(request.user, item_id)
     todo_list = item.todo_list
+    if not _can_edit_list(request.user, todo_list):
+        return _read_only_response()
 
     if request.method == "DELETE":
         now = timezone.now()
@@ -469,6 +989,8 @@ def item_update_delete(request, item_id):
 def item_restore(request, item_id):
     """Restores a soft-deleted item (and any subtasks removed with it)."""
     item = _get_accessible_item(request.user, item_id, include_deleted=True)
+    if not _can_edit_list(request.user, item.todo_list):
+        return _read_only_response()
     if item.deleted_at is not None:
         item.deleted_at = None
         item.save(update_fields=["deleted_at"])
@@ -489,6 +1011,8 @@ def item_restore(request, item_id):
 def clear_completed(request, list_id):
     """Moves all completed items to the trash (undoable, never hard-deleted)."""
     todo_list = _get_accessible_list(request.user, list_id)
+    if not _can_edit_list(request.user, todo_list):
+        return _read_only_response()
     now = timezone.now()
     completed = todo_list.items.filter(is_done=True, deleted_at__isnull=True)
     deleted_ids = [str(item_id) for item_id in completed.values_list("id", flat=True)]
@@ -517,6 +1041,8 @@ def clear_completed(request, list_id):
 def reorder_items(request, list_id):
     """Persists drag-and-drop item order via an ordered array of item UUIDs."""
     todo_list = _get_accessible_list(request.user, list_id)
+    if not _can_edit_list(request.user, todo_list):
+        return _read_only_response()
     data, error = _json_body(request)
     if error:
         return error
@@ -562,21 +1088,38 @@ def list_activity(request, list_id):
 @login_required
 @require_http_methods(["GET"])
 def trash(request):
-    """Lists everything the user can restore: deleted lists and deleted items."""
-    deleted_lists = TodoList.objects.filter(
-        owner=request.user, deleted_at__isnull=False
-    ).order_by("-deleted_at")
+    """Lists everything the user can restore: deleted lists, items and boards."""
+    deleted_lists = (
+        TodoList.objects.filter(
+            board__owner=request.user,
+            deleted_at__isnull=False,
+            board__archived_at__isnull=True,
+        )
+        .select_related("board")
+        .order_by("-deleted_at")
+    )
+    editable_board_ids = Board.objects.filter(
+        members__user=request.user, members__role=ROLE_EDITOR
+    ).values("id")
     deleted_items = (
         TodoItem.objects.filter(
-            deleted_at__isnull=False, todo_list__deleted_at__isnull=True
+            deleted_at__isnull=False,
+            todo_list__deleted_at__isnull=True,
+            todo_list__board__archived_at__isnull=True,
         )
         .filter(
-            Q(todo_list__owner=request.user) | Q(todo_list__shares__user=request.user)
+            Q(todo_list__owner=request.user)
+            | Q(todo_list__board__owner=request.user)
+            | Q(todo_list__shares__user=request.user)
+            | Q(todo_list__board_id__in=editable_board_ids)
         )
-        .select_related("todo_list")
+        .select_related("todo_list", "todo_list__board")
         .distinct()
         .order_by("-deleted_at")[:200]
     )
+    archived_boards = Board.objects.filter(
+        owner=request.user, archived_at__isnull=False
+    ).order_by("-archived_at")
 
     return JsonResponse(
         {
@@ -584,6 +1127,8 @@ def trash(request):
                 {
                     "id": str(lst.id),
                     "title": lst.title,
+                    "board_id": str(lst.board_id),
+                    "board_name": lst.board.name,
                     "deleted_at": lst.deleted_at.isoformat(),
                 }
                 for lst in deleted_lists
@@ -594,9 +1139,22 @@ def trash(request):
                     "text": item.text,
                     "list_id": str(item.todo_list_id),
                     "list_title": item.todo_list.title,
+                    "board_id": str(item.todo_list.board_id),
+                    "board_name": item.todo_list.board.name,
                     "deleted_at": item.deleted_at.isoformat(),
                 }
                 for item in deleted_items
+            ],
+            "boards": [
+                {
+                    "id": str(board.id),
+                    "name": board.name,
+                    "archived_at": board.archived_at.isoformat(),
+                    "list_count": board.lists.filter(
+                        deleted_at__isnull=True
+                    ).count(),
+                }
+                for board in archived_boards
             ],
         }
     )
@@ -612,12 +1170,16 @@ def search_items(request):
 
     items = (
         TodoItem.objects.filter(
-            Q(todo_list__owner=request.user) | Q(todo_list__shares__user=request.user),
+            Q(todo_list__owner=request.user)
+            | Q(todo_list__board__owner=request.user)
+            | Q(todo_list__shares__user=request.user)
+            | Q(todo_list__board__members__user=request.user),
             todo_list__deleted_at__isnull=True,
+            todo_list__board__archived_at__isnull=True,
             deleted_at__isnull=True,
             text__icontains=query,
         )
-        .select_related("todo_list")
+        .select_related("todo_list", "todo_list__board")
         .distinct()
         .order_by("is_done", "priority", "-created_at")[:50]
     )
@@ -628,6 +1190,8 @@ def search_items(request):
             {
                 "list_id": str(item.todo_list_id),
                 "list_title": item.todo_list.title,
+                "board_id": str(item.todo_list.board_id),
+                "board_name": item.todo_list.board.name,
                 "item": _serialize_item(item),
             }
         )
@@ -656,30 +1220,49 @@ def _export_item(item, subtasks):
 @login_required
 @require_http_methods(["GET"])
 def export_data(request):
-    """Downloads every list the user owns as portable JSON."""
-    lists = (
-        TodoList.objects.filter(owner=request.user, deleted_at__isnull=True)
-        .prefetch_related("items")
+    """Downloads every board and list the user owns as portable JSON.
+
+    Version 1 stays the wire format: the flat ``lists`` array is preserved for
+    older importers and ``boards`` adds the grouping for board-aware clients.
+    """
+    boards = (
+        Board.objects.filter(owner=request.user, archived_at__isnull=True)
+        .prefetch_related("lists__items")
         .order_by("created_at")
     )
+
+    def list_payload(todo_list):
+        items, children = _active_items(todo_list)
+        return {
+            "title": todo_list.title,
+            "items": [
+                _export_item(item, children.get(item.id, []))
+                for item in items
+                if item.parent_id is None
+            ],
+        }
+
     payload = {
         "version": 1,
         "application": "Astute Todo-List",
         "exported_at": timezone.now().isoformat(),
+        "boards": [],
         "lists": [],
     }
-    for todo_list in lists:
-        items, children = _active_items(todo_list)
-        payload["lists"].append(
-            {
-                "title": todo_list.title,
-                "items": [
-                    _export_item(item, children.get(item.id, []))
-                    for item in items
-                    if item.parent_id is None
-                ],
-            }
+    for board in boards:
+        board_lists = [
+            todo_list
+            for todo_list in board.lists.order_by("created_at", "id")
+            if todo_list.deleted_at is None
+        ]
+        serialized_lists = [list_payload(todo_list) for todo_list in board_lists]
+        payload["boards"].append(
+            {"name": board.name, "lists": serialized_lists}
         )
+        # The same lists also stay at the top level: the flat array is the
+        # stable v1 contract used by external importers and the live audit.
+        payload["lists"].extend(serialized_lists)
+
     response = JsonResponse(payload, json_dumps_params={"indent": 2})
     filename = f"todo-export-{timezone.localdate().isoformat()}.json"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
@@ -689,90 +1272,131 @@ def export_data(request):
 @login_required
 @require_http_methods(["POST"])
 def import_data(request):
-    """Imports lists/items from the JSON produced by export_data."""
+    """Imports boards/lists from JSON produced by export_data.
+
+    Board-aware exports are imported as real boards. Legacy files with only a
+    flat ``lists`` array keep working and land on the user's default board.
+    """
     data, error = _json_body(request)
     if error:
         return error
 
-    incoming_lists = data.get("lists")
-    if not isinstance(incoming_lists, list) or not incoming_lists:
+    # (board name or None for legacy default, raw lists)
+    sources = []
+    raw_boards = data.get("boards")
+    if isinstance(raw_boards, list) and raw_boards:
+        for raw_board in raw_boards[:100]:
+            if not isinstance(raw_board, dict):
+                continue
+            board_name = (
+                str(raw_board.get("name") or "").strip()[:150]
+                or "Imported board"
+            )
+            raw_lists = raw_board.get("lists")
+            if not isinstance(raw_lists, list):
+                raw_lists = []
+            sources.append((board_name, raw_lists))
+
+    total_lists = sum(len(raw_lists) for _, raw_lists in sources)
+    if total_lists == 0:
+        # Legacy v1 files (or a board export with no lists) fall back to the
+        # flat array so old clients never lose their data.
+        raw_lists = data.get("lists")
+        if isinstance(raw_lists, list) and raw_lists:
+            sources = [(None, raw_lists)]
+            total_lists = len(raw_lists)
+
+    if total_lists == 0:
         return JsonResponse({"error": "No lists found in that file."}, status=400)
-    if len(incoming_lists) > 200:
+    if total_lists > 200:
         return JsonResponse({"error": "Too many lists (maximum 200)."}, status=400)
 
     imported_lists = 0
     imported_items = 0
 
     with transaction.atomic():
-        for raw_list in incoming_lists:
-            if not isinstance(raw_list, dict):
-                continue
-            title = str(raw_list.get("title") or "").strip()[:150] or "Imported list"
-            todo_list = TodoList.objects.create(title=title, owner=request.user)
-            imported_lists += 1
-            raw_items = raw_list.get("items")
-            if not isinstance(raw_items, list):
-                raw_items = []
-            position = 0
-            for raw_item in raw_items[:1000]:
-                if not isinstance(raw_item, dict):
+        for board_name, raw_lists in sources:
+            if board_name is None:
+                board = _default_board(request.user)
+            else:
+                board = Board.objects.create(name=board_name, owner=request.user)
+
+            for raw_list in raw_lists:
+                if not isinstance(raw_list, dict):
                     continue
-                text = str(raw_item.get("text") or "").strip()
-                if not text:
-                    continue
-                priority = _parse_priority(
-                    raw_item.get("priority"), TodoItem.PRIORITY_MEDIUM
+                title = (
+                    str(raw_list.get("title") or "").strip()[:150]
+                    or "Imported list"
                 )
-                recurrence = raw_item.get("recurrence") or "none"
-                if recurrence not in VALID_RECURRENCES:
-                    recurrence = "none"
-                due_date_val = None
-                if raw_item.get("due_date"):
-                    try:
-                        due_date_val = date.fromisoformat(str(raw_item["due_date"]))
-                    except ValueError:
-                        due_date_val = None
-                is_done = bool(raw_item.get("is_done"))
-                parent = TodoItem.objects.create(
-                    todo_list=todo_list,
-                    text=text[:500],
-                    is_done=is_done,
-                    due_date=due_date_val,
-                    priority=priority,
-                    recurrence=recurrence,
-                    position=position,
-                    completed_at=timezone.now() if is_done else None,
+                todo_list = TodoList.objects.create(
+                    title=title, board=board, owner=request.user
                 )
-                imported_items += 1
-                position += 1
-                raw_subtasks = raw_item.get("subtasks")
-                if not isinstance(raw_subtasks, list):
-                    continue
-                for sub_index, raw_sub in enumerate(raw_subtasks[:100]):
-                    if not isinstance(raw_sub, dict):
+                imported_lists += 1
+                raw_items = raw_list.get("items")
+                if not isinstance(raw_items, list):
+                    raw_items = []
+                position = 0
+                for raw_item in raw_items[:1000]:
+                    if not isinstance(raw_item, dict):
                         continue
-                    sub_text = str(raw_sub.get("text") or "").strip()
-                    if not sub_text:
+                    text = str(raw_item.get("text") or "").strip()
+                    if not text:
                         continue
-                    sub_done = bool(raw_sub.get("is_done"))
-                    TodoItem.objects.create(
+                    priority = _parse_priority(
+                        raw_item.get("priority"), TodoItem.PRIORITY_MEDIUM
+                    )
+                    recurrence = raw_item.get("recurrence") or "none"
+                    if recurrence not in VALID_RECURRENCES:
+                        recurrence = "none"
+                    due_date_val = None
+                    if raw_item.get("due_date"):
+                        try:
+                            due_date_val = date.fromisoformat(
+                                str(raw_item["due_date"])
+                            )
+                        except ValueError:
+                            due_date_val = None
+                    is_done = bool(raw_item.get("is_done"))
+                    parent = TodoItem.objects.create(
                         todo_list=todo_list,
-                        parent=parent,
-                        text=sub_text[:500],
-                        is_done=sub_done,
-                        priority=_parse_priority(
-                            raw_sub.get("priority"), TodoItem.PRIORITY_MEDIUM
-                        ),
-                        position=sub_index,
-                        completed_at=timezone.now() if sub_done else None,
+                        text=text[:500],
+                        is_done=is_done,
+                        due_date=due_date_val,
+                        priority=priority,
+                        recurrence=recurrence,
+                        position=position,
+                        completed_at=timezone.now() if is_done else None,
                     )
                     imported_items += 1
-            _log(
-                todo_list,
-                request.user,
-                "list.import",
-                f"imported {position} task(s)",
-            )
+                    position += 1
+                    raw_subtasks = raw_item.get("subtasks")
+                    if not isinstance(raw_subtasks, list):
+                        continue
+                    for sub_index, raw_sub in enumerate(raw_subtasks[:100]):
+                        if not isinstance(raw_sub, dict):
+                            continue
+                        sub_text = str(raw_sub.get("text") or "").strip()
+                        if not sub_text:
+                            continue
+                        sub_done = bool(raw_sub.get("is_done"))
+                        TodoItem.objects.create(
+                            todo_list=todo_list,
+                            parent=parent,
+                            text=sub_text[:500],
+                            is_done=sub_done,
+                            priority=_parse_priority(
+                                raw_sub.get("priority"), TodoItem.PRIORITY_MEDIUM
+                            ),
+                            position=sub_index,
+                            completed_at=timezone.now() if sub_done else None,
+                        )
+                        imported_items += 1
+                _log(
+                    todo_list,
+                    request.user,
+                    "list.import",
+                    f"imported {position} task(s)",
+                )
 
     return JsonResponse(
         {"imported_lists": imported_lists, "imported_items": imported_items}
@@ -782,7 +1406,7 @@ def import_data(request):
 @require_http_methods(["GET"])
 def health(request):
     """
-    Public liveness/readiness probe for Render and uptime monitors.
+    Public liveness/readiness probe for uptime monitors.
 
     Touches the database so a deploy with a broken DATABASE_URL is reported as
     unhealthy instead of pretending everything is fine.

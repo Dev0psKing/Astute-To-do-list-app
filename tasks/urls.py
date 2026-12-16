@@ -11,6 +11,18 @@ urlpatterns = [
     # Vercel Cron entry point (bearer-secret protected, no login session)
     path("api/cron/reminders", views.cron_reminders, name="api_cron_reminders"),
 
+    # Board endpoints
+    path("api/boards/", views.board_create_or_get, name="api_boards"),
+    path("api/boards/<uuid:board_id>/", views.board_detail, name="api_board_detail"),
+    path("api/boards/<uuid:board_id>/restore/", views.board_restore, name="api_board_restore"),
+    path("api/boards/<uuid:board_id>/activity/", views.board_activity, name="api_board_activity"),
+    path("api/boards/<uuid:board_id>/members/", views.board_member_create, name="api_board_members"),
+    path(
+        "api/boards/<uuid:board_id>/members/<int:user_id>/",
+        views.board_member_detail,
+        name="api_board_member_detail",
+    ),
+
     # List endpoints
     path("api/lists/", views.list_create_or_get, name="api_lists"),
     path("api/lists/<uuid:list_id>/", views.list_detail_update_delete, name="api_list_detail"),
