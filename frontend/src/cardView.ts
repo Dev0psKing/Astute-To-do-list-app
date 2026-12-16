@@ -14,6 +14,14 @@ export const RECURRENCE_LABEL: Record<string, string> = {
   monthly: "Monthly",
 };
 
+export function updateCardElement(item: TodoItem, editable: boolean): void {
+  const card = document.querySelector<HTMLElement>(
+    `.card[data-card-id="${item.id}"]`
+  );
+  if (!card) return;
+  card.outerHTML = cardHTML(item, editable).trim();
+}
+
 export function cardHTML(item: TodoItem, editable: boolean): string {
   const due = dueInfo(item);
   const total = item.subtasks.length;

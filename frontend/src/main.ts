@@ -1,6 +1,6 @@
 import { api } from "./api";
 import { initBoardView, renderBoard } from "./boardView";
-import { bootstrap, onRender, refresh, selectBoard } from "./controller";
+import { bootstrap, onRender, refresh, selectBoard, type RenderScope } from "./controller";
 import {
   $,
   closeMenus,
@@ -16,11 +16,14 @@ import { closeSearch, initSearch } from "./search";
 import { applyThemeIcon, initStats, initTheme, renderSidebar } from "./sidebar";
 import { initTransfer } from "./transfer";
 
-function renderAll(): void {
-  renderSidebar();
-  renderBoard();
-  renderDrawer();
-  applyThemeIcon();
+const ALL_RENDER_SCOPES: RenderScope[] = ["sidebar", "board", "drawer", "theme"];
+
+function renderAll(scopes: RenderScope[] = ALL_RENDER_SCOPES): void {
+  const requested = new Set(scopes);
+  if (requested.has("sidebar")) renderSidebar();
+  if (requested.has("board")) renderBoard();
+  if (requested.has("drawer")) renderDrawer();
+  if (requested.has("theme")) applyThemeIcon();
 }
 
 function openSidebar(): void {

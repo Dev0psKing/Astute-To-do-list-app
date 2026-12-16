@@ -1,6 +1,17 @@
 import { api } from "./api";
-import { PRIORITY_LABEL, RECURRENCE_LABEL } from "./cardView";
-import { findCard, refresh } from "./controller";
+import { PRIORITY_LABEL, RECURRENCE_LABEL, updateCardElement } from "./cardView";
+import {
+  applyItemPriority,
+  applyItemSnapshot,
+  applyMoveLocal,
+  findCard,
+  insertServerItem,
+  locateItem,
+  recomputeOpenCounts,
+  removeItemLocal,
+  requestRender,
+  restoreItemLocal,
+} from "./controller";
 import {
   $,
   $$,
@@ -13,10 +24,101 @@ import {
   toast,
 } from "./dom";
 import { state } from "./state";
-import { Priority, Recurrence } from "./types";
+import { Priority, Recurrence, TodoItem } from "./types";
 
 let lastFocused: HTMLElement | null = null;
 let focusSubtaskInput = false;
+
+interface PrioritySync {
+  desired: Priority;
+  confirmed: Priority;
+  saving: boolean;
+}
+
+// One coalescing queue per item: rapid taps always show immediately and only
+// the latest desired value is sent; older in-flight results never win.
+const prioritySync = new Map<string, PrioritySync>();
+
+function statusLabel(item: TodoItem, editable: boolean): string {
+  if (item.is_done && item.completed_at) {
+    return `Completed ${fmtDay(item.completed_at.slice(0, 10))}`;
+  }
+  return editable ? "Changes save automatically" : "View only";
+}
+
+// Folds a server snapshot into state without clobbering an optimistic priority
+// that is still queued/saving for the same item.
+function applyServerSnapshot(server: TodoItem): void {
+  const pending = prioritySync.get(server.id);
+  const found = applyItemSnapshot(server);
+  if (found && pending) {
+    found.item.priority = pending.desired;
+    found.item.priority_label = PRIORITY_LABEL[pending.desired];
+  }
+}
+
+function paintPriority(itemId: string, priority: Priority): void {
+  const found = locateItem(itemId);
+  if (found) {
+    if (state.sort === "priority") {
+      requestRender("board");
+    } else {
+      updateCardElement(found.item, found.list.can_edit);
+    }
+  }
+  if (state.openCardId !== itemId) return;
+  const content = $("#drawer-content");
+  if (!content) return;
+  $$<HTMLButtonElement>("[data-card-priority]", content).forEach((button) => {
+    const value = Number(button.dataset.cardPriority);
+    button.setAttribute("aria-pressed", String(value === priority));
+  });
+}
+
+function queuePriority(itemId: string, priority: Priority): void {
+  const located = locateItem(itemId);
+  if (!located) return;
+  const previous = located.item.priority;
+  // Update state + UI synchronously, before any network work starts.
+  applyItemPriority(itemId, priority);
+  paintPriority(itemId, priority);
+
+  let sync = prioritySync.get(itemId);
+  if (!sync) {
+    sync = { desired: priority, confirmed: previous, saving: false };
+    prioritySync.set(itemId, sync);
+  } else {
+    sync.desired = priority;
+  }
+  if (!sync.saving) void flushPriority(itemId, sync);
+}
+
+async function flushPriority(itemId: string, sync: PrioritySync): Promise<void> {
+  sync.saving = true;
+  while (true) {
+    const target = sync.desired;
+    try {
+      const result = await api.updateItem(itemId, { priority: target });
+      sync.confirmed = result.item.priority;
+      if (sync.desired === target) {
+        prioritySync.delete(itemId);
+        // Priority PATCH only touches priority; don't overwrite newer fields.
+        applyItemPriority(itemId, result.item.priority);
+        break;
+      }
+    } catch (error: unknown) {
+      if (sync.desired === target) {
+        prioritySync.delete(itemId);
+        // Roll back only when the failed value is still the one on screen.
+        applyItemPriority(itemId, sync.confirmed);
+        paintPriority(itemId, sync.confirmed);
+        showError(error);
+        break;
+      }
+    }
+  }
+  sync.saving = false;
+}
 
 function growTextarea(el: HTMLTextAreaElement, min = 42): void {
   el.style.height = "auto";
@@ -86,7 +188,7 @@ export function renderDrawer(): void {
   const subtaskDone = item.subtasks.filter((subtask) => subtask.is_done).length;
   const subtaskTotal = item.subtasks.length;
   const subtaskPct = subtaskTotal ? Math.round((subtaskDone / subtaskTotal) * 100) : 0;
-  const scroll = $(".drawer-scroll");
+  const scroll = content.querySelector<HTMLElement>(".drawer-scroll");
   const scrollTop = drawerOpen() && scroll ? scroll.scrollTop : 0;
 
   const repeatOptions = (["none", "daily", "weekly", "monthly"] as Recurrence[])
@@ -122,12 +224,7 @@ export function renderDrawer(): void {
         editable ? "Break this card into small, checkable pieces." : "No subtasks."
       }</li>`;
 
-  const completedLabel =
-    item.is_done && item.completed_at
-      ? `Completed ${fmtDay(item.completed_at.slice(0, 10))}`
-      : editable
-        ? "Changes save automatically"
-        : "View only";
+  const completedLabel = statusLabel(item, editable);
 
   content.innerHTML = `
     <div class="drawer-scroll">
@@ -240,12 +337,9 @@ export function renderDrawer(): void {
       </div>
     </div>`;
 
-  if (scrollTop) {
-    window.requestAnimationFrame(() => {
-      const next = $(".drawer-scroll");
-      if (next) next.scrollTop = scrollTop;
-    });
-  }
+  // Restore before paint so rebuilding the drawer never flashes at the top.
+  const nextScroll = content.querySelector<HTMLElement>(".drawer-scroll");
+  if (nextScroll && scrollTop) nextScroll.scrollTop = scrollTop;
 
   bindDrawer(item.id, list.id, editable);
 
@@ -258,6 +352,40 @@ export function renderDrawer(): void {
 function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   const content = $("#drawer-content");
   if (!content) return;
+  let activeListId = listId;
+
+  const syncStatusText = (): void => {
+    const item = locateItem(itemId)?.item;
+    if (!item) return;
+    const status = content.querySelector<HTMLElement>(".drawer-updated");
+    if (status) status.textContent = statusLabel(item, editable);
+  };
+
+  const syncSubtaskUI = (): void => {
+    const item = locateItem(itemId)?.item;
+    if (!item) return;
+    const total = item.subtasks.length;
+    const doneCount = item.subtasks.filter((subtask) => subtask.is_done).length;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
+    const count = content.querySelector<HTMLElement>("#subtask-count");
+    if (count) count.textContent = `${doneCount}/${total}`;
+    const meter = content.querySelector<HTMLElement>("#subtask-meter");
+    if (meter) meter.style.width = `${pct}%`;
+    item.subtasks.forEach((subtask) => {
+      const checkbox = content.querySelector<HTMLInputElement>(
+        `[data-subtask-toggle="${subtask.id}"]`
+      );
+      if (!checkbox) return;
+      checkbox.checked = subtask.is_done;
+      const row = checkbox.closest(".subtask-row");
+      if (row) row.classList.toggle("is-done", subtask.is_done);
+    });
+  };
+
+  const paintCard = (): void => {
+    const found = locateItem(itemId);
+    if (found) updateCardElement(found.item, found.list.can_edit);
+  };
 
   content.querySelector<HTMLButtonElement>("[data-close-drawer]")?.addEventListener("click", () => {
     closeDrawer();
@@ -284,16 +412,22 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         return;
       }
       if (value === saved) return;
+      const previous = saved;
+      saved = value;
       api
         .updateItem(itemId, { text: value })
-        .then(async () => {
-          saved = value;
-          await refresh();
+        .then((result) => {
+          applyServerSnapshot(result.item);
+          requestRender("board");
         })
         .catch((error: unknown) => {
           showError(error);
-          title.value = saved;
-          growTextarea(title);
+          if (saved !== value) return;
+          saved = previous;
+          if (title.value.trim() === value) {
+            title.value = previous;
+            growTextarea(title);
+          }
         });
     });
   }
@@ -304,21 +438,39 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     done.disabled = true;
     api
       .updateItem(itemId, { is_done: next })
-      .then(async (result) => {
+      .then((result) => {
+        applyServerSnapshot(result.item);
+        let boardChanged = recomputeOpenCounts();
+        if (result.next_item) {
+          const nextListId = locateItem(itemId)?.list.id ?? activeListId;
+          if (insertServerItem(result.next_item, nextListId)) {
+            boardChanged = recomputeOpenCounts() || boardChanged;
+          }
+        }
+        done.disabled = false;
+        done.checked = result.item.is_done;
+        syncStatusText();
+        syncSubtaskUI();
+        requestRender("board");
+        if (boardChanged) requestRender("sidebar");
+
         if (result.next_item?.due_date) {
           toast(`Completed — next occurrence ${fmtDay(result.next_item.due_date)}`);
         } else if (next) {
           toast("Card completed", {
             label: "Undo",
             run: async () => {
-              await api.updateItem(itemId, { is_done: false });
-              await refresh();
+              const reopened = await api.updateItem(itemId, { is_done: false });
+              applyServerSnapshot(reopened.item);
+              const changed = recomputeOpenCounts();
+              requestRender("board");
+              if (changed) requestRender("sidebar");
+              if (state.openCardId === itemId) requestRender("drawer");
             },
           });
         } else {
           toast("Card reopened");
         }
-        await refresh();
       })
       .catch((error: unknown) => {
         showError(error);
@@ -329,35 +481,32 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
 
   $$<HTMLButtonElement>("[data-card-priority]", content).forEach((button) => {
     button.addEventListener("click", () => {
+      if (!editable) return;
       const priority = Number(button.dataset.cardPriority) as Priority;
-      $$<HTMLButtonElement>("[data-card-priority]", content).forEach((entry) => {
-        entry.disabled = true;
-      });
-      api
-        .updateItem(itemId, { priority })
-        .then(async () => {
-          await refresh();
-        })
-        .catch((error: unknown) => {
-          showError(error);
-          $$<HTMLButtonElement>("[data-card-priority]", content).forEach((entry) => {
-            entry.disabled = false;
-          });
-        });
+      if (priority !== 1 && priority !== 2 && priority !== 3) return;
+      if (locateItem(itemId)?.item.priority === priority) return;
+      queuePriority(itemId, priority);
     });
   });
 
+  const due = content.querySelector<HTMLInputElement>("#drawer-due");
   const saveDue = (value: string): void => {
     api
       .updateItem(itemId, { due_date: value || null })
-      .then(async () => {
-        toast(value ? `Due ${fmtDay(value)}` : "Due date cleared");
-        await refresh();
+      .then((result) => {
+        applyServerSnapshot(result.item);
+        const nextDue = result.item.due_date;
+        if (due) due.value = nextDue ?? "";
+        requestRender("board");
+        toast(nextDue ? `Due ${fmtDay(nextDue)}` : "Due date cleared");
       })
-      .catch(showError);
+      .catch((error: unknown) => {
+        showError(error);
+        const current = locateItem(itemId)?.item;
+        if (due && current) due.value = current.due_date ?? "";
+      });
   };
 
-  const due = content.querySelector<HTMLInputElement>("#drawer-due");
   due?.addEventListener("change", () => saveDue(due.value));
 
   $$<HTMLButtonElement>("[data-due-quick]", content).forEach((button) => {
@@ -373,45 +522,63 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   repeat?.addEventListener("change", () => {
     api
       .updateItem(itemId, { recurrence: repeat.value as Recurrence })
-      .then(async () => {
-        await refresh();
+      .then((result) => {
+        applyServerSnapshot(result.item);
+        if (repeat.value !== result.item.recurrence) repeat.value = result.item.recurrence;
+        requestRender("board");
       })
-      .catch(showError);
+      .catch((error: unknown) => {
+        showError(error);
+        const current = locateItem(itemId)?.item;
+        if (current) repeat.value = current.recurrence;
+      });
   });
 
   const move = content.querySelector<HTMLSelectElement>("#drawer-list");
   move?.addEventListener("change", () => {
     const targetId = move.value;
-    if (!targetId || targetId === listId) return;
+    if (!targetId || targetId === activeListId) return;
     move.disabled = true;
     api
       .moveItem(itemId, targetId, null)
-      .then(async () => {
-        await refresh();
+      .then((result) => {
+        activeListId = result.to_list_id;
+        const countsChanged = applyMoveLocal(result, prioritySync.get(itemId)?.desired);
+        const targetList = state.board?.lists.find((entry) => entry.id === result.to_list_id);
+        const kicker = content.querySelector<HTMLElement>(".drawer-kicker strong");
+        if (kicker && targetList) kicker.textContent = targetList.title;
+        move.disabled = false;
+        move.value = result.to_list_id;
+        requestRender("board");
+        if (countsChanged) requestRender("sidebar");
         toast("Card moved");
       })
       .catch((error: unknown) => {
         showError(error);
-        move.value = listId;
+        move.value = activeListId;
         move.disabled = false;
       });
   });
 
   content.querySelector<HTMLFormElement>("#subtask-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
+    const targetListId = activeListId;
     const input = content.querySelector<HTMLInputElement>("#new-subtask");
     const text = input?.value.trim() || "";
-    if (!text) return;
-    if (input) input.disabled = true;
+    if (!text || !input) return;
+    input.disabled = true;
     api
-      .createItem(listId, { text, parent_id: itemId })
-      .then(async () => {
+      .createItem(targetListId, { text, parent_id: itemId })
+      .then((result) => {
+        insertServerItem(result.item, targetListId);
+        recomputeOpenCounts();
         focusSubtaskInput = true;
-        await refresh();
+        requestRender("drawer");
+        requestRender("board");
       })
       .catch((error: unknown) => {
         showError(error);
-        if (input) input.disabled = false;
+        input.disabled = false;
       });
   });
 
@@ -419,16 +586,30 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     checkbox.addEventListener("change", () => {
       const subtaskId = checkbox.dataset.subtaskToggle;
       if (!subtaskId) return;
+      const next = checkbox.checked;
       checkbox.disabled = true;
+      // Tick the row + card badge immediately; roll back if the save fails.
+      const located = locateItem(subtaskId);
+      if (located) located.item.is_done = next;
+      syncSubtaskUI();
+      paintCard();
+
       api
-        .updateItem(subtaskId, { is_done: checkbox.checked })
-        .then(async () => {
-          await refresh();
+        .updateItem(subtaskId, { is_done: next })
+        .then((result) => {
+          applyServerSnapshot(result.item);
+          recomputeOpenCounts();
+          checkbox.disabled = false;
+          syncSubtaskUI();
+          paintCard();
         })
         .catch((error: unknown) => {
           showError(error);
-          checkbox.checked = !checkbox.checked;
+          const target = locateItem(subtaskId);
+          if (target) target.item.is_done = !next;
           checkbox.disabled = false;
+          syncSubtaskUI();
+          paintCard();
         });
     });
   });
@@ -437,38 +618,64 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     button.addEventListener("click", () => {
       const subtaskId = button.dataset.subtaskDelete;
       if (!subtaskId) return;
+      if (button.disabled) return;
+      button.disabled = true;
+      const listIdForSubtask = locateItem(subtaskId)?.list.id ?? activeListId;
+      const parentId = locateItem(subtaskId)?.parent?.id ?? itemId;
       api
         .deleteItem(subtaskId)
-        .then(async () => {
-          await refresh();
+        .then(() => {
+          removeItemLocal(subtaskId);
+          recomputeOpenCounts();
+          requestRender("drawer");
+          requestRender("board");
           toast("Subtask moved to trash", {
             label: "Undo",
             run: async () => {
-              await api.restoreItem(subtaskId);
-              await refresh();
+              const restored = await api.restoreItem(subtaskId);
+              insertServerItem(restored.item, listIdForSubtask);
+              recomputeOpenCounts();
+              if (state.openCardId === parentId) requestRender("drawer");
+              requestRender("board");
             },
           });
         })
-        .catch(showError);
+        .catch((error: unknown) => {
+          showError(error);
+          button.disabled = false;
+        });
     });
   });
 
-  content.querySelector<HTMLButtonElement>("[data-delete-card]")?.addEventListener("click", () => {
-    const found = findCard(itemId);
+  content.querySelector<HTMLButtonElement>("[data-delete-card]")?.addEventListener("click", (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    if (button.disabled) return;
+    const found = locateItem(itemId);
     const name = found?.item.text || "Card";
+    const listIdForRestore = found?.list.id ?? activeListId;
+    button.disabled = true;
     api
       .deleteItem(itemId)
-      .then(async () => {
+      .then(() => {
+        removeItemLocal(itemId);
+        recomputeOpenCounts();
         closeDrawer(false);
-        await refresh();
+        requestRender("sidebar");
+        requestRender("board");
         toast(`“${name}” moved to trash`, {
           label: "Undo",
           run: async () => {
-            await api.restoreItem(itemId);
-            await refresh();
+            const restored = await api.restoreItem(itemId);
+            restoreItemLocal(restored.item, listIdForRestore, null);
+            recomputeOpenCounts();
+            requestRender("sidebar");
+            requestRender("board");
           },
         });
       })
-      .catch(showError);
+      .catch((error: unknown) => {
+        showError(error);
+        button.disabled = false;
+      });
   });
 }

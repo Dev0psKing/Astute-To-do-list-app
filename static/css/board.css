@@ -619,7 +619,8 @@ body.is-dragging *{cursor:grabbing!important}
 }
 .overlay.open{opacity:1;visibility:visible}
 .drawer{
-  position:fixed;top:0;right:0;bottom:0;z-index:70;
+  position:fixed;top:0;right:0;bottom:auto;z-index:70;
+  height:100vh;height:100dvh;
   width:min(480px,100vw);
   display:flex;flex-direction:column;
   background:var(--panel);
@@ -632,7 +633,12 @@ body.is-dragging *{cursor:grabbing!important}
 }
 .drawer::before{content:"";flex:none;height:3px;background:var(--yellow)}
 .drawer.open{transform:none;visibility:visible}
-.drawer-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 24px 28px}
+#drawer-content{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+.drawer-scroll{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:18px 24px 28px;
+}
 .drawer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
 .drawer-kicker{
   font:600 .64rem/1.4 var(--body);letter-spacing:.13em;text-transform:uppercase;color:var(--faint);
@@ -1624,7 +1630,9 @@ button,a,summary{touch-action:manipulation}
   .drawer::before{display:none}
   .drawer-scroll{
     padding:calc(14px + var(--safe-top)) calc(18px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(18px + var(--safe-left));
+    scrollbar-width:none;
   }
+  .drawer-scroll::-webkit-scrollbar{display:none}
   .drawer-top{margin-bottom:4px}
   .drawer-kicker{font-size:.62rem}
   .drawer-top .icon-btn{
@@ -1688,7 +1696,7 @@ button,a,summary{touch-action:manipulation}
   .subtask-form{gap:8px;margin-top:10px}
   .subtask-form .field-control{height:48px;border-radius:12px;font-size:16px}
   .subtask-form .btn-sm{height:48px;min-height:48px;padding:0 14px;border-radius:12px;font-size:.82rem}
-  .drawer-foot{margin-top:14px;padding:0;border-top:0}
+  .drawer-foot{margin-top:14px;padding:0;border-top:0;flex-direction:column;align-items:stretch;gap:6px}
   .drawer-foot .btn-text{font-size:.8rem}
   .drawer-foot .danger-text{
     width:100%;min-height:48px;justify-content:center;gap:8px;
@@ -1701,7 +1709,10 @@ button,a,summary{touch-action:manipulation}
   html.light .drawer-foot .danger-text{
     background:rgb(196 49 54 / .08);border-color:rgb(196 49 54 / .22);color:var(--red-deep)!important;
   }
-  .drawer-save-note{display:none}
+  .drawer-foot .btn-text.drawer-save-note{
+    display:block;width:100%;min-height:0;padding:2px 6px 0;
+    text-align:center;font-size:.72rem;line-height:1.4;color:var(--faint);
+  }
 
   /* Bottom sheets on phones */
   .modal{
