@@ -495,7 +495,7 @@ Open **http://127.0.0.1:8000/** and sign in.
 
 ## Demo account
 
-The [live demo](https://astute-to-do-list-app.vercel.app) ships with this account already seeded. Locally, the seed command recreates it with two lists covering open, completed and overdue tasks:
+The [live demo](https://astute-to-do-list-app.vercel.app) ships with this account already seeded. Locally, the seed command recreates it with two boards — **Product launch** and **Personal** — covering open, completed and overdue tasks:
 
 ```bash
 dev.cmd seed_judge      # Windows
@@ -562,7 +562,7 @@ The suite has **25 integration tests**:
 
 Locally the suite runs against SQLite for speed; CI swaps in PostgreSQL 16 so production-only SQL problems surface before a deploy.
 
-Beyond the unit suite, the project was verified over real HTTP with a 41-check requirements audit and a 129-check feature audit (CSRF tokens, session cookies, file uploads, TOTP codes, throttle counters and all 13 features). Both pass end to end.
+Beyond the unit suite, the project was verified over real HTTP with a 41-check requirements audit, a 129-check feature audit (CSRF tokens, session cookies, file uploads, TOTP codes, throttle counters and all 13 features), and a 74-check board audit covering owner/editor/viewer/guest roles, archive and restore, revocation, and board-aware export/import. All pass end to end.
 
 ## Continuous integration
 
