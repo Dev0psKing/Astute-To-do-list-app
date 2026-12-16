@@ -5,14 +5,35 @@ urlpatterns = [
     # Main app shell (redirects to /accounts/login/ if signed out)
     path("", views.dashboard, name="dashboard"),
 
+    # Public health probe (no login required)
+    path("health", views.health, name="health"),
+
     # List endpoints
     path("api/lists/", views.list_create_or_get, name="api_lists"),
     path("api/lists/<uuid:list_id>/", views.list_detail_update_delete, name="api_list_detail"),
     path("api/lists/<uuid:list_id>/share/", views.list_share, name="api_list_share"),
+    path(
+        "api/lists/<uuid:list_id>/share/<int:user_id>/",
+        views.list_unshare,
+        name="api_list_unshare",
+    ),
+    path("api/lists/<uuid:list_id>/restore/", views.list_restore, name="api_list_restore"),
+    path("api/lists/<uuid:list_id>/activity/", views.list_activity, name="api_list_activity"),
     path("api/lists/<uuid:list_id>/clear-completed/", views.clear_completed, name="api_clear_completed"),
     path("api/lists/<uuid:list_id>/reorder/", views.reorder_items, name="api_reorder_items"),
 
     # Item endpoints
     path("api/lists/<uuid:list_id>/items/", views.item_create, name="api_item_create"),
     path("api/items/<uuid:item_id>/", views.item_update_delete, name="api_item_detail"),
+    path("api/items/<uuid:item_id>/restore/", views.item_restore, name="api_item_restore"),
+
+    # Cross-list features
+    path("api/search/", views.search_items, name="api_search"),
+    path("api/trash/", views.trash, name="api_trash"),
+    path("api/export/", views.export_data, name="api_export"),
+    path("api/import/", views.import_data, name="api_import"),
+
+    # PWA assets served from the root so the service worker controls the whole app
+    path("manifest.webmanifest", views.manifest, name="pwa_manifest"),
+    path("sw.js", views.service_worker, name="pwa_service_worker"),
 ]

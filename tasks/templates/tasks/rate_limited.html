@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Too many attempts | Todo-List{% endblock %}
+
+{% block content %}
+<main class="auth">
+  <div>
+    <span class="mark">Todo-List</span>
+    <h1>Slow down a moment.</h1>
+    <ul class="steps">
+      <li class="is-done">Open the app</li>
+      <li class="is-now">Too many sign-in attempts</li>
+      <li>Try again shortly</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Too many sign-in attempts</h2>
+    <p class="note" style="margin:.75rem 0 1.25rem">
+      For your security this address is temporarily blocked after repeated failed
+      passwords. Wait a few minutes, then try again.
+    </p>
+    <a class="btn btn-go btn-wide" href="{% url 'account_login' %}">Back to sign in</a>
+    <p class="after">If this keeps happening, reset your password from the sign-in page.</p>
+  </div>
+</main>
+{% endblock %}

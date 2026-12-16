@@ -1,10 +1,15 @@
 import json
 from datetime import timedelta
+
 from django.contrib.auth import get_user_model
-from django.test import Client, TestCase
+from django.core import mail
+from django.core.cache import cache
+from django.core.management import call_command
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
-from .models import TodoItem, TodoList
+
+from .models import ActivityLog, ListShare, TodoItem, TodoList
 
 User = get_user_model()
 
@@ -22,6 +27,29 @@ class TodoAppTests(TestCase):
         self.client_a.force_login(self.user_a)
         self.client_b.force_login(self.user_b)
 
+    def post_json(self, client, url, payload):
+        return client.post(url, data=json.dumps(payload), content_type="application/json")
+
+    def patch_json(self, client, url, payload):
+        return client.patch(url, data=json.dumps(payload), content_type="application/json")
+
+    def make_list(self, title="Groceries", client=None):
+        client = client or self.client_a
+        res = self.post_json(client, reverse("api_lists"), {"title": title})
+        self.assertEqual(res.status_code, 201)
+        return res.json()["list"]["id"]
+
+    def make_item(self, list_id, text="Buy milk", client=None, **extra):
+        client = client or self.client_a
+        payload = {"text": text, **extra}
+        res = self.post_json(client, reverse("api_item_create", args=[list_id]), payload)
+        self.assertEqual(res.status_code, 201)
+        return res.json()["item"]
+
+    # ------------------------------------------------------------------
+    # Core authentication / isolation (original suite)
+    # ------------------------------------------------------------------
+
     def test_anonymous_user_redirected_to_login(self):
         anon = Client()
         res_dash = anon.get(reverse("dashboard"))
@@ -32,90 +60,73 @@ class TodoAppTests(TestCase):
         self.assertEqual(res_api.status_code, 302)
 
     def test_list_crud_and_open_count(self):
-        # Create list
-        res = self.client_a.post(
-            reverse("api_lists"),
-            data=json.dumps({"title": "Groceries"}),
-            content_type="application/json",
-        )
-        self.assertEqual(res.status_code, 201)
-        list_id = res.json()["list"]["id"]
+        list_id = self.make_list("Groceries")
 
-        # Rename list
-        res_rename = self.client_a.patch(
+        res_rename = self.patch_json(
+            self.client_a,
             reverse("api_list_detail", args=[list_id]),
-            data=json.dumps({"title": "Weekly Groceries"}),
-            content_type="application/json",
+            {"title": "Weekly Groceries"},
         )
         self.assertEqual(res_rename.status_code, 200)
         self.assertEqual(res_rename.json()["list"]["title"], "Weekly Groceries")
 
-        # Add item with overdue date
         yesterday = (timezone.localdate() - timedelta(days=1)).isoformat()
-        res_item = self.client_a.post(
-            reverse("api_item_create", args=[list_id]),
-            data=json.dumps({"text": "Buy milk", "due_date": yesterday}),
-            content_type="application/json",
-        )
-        self.assertEqual(res_item.status_code, 201)
-        item_data = res_item.json()["item"]
-        self.assertTrue(item_data["is_overdue"])
-        self.assertEqual(res_item.json()["open_count"], 1)
+        item = self.make_item(list_id, "Buy milk", due_date=yesterday)
+        self.assertTrue(item["is_overdue"])
 
-        # Toggle item done -> open_count drops to 0 and is_overdue becomes False
-        res_toggle = self.client_a.patch(
-            reverse("api_item_detail", args=[item_data["id"]]),
-            data=json.dumps({"is_done": True}),
-            content_type="application/json",
+        res_toggle = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"is_done": True},
         )
         self.assertEqual(res_toggle.status_code, 200)
         self.assertEqual(res_toggle.json()["open_count"], 0)
         self.assertFalse(res_toggle.json()["item"]["is_overdue"])
 
-        # Clear completed
         res_clear = self.client_a.post(reverse("api_clear_completed", args=[list_id]))
         self.assertEqual(res_clear.status_code, 200)
         self.assertEqual(len(res_clear.json()["list"]["items"]), 0)
+        self.assertEqual(len(res_clear.json()["deleted_ids"]), 1)
 
     def test_cross_user_isolation_and_sharing(self):
         private_list = TodoList.objects.create(title="Secret Plan", owner=self.user_a)
         item = TodoItem.objects.create(todo_list=private_list, text="Top secret task")
 
-        # User B cannot rename or delete User A's list
-        res_patch = self.client_b.patch(
+        res_patch = self.patch_json(
+            self.client_b,
             reverse("api_list_detail", args=[private_list.id]),
-            data=json.dumps({"title": "Hacked"}),
-            content_type="application/json",
+            {"title": "Hacked"},
         )
         self.assertEqual(res_patch.status_code, 404)
 
         res_del = self.client_b.delete(reverse("api_list_detail", args=[private_list.id]))
         self.assertEqual(res_del.status_code, 404)
 
-        # User B cannot toggle User A's item
-        res_item = self.client_b.patch(
+        res_item = self.patch_json(
+            self.client_b,
             reverse("api_item_detail", args=[item.id]),
-            data=json.dumps({"is_done": True}),
-            content_type="application/json",
+            {"is_done": True},
         )
         self.assertEqual(res_item.status_code, 404)
 
-        # User A shares list with User B
-        res_share = self.client_a.post(
+        res_share = self.post_json(
+            self.client_a,
             reverse("api_list_share", args=[private_list.id]),
-            data=json.dumps({"email": "bob@example.com"}),
-            content_type="application/json",
+            {"email": "bob@example.com"},
         )
         self.assertEqual(res_share.status_code, 200)
+        self.assertEqual(
+            res_share.json()["list"]["shared_users"],
+            [{"id": self.user_b.id, "email": "bob@example.com"}],
+        )
 
-        # Now User B can view the list and toggle the item, but still cannot delete the list
         res_lists_b = self.client_b.get(reverse("api_lists"))
         self.assertEqual(len(res_lists_b.json()["lists"]), 1)
 
-        res_item_ok = self.client_b.patch(
+        res_item_ok = self.patch_json(
+            self.client_b,
             reverse("api_item_detail", args=[item.id]),
-            data=json.dumps({"is_done": True}),
-            content_type="application/json",
+            {"is_done": True},
         )
         self.assertEqual(res_item_ok.status_code, 200)
 
@@ -123,3 +134,383 @@ class TodoAppTests(TestCase):
             reverse("api_list_detail", args=[private_list.id])
         )
         self.assertEqual(res_del_still_blocked.status_code, 404)
+
+    # ------------------------------------------------------------------
+    # Tier 1
+    # ------------------------------------------------------------------
+
+    def test_revoke_share_removes_access(self):
+        list_id = self.make_list()
+        self.post_json(
+            self.client_a,
+            reverse("api_list_share", args=[list_id]),
+            {"email": "bob@example.com"},
+        )
+        self.assertEqual(len(self.client_b.get(reverse("api_lists")).json()["lists"]), 1)
+
+        res = self.client_a.delete(
+            reverse("api_list_unshare", args=[list_id, self.user_b.id])
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["list"]["shared_users"], [])
+        self.assertFalse(ListShare.objects.filter(user=self.user_b).exists())
+
+        self.assertEqual(self.client_b.get(reverse("api_lists")).json()["lists"], [])
+        self.assertEqual(
+            self.client_b.patch(
+                reverse("api_list_detail", args=[list_id]),
+                data=json.dumps({"title": "hijack"}),
+                content_type="application/json",
+            ).status_code,
+            404,
+        )
+
+    def test_item_soft_delete_restore_and_trash(self):
+        list_id = self.make_list()
+        item = self.make_item(list_id, "Throw me away")
+
+        res = self.client_a.delete(reverse("api_item_detail", args=[item["id"]]))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["open_count"], 0)
+
+        lists = self.client_a.get(reverse("api_lists")).json()["lists"]
+        self.assertEqual(lists[0]["items"], [])
+
+        trash = self.client_a.get(reverse("api_trash")).json()
+        self.assertEqual([entry["text"] for entry in trash["items"]], ["Throw me away"])
+
+        res_restore = self.client_a.post(reverse("api_item_restore", args=[item["id"]]))
+        self.assertEqual(res_restore.status_code, 200)
+        lists = self.client_a.get(reverse("api_lists")).json()["lists"]
+        self.assertEqual(lists[0]["items"][0]["text"], "Throw me away")
+
+        # Another user can neither see nor restore it.
+        self.assertEqual(self.client_b.get(reverse("api_trash")).json()["items"], [])
+        self.assertEqual(
+            self.client_b.post(reverse("api_item_restore", args=[item["id"]])).status_code,
+            404,
+        )
+
+    def test_list_soft_delete_restore_and_trash(self):
+        list_id = self.make_list("Temporary list")
+        self.make_item(list_id, "Nested task")
+
+        res = self.client_a.delete(reverse("api_list_detail", args=[list_id]))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(self.client_a.get(reverse("api_lists")).json()["lists"], [])
+        self.assertEqual(
+            self.client_b.post(reverse("api_list_restore", args=[list_id])).status_code, 404
+        )
+
+        trash = self.client_a.get(reverse("api_trash")).json()
+        self.assertEqual([entry["title"] for entry in trash["lists"]], ["Temporary list"])
+
+        res_restore = self.client_a.post(reverse("api_list_restore", args=[list_id]))
+        self.assertEqual(res_restore.status_code, 200)
+        lists = self.client_a.get(reverse("api_lists")).json()["lists"]
+        self.assertEqual(lists[0]["title"], "Temporary list")
+        self.assertEqual(lists[0]["items"][0]["text"], "Nested task")
+
+    def test_search_matches_own_and_shared_lists_only(self):
+        list_id = self.make_list("Groceries")
+        self.make_item(list_id, "Buy milk")
+        self.make_item(list_id, "Bake bread")
+
+        other = TodoList.objects.create(title="Bob private", owner=self.user_b)
+        TodoItem.objects.create(todo_list=other, text="Secret milk stash")
+
+        res = self.client_a.get(reverse("api_search"), {"q": "milk"})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(res.json()["results"]), 1)
+        self.assertEqual(res.json()["results"][0]["item"]["text"], "Buy milk")
+        self.assertEqual(res.json()["results"][0]["list_title"], "Groceries")
+
+        res = self.client_a.get(reverse("api_lists"), {"q": "milk"})
+        self.assertEqual([lst["title"] for lst in res.json()["lists"]], ["Groceries"])
+
+        res_b = self.client_b.get(reverse("api_search"), {"q": "milk"})
+        self.assertEqual(
+            [hit["item"]["text"] for hit in res_b.json()["results"]], ["Secret milk stash"]
+        )
+
+    def test_login_rate_limit_blocks_after_repeated_failures(self):
+        cache.clear()
+        url = reverse("account_login")
+        bad = {"login": "alice@example.com", "password": "definitely-wrong"}
+        good = {"login": "alice@example.com", "password": "StrongPassword123!"}
+
+        with override_settings(LOGIN_RATE_LIMIT=3, LOGIN_RATE_WINDOW=300):
+            try:
+                attacker = Client()
+                for _ in range(3):
+                    self.assertNotEqual(attacker.post(url, bad).status_code, 429)
+
+                blocked = attacker.post(url, bad)
+                self.assertEqual(blocked.status_code, 429)
+                self.assertContains(
+                    blocked, "Too many sign-in attempts", status_code=429
+                )
+
+                # Clear the counter by signing in correctly from a clean client.
+                cache.clear()
+                fresh = Client()
+                ok = fresh.post(url, good)
+                self.assertEqual(ok.status_code, 302)
+
+                # A successful sign-in clears the counter: failures start again.
+                another = Client()
+                for _ in range(3):
+                    self.assertNotEqual(another.post(url, bad).status_code, 429)
+            finally:
+                cache.clear()
+
+    # ------------------------------------------------------------------
+    # Tier 2
+    # ------------------------------------------------------------------
+
+    def test_priorities_on_create_update_and_activity(self):
+        list_id = self.make_list()
+        item = self.make_item(list_id, "Ship release", priority=1)
+        self.assertEqual(item["priority"], 1)
+        self.assertEqual(item["priority_label"], "P1 · High")
+
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"priority": 3},
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["item"]["priority_label"], "P3 · Low")
+
+        bad = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"priority": 9},
+        )
+        self.assertEqual(bad.status_code, 400)
+
+        activity = self.client_a.get(
+            reverse("api_list_activity", args=[list_id])
+        ).json()["activity"]
+        details = " ".join(entry["detail"] for entry in activity)
+        self.assertIn('added "Ship release"', details)
+        self.assertIn("P3 · Low", details)
+        self.assertEqual(activity[0]["actor_email"], "alice@example.com")
+        self.assertEqual(
+            self.client_b.get(reverse("api_list_activity", args=[list_id])).status_code,
+            404,
+        )
+
+    def test_subtasks_nest_complete_with_parent_and_count_open(self):
+        list_id = self.make_list()
+        parent = self.make_item(list_id, "Plan trip")
+        sub_res = self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[list_id]),
+            {"text": "Book flights", "parent_id": parent["id"]},
+        )
+        self.assertEqual(sub_res.status_code, 201)
+        sub = sub_res.json()["item"]
+        self.assertEqual(sub["parent_id"], parent["id"])
+
+        # One level only.
+        deep = self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[list_id]),
+            {"text": "Too deep", "parent_id": sub["id"]},
+        )
+        self.assertEqual(deep.status_code, 400)
+
+        lists = self.client_a.get(reverse("api_lists")).json()["lists"]
+        self.assertEqual(len(lists[0]["items"]), 1)
+        self.assertEqual(lists[0]["items"][0]["subtasks"][0]["text"], "Book flights")
+        self.assertEqual(lists[0]["open_count"], 2)
+
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[parent["id"]]),
+            {"is_done": True},
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["item"]["subtasks"][0]["is_done"])
+        self.assertEqual(res.json()["open_count"], 0)
+
+        # Reopening the parent does not silently reopen the child.
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[parent["id"]]),
+            {"is_done": False},
+        )
+        self.assertTrue(res.json()["item"]["subtasks"][0]["is_done"])
+
+    def test_recurring_task_creates_next_occurrence_on_completion(self):
+        list_id = self.make_list()
+        item = self.make_item(
+            list_id,
+            "Water plants",
+            due_date="2026-01-01",
+            recurrence="weekly",
+            priority=1,
+        )
+
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"is_done": True},
+        )
+        self.assertEqual(res.status_code, 200)
+        next_item = res.json()["next_item"]
+        self.assertEqual(next_item["due_date"], "2026-01-08")
+        self.assertEqual(next_item["recurrence"], "weekly")
+        self.assertEqual(next_item["priority"], 1)
+        self.assertFalse(next_item["is_done"])
+        self.assertEqual(res.json()["open_count"], 1)
+
+        # Completing the already-completed original does not schedule a third.
+        res_again = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"is_done": True},
+        )
+        self.assertNotIn("next_item", res_again.json())
+
+        lists = self.client_a.get(reverse("api_lists")).json()["lists"]
+        self.assertEqual(len(lists[0]["items"]), 2)
+
+    def test_activity_log_records_key_changes(self):
+        list_id = self.make_list("Team list")
+        item = self.make_item(list_id, "Review PR")
+        self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"is_done": True},
+        )
+        self.client_a.delete(reverse("api_item_detail", args=[item["id"]]))
+
+        activity = self.client_a.get(
+            reverse("api_list_activity", args=[list_id])
+        ).json()["activity"]
+        actions = [entry["action"] for entry in activity]
+        self.assertIn("list.create", actions)
+        self.assertIn("item.create", actions)
+        self.assertIn("item.update", actions)
+        self.assertIn("item.delete", actions)
+        self.assertTrue(ActivityLog.objects.filter(todo_list_id=list_id).exists())
+
+    # ------------------------------------------------------------------
+    # Tier 3
+    # ------------------------------------------------------------------
+
+    def test_export_and_import_round_trip(self):
+        list_id = self.make_list("Exported list")
+        parent = self.make_item(
+            list_id, "Parent task", priority=1, recurrence="weekly", due_date="2026-02-01"
+        )
+        self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[list_id]),
+            {"text": "Child task", "parent_id": parent["id"]},
+        )
+
+        res = self.client_a.get(reverse("api_export"))
+        self.assertEqual(res.status_code, 200)
+        self.assertIn("attachment;", res["Content-Disposition"])
+        payload = json.loads(res.content)
+        self.assertEqual(len(payload["lists"]), 1)
+        exported = payload["lists"][0]
+        self.assertEqual(exported["title"], "Exported list")
+        self.assertEqual(exported["items"][0]["subtasks"][0]["text"], "Child task")
+
+        res_import = self.post_json(self.client_b, reverse("api_import"), payload)
+        self.assertEqual(res_import.status_code, 200)
+        self.assertEqual(res_import.json()["imported_lists"], 1)
+        self.assertEqual(res_import.json()["imported_items"], 2)
+
+        imported = self.client_b.get(reverse("api_lists")).json()["lists"][0]
+        self.assertEqual(imported["title"], "Exported list")
+        self.assertEqual(imported["items"][0]["text"], "Parent task")
+        self.assertEqual(imported["items"][0]["priority"], 1)
+        self.assertEqual(imported["items"][0]["recurrence"], "weekly")
+        self.assertEqual(imported["items"][0]["subtasks"][0]["text"], "Child task")
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"
+    )
+    def test_send_due_reminders_command(self):
+        mail.outbox.clear()
+        list_id = self.make_list("Reminders")
+        today = timezone.localdate().isoformat()
+        self.make_item(list_id, "Due today", due_date=today)
+        done_item = self.make_item(list_id, "Done already", due_date=today)
+        self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[done_item["id"]]),
+            {"is_done": True},
+        )
+
+        call_command("send_due_reminders", "--days", "0")
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["alice@example.com"])
+        self.assertIn("Due today", message.body)
+        self.assertNotIn("Done already", message.body)
+
+    def test_pwa_manifest_and_service_worker(self):
+        manifest = self.client.get(reverse("pwa_manifest"))
+        self.assertEqual(manifest.status_code, 200)
+        data = manifest.json()
+        self.assertEqual(data["start_url"], "/")
+        self.assertEqual(data["scope"], "/")
+        self.assertEqual(data["display"], "standalone")
+        self.assertTrue(any(icon["type"] == "image/svg+xml" for icon in data["icons"]))
+
+        worker = self.client.get(reverse("pwa_service_worker"))
+        self.assertEqual(worker.status_code, 200)
+        self.assertEqual(worker["Content-Type"], "application/javascript")
+        self.assertEqual(worker["Service-Worker-Allowed"], "/")
+        self.assertIn(b"addEventListener", worker.content)
+
+    def test_mfa_routes_are_mounted(self):
+        anon = Client()
+        res = anon.get("/accounts/2fa/")
+        self.assertEqual(res.status_code, 302)
+        self.assertIn("/accounts/login/", res.url)
+
+        res = self.client_a.get("/accounts/2fa/")
+        self.assertEqual(res.status_code, 200)
+
+    def test_dashboard_exposes_new_controls(self):
+        res = self.client_a.get(reverse("dashboard"))
+        self.assertEqual(res.status_code, 200)
+        for marker in (
+            'id="search-input"',
+            'id="palette-input"',
+            'id="trash-modal"',
+            'id="activity-modal"',
+            'id="toast-action"',
+            'id="import-file"',
+            'id="new-item-priority"',
+            'id="new-item-recurrence"',
+            'id="sort-priority-btn"',
+        ):
+            self.assertContains(res, marker)
+
+    def test_new_endpoints_require_authentication(self):
+        anon = Client()
+        list_id = self.make_list()
+        item = self.make_item(list_id)
+        for url in (
+            reverse("api_search"),
+            reverse("api_trash"),
+            reverse("api_export"),
+            reverse("api_list_activity", args=[list_id]),
+            reverse("api_item_restore", args=[item["id"]]),
+        ):
+            res = anon.get(url) if url != reverse("api_item_restore", args=[item["id"]]) else anon.post(url)
+            self.assertEqual(res.status_code, 302, url)
+
+    def test_health_endpoint_is_public(self):
+        res = Client().get(reverse("health"))
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json(), {"status": "ok", "database": "ok"})

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     # Third-party Authentication (Email/Password, Password Reset, Google & GitHub OAuth)
     "allauth",
     "allauth.account",
+    "allauth.mfa",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
     "allauth.socialaccount.providers.github",
@@ -56,6 +57,8 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    # Throttles repeated failed password attempts before the auth view runs.
+    "tasks.middleware.LoginRateLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -84,11 +87,15 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # PostgreSQL Database Configuration via DATABASE_URL
+_db_url = os.getenv("DATABASE_URL", "")
 DATABASES = {
     "default": dj_database_url.config(
-        default=os.getenv("DATABASE_URL"),
+        default=_db_url or None,
         conn_max_age=0 if "test" in sys.argv else 600,
-        ssl_require=not DEBUG,
+        # Only Postgres understands sslmode. This keeps SQLite usable even when
+        # DEBUG=False (e.g. a small self-hosted install).
+        ssl_require=not DEBUG
+        and _db_url.split(":", 1)[0] in {"postgres", "postgresql"},
     )
 }
 
@@ -126,11 +133,37 @@ ACCOUNT_LOGOUT_ON_GET = False  # Enforces POST logout with CSRF protection
 SESSION_COOKIE_AGE = 1209600  # Sessions persist across refreshes for 14 days
 SESSION_SAVE_EVERY_REQUEST = True
 
-# Email Backend (prints password-reset links to console in dev; configurable via SMTP in production)
+# Two-factor authentication (TOTP authenticator apps + recovery codes).
+# allauth's /accounts/2fa/ routes are mounted through the existing include.
+MFA_TOTP_ISSUER = "Todo-List"
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
+# Sign-up uses ACCOUNT_EMAIL_VERIFICATION = "none" (no verification email can
+# be delivered), so requiring a verified address here would make 2FA
+# impossible to switch on. Email is still the unique login identity.
+MFA_ALLOW_UNVERIFIED_EMAIL = True
+
+# Login throttling. The default cache is per-process; set a shared cache
+# (Redis/Memcached) if you ever run multiple web workers.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "todo-login-throttle",
+    }
+}
+LOGIN_RATE_LIMIT = int(os.getenv("LOGIN_RATE_LIMIT", "10"))
+LOGIN_RATE_WINDOW = int(os.getenv("LOGIN_RATE_WINDOW", "300"))
+
+# Email (console in development; point EMAIL_BACKEND at SMTP in production so
+# password resets and due reminders can actually be delivered).
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
 )
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@todoapp.local")
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
 
 # Production HTTPS Hardening (automatically activates when DEBUG=False on Render)
 if not DEBUG:
@@ -138,6 +171,10 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # The app is HTTPS-only in production; ask browsers to remember that.
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
 
 # Internationalization
 LANGUAGE_CODE = "en-us"
@@ -151,7 +188,13 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # Hashed, compressed files in production; plain files for local DEBUG so
+        # the dev server and test runner never depend on a prior collectstatic.
+        "BACKEND": (
+            "django.contrib.staticfiles.storage.StaticFilesStorage"
+            if DEBUG
+            else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        ),
     },
 }
 
