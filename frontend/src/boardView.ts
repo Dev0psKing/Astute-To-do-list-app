@@ -109,17 +109,20 @@ function renderHeader(board: Board | null): void {
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
 
   if (meta) {
+    const matchNote = query
+      ? ` · ${base.length} ${base.length === 1 ? "match" : "matches"}`
+      : "";
     if (board.role === "guest") {
       const names = board.lists.map((list) => list.title).join(", ");
-      meta.textContent = `Guest access · ${names || "one list"} · ${open} open`;
+      meta.textContent = `Guest access · ${names || "one list"} · ${open} open${matchNote}`;
     } else {
-      meta.textContent = `${open} open · ${board.lists.length} ${plural(
+      // Split the open count so the phone header can lift it into a status chip.
+      // The trailing detail is numeric + fixed labels only (no board text).
+      const rest = ` · ${board.lists.length} ${plural(
         board.lists.length,
         "list"
-      )} · ${done} done`;
-    }
-    if (query) {
-      meta.textContent += ` · ${base.length} ${base.length === 1 ? "match" : "matches"}`;
+      )} · ${done} done${matchNote}`;
+      meta.innerHTML = `<span class="meta-open">${open} open</span><span class="meta-rest">${rest}</span>`;
     }
   }
 
