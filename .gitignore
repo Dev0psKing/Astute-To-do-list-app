@@ -6,3 +6,5 @@ node_modules/
 static/js/app.js
 staticfiles/
 db.sqlite3
+.vercel
+.env*
