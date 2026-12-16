@@ -80,20 +80,11 @@
         <nav id="shared-nav" class="board-nav" aria-label="Boards shared with you"></nav>
       </section>
 
-      <div class="side-tools">
+      <div class="side-foot">
         <button id="trash-btn" type="button">Trash</button>
         <button id="export-btn" type="button">Export</button>
         <button id="import-btn" type="button">Import</button>
-        <a href="/accounts/2fa/" class="security-link">Security</a>
         <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
-      </div>
-
-      <div class="side-user">
-        <span class="avatar" aria-hidden="true">{{ request.user.email|first|upper }}</span>
-        <div>
-          <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
-          <span>{{ request.user.email }}</span>
-        </div>
       </div>
     </aside>
 

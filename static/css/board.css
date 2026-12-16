@@ -239,28 +239,16 @@ html.light .avatar{border-color:var(--bg);box-shadow:0 0 0 1px rgb(1 42 64 / .1)
 }
 .inline-form input:focus{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow)}
 .form-actions{display:flex;align-items:center;gap:6px;margin-top:6px}
-.side-tools{
-  display:grid;grid-template-columns:1fr 1fr;gap:2px;
-  padding-top:14px;border-top:1px solid var(--line);
-}
-.side-tools button{
-  padding:7px 8px;text-align:left;border-radius:2px;
-  color:var(--muted);font-size:.8rem;
-}
-.side-tools button:hover{background:var(--panel);color:var(--text)}
-.side-user{
+.side-foot{
   margin-top:auto;
-  display:flex;align-items:center;gap:9px;
-  padding:10px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:3px;
-  min-width:0;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px;
+  padding:12px 0 0;border-top:1px solid var(--line);
 }
-.side-user .avatar{width:30px;height:30px;border-color:var(--panel)}
-.side-user div{min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.side-user strong{font-size:.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.side-user span:last-child{font-size:.7rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-foot button{
+  padding:7px 8px;text-align:left;border-radius:2px;
+  color:var(--muted);font-size:.8rem;white-space:nowrap;
+}
+.side-foot button:hover{background:var(--panel);color:var(--text)}
 .sidebar-backdrop{display:none}
 
 /* ── Main + board header ──────────────────────────────────── */
@@ -1044,11 +1032,6 @@ html.light .toast-action{color:#7a5900}
 }
 .user-panel a:hover,.user-panel button:hover{background:var(--well)}
 .user-panel form{margin:0}
-.side-tools a{
-  padding:7px 8px;text-align:left;border-radius:2px;
-  color:var(--muted);font-size:.8rem;text-decoration:none;
-}
-.side-tools a:hover{background:var(--panel);color:var(--text)}
 .side-empty{padding:8px 9px;color:var(--faint);font-size:.76rem;line-height:1.5}
 .board-title-input{
   width:100%;padding:0 0 2px;background:transparent;border:0;
