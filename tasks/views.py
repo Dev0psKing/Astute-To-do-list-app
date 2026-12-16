@@ -6,17 +6,27 @@ import uuid
 from datetime import date
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.management import call_command
 from django.db import connection, transaction
 from django.db.models import Max, Q
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from .forms import NotificationPreferenceForm
 from .models import ActivityLog, Board, BoardMember, ListShare, TodoItem, TodoList
+from .notifications import (
+    UNSUBSCRIBE_KIND_LABELS,
+    apply_unsubscribe,
+    preferences_for,
+    unsubscribe_already_applied,
+    user_from_unsubscribe_token,
+)
+from .presence import public_stats
 
 User = get_user_model()
 
@@ -359,6 +369,68 @@ def _next_position(todo_list, parent=None):
 def dashboard(request):
     """Renders the main single-page To-Do workspace for authenticated users."""
     return render(request, "tasks/dashboard.html")
+
+
+@login_required
+@require_http_methods(["GET"])
+def stats(request):
+    """Aggregate community counts for the sidebar; never returns identities."""
+    return JsonResponse(public_stats())
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def notification_settings(request):
+    """Lets a signed-in user manage email preferences and digest timing."""
+    preference = preferences_for(request.user)
+    if request.method == "POST":
+        form = NotificationPreferenceForm(request.POST, instance=preference)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Notification preferences saved.")
+            return redirect("notification_settings")
+    else:
+        form = NotificationPreferenceForm(instance=preference)
+    return render(
+        request,
+        "tasks/notification_settings.html",
+        {"form": form, "preference": preference},
+    )
+
+
+@require_http_methods(["GET", "POST"])
+def notification_unsubscribe(request):
+    """Applies a signed-token unsubscribe without requiring a login session."""
+    token = request.POST.get("token") or request.GET.get("token") or ""
+    user, kind = user_from_unsubscribe_token(token)
+    if user is None:
+        return render(
+            request,
+            "tasks/notification_unsubscribe.html",
+            {"invalid": True},
+            status=400,
+        )
+
+    preference = preferences_for(user)
+    already_off = unsubscribe_already_applied(preference, kind)
+    done = False
+    if request.method == "POST":
+        apply_unsubscribe(user, kind)
+        done = True
+
+    return render(
+        request,
+        "tasks/notification_unsubscribe.html",
+        {
+            "invalid": False,
+            "user": user,
+            "kind": kind,
+            "kind_label": UNSUBSCRIBE_KIND_LABELS[kind],
+            "token": token,
+            "done": done,
+            "already_off": already_off,
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1546,7 +1618,8 @@ def cron_reminders(request):
     authorization = request.headers.get("Authorization", "")
     if not secret or not hmac.compare_digest(authorization, f"Bearer {secret}"):
         return JsonResponse({"error": "Not found."}, status=401)
-    call_command("send_due_reminders", days=1)
+    # No --days override: each user's saved lead days and timezone apply.
+    call_command("send_due_reminders")
     return JsonResponse({"status": "ok"})
 
 

@@ -69,16 +69,13 @@
 a.btn,a.btn-text{text-decoration:none}
 
 .status{
-  flex:none;display:inline-flex;align-items:center;gap:6px;
+  flex:none;display:inline-flex;align-items:center;
   padding:4px 7px;border:1px solid var(--line);border-radius:2px;
   font:600 .62rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;
   color:var(--muted);white-space:nowrap;
 }
-.status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--faint)}
 .status.on{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
-.status.on::before{background:var(--on-yellow)}
 .status.warn{border-color:var(--yellow);color:var(--yellow)}
-.status.warn::before{background:var(--yellow)}
 
 .notice{
   padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--yellow);
@@ -286,3 +283,8 @@ textarea.field-control.codes{
   .gate-foot{padding:12px 16px;gap:10px}
   .gate-foot .btn{min-height:48px;border-radius:12px}
 }
+
+/* Notification preference form */
+.pref-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pref-copy .field-hint{color:var(--faint);font-size:.75rem;line-height:1.45;font-weight:400}
+.pref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}

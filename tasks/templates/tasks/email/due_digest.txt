@@ -1,0 +1,11 @@
+Hi{{ greeting_name }},
+
+Here is what is due on {{ site_name }} by {{ horizon }} ({{ task_count }} task{{ task_count|pluralize }}):
+{% for group in groups %}
+{{ group.name }} — {{ group.url }}
+{% for item in group.items %}  - [{{ item.list }}] {{ item.text }} — due {{ item.due }}{% if item.overdue %} (overdue){% endif %}
+{% endfor %}{% endfor %}
+Open {{ site_name }}: {{ app_url }}
+
+Manage notifications: {{ settings_url }}
+Turn off deadline reminders: {{ unsubscribe_url }}

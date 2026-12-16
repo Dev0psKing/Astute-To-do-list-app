@@ -52,7 +52,7 @@ The project is a deliberately small, production-shaped system rather than a prot
 - **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and drag, keyboard or mobile swipe moves.
 - **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only.
 - **Safety and recovery:** undo toasts, a trash modal for archived boards, deleted lists and deleted cards, and JSON export and import for backup and migration.
-- **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
+- **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a one-time welcome email, new-device login alerts, per-user deadline reminder preferences with saved timezones, an aggregate members/active-now counter, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
 
 ---
 
@@ -141,7 +141,7 @@ Every feature area below has its own board-style visual and practical usage note
 
 <img src="assets/features/01-board-workspace.svg" width="100%" alt="Board workspace illustration: Astute sidebar with Product launch and Personal boards, All, Open and Done filters, and To do, Doing and Done columns holding cream paper cards." />
 
-**What it does.** The board is the workspace. A sidebar handles navigation and tools, the header shows the open-card tally, people with access and board actions, and ordered lists hold cream paper cards. Boards are the permission boundary above lists. Creating a board creates three starter lists, `To do`, `Doing` and `Done`, so work has somewhere to land immediately. The sidebar groups boards you own under `Boards` and boards shared with you under `Shared with me`, with `Trash`, `Export`, `Import` and `Security` tools below. The active board is saved in `localStorage` under `astute-active-board` and falls back to the first accessible board if that board disappears.
+**What it does.** The board is the workspace. A sidebar handles navigation and tools, the header shows the open-card tally, people with access and board actions, and ordered lists hold cream paper cards. Boards are the permission boundary above lists. Creating a board creates three starter lists, `To do`, `Doing` and `Done`, so work has somewhere to land immediately. The sidebar groups boards you own under `Boards` and boards shared with you under `Shared with me`, with `Trash`, `Export`, `Import` and `Security` tools below. The active board is saved in `localStorage` under `astute-active-board` and falls back to the first accessible board if that board disappears. At the bottom of the sidebar, an aggregate counter shows `X members · Y active now` and refreshes every 60 seconds; it counts active non-staff accounts outside demo domains and never exposes names. Opening `/?board=<uuid>` selects that board when you can access it and removes the query string from the address bar, so digest emails link straight to the board.
 
 **How to use it**
 
@@ -571,13 +571,15 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
 
 <img src="assets/features/14-reminders-cron.svg" width="100%" alt="Reminders and cron illustration: a grouped due-task email digest next to the send_due_reminders command and the protected cron endpoint." />
 
-**What it does.** Astute can send each person a single digest of open tasks that are due soon or already overdue. You can run the digest as a management command or let the Vercel Cron endpoint call it daily. The command is `send_due_reminders`, and the HTTP entry point is `GET /api/cron/reminders`.
+**What it does.** Astute can send each person a daily digest of open tasks that are due soon or already overdue, in their own timezone and with their own look-ahead window. You can run the digest as a management command or let the Vercel Cron endpoint call it daily. The command is `send_due_reminders`, and the HTTP entry point is `GET /api/cron/reminders`. Each signed-in user can manage reminder preferences at `/accounts/notifications/`.
 
 **Who receives what**
 
-- The command selects open, non-deleted cards with a due date on or before today plus `N` days, on active lists and active boards. Overdue cards are included; done cards, deleted cards, deleted lists and archived boards are excluded. Cards with no due date are never included.
+- The command selects open, non-deleted cards with a due date on active lists and active boards. Overdue cards are always included; done cards, deleted cards, deleted lists and archived boards are excluded. Cards with no due date are never included.
 - For each task, recipients are the list owner, the board owner, all users with a list share on that list and all board members, deduplicated per user and task. Only active users with an email address are included.
-- Each user receives one digest email listing their due tasks with list names and due dates (overdue entries are marked). Users with nothing due get no email.
+- Each recipient's `NotificationPreference` controls whether `deadline_reminders` are on (default on), how many `reminder_lead_days` ahead to look (default `1`, allowed `0` to `14`) and which IANA `timezone` defines "today" for them (default `UTC`). Unknown timezones fall back to the project `TIME_ZONE` (UTC).
+- A card is included for a recipient when its due date is on or before that recipient's local today plus their lead days. A digest is grouped by board, lists each card with its list name, due date and an overdue marker, links each board to `/?board=<uuid>`, and includes a signed opt-out link.
+- Each user receives at most one digest per local calendar date: `last_digest_sent_at` is checked in their timezone before sending, and is updated only after a digest is sent. Users with nothing due or reminders turned off get no email.
 
 **Command usage**
 
@@ -585,29 +587,30 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
 # Preview digests on the console without sending anything
 python manage.py send_due_reminders --dry-run
 
-# Look three days ahead instead of the default one day
+# Override every user's saved lead days for this run (three days ahead)
 python manage.py send_due_reminders --days 3
 
 # Send the digests through the configured email backend
 python manage.py send_due_reminders
 ```
 
-- `--days N` defaults to `1` and is clamped to a minimum of `0`. The default therefore covers overdue tasks, today and tomorrow.
-- `--dry-run` prints each preview with a `--- user@example.com ---` header, subject and body, then reports `Previewed X reminder email(s) covering Y task(s).` A real run reports `Sent X reminder email(s) covering Y task(s).`
-- The default email backend is Django's console backend, so development digests print in the terminal. Set `RESEND_API_KEY` (HTTPS API, recommended on Vercel) or the SMTP `EMAIL_*` variables with `DEFAULT_FROM_EMAIL` to deliver real mail. See [Email delivery and password resets](#email-delivery) and [Environment variables](#environment-variables).
+- Without `--days`, each user's saved `reminder_lead_days` applies. Passing `--days N` overrides all users' lead days for that run and is clamped to a minimum of `0`.
+- `--dry-run` prints each preview with a `--- user@example.com ---` header, subject and text body, then reports `Previewed X reminder email(s) covering Y task(s).` A real run reports `Sent X reminder email(s) covering Y task(s).`
+- Emails are sent as plain text plus an HTML alternative. The default email backend is Django's console backend, so development digests print in the terminal. Set `RESEND_API_KEY` (HTTPS API, recommended on Vercel) or the SMTP `EMAIL_*` variables with `DEFAULT_FROM_EMAIL` to deliver real mail. See [Email delivery and password resets](#email-delivery) and [Environment variables](#environment-variables).
 
 **Cron endpoint**
 
 - `GET /api/cron/reminders` requires no login session. It requires `Authorization: Bearer <CRON_SECRET>` using the value of the `CRON_SECRET` environment variable.
 - If `CRON_SECRET` is unset or the header does not match, the endpoint returns `401` with `{"error":"Not found."}`.
-- On success it calls `send_due_reminders` with `days=1` and returns `{"status":"ok"}`.
+- On success it calls `send_due_reminders` with no `--days` override, so each user's saved lead days and timezone apply, and returns `{"status":"ok"}`.
 - `vercel.json` schedules the endpoint at `0 8 * * *` (08:00 UTC). Vercel Hobby projects run cron once daily.
 
 **How to use it**
 
-1. Configure Resend or SMTP email variables in production and set a header-safe `CRON_SECRET` in the deployment environment.
+1. Configure Resend or SMTP email variables in production, set `SITE_URL` to the public site URL (for example `https://www.todo.uwabor.me`), and set a header-safe `CRON_SECRET` in the deployment environment.
 2. Test locally with `python manage.py send_due_reminders --dry-run` to see exactly who would receive which tasks.
-3. Trigger manually with `curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.example/api/cron/reminders`, or let the configured cron call it.
+3. Each user can change reminder on/off, lead days, timezone and new-device login alerts at `/accounts/notifications/`, or use an unsubscribe link in any optional email.
+4. Trigger manually with `curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.example/api/cron/reminders`, or let the configured cron call it.
 
 ---
 
@@ -621,7 +624,7 @@ python manage.py send_due_reminders
 
 **Settings shell and routes**
 
-The settings layout has navigation for `Email addresses`, `Password`, `Connections` and `Security & 2FA`, plus a theme toggle and a POST logout form.
+The settings layout has navigation for `Email addresses`, `Password`, `Connections`, `Security & 2FA` and `Notifications`, plus a theme toggle and a POST logout form.
 
 | Route | Purpose |
 | --- | --- |
@@ -636,15 +639,27 @@ The settings layout has navigation for `Email addresses`, `Password`, `Connectio
 | `/accounts/2fa/totp/activate/` | Activate an authenticator app |
 | `/accounts/2fa/recovery-codes/` | View or manage recovery codes |
 | `/accounts/2fa/recovery-codes/generate/` | Generate a new recovery code set |
+| `/accounts/notifications/` | Manage optional emails, reminder lead days and timezone |
+| `/accounts/notifications/unsubscribe/?token=...` | Signed opt-out page; GET asks for confirmation, POST turns the chosen emails off |
 
 The login page heading is `Pick up where you left off.`, the signup page heading is `Get it out of your head.` and the password reset page heading is `Forgot it? It happens.` Google and GitHub providers are installed in the Django project, but they only appear and work after you configure their OAuth credentials and site domain in Django admin or environment configuration. Email and password accounts work without any social provider setup.
+
+**Emails and unsubscribe links**
+
+- **Welcome email:** a one-time message sent when a new account signs up through allauth. It introduces the board workspace, links to the app and notification settings, and includes an opt-out link. Sending is best-effort and never blocks signup.
+- **New-device login alerts:** sent when an account signs in from a browser not seen before, unless the user turns them off. See [17 - Login security](#feature-17).
+- **Deadline reminders:** the daily digest controlled by the user's lead days and timezone. See [14 - Reminders and cron](#feature-14).
+- **Service messages:** password resets and account-security emails are always sent and are not controlled by notification toggles.
+- All optional emails are sent as plain text plus HTML with an unsubscribe link built from `SITE_URL`. Unsubscribe tokens are signed with Django's signer (`astute.notifications.unsubscribe` salt, kinds `all`, `deadline` and `login`) and expire after `UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS` (default `90`). The unsubscribe page works without signing in: a GET shows what will be turned off, and a POST applies it. No other preference can be changed from an unsubscribe token.
+- **Notification preferences:** the `/accounts/notifications/` page saves `deadline_reminders`, `login_alerts`, `reminder_lead_days` (`0` to `14`) and an IANA `timezone` choice into the user's `NotificationPreference` row. The default preference row is created on first use with both emails on, one day ahead and `UTC`.
 
 **How to use it**
 
 1. Open the avatar menu in the top bar and choose `Security & two-factor`, click `Security` in the sidebar tools, or run `Security and two-factor` in the command palette.
 2. Use the settings navigation to update your email, change your password, review connected accounts or manage two-factor authentication (see [16 · Two-factor authentication](#feature-16)).
-3. Use the top-bar theme button to switch between the default navy theme and the light theme; the choice is remembered in this browser.
-4. To sign out, open the avatar menu and click `Log out` (this submits a POST form). Visiting `/` while signed out redirects to `/accounts/login/`.
+3. Open `Notifications` in the settings navigation (or the avatar menu) to turn optional emails on or off, choose how many days ahead deadline reminders look and pick your timezone.
+4. Use the top-bar theme button to switch between the default navy theme and the light theme; the choice is remembered in this browser.
+5. To sign out, open the avatar menu and click `Log out` (this submits a POST form). Visiting `/` while signed out redirects to `/accounts/login/`.
 
 ---
 
@@ -703,6 +718,13 @@ Django allauth adds its own defaults on top of the custom login throttle:
 | `reset_password` | 20 per minute per IP plus 5 per minute per key |
 | `change_password` | 5 per minute per user |
 | `reauthenticate` | 10 per minute per user |
+
+**New-device login alerts**
+
+- `PresenceMiddleware` issues a long-lived `astute_device` cookie (HttpOnly, SameSite=Lax, Secure over HTTPS and valid for two years) to every first-time browser. On sign-in, the cookie value is hashed with SHA-256 and stored as a `KnownDevice` row for the user with the user agent, IP address and last-seen timestamp.
+- The first device ever recorded for an account is silent: no email is sent. When a later sign-in arrives with a fingerprint not previously stored for that user, the device is recorded and a login alert is sent if `login_alerts` is enabled and the user has an email address. Clearing cookies or using another browser therefore looks like a new device.
+- The alert is sent as plain text plus HTML and lists the local sign-in time in the user's saved timezone, a short browser/platform label, the user agent and the IP address. It links to `/accounts/2fa/`, `/accounts/notifications/` and a signed unsubscribe link for login alerts.
+- Alert delivery is best-effort: a mail failure is logged and never interrupts sign-in. If you do not recognise a sign-in, change your password and review your security settings.
 
 **Production hardening**
 
@@ -845,6 +867,8 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `/accounts/email/`, `/accounts/password/change/`, `/accounts/password/reset/` | Email and password management |
 | `/accounts/3rdparty/` | Connected social accounts |
 | `/accounts/2fa/` and `/accounts/2fa/totp/activate/`, `/accounts/2fa/recovery-codes/`, `/accounts/2fa/recovery-codes/generate/` | Security and two-factor pages; allauth also provides its authenticate/challenge and recovery code download routes |
+| `/accounts/notifications/` | Notification preferences: deadline reminders, login alerts, reminder lead days and timezone (login required) |
+| `/accounts/notifications/unsubscribe/?token=...` | Signed-token opt-out page for optional emails; works without login, GET confirms and POST applies |
 | `/admin/` | Django admin for staff accounts |
 | `GET /health` | Public database health probe; `200 {"status":"ok","database":"ok"}` or `503 {"status":"error","database":"unavailable"}` |
 | `GET /api/cron/reminders` | Bearer-protected cron target; returns `{"status":"ok"}` or `401 {"error":"Not found."}` |
@@ -875,6 +899,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `POST` | `/api/items/<uuid>/restore/` | Restore a soft-deleted card and its deleted subtasks |
 | `GET` | `/api/search/?q=...` | Search accessible active cards and subtasks; max 50 results; empty query returns empty |
 | `GET` | `/api/trash/` | Archived owned boards, deleted owned lists and deleted cards visible to you, up to 200 newest entries |
+| `GET` | `/api/stats/` | Signed-in aggregate community counts, `{"members": n, "active_now": n}`, cached for 60 seconds; excludes staff, inactive accounts and `@todoapp.demo` addresses, and never returns names |
 | `GET` | `/api/export/` | Download owned active data as version 1 JSON attachment |
 | `POST` | `/api/import/` | Import version 1 JSON as private copies; atomic and capped |
 
@@ -907,7 +932,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
 | Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
-| Quality | 33 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
+| Quality | 45 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
 
 ### Runtime flow
 
@@ -922,7 +947,7 @@ flowchart LR
 
 ### Data model
 
-`tasks/models.py` defines six models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `TodoItem` and `ActivityLog`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor.
+`tasks/models.py` defines nine models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice` and `UserPresence`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts.
 
 ```mermaid
 erDiagram
@@ -937,6 +962,9 @@ erDiagram
     TODO_ITEM |o--o{ TODO_ITEM : parent_of
     TODO_LIST ||--o{ ACTIVITY_LOG : logs
     USER |o--o{ ACTIVITY_LOG : acts
+    USER ||--o| NOTIFICATION_PREFERENCE : configures
+    USER ||--o{ KNOWN_DEVICE : signs_in_on
+    USER ||--o| USER_PRESENCE : seen
 
     BOARD {
         uuid id PK
@@ -984,13 +1012,36 @@ erDiagram
         string detail
         datetime created_at
     }
+    NOTIFICATION_PREFERENCE {
+        int id PK
+        int user_id FK
+        bool deadline_reminders
+        bool login_alerts
+        int reminder_lead_days
+        string timezone
+        datetime last_digest_sent_at
+    }
+    KNOWN_DEVICE {
+        int id PK
+        int user_id FK
+        string fingerprint
+        string user_agent
+        string ip_address
+        datetime first_seen_at
+        datetime last_seen_at
+    }
+    USER_PRESENCE {
+        int id PK
+        int user_id FK
+        datetime last_seen_at
+    }
 ```
 
 ### Code map
 
-- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle; `email_backends.py` adds the Resend HTTPS backend; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the 33-test suite.
-- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data and refreshes the app; `api.ts` wraps fetch calls; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation and theme state; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
-- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
+- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, stats, notification settings, unsubscribe, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds the notification preference form; `email_backends.py` adds the Resend HTTPS backend; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the 45-test suite.
+- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats endpoint; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
+- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `notification_settings.html`, `notification_unsubscribe.html` and `email/{welcome,login_alert,due_digest}.{txt,html}` render notification preferences and emails; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
 - **Static assets (`static/`):** `css/` holds the styles; `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
 - **Docs and visuals (`assets/`):** `banner.svg` and `features/*.svg` are the board-palette illustrations embedded in this README.
 
@@ -1112,7 +1163,13 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `LOGIN_RATE_WINDOW` | `300` | Seconds the login throttle counter lives in the cache |
 | `CRON_SECRET` | empty | Bearer secret for `GET /api/cron/reminders`; when empty or mismatched the endpoint returns `401 {"error":"Not found."}` |
 | `USE_DB_CACHE` | unset; `True` selects database cache | Uses `DatabaseCache` in table `django_cache` outside Vercel; run `python manage.py createcachetable` first |
-| `SITE_NAME` | `Astute` | Brand name used in the default account email subject prefix |
+| `SITE_NAME` | `Astute` | Brand name used in email subjects, welcome/login/digest templates and the default account email subject prefix |
+| `SITE_URL` | `https://www.todo.uwabor.me` | Absolute base URL for links in emails: welcome, login alerts, digests (`/?board=<uuid>`) and unsubscribe pages. Trailing slashes are trimmed; set it to the public URL in every deployed environment |
+| `UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS` | `90` | Days a signed unsubscribe link stays valid before the page reports it expired |
+| `STATS_ACTIVE_WINDOW_MINUTES` | `5` | Minutes after a presence heartbeat a signed-in user still counts as active now |
+| `STATS_CACHE_TTL` | `60` | Seconds the aggregate `members` and `active_now` counts are cached |
+| `PRESENCE_THROTTLE_SECONDS` | `60` | Minimum seconds between presence writes for the same user |
+| `STATS_EXCLUDED_EMAIL_DOMAINS` | `todoapp.demo` | Comma-separated email domains excluded from the public counts, in addition to staff and inactive accounts |
 | `ACCOUNT_EMAIL_SUBJECT_PREFIX` | `[Astute] ` | Prefix for allauth account email subjects; a trailing space is added automatically |
 | `EMAIL_BACKEND` | Auto: Resend if `RESEND_API_KEY` is set, SMTP if `EMAIL_HOST` is set, otherwise `django.core.mail.backends.console.EmailBackend` | Explicit Django email backend path overrides auto-selection; the console backend only prints messages to the terminal |
 | `RESEND_API_KEY` | empty | Resend API key; setting it selects `tasks.email_backends.ResendEmailBackend` automatically (HTTPS API, recommended on Vercel) |
@@ -1133,7 +1190,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 
 ### Email delivery and password resets
 
-Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management and the daily due-task digest. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
+Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, new-device login alerts and the daily due-task digest. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets and account-security mail are service messages and are always sent. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
 
 **Option A — Resend HTTPS API (recommended on Vercel)**
 
@@ -1163,7 +1220,7 @@ On Vercel, add the variables under **Project → Settings → Environment Variab
 
 ## Demo account
 
-The live demo is at [astute-to-do-list-app.vercel.app](https://astute-to-do-list-app.vercel.app) and the local seed command is `python manage.py seed_judge`.
+The live demo is at [todo.uwabor.me](https://www.todo.uwabor.me/) and the local seed command is `python manage.py seed_judge`.
 
 | Field | Value |
 | --- | --- |
@@ -1204,13 +1261,18 @@ Astute-To-do-list-app/
 │   ├── management/commands/
 │   │   ├── seed_judge.py           # Demo account and sample boards
 │   │   └── send_due_reminders.py   # Due-task email digest command
-│   ├── migrations/                 # Initial schema + soft-delete/board migrations
-│   ├── templates/tasks/            # dashboard.html and rate_limited.html
+│   ├── migrations/                 # Schema, soft-delete/board and notification/presence migrations
+│   ├── templates/tasks/            # dashboard, rate_limited, notification settings/unsubscribe and email templates
 │   ├── admin.py
-│   ├── middleware.py               # LoginRateLimitMiddleware
-│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog
-│   ├── tests.py                    # 33 Django tests
-│   ├── urls.py                     # App, API, cron and PWA routes
+│   ├── apps.py                     # Connects notification signals
+│   ├── email_backends.py           # Resend HTTPS email backend
+│   ├── forms.py                    # NotificationPreferenceForm
+│   ├── middleware.py               # LoginRateLimitMiddleware and PresenceMiddleware
+│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence
+│   ├── notifications.py            # Preferences, unsubscribe tokens, device alerts, digest emails
+│   ├── presence.py                 # Throttled presence and aggregate stats
+│   ├── tests.py                    # 45 Django tests
+│   ├── urls.py                     # App, API, stats, notifications, cron and PWA routes
 │   └── views.py                    # Permissions, JSON API and page views
 ├── static/
 │   ├── css/                        # theme.css, board.css, settings.css, app.css
@@ -1246,8 +1308,8 @@ npx tsc --noEmit
 npm run build
 ```
 
-- The Django suite currently contains 33 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
-- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 33 test(s).` followed by the test summary.
+- The Django suite currently contains 45 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
+- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 45 test(s).` followed by the test summary.
 - `npx tsc --noEmit` type-checks the TypeScript modules without emitting files, and `npm run build` verifies that esbuild produces the browser bundle.
 
 ### What CI runs
@@ -1258,7 +1320,7 @@ The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests targ
 2. Set up Python 3.12, install `requirements.txt` and start a PostgreSQL 16 service container with database `todo_test`.
 3. Run `python manage.py check` and `python manage.py test` with `DEBUG=True`, `SECRET_KEY=ci-test-secret-key`, `DATABASE_URL=postgres://postgres:postgres@localhost:5432/todo_test?sslmode=disable` and `ALLOWED_HOSTS=localhost,127.0.0.1`.
 
-The test suite covers the core board/list/card behavior, permissions and sharing, trash and restore, import/export rules, reminder command and cron behavior, health and PWA endpoints, login throttling and security configuration.
+The test suite covers the core board/list/card behavior, permissions and sharing, trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration.
 
 ---
 
@@ -1278,6 +1340,7 @@ The repository includes `vercel.json`, so importing the repository into Vercel g
    - `DEBUG`: leave unset or set `False`.
    - `ALLOWED_HOSTS`: optional; Vercel's `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are appended automatically, and custom domains should be added here.
    - Email: set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (Resend HTTPS API, recommended), or set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`/`EMAIL_USE_SSL` and `DEFAULT_FROM_EMAIL` for SMTP. See [Email delivery and password resets](#email-delivery).
+   - `SITE_URL`: public site origin, e.g. `https://www.todo.uwabor.me`, so email links point at the custom domain rather than a preview host.
 3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
 4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache` and database `conn_max_age` to `0`.
 5. **Cron:** `vercel.json` schedules `GET /api/cron/reminders` at `0 8 * * *` (08:00 UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run cron once daily.
@@ -1300,6 +1363,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - [ ] `DATABASE_URL` points to a reachable PostgreSQL database and migrations ran during the build or release step.
 - [ ] `ALLOWED_HOSTS` covers your custom domain, and `CSRF_TRUSTED_ORIGINS` covers any non-Vercel proxy origin.
 - [ ] `CRON_SECRET` is set in both the deployment and any external scheduler; the scheduler calls `/api/cron/reminders` with a matching Bearer header.
+- [ ] `SITE_URL` is set to the public URL (for example `https://www.todo.uwabor.me`) so welcome, login-alert, reminder and unsubscribe links open the live site.
 - [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets or reminders should leave the server; verify with `python manage.py send_test_email you@example.com` and preview digests with `send_due_reminders --dry-run` first.
 - [ ] A staff account exists for `/admin/` if you need to configure OAuth providers or inspect data.
 - [ ] The `/health` endpoint is wired to your uptime monitor.

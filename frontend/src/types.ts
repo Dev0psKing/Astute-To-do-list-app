@@ -130,3 +130,8 @@ export interface CreateItemPayload {
   recurrence?: Recurrence;
   parent_id?: string | null;
 }
+
+export interface StatsSummary {
+  members: number;
+  active_now: number;
+}

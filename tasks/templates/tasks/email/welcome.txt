@@ -1,0 +1,15 @@
+Welcome to {{ site_name }}{% if first_name %}, {{ first_name }}{% endif %}!
+
+Your account is ready. {{ site_name }} keeps tasks, boards and shared lists in one calm place.
+
+A few things to try:
+- Add a card to a list and give it a due date.
+- Group work into boards and share them with classmates or colleagues.
+- Press Ctrl+K (Cmd+K on Mac) to jump around with the command palette.
+- Turn on an authenticator app in Settings for a stronger sign-in.
+
+Open {{ site_name }}: {{ app_url }}
+
+You are receiving this one-time welcome email because an account was created for {{ email }}.
+Manage notifications: {{ settings_url }}
+Opt out of optional emails: {{ unsubscribe_url }}

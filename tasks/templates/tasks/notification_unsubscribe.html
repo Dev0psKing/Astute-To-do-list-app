@@ -1,0 +1,50 @@
+{% extends "settings_gate.html" %}
+
+{% block title %}Unsubscribe · Astute{% endblock %}
+
+{% block gate_head %}
+<h1>{% if invalid %}Unsubscribe{% else %}Turn off emails{% endif %}</h1>
+{% if invalid %}
+  <p class="settings-lede">This unsubscribe link is invalid or has expired.</p>
+{% elif done %}
+  <p class="settings-lede">Your preference has been updated.</p>
+{% elif already_off %}
+  <p class="settings-lede">{{ kind_label|capfirst }} are already turned off.</p>
+{% else %}
+  <p class="settings-lede">Turn off {{ kind_label }} for <strong>{{ user.email }}</strong>?</p>
+{% endif %}
+{% endblock %}
+
+{% block gate_body %}
+{% if invalid %}
+  <div class="notice notice-error" role="alert">This unsubscribe link is invalid or has expired.</div>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{% url 'dashboard' %}">Go to Astute</a>
+    <a class="btn btn-line" href="{% url 'notification_settings' %}">Notification settings</a>
+  </div>
+{% elif done %}
+  <div class="notice" role="status">You are unsubscribed from {{ kind_label }} for <strong>{{ user.email }}</strong>.</div>
+  <p class="field-hint">Changed your mind? You can turn emails back on any time in your notification settings.</p>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{% url 'notification_settings' %}">Notification settings</a>
+    <a class="btn btn-line" href="{% url 'dashboard' %}">Back to boards</a>
+  </div>
+{% elif already_off %}
+  <div class="notice" role="status">{{ kind_label|capfirst }} are already turned off for <strong>{{ user.email }}</strong>.</div>
+  <p class="field-hint">You can fine-tune every email from your notification settings.</p>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{% url 'notification_settings' %}">Notification settings</a>
+    <a class="btn btn-line" href="{% url 'dashboard' %}">Back to boards</a>
+  </div>
+{% else %}
+  <form class="form-stack" method="post" action="{% url 'notification_unsubscribe' %}">
+    {% csrf_token %}
+    <input type="hidden" name="token" value="{{ token }}" />
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Turn off {{ kind_label }}</button>
+      <a class="btn btn-text" href="{% url 'notification_settings' %}">Keep them on</a>
+    </div>
+  </form>
+  <p class="field-hint">You need to sign in to change other notification settings.</p>
+{% endif %}
+{% endblock %}

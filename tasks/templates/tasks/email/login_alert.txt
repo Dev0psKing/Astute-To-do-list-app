@@ -1,0 +1,14 @@
+Hi{{ greeting_name }},
+
+We noticed a new sign-in to your {{ site_name }} account.
+
+When: {{ login_time }} ({{ timezone_name }})
+Device: {{ device_label }}
+Browser: {{ user_agent }}
+IP address: {{ ip_address }}
+
+If this was you, you can ignore this email. If you do not recognise this sign-in, change your password and review your security settings:
+{{ security_url }}
+
+Manage notifications: {{ settings_url }}
+Turn off new-device login alerts: {{ unsubscribe_url }}

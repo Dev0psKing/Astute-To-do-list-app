@@ -1,0 +1,427 @@
+"""Notification preferences, device tracking and account emails.
+
+Welcome emails are sent once when an account is created. New-device login
+alerts are sent only when a browser fingerprint has not been seen for that
+user before. Every optional email includes a signed unsubscribe link that
+works without signing in.
+
+Emails are composed as plain text plus an HTML alternative so the Resend
+backend can deliver both.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import ipaddress
+import logging
+import secrets
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from allauth.account.signals import user_signed_up
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.signals import user_logged_in
+from django.core import signing
+from django.core.mail import EmailMultiAlternatives
+from django.db import DatabaseError
+from django.dispatch import receiver
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils import timezone
+
+from .models import KnownDevice, NotificationPreference
+
+logger = logging.getLogger(__name__)
+
+DEVICE_COOKIE = "astute_device"
+DEVICE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 2
+UNSUBSCRIBE_SALT = "astute.notifications.unsubscribe"
+UNSUBSCRIBE_KINDS = {"all", "deadline", "login"}
+UNSUBSCRIBE_KIND_LABELS = {
+    "all": "all optional emails",
+    "deadline": "deadline reminders",
+    "login": "new-device login alerts",
+}
+
+
+# ---------------------------------------------------------------------------
+# Preferences and signed unsubscribe tokens
+# ---------------------------------------------------------------------------
+
+
+def preferences_for(user):
+    """Returns the user's preferences, creating default ones on first use."""
+    preferences, _ = NotificationPreference.objects.get_or_create(user=user)
+    return preferences
+
+
+def unsubscribe_token(user, kind="all"):
+    if kind not in UNSUBSCRIBE_KINDS:
+        raise ValueError(f"Unknown unsubscribe kind: {kind!r}")
+    return signing.dumps(
+        {"u": user.pk, "k": kind},
+        salt=UNSUBSCRIBE_SALT,
+        compress=True,
+    )
+
+
+def user_from_unsubscribe_token(token):
+    """Returns (user, kind) for a valid token, otherwise (None, None)."""
+    if not token:
+        return None, None
+    max_age = max(1, int(settings.UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS)) * 86400
+    try:
+        data = signing.loads(token, salt=UNSUBSCRIBE_SALT, max_age=max_age)
+    except signing.BadSignature:
+        return None, None
+    if not isinstance(data, dict):
+        return None, None
+    kind = data.get("k")
+    user_id = data.get("u")
+    if kind not in UNSUBSCRIBE_KINDS or not isinstance(user_id, int):
+        return None, None
+    user = get_user_model().objects.filter(pk=user_id, is_active=True).first()
+    if user is None:
+        return None, None
+    return user, kind
+
+
+def unsubscribe_already_applied(preferences, kind):
+    if kind == "deadline":
+        return not preferences.deadline_reminders
+    if kind == "login":
+        return not preferences.login_alerts
+    return not preferences.deadline_reminders and not preferences.login_alerts
+
+
+def apply_unsubscribe(user, kind):
+    preferences = preferences_for(user)
+    if kind in {"deadline", "all"}:
+        preferences.deadline_reminders = False
+    if kind in {"login", "all"}:
+        preferences.login_alerts = False
+    preferences.save(
+        update_fields=["deadline_reminders", "login_alerts", "updated_at"]
+    )
+    return preferences
+
+
+def unsubscribe_url(user, kind):
+    query = urlencode({"token": unsubscribe_token(user, kind)})
+    return f"{settings.SITE_URL}{reverse('notification_unsubscribe')}?{query}"
+
+
+def notification_settings_url():
+    return f"{settings.SITE_URL}{reverse('notification_settings')}"
+
+
+def app_url():
+    return f"{settings.SITE_URL}/"
+
+
+# ---------------------------------------------------------------------------
+# Timezone helpers
+# ---------------------------------------------------------------------------
+
+
+def resolve_timezone(name):
+    """Returns a ZoneInfo, falling back to the project timezone if unknown."""
+    try:
+        return ZoneInfo((name or "").strip() or settings.TIME_ZONE)
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo(settings.TIME_ZONE)
+
+
+def local_date_for(timezone_name, moment=None):
+    """The calendar date for a timezone at the given (or current) moment."""
+    moment = moment or timezone.now()
+    return moment.astimezone(resolve_timezone(timezone_name)).date()
+
+
+# ---------------------------------------------------------------------------
+# Device tracking
+# ---------------------------------------------------------------------------
+
+
+def _request_ip(request):
+    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    raw = forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR", "")
+    if not raw:
+        return None
+    try:
+        return str(ipaddress.ip_address(raw.strip()))
+    except ValueError:
+        return None
+
+
+def _device_token(request):
+    """The stable device cookie value, or the token issued for this request.
+
+    Returns None when neither exists (for example a synthetic request that
+    never passed through PresenceMiddleware).
+    """
+    return request.COOKIES.get(DEVICE_COOKIE) or getattr(
+        request, "_astute_device_token", None
+    )
+
+
+def device_fingerprint(request):
+    token = _device_token(request)
+    if not token:
+        return None
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def record_login_device(user, request):
+    """Records a login device.
+
+    Returns (device, is_new_device). The very first device for a user is
+    recorded silently; a later unseen device returns is_new_device=True.
+    """
+    fingerprint = device_fingerprint(request)
+    if not fingerprint:
+        return None, False
+    user_agent = (request.META.get("HTTP_USER_AGENT") or "")[:255]
+    ip_address = _request_ip(request)
+    now = timezone.now()
+    device, created = KnownDevice.objects.get_or_create(
+        user=user,
+        fingerprint=fingerprint,
+        defaults={
+            "user_agent": user_agent,
+            "ip_address": ip_address,
+            "last_seen_at": now,
+        },
+    )
+    if not created:
+        device.last_seen_at = now
+        if user_agent:
+            device.user_agent = user_agent
+        if ip_address:
+            device.ip_address = ip_address
+        device.save(update_fields=["last_seen_at", "user_agent", "ip_address"])
+        return device, False
+
+    has_other_devices = (
+        KnownDevice.objects.filter(user=user).exclude(pk=device.pk).exists()
+    )
+    return device, has_other_devices
+
+
+def describe_device(user_agent):
+    """Turns a user-agent string into a short, human-readable label."""
+    ua = user_agent or ""
+    browser = ""
+    for needle, label in (
+        ("Edg/", "Edge"),
+        ("OPR/", "Opera"),
+        ("Chrome/", "Chrome"),
+        ("Firefox/", "Firefox"),
+        ("Safari/", "Safari"),
+    ):
+        if needle in ua:
+            browser = label
+            break
+
+    system = ""
+    for needle, label in (
+        ("iPhone", "iPhone"),
+        ("iPad", "iPad"),
+        ("Android", "Android"),
+        ("Windows", "Windows"),
+        ("Macintosh", "macOS"),
+        ("Mac OS X", "macOS"),
+        ("Linux", "Linux"),
+    ):
+        if needle in ua:
+            system = label
+            break
+
+    if browser and system:
+        return f"{browser} on {system}"
+    if browser:
+        return browser
+    if system:
+        return system
+    if ua:
+        return ua[:80]
+    return "Unknown browser"
+
+
+# ---------------------------------------------------------------------------
+# Email composition
+# ---------------------------------------------------------------------------
+
+
+def _greeting_name(user):
+    name = (user.get_full_name() or user.first_name or "").strip()
+    return f" {name}" if name else ""
+
+
+def _base_email_context(user):
+    return {
+        "site_name": settings.SITE_NAME,
+        "app_url": app_url(),
+        "settings_url": notification_settings_url(),
+        "email": user.email,
+        "greeting_name": _greeting_name(user),
+        "first_name": (user.get_full_name() or user.first_name or "").strip(),
+    }
+
+
+def _send_html_email(user, subject, template_stem, context, fail_silently=False):
+    merged = {**_base_email_context(user), **context}
+    text_body = render_to_string(f"tasks/email/{template_stem}.txt", merged)
+    html_body = render_to_string(f"tasks/email/{template_stem}.html", merged)
+    message = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[user.email],
+    )
+    message.attach_alternative(html_body, "text/html")
+    return message.send(fail_silently=fail_silently)
+
+
+def send_welcome_email(user, request=None):
+    """Sends the one-time welcome email with links to settings and opt-out."""
+    if not user.email:
+        return False
+    context = {
+        "unsubscribe_url": unsubscribe_url(user, "all"),
+    }
+    try:
+        return (
+            _send_html_email(
+                user,
+                f"Welcome to {settings.SITE_NAME}",
+                "welcome",
+                context,
+                fail_silently=True,
+            )
+            > 0
+        )
+    except Exception:
+        logger.exception("Could not send welcome email to user %s", user.pk)
+        return False
+
+
+def send_login_alert(user, request, device):
+    """Emails the user about a sign-in from a previously unseen device."""
+    preferences = preferences_for(user)
+    if not preferences.login_alerts or not user.email:
+        return False
+    now = timezone.now()
+    zone = resolve_timezone(preferences.timezone)
+    context = {
+        "login_time": now.astimezone(zone).strftime("%d %b %Y, %H:%M %Z"),
+        "timezone_name": preferences.timezone,
+        "device_label": describe_device(device.user_agent),
+        "user_agent": device.user_agent or "Unknown",
+        "ip_address": device.ip_address or "Unknown",
+        "security_url": f"{settings.SITE_URL}{reverse('mfa_index')}",
+        "unsubscribe_url": unsubscribe_url(user, "login"),
+    }
+    try:
+        return (
+            _send_html_email(
+                user,
+                f"New sign-in to your {settings.SITE_NAME} account",
+                "login_alert",
+                context,
+                fail_silently=True,
+            )
+            > 0
+        )
+    except Exception:
+        logger.exception("Could not send login alert to user %s", user.pk)
+        return False
+
+
+def digest_subject(task_count):
+    plural = task_count != 1
+    return f"{task_count} task{'s' if plural else ''} need{'s' if plural else ''} your attention"
+
+
+def build_digest_groups(items, today):
+    """Groups items by board while preserving their due-date order."""
+    groups = {}
+    order = []
+    for item in items:
+        todo_list = item.todo_list
+        board = todo_list.board
+        key = str(board.id)
+        if key not in groups:
+            groups[key] = {
+                "name": board.name,
+                "url": f"{settings.SITE_URL}/?board={board.id}",
+                "items": [],
+            }
+            order.append(key)
+        groups[key]["items"].append(
+            {
+                "list": todo_list.title,
+                "text": item.text,
+                "due": item.due_date.isoformat(),
+                "overdue": item.due_date < today,
+            }
+        )
+    return [groups[key] for key in order]
+
+
+def _digest_context(user, items, today, horizon, preferences=None):
+    return {
+        "groups": build_digest_groups(items, today),
+        "task_count": len(items),
+        "horizon": horizon.isoformat(),
+        "unsubscribe_url": unsubscribe_url(user, "deadline"),
+    }
+
+
+def render_due_digest_text(user, items, today, horizon, preferences=None):
+    context = _digest_context(user, items, today, horizon, preferences)
+    merged = {**_base_email_context(user), **context}
+    return render_to_string("tasks/email/due_digest.txt", merged)
+
+
+def send_due_digest(user, items, today, horizon, preferences=None):
+    preferences = preferences or preferences_for(user)
+    if not user.email or not preferences.deadline_reminders or not items:
+        return False
+    context = _digest_context(user, items, today, horizon, preferences)
+    return (
+        _send_html_email(user, digest_subject(len(items)), "due_digest", context) > 0
+    )
+
+
+# ---------------------------------------------------------------------------
+# Signal receivers
+# ---------------------------------------------------------------------------
+
+
+@receiver(user_logged_in, dispatch_uid="astute_login_device_alert")
+def _on_user_logged_in(sender, request, user, **kwargs):
+    if request is None or not getattr(user, "is_active", False) or not user.email:
+        return
+    try:
+        device, is_new_device = record_login_device(user, request)
+    except DatabaseError:
+        logger.exception("Could not record login device for user %s", user.pk)
+        return
+    if device is None or not is_new_device:
+        return
+    try:
+        send_login_alert(user, request, device)
+    except Exception:
+        logger.exception("Could not send login alert to user %s", user.pk)
+
+
+@receiver(user_signed_up, dispatch_uid="astute_welcome_email")
+def _on_user_signed_up(sender, request, user, **kwargs):
+    if not user.email:
+        return
+    try:
+        send_welcome_email(user, request)
+    except Exception:
+        logger.exception("Could not send welcome email to user %s", user.pk)

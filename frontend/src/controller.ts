@@ -83,10 +83,28 @@ export async function refresh(): Promise<void> {
   requestRender();
 }
 
+function requestedBoardId(): string | null {
+  try {
+    const id = new URLSearchParams(window.location.search).get("board");
+    return id && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearBoardQuery(): void {
+  try {
+    window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  } catch {
+    // History rewrite is a nicety; the board still opens if it fails.
+  }
+}
+
 export async function bootstrap(): Promise<void> {
   try {
     const boards = await loadBoards();
-    const remembered = state.activeBoardId || savedActiveBoard();
+    const requested = requestedBoardId();
+    const remembered = requested || state.activeBoardId || savedActiveBoard();
     let id =
       remembered && boards.some((board) => board.id === remembered)
         ? remembered
@@ -102,6 +120,7 @@ export async function bootstrap(): Promise<void> {
     state.board = board;
     state.activeBoardId = board.id;
     saveActiveBoard(board.id);
+    if (requested) clearBoardQuery();
   } catch (error) {
     showError(error);
   } finally {

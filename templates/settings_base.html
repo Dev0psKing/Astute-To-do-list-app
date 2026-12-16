@@ -33,6 +33,7 @@
           </div>
           <a href="{% url 'dashboard' %}">Back to boards</a>
           <a href="{% url 'mfa_index' %}">Security &amp; two-factor</a>
+          <a href="{% url 'notification_settings' %}">Notifications</a>
           <form method="post" action="{% url 'account_logout' %}">
             {% csrf_token %}
             <button type="submit">Log out</button>
@@ -50,6 +51,7 @@
         <a href="{% url 'account_change_password' %}"{% block nav_password %}{% endblock %}>Password</a>
         <a href="{% url 'socialaccount_connections' %}"{% block nav_connections %}{% endblock %}>Connections</a>
         <a href="{% url 'mfa_index' %}"{% block nav_security %}{% endblock %}>Security &amp; 2FA</a>
+        <a href="{% url 'notification_settings' %}"{% block nav_notifications %}{% endblock %}>Notifications</a>
       </nav>
       <p class="settings-side-note">Signed in as {{ request.user.email }}. Changes apply immediately.</p>
     </aside>

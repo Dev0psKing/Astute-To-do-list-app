@@ -1,8 +1,17 @@
 """Small, dependency-free protections that apply to every request."""
 
+import logging
+import secrets
+
 from django.conf import settings
 from django.core.cache import cache
+from django.db import DatabaseError
 from django.shortcuts import render
+
+from .notifications import DEVICE_COOKIE, DEVICE_COOKIE_MAX_AGE
+from .presence import touch_presence
+
+logger = logging.getLogger(__name__)
 
 
 class LoginRateLimitMiddleware:
@@ -44,4 +53,43 @@ class LoginRateLimitMiddleware:
             cache.delete(key)
         else:
             cache.set(key, cache.get(key, 0) + 1, window)
+        return response
+
+
+class PresenceMiddleware:
+    """Issues the long-lived device cookie and records aggregate presence.
+
+    The cookie is created before the view runs so a login request can hash the
+    same value the browser receives. Presence writes are throttled in the
+    database, keeping request cost to one light query at most.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        issue_cookie = False
+        if not request.COOKIES.get(DEVICE_COOKIE):
+            request._astute_device_token = secrets.token_urlsafe(24)
+            issue_cookie = True
+
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated:
+            try:
+                touch_presence(user)
+            except DatabaseError:
+                logger.exception("Could not record presence for user %s", user.pk)
+
+        response = self.get_response(request)
+
+        if issue_cookie and getattr(request, "_astute_device_token", None):
+            response.set_cookie(
+                DEVICE_COOKIE,
+                request._astute_device_token,
+                max_age=DEVICE_COOKIE_MAX_AGE,
+                path="/",
+                httponly=True,
+                samesite="Lax",
+                secure=request.is_secure(),
+            )
         return response

@@ -44,6 +44,7 @@
             <span>{{ request.user.email }}</span>
           </div>
           <a href="/accounts/2fa/">Security &amp; two-factor</a>
+          <a href="{% url 'notification_settings' %}">Notifications</a>
           <form method="POST" action="{% url 'account_logout' %}">
             {% csrf_token %}
             <button type="submit">Log out</button>
@@ -94,6 +95,8 @@
         <div class="side-head"><h2>Shared with me</h2></div>
         <nav id="shared-nav" class="board-nav" aria-label="Boards shared with you"></nav>
       </section>
+
+      <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
 
       <div class="side-foot">
         <button id="trash-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>

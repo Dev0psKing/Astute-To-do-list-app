@@ -1506,14 +1506,14 @@ button,a,summary{touch-action:manipulation}
     font-size:.78rem;font-weight:600;color:var(--muted);
   }
   .filter-tabs button span{
-    font-size:.64rem;padding:1px 5px;border-radius:999px;
-    background:var(--panel);color:var(--muted);
+    font-size:.64rem;padding:0;border-radius:0;
+    background:none;color:inherit;
   }
   .filter-tabs button[aria-pressed="true"]{
     background:var(--yellow);color:var(--on-yellow);border:0;font-weight:700;
   }
   .filter-tabs button[aria-pressed="true"] span{
-    background:rgb(19 38 49 / .16);color:var(--on-yellow);
+    background:none;color:inherit;
   }
   .toolbar-right{gap:0;flex:none;margin-left:auto}
   #activity-btn{display:none}
@@ -1794,3 +1794,13 @@ button,a,summary{touch-action:manipulation}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 .app.booting .overlay,.app.booting .drawer,.app.booting .modal,.app.booting .palette,.app.booting .toast{transition:none!important}
+
+
+/* Aggregate community counters in the sidebar footer */
+.side-stats{
+  margin:auto 0 0;padding:10px 8px 0;border-top:1px solid var(--line);
+  color:var(--faint);font-size:.72rem;line-height:1.45;letter-spacing:.01em;
+  overflow-wrap:anywhere;
+}
+.side-stats[hidden]{display:none}
+.side-stats + .side-foot{margin-top:0;border-top:0;padding-top:6px}

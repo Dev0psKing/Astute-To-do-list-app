@@ -13,7 +13,7 @@ import { closeDrawer, initDrawer, renderDrawer } from "./drawer";
 import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palette";
 import { initModals } from "./modals";
 import { closeSearch, initSearch } from "./search";
-import { applyThemeIcon, initTheme, renderSidebar } from "./sidebar";
+import { applyThemeIcon, initStats, initTheme, renderSidebar } from "./sidebar";
 import { initTransfer } from "./transfer";
 
 function renderAll(): void {
@@ -140,6 +140,7 @@ function init(): void {
   onRender(renderAll);
 
   initTheme();
+  initStats();
   initToast();
   initDialogs();
   initModals();

@@ -1,4 +1,5 @@
 import { ICONS, $, esc } from "./dom";
+import { api } from "./api";
 import { state } from "./state";
 import { BoardSummary } from "./types";
 
@@ -59,4 +60,27 @@ export function initTheme(): void {
     }
     applyThemeIcon();
   });
+}
+
+async function refreshStats(): Promise<void> {
+  const statsEl = $("#side-stats");
+  if (!statsEl) return;
+  try {
+    const stats = await api.getStats();
+    const members = `${stats.members} ${stats.members === 1 ? "member" : "members"}`;
+    statsEl.textContent = `${members} \u00b7 ${stats.active_now} active now`;
+    statsEl.title = `${stats.members} registered members. ${stats.active_now} active in the last few minutes. Names are never shown.`;
+    statsEl.removeAttribute("hidden");
+  } catch {
+    // Keep the footer quiet if the counter cannot load.
+    statsEl.setAttribute("hidden", "");
+  }
+}
+
+export function initStats(): void {
+  if (!$("#side-stats")) return;
+  void refreshStats();
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") void refreshStats();
+  }, 60_000);
 }

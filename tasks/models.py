@@ -3,6 +3,7 @@ import uuid
 from datetime import date, timedelta
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -232,3 +233,69 @@ class ActivityLog(models.Model):
     @property
     def actor_email(self):
         return self.actor.email if self.actor else "A deleted user"
+
+
+class NotificationPreference(models.Model):
+    """Per-user email settings, reminder timing and digest idempotency.
+
+    Missing rows mean "use the defaults" (everything on, one day ahead, UTC).
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notification_preference",
+    )
+    deadline_reminders = models.BooleanField(default=True)
+    login_alerts = models.BooleanField(default=True)
+    reminder_lead_days = models.PositiveSmallIntegerField(
+        default=1,
+        validators=[MinValueValidator(0), MaxValueValidator(14)],
+    )
+    timezone = models.CharField(max_length=64, default="UTC")
+    last_digest_sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Notification preferences for {self.user}"
+
+
+class KnownDevice(models.Model):
+    """A browser/device fingerprint that has signed in for this user before.
+
+    The fingerprint is a hash of a long-lived HttpOnly cookie value, so a
+    different browser (or a cleared cookie jar) is treated as a new device.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="known_devices",
+    )
+    fingerprint = models.CharField(max_length=64)
+    user_agent = models.CharField(max_length=255, blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    first_seen_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        unique_together = ("user", "fingerprint")
+        ordering = ["-last_seen_at"]
+
+    def __str__(self):
+        return f"{self.user} device {self.fingerprint[:10]}"
+
+
+class UserPresence(models.Model):
+    """Last authenticated activity per user, used only for aggregate counts."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="presence",
+    )
+    last_seen_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    def __str__(self):
+        return f"{self.user} seen {self.last_seen_at:%Y-%m-%d %H:%M}"

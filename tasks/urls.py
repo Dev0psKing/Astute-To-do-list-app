@@ -10,6 +10,16 @@ urlpatterns = [
 
     # Vercel Cron entry point (bearer-secret protected, no login session)
     path("api/cron/reminders", views.cron_reminders, name="api_cron_reminders"),
+    # Aggregate community counts for the sidebar
+    path("api/stats/", views.stats, name="api_stats"),
+
+    # Notification preferences and signed-token unsubscribe page
+    path("accounts/notifications/", views.notification_settings, name="notification_settings"),
+    path(
+        "accounts/notifications/unsubscribe/",
+        views.notification_unsubscribe,
+        name="notification_unsubscribe",
+    ),
 
     # Board endpoints
     path("api/boards/", views.board_create_or_get, name="api_boards"),

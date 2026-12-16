@@ -1,6 +1,6 @@
 import base64
 import json
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone as dt_timezone
 from unittest.mock import Mock, patch
 from urllib.parse import urlparse
 
@@ -16,7 +16,22 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .email_backends import ResendEmailBackend
-from .models import ActivityLog, Board, BoardMember, ListShare, TodoItem, TodoList
+from .models import (
+    ActivityLog,
+    Board,
+    BoardMember,
+    KnownDevice,
+    ListShare,
+    NotificationPreference,
+    TodoItem,
+    TodoList,
+    UserPresence,
+)
+from .notifications import (
+    local_date_for,
+    preferences_for,
+    unsubscribe_token,
+)
 
 User = get_user_model()
 
@@ -1102,6 +1117,410 @@ class TodoAppTests(TestCase):
         self.assertEqual(res.json(), {"status": "ok"})
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("Cron task", mail.outbox[0].body)
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://astute.example.test",
+)
+class NotificationAndPresenceTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        mail.outbox.clear()
+        self.user = User.objects.create_user(
+            username="ada",
+            email="ada@example.com",
+            password="StrongPassword123!",
+        )
+        self.other = User.objects.create_user(
+            username="obi",
+            email="obi@example.com",
+            password="StrongPassword123!",
+        )
+
+    def login(self, client, email, password="StrongPassword123!", **extra):
+        return client.post(
+            reverse("account_login"),
+            {"login": email, "password": password},
+            **extra,
+        )
+
+    def make_board_list(
+        self, owner, board_name="Client ops", list_title="Groceries"
+    ):
+        board = Board.objects.create(name=board_name, owner=owner)
+        todo_list = TodoList.objects.create(
+            title=list_title, board=board, owner=owner
+        )
+        return board, todo_list
+
+    def test_signup_sends_welcome_email_with_opt_out_links(self):
+        client = Client()
+        response = client.post(
+            reverse("account_signup"),
+            {
+                "email": "newmember@example.com",
+                "password1": "NewMemberPass2026!",
+                "password2": "NewMemberPass2026!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        new_user = User.objects.get(email="newmember@example.com")
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [new_user.email])
+        self.assertIn("Welcome to Astute", message.subject)
+        self.assertIn("https://astute.example.test/", message.body)
+        self.assertIn("/accounts/notifications/", message.body)
+        self.assertIn(
+            "/accounts/notifications/unsubscribe/?token=", message.body
+        )
+        self.assertTrue(message.alternatives)
+        self.assertEqual(message.alternatives[0][1], "text/html")
+        self.assertIn("Welcome aboard", message.alternatives[0][0])
+
+    def test_login_alert_sent_only_for_new_devices(self):
+        first = Client()
+        response = self.login(first, self.user.email)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(KnownDevice.objects.filter(user=self.user).count(), 1)
+
+        second = Client()
+        response = self.login(
+            second,
+            self.user.email,
+            HTTP_USER_AGENT="Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.user.email])
+        self.assertIn("New sign-in to your Astute account", message.subject)
+        self.assertIn("Firefox on Linux", message.body)
+        self.assertIn("https://astute.example.test/accounts/2fa/", message.body)
+        self.assertIn(
+            "/accounts/notifications/unsubscribe/?token=", message.body
+        )
+        self.assertEqual(KnownDevice.objects.filter(user=self.user).count(), 2)
+
+        logout_response = second.post(reverse("account_logout"))
+        self.assertEqual(logout_response.status_code, 302)
+        response = self.login(
+            second,
+            self.user.email,
+            HTTP_USER_AGENT="Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_login_alert_respects_toggle(self):
+        NotificationPreference.objects.create(
+            user=self.user, login_alerts=False
+        )
+
+        first = Client()
+        self.assertEqual(self.login(first, self.user.email).status_code, 302)
+        second = Client()
+        self.assertEqual(self.login(second, self.user.email).status_code, 302)
+
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(KnownDevice.objects.filter(user=self.user).count(), 2)
+
+    def test_unsubscribe_turns_off_deadline_reminders(self):
+        token = unsubscribe_token(self.user, "deadline")
+        url = f"{reverse('notification_unsubscribe')}?token={token}"
+        anonymous = Client()
+
+        page = anonymous.get(url)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "deadline reminders")
+        self.assertContains(page, self.user.email)
+
+        response = anonymous.post(url, {"token": token})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "You are unsubscribed")
+        preference = preferences_for(self.user)
+        self.assertFalse(preference.deadline_reminders)
+        self.assertTrue(preference.login_alerts)
+
+        again = anonymous.get(url)
+        self.assertContains(again, "already turned off")
+
+    def test_unsubscribe_all_turns_off_both_channels(self):
+        token = unsubscribe_token(self.user, "all")
+        response = Client().post(
+            reverse("notification_unsubscribe"), {"token": token}
+        )
+        self.assertEqual(response.status_code, 200)
+        preference = preferences_for(self.user)
+        self.assertFalse(preference.deadline_reminders)
+        self.assertFalse(preference.login_alerts)
+
+    def test_unsubscribe_rejects_invalid_token(self):
+        response = Client().get(
+            reverse("notification_unsubscribe"), {"token": "not-a-valid-token"}
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(
+            response, "invalid or has expired", status_code=400
+        )
+
+    def test_notification_settings_requires_login_and_saves(self):
+        anonymous = Client()
+        response = anonymous.get(reverse("notification_settings"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+        client = Client()
+        self.assertEqual(self.login(client, self.user.email).status_code, 302)
+        self.assertEqual(mail.outbox, [])
+
+        page = client.get(reverse("notification_settings"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Deadline reminders")
+        self.assertContains(page, "New-device login alerts")
+        self.assertContains(page, "Reminder timing")
+
+        response = client.post(
+            reverse("notification_settings"),
+            {
+                "login_alerts": "on",
+                "reminder_lead_days": "3",
+                "timezone": "Africa/Lagos",
+            },
+        )
+        self.assertRedirects(response, reverse("notification_settings"))
+        preference = preferences_for(self.user)
+        self.assertFalse(preference.deadline_reminders)
+        self.assertTrue(preference.login_alerts)
+        self.assertEqual(preference.reminder_lead_days, 3)
+        self.assertEqual(preference.timezone, "Africa/Lagos")
+
+        bad = client.post(
+            reverse("notification_settings"),
+            {
+                "deadline_reminders": "on",
+                "login_alerts": "on",
+                "reminder_lead_days": "99",
+                "timezone": "Mars/Olympus",
+            },
+        )
+        self.assertEqual(bad.status_code, 200)
+        self.assertContains(bad, "form-error")
+        preference.refresh_from_db()
+        self.assertEqual(preference.reminder_lead_days, 3)
+        self.assertEqual(preference.timezone, "Africa/Lagos")
+
+    def test_local_date_for_uses_requested_timezone(self):
+        moment = datetime(2026, 12, 16, 12, 0, tzinfo=dt_timezone.utc)
+        self.assertEqual(
+            local_date_for("Pacific/Kiritimati", moment), date(2026, 12, 17)
+        )
+        self.assertEqual(
+            local_date_for("Pacific/Honolulu", moment), date(2026, 12, 16)
+        )
+        self.assertEqual(
+            local_date_for("Not/AZone", moment), date(2026, 12, 16)
+        )
+
+    def test_stats_requires_login_and_returns_cached_counts_only(self):
+        self.assertEqual(
+            Client().get(reverse("api_stats")).status_code, 302
+        )
+
+        staff = User.objects.create_user(
+            username="staff",
+            email="staff@example.com",
+            password="StrongPassword123!",
+            is_staff=True,
+        )
+        demo = User.objects.create_user(
+            username="judge",
+            email="judge@todoapp.demo",
+            password="StrongPassword123!",
+        )
+        now = timezone.now()
+        UserPresence.objects.update_or_create(
+            user=self.user, defaults={"last_seen_at": now}
+        )
+        UserPresence.objects.update_or_create(
+            user=self.other,
+            defaults={"last_seen_at": now - timedelta(minutes=10)},
+        )
+        UserPresence.objects.update_or_create(
+            user=staff, defaults={"last_seen_at": now}
+        )
+        UserPresence.objects.update_or_create(
+            user=demo, defaults={"last_seen_at": now}
+        )
+
+        client = Client()
+        self.assertEqual(self.login(client, self.user.email).status_code, 302)
+        response = client.get(reverse("api_stats"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(), {"members": 2, "active_now": 1}
+        )
+        self.assertNotContains(response, self.user.email)
+        self.assertNotContains(response, self.other.email)
+
+        User.objects.create_user(
+            username="newcomer",
+            email="newcomer@example.com",
+            password="StrongPassword123!",
+        )
+        cached = client.get(reverse("api_stats")).json()
+        self.assertEqual(cached, {"members": 2, "active_now": 1})
+
+        cache.clear()
+        fresh = client.get(reverse("api_stats")).json()
+        self.assertEqual(fresh, {"members": 3, "active_now": 1})
+
+    def test_presence_middleware_throttles_and_skips_excluded_accounts(self):
+        staff = User.objects.create_user(
+            username="staff2",
+            email="staff2@example.com",
+            password="StrongPassword123!",
+            is_staff=True,
+        )
+        demo = User.objects.create_user(
+            username="judge2",
+            email="judge2@todoapp.demo",
+            password="StrongPassword123!",
+        )
+        old = timezone.now() - timedelta(seconds=120)
+        UserPresence.objects.update_or_create(
+            user=self.user, defaults={"last_seen_at": old}
+        )
+
+        client = Client()
+        client.force_login(self.user)
+        page = client.get(reverse("dashboard"))
+        self.assertContains(page, 'id="side-stats"')
+        self.assertContains(page, reverse("notification_settings"))
+        presence = UserPresence.objects.get(user=self.user)
+        self.assertGreater(presence.last_seen_at, old)
+        first_seen = presence.last_seen_at
+
+        client.get(reverse("dashboard"))
+        presence.refresh_from_db()
+        self.assertEqual(presence.last_seen_at, first_seen)
+
+        for excluded in (staff, demo):
+            excluded_client = Client()
+            excluded_client.force_login(excluded)
+            excluded_client.get(reverse("dashboard"))
+        self.assertFalse(
+            UserPresence.objects.filter(user__in=[staff, demo]).exists()
+        )
+
+    def test_due_digest_uses_preferences_and_includes_links(self):
+        board, todo_list = self.make_board_list(self.user)
+        today = timezone.localdate()
+        TodoItem.objects.create(
+            todo_list=todo_list, text="Due today card", due_date=today
+        )
+        TodoItem.objects.create(
+            todo_list=todo_list,
+            text="Later card",
+            due_date=today + timedelta(days=3),
+        )
+
+        call_command("send_due_reminders", "--days", "1")
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.user.email])
+        self.assertIn("Due today card", message.body)
+        self.assertNotIn("Later card", message.body)
+        self.assertIn(
+            f"https://astute.example.test/?board={board.id}", message.body
+        )
+        self.assertIn(
+            "https://astute.example.test/accounts/notifications/",
+            message.body,
+        )
+        self.assertIn(
+            "/accounts/notifications/unsubscribe/?token=", message.body
+        )
+        self.assertIn(
+            f"https://astute.example.test/?board={board.id}",
+            message.alternatives[0][0],
+        )
+        preference = preferences_for(self.user)
+        self.assertIsNotNone(preference.last_digest_sent_at)
+
+        mail.outbox.clear()
+        call_command("send_due_reminders")
+        self.assertEqual(mail.outbox, [])
+
+        preference.reminder_lead_days = 3
+        preference.last_digest_sent_at = timezone.now() - timedelta(days=1)
+        preference.save()
+        mail.outbox.clear()
+        call_command("send_due_reminders")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Later card", mail.outbox[0].body)
+
+        preference.deadline_reminders = False
+        preference.last_digest_sent_at = timezone.now() - timedelta(days=2)
+        preference.save()
+        mail.outbox.clear()
+        call_command("send_due_reminders")
+        self.assertEqual(mail.outbox, [])
+
+    @patch("tasks.notifications.timezone.now")
+    def test_due_digest_respects_recipient_timezone(self, mocked_now):
+        fixed = datetime(2026, 12, 16, 12, 0, tzinfo=dt_timezone.utc)
+        mocked_now.return_value = fixed
+        kiri = User.objects.create_user(
+            username="kiri",
+            email="kiri@example.com",
+            password="StrongPassword123!",
+        )
+        hono = User.objects.create_user(
+            username="hono",
+            email="hono@example.com",
+            password="StrongPassword123!",
+        )
+        NotificationPreference.objects.create(
+            user=kiri, reminder_lead_days=0, timezone="Pacific/Kiritimati"
+        )
+        NotificationPreference.objects.create(
+            user=hono, reminder_lead_days=0, timezone="Pacific/Honolulu"
+        )
+        _, todo_list = self.make_board_list(
+            kiri, board_name="Island ops", list_title="Today"
+        )
+        ListShare.objects.create(todo_list=todo_list, user=hono)
+        TodoItem.objects.create(
+            todo_list=todo_list,
+            text="Local tomorrow card",
+            due_date=date(2026, 12, 17),
+        )
+
+        call_command("send_due_reminders")
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [kiri.email])
+        self.assertIn("Local tomorrow card", message.body)
+        self.assertIn("2026-12-17", message.body)
+        self.assertEqual(
+            NotificationPreference.objects.get(user=kiri).last_digest_sent_at,
+            fixed,
+        )
+        self.assertIsNone(
+            NotificationPreference.objects.get(
+                user=hono
+            ).last_digest_sent_at
+        )
+
+        mail.outbox.clear()
+        call_command("send_due_reminders")
+        self.assertEqual(mail.outbox, [])
 
 
 class ResendEmailBackendTests(SimpleTestCase):

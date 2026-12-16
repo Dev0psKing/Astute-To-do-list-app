@@ -63,6 +63,9 @@ MIDDLEWARE = [
     # Throttles repeated failed password attempts before the auth view runs.
     "tasks.middleware.LoginRateLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Tracks aggregate presence and issues the stable device cookie used by
+    # new-device login alerts. Must run after AuthenticationMiddleware.
+    "tasks.middleware.PresenceMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -183,6 +186,13 @@ def _env_bool(name: str, default: bool) -> bool:
 
 
 SITE_NAME = os.getenv("SITE_NAME", "Astute").strip() or "Astute"
+# Absolute base URL used for links inside emails. Keeping it explicit means a
+# digest or login alert links to the public site even when it was sent by a
+# cron job or management command.
+SITE_URL = (
+    os.getenv("SITE_URL", "https://www.todo.uwabor.me").strip()
+    or "https://www.todo.uwabor.me"
+).rstrip("/")
 _custom_subject_prefix = os.getenv("ACCOUNT_EMAIL_SUBJECT_PREFIX", "").strip()
 ACCOUNT_EMAIL_SUBJECT_PREFIX = (
     f"{_custom_subject_prefix} " if _custom_subject_prefix else f"[{SITE_NAME}] "
@@ -214,6 +224,21 @@ else:
 # Vercel Cron attaches `Authorization: Bearer $CRON_SECRET` to scheduled runs.
 # Without this the reminder endpoint refuses every request.
 CRON_SECRET = os.getenv("CRON_SECRET", "")
+
+# Aggregate community counters shown in the sidebar ("X members · Y active
+# now"). Only counts leave the server: staff, demo accounts and configured
+# email domains are excluded before anything is counted.
+STATS_ACTIVE_WINDOW_MINUTES = int(os.getenv("STATS_ACTIVE_WINDOW_MINUTES", "5"))
+STATS_CACHE_TTL = int(os.getenv("STATS_CACHE_TTL", "60"))
+PRESENCE_THROTTLE_SECONDS = int(os.getenv("PRESENCE_THROTTLE_SECONDS", "60"))
+STATS_EXCLUDED_EMAIL_DOMAINS = [
+    domain.strip().lower()
+    for domain in os.getenv("STATS_EXCLUDED_EMAIL_DOMAINS", "todoapp.demo").split(",")
+    if domain.strip()
+]
+
+# Signed unsubscribe links stay usable for this many days.
+UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS = int(os.getenv("UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS", "90"))
 
 # Production HTTPS Hardening (automatically activates when DEBUG=False)
 if not DEBUG:

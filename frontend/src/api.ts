@@ -7,6 +7,7 @@ import {
   MemberRole,
   Recurrence,
   SearchResult,
+  StatsSummary,
   TodoItem,
   TodoList,
   TrashContents,
@@ -235,6 +236,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     });
+  },
+
+  getStats(): Promise<StatsSummary> {
+    return request("/api/stats/");
   },
 };
 

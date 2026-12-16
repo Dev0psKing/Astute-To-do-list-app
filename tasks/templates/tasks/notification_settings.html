@@ -1,0 +1,90 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Notifications · Astute{% endblock %}
+{% block nav_notifications %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Account</span>
+  <h1>Notifications</h1>
+  <p class="settings-lede">Choose which emails Astute sends you, how far ahead deadline reminders look, and which timezone your due dates use.</p>
+</header>
+
+<form method="post" action="{% url 'notification_settings' %}" novalidate>
+  {% csrf_token %}
+  <div class="form-stack">
+    {% if form.non_field_errors %}
+      <div class="notice notice-error" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <section class="panel" aria-labelledby="emails-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="emails-title">Email notifications</h2>
+          <p>Turn optional emails on or off at any time.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <fieldset class="choice-list">
+          <legend class="sr-only">Email notification types</legend>
+          <label class="choice" for="{{ form.deadline_reminders.id_for_label }}">
+            {{ form.deadline_reminders }}
+            <span class="pref-copy">
+              <span class="choice-title">Deadline reminders</span>
+              <span class="field-hint">A daily digest of cards due soon or overdue, grouped by board with direct links.</span>
+            </span>
+          </label>
+          <label class="choice" for="{{ form.login_alerts.id_for_label }}">
+            {{ form.login_alerts }}
+            <span class="pref-copy">
+              <span class="choice-title">New-device login alerts</span>
+              <span class="field-hint">An email when your account is used from a browser we have not seen before.</span>
+            </span>
+          </label>
+        </fieldset>
+      </div>
+      <div class="panel-foot">
+        <span class="panel-note">Password-reset emails are service messages and are always sent. The welcome email is a one-time message after sign-up.</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="timing-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="timing-title">Reminder timing</h2>
+          <p>Control when a card starts appearing in your deadline digest.</p>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="pref-grid">
+          <div class="field-group">
+            <label class="field-label" for="{{ form.reminder_lead_days.id_for_label }}">Days ahead to include</label>
+            {{ form.reminder_lead_days }}
+            {% if form.reminder_lead_days.errors %}
+              <p class="form-error" role="alert">{{ form.reminder_lead_days.errors.0 }}</p>
+            {% endif %}
+            <p class="field-hint">0 sends only cards due today or overdue. Choose up to 14 days ahead.</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="{{ form.timezone.id_for_label }}">Your timezone</label>
+            {{ form.timezone }}
+            {% if form.timezone.errors %}
+              <p class="form-error" role="alert">{{ form.timezone.errors.0 }}</p>
+            {% endif %}
+            <p class="field-hint">Decides what “today” means for your reminders.</p>
+          </div>
+        </div>
+        {% if preference.last_digest_sent_at %}
+          <p class="field-hint">Last deadline digest sent {{ preference.last_digest_sent_at|date:"j M Y, H:i" }} UTC.</p>
+        {% endif %}
+      </div>
+      <div class="panel-foot">
+        <button class="btn btn-primary" type="submit">Save preferences</button>
+        <a class="btn btn-text" href="{% url 'dashboard' %}">Back to boards</a>
+      </div>
+    </section>
+  </div>
+</form>
+{% endblock %}
