@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Todo-List icon">
+  <rect width="512" height="512" fill="#012a40"/>
+  <rect x="136" y="136" width="240" height="240" rx="48" fill="#f2b50d"/>
+  <path d="M196 264l44 44 84-96" fill="none" stroke="#14222c" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

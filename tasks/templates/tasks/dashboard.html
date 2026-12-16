@@ -9,7 +9,16 @@
     <button id="mobile-menu-btn" type="button" class="btn btn-line btn-small menu-btn" aria-label="Toggle lists menu">Lists</button>
     <span class="mark">Todo-List</span>
   </div>
-  <div class="row">
+
+  <div id="search-wrap" class="search-wrap">
+    <label for="search-input" class="sr-only">Search tasks</label>
+    <input id="search-input" type="search" class="field search-field" placeholder="Search tasks…" autocomplete="off" />
+    <div id="search-results" class="search-results hidden" role="listbox" aria-label="Search results"></div>
+  </div>
+
+  <div class="row topbar-actions">
+    <button id="palette-hint-btn" type="button" class="btn-text kbd-hint" title="Open the command palette (Ctrl+K)">Ctrl K</button>
+    <a class="btn-text security-link" href="/accounts/2fa/">Security</a>
     <span class="email">{{ request.user.email }}</span>
     <button id="theme-toggle" type="button" class="btn-text" aria-label="Switch between light and dark"></button>
     <form method="POST" action="{% url 'account_logout' %}">
@@ -30,6 +39,13 @@
       <button type="submit" class="btn btn-go btn-small" aria-label="Create list">+</button>
     </form>
     <nav id="lists-nav" aria-label="Lists"></nav>
+
+    <div class="sidebar-tools">
+      <button id="trash-btn" type="button" class="btn-text">Trash</button>
+      <button id="export-btn" type="button" class="btn-text">Export</button>
+      <button id="import-btn" type="button" class="btn-text">Import</button>
+      <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
+    </div>
   </aside>
 
   <main class="workspace">
@@ -51,14 +67,32 @@
       <div class="list-actions">
         <button id="rename-list-btn" type="button" class="btn btn-line btn-small">Rename</button>
         <button id="share-list-btn" type="button" class="btn btn-line btn-small">Share</button>
+        <button id="activity-btn" type="button" class="btn btn-line btn-small">Activity</button>
         <button id="delete-list-btn" type="button" class="btn btn-text">Delete list</button>
       </div>
 
       <form id="new-item-form" class="add">
         <label for="new-item-input" class="sr-only">New task</label>
         <input id="new-item-input" type="text" class="field grow" placeholder="What needs doing?" maxlength="500" required />
+
         <label for="new-item-due" class="sr-only">Due date (optional)</label>
         <input id="new-item-due" type="date" class="field due" />
+
+        <label for="new-item-priority" class="sr-only">Priority</label>
+        <select id="new-item-priority" class="field select" title="Priority">
+          <option value="1">P1 · High</option>
+          <option value="2" selected>P2 · Medium</option>
+          <option value="3">P3 · Low</option>
+        </select>
+
+        <label for="new-item-recurrence" class="sr-only">Repeat</label>
+        <select id="new-item-recurrence" class="field select" title="Repeat">
+          <option value="none">Does not repeat</option>
+          <option value="daily">Every day</option>
+          <option value="weekly">Every week</option>
+          <option value="monthly">Every month</option>
+        </select>
+
         <button type="submit" class="btn btn-go">Add</button>
       </form>
 
@@ -68,7 +102,10 @@
           <button type="button" data-filter="open" class="filter-btn">Open</button>
           <button type="button" data-filter="done" class="filter-btn">Done</button>
         </div>
-        <button id="clear-completed-btn" type="button" class="btn-text">Clear completed</button>
+        <div class="row">
+          <button id="sort-priority-btn" type="button" class="btn-text" aria-pressed="false">Sort by priority</button>
+          <button id="clear-completed-btn" type="button" class="btn-text">Clear completed</button>
+        </div>
       </div>
 
       <ul id="items-list" class="tasks" aria-label="Tasks"></ul>
@@ -82,7 +119,7 @@
     <p id="delete-modal-desc"></p>
     <div class="dialog-actions">
       <button id="cancel-delete-btn" type="button" class="btn btn-line">Cancel</button>
-      <button id="confirm-delete-btn" type="button" class="btn btn-danger">Delete list</button>
+      <button id="confirm-delete-btn" type="button" class="btn btn-danger">Move to trash</button>
     </div>
   </div>
 </div>
@@ -90,7 +127,7 @@
 <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
   <div class="dialog">
     <h2 id="share-modal-title">Share this list</h2>
-    <p>Enter the email of someone who already has a Todo-List account.</p>
+    <p>Enter the email of someone who already has a Todo-List account. You can revoke access at any time.</p>
     <form id="share-form">
       <label for="share-email-input" class="sr-only">Their email</label>
       <input id="share-email-input" type="email" class="field" placeholder="teammate@example.com" required />
@@ -101,6 +138,45 @@
       <button id="close-share-btn" type="button" class="btn btn-line">Done</button>
     </div>
   </div>
+</div>
+
+<div id="activity-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
+  <div class="dialog dialog-wide">
+    <h2 id="activity-modal-title">List activity</h2>
+    <p>Who changed what on this list, newest first.</p>
+    <div id="activity-list" class="activity-feed"></div>
+    <div class="dialog-actions">
+      <button id="close-activity-btn" type="button" class="btn btn-line">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="trash-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="trash-modal-title">
+  <div class="dialog dialog-wide">
+    <h2 id="trash-modal-title">Trash</h2>
+    <p>Deleted lists and tasks stay here until you restore them.</p>
+    <h3 class="modal-subhead">Lists</h3>
+    <div id="trash-lists" class="trash-group"></div>
+    <h3 class="modal-subhead">Tasks</h3>
+    <div id="trash-items" class="trash-group"></div>
+    <div class="dialog-actions">
+      <button id="close-trash-btn" type="button" class="btn btn-line">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="palette-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="palette-input">
+  <div class="palette">
+    <label for="palette-input" class="sr-only">Command palette</label>
+    <input id="palette-input" class="palette-input" type="text" placeholder="Jump to a list or run a command…" autocomplete="off" />
+    <div id="palette-results" class="palette-results" role="listbox" aria-label="Commands"></div>
+    <p class="palette-footer">↑ ↓ to navigate · Enter to run · Esc to close</p>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite">
+  <span id="toast-message"></span>
+  <button id="toast-action" type="button" class="toast-action hidden">Undo</button>
 </div>
 {% endblock %}
 

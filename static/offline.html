@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#012a40" />
+  <title>Offline | Todo-List</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #012a40; color: #f4f7f8; padding: 2rem;
+      font: 400 16px/1.6 "Instrument Sans", system-ui, sans-serif; text-align: center;
+    }
+    main { max-width: 26rem; }
+    .mark { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.3rem; }
+    .mark::before {
+      content: "✓"; display: grid; place-items: center; width: 1.5rem; height: 1.5rem;
+      border-radius: 4px; background: #f2b50d; color: #14222c; font-weight: 800;
+    }
+    h1 { font-size: 2rem; margin: 1.5rem 0 .5rem; letter-spacing: -.02em; }
+    p { color: #9fb6c3; margin: 0 0 1.5rem; }
+    button {
+      font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 4px;
+      padding: .7rem 1.4rem; background: #f2b50d; color: #14222c;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="mark">Todo-List</span>
+    <h1>You're offline.</h1>
+    <p>Your lists are saved on the server. Reconnect to add, edit or complete tasks — anything you changed earlier is waiting there.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>
