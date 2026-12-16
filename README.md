@@ -25,7 +25,7 @@
 
 A calm, board-first to-do workspace with real collaboration, keyboard speed, soft-delete safety, JSON backup, two-factor authentication and an offline-aware PWA shell.
 
-[Live demo](https://astute-to-do-list-app.vercel.app) · [Product tour](#feature-tour) · [Quick start](#quick-start) · [API reference](#api-and-routes)
+[Live demo](https://www.todo.uwabor.me/) · [Product tour](#feature-tour) · [Quick start](#quick-start) · [API reference](#api-and-routes)
 
 </div>
 
