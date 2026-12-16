@@ -21,6 +21,14 @@ urlpatterns = [
         name="notification_unsubscribe",
     ),
 
+    # Email invitations to boards and single lists
+    path("invite/<str:token>/", views.invitation_detail, name="invitation_detail"),
+    path(
+        "api/invitations/<uuid:invitation_id>/",
+        views.invitation_revoke,
+        name="api_invitation_revoke",
+    ),
+
     # Board endpoints
     path("api/boards/", views.board_create_or_get, name="api_boards"),
     path("api/boards/<uuid:board_id>/", views.board_detail, name="api_board_detail"),

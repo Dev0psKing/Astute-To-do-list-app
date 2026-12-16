@@ -14,7 +14,7 @@ import {
   toast,
 } from "./dom";
 import { state } from "./state";
-import { BoardMember, MemberRole, Priority, Recurrence } from "./types";
+import { BoardMember, MemberRole, PendingInvite, Priority, Recurrence } from "./types";
 
 let lastComposerListId: string | null = null;
 
@@ -62,6 +62,21 @@ function memberRowHTML(member: BoardMember, canManage: boolean): string {
     </div>`;
 }
 
+function pendingInviteRowHTML(invite: PendingInvite, detail: string): string {
+  return `
+    <div class="member-row">
+      <span class="avatar" aria-hidden="true">${esc(initials(invite.email))}</span>
+      <div class="member-id">
+        <strong>${esc(invite.email)}</strong>
+        <span>${esc(detail)}</span>
+      </div>
+      <span class="role-tag">Pending</span>
+      <button class="icon-plain" type="button" data-revoke-invite="${esc(
+        invite.id
+      )}" aria-label="Revoke invitation for ${esc(invite.email)}">${ICONS.close}</button>
+    </div>`;
+}
+
 function boardPanelHTML(): string {
   const board = state.board;
   if (!board) return emptyHTML("No board selected", "Pick a board from the sidebar first.");
@@ -78,6 +93,13 @@ function boardPanelHTML(): string {
         },
       ];
 
+  const memberRows = [
+    ...members.map((member) => memberRowHTML(member, canManage)),
+    ...(canManage ? board.pending_invites || [] : []).map((invite) =>
+      pendingInviteRowHTML(invite, `Invited as ${invite.role} · awaiting acceptance`)
+    ),
+  ].join("");
+
   const invite = canManage
     ? `<form class="invite-form" id="board-invite-form">
          <label class="sr-only" for="board-invite-email">Email address</label>
@@ -89,7 +111,7 @@ function boardPanelHTML(): string {
          <button class="btn btn-primary" type="submit">Invite</button>
        </form>
        <p class="form-error hidden" id="board-invite-error"></p>
-       <p class="member-list-note">Editors add and edit cards. Viewers can read everything but cannot change it.</p>`
+       <p class="member-list-note">Editors add and edit cards. Viewers can read everything but cannot change it. People without an account get an email invitation they can accept after signing up.</p>`
     : `<p class="member-list-note">${
         board.role === "viewer"
           ? "You have view-only access to this board."
@@ -121,10 +143,10 @@ function boardPanelHTML(): string {
 
   return `
     <p class="modal-lead">${canManage
-      ? "Invite people to the whole board, or give someone access to a single list."
+      ? "Invite people to the whole board, or give someone access to a single list. If they don't have an account yet, they'll get an email invitation and join when they accept it."
       : "People with access to this board."}</p>
     <h3 class="modal-subhead">Board members</h3>
-    <div class="member-list">${members.map((member) => memberRowHTML(member, canManage)).join("")}</div>
+    <div class="member-list">${memberRows}</div>
     ${invite}
     ${listSection}`;
 }
@@ -136,27 +158,32 @@ function listPanelHTML(listId: string): string {
     return emptyHTML("List not found", "It may have been deleted.");
   }
 
-  const rows = list.shared_users.length
-    ? list.shared_users
-        .map(
-          (user) => `<div class="member-row">
-            <span class="avatar" aria-hidden="true">${esc(initials(user.email))}</span>
-            <div class="member-id">
-              <strong>${esc(user.email)}</strong>
-              <span>Can edit cards in this list</span>
-            </div>
-            <button class="icon-plain" type="button" data-unshare-user="${user.id}" aria-label="Remove access for ${esc(
-              user.email
-            )}">${ICONS.close}</button>
-          </div>`
-        )
-        .join("")
-    : '<p class="modal-note">Only board members can see this list right now.</p>';
+  const sharedRows = list.shared_users
+    .map(
+      (user) => `<div class="member-row">
+        <span class="avatar" aria-hidden="true">${esc(initials(user.email))}</span>
+        <div class="member-id">
+          <strong>${esc(user.email)}</strong>
+          <span>Can edit cards in this list</span>
+        </div>
+        <button class="icon-plain" type="button" data-unshare-user="${user.id}" aria-label="Remove access for ${esc(
+          user.email
+        )}">${ICONS.close}</button>
+      </div>`
+    )
+    .join("");
+  const pendingRows = (list.pending_invites || [])
+    .map((invite) => pendingInviteRowHTML(invite, "Invited to edit this list"))
+    .join("");
+  const rows =
+    sharedRows || pendingRows
+      ? `${sharedRows}${pendingRows}`
+      : '<p class="modal-note">Only board members can see this list right now.</p>';
 
   return `
     <button class="btn-text" type="button" data-share-back>${ICONS.arrowLeft}Back to board access</button>
     <h3 class="modal-subhead">${esc(list.title)}</h3>
-    <p class="modal-lead">People here can add and edit cards on this list. They cannot see the rest of the board.</p>
+    <p class="modal-lead">People here can add and edit cards on this list. They cannot see the rest of the board. If they don't have an account yet, they'll get an email invitation.</p>
     <div class="member-list" style="margin-top:12px">${rows}</div>
     <form class="invite-form" id="list-invite-form">
       <label class="sr-only" for="list-invite-email">Email address</label>
@@ -207,10 +234,14 @@ function bindSharePanel(listId?: string): void {
     if (submit) submit.disabled = true;
     api
       .addBoardMember(board.id, email, role)
-      .then(async () => {
+      .then(async (result) => {
         await refresh();
         openShareModal();
-        toast(`Invited ${email} as ${role}`);
+        toast(
+          result.invitation_sent
+            ? `Invitation sent to ${email}`
+            : `Invited ${email} as ${role}`
+        );
       })
       .catch((error: unknown) => {
         showError(error);
@@ -230,10 +261,14 @@ function bindSharePanel(listId?: string): void {
     if (submit) submit.disabled = true;
     api
       .shareList(listId as string, email)
-      .then(async () => {
+      .then(async (result) => {
         await refresh();
         openShareModal(listId);
-        toast(`Shared with ${email}`);
+        toast(
+          result.invitation_sent
+            ? `Invitation sent to ${email}`
+            : `Shared with ${email}`
+        );
       })
       .catch((error: unknown) => {
         showError(error);
@@ -308,6 +343,28 @@ function bindSharePanel(listId?: string): void {
           await refresh();
           openShareModal(listId);
           toast("List access revoked");
+        } catch (error) {
+          showError(error);
+        }
+      });
+    });
+  });
+
+  $$<HTMLButtonElement>("[data-revoke-invite]", body).forEach((button) => {
+    button.addEventListener("click", () => {
+      const invitationId = button.dataset.revokeInvite;
+      if (!invitationId) return;
+      confirmAction({
+        title: "Revoke invitation?",
+        message: "The invitation link will stop working immediately.",
+        confirmLabel: "Revoke",
+      }).then(async (ok) => {
+        if (!ok) return;
+        try {
+          await api.revokeInvitation(invitationId);
+          await refresh();
+          openShareModal(listId);
+          toast("Invitation revoked");
         } catch (error) {
           showError(error);
         }

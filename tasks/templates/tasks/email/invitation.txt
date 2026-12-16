@@ -1,0 +1,12 @@
+{% autoescape off %}{{ inviter_email }} invited you to {% if is_board_invite %}join the board "{{ board_name }}" as {{ role }} on {{ site_name }}.{% else %}edit the list "{{ list_title }}" on the board "{{ board_name }}" on {{ site_name }}.{% endif %}
+
+{% if is_board_invite %}As a board {{ role }}, you will be able to see and work on the board's lists and cards.{% else %}You will be able to add and edit cards on that list without seeing the rest of the board.{% endif %}
+
+Accept the invitation: {{ invitation_url }}
+
+This link is for {{ email }} only and expires on {{ expires_on }} ({{ expiry_days }} days from when it was sent).
+
+If you do not have an account yet, open the link, create one with this email address, and you will join automatically.
+
+If you were not expecting this invitation, you can ignore this email.
+{% endautoescape %}

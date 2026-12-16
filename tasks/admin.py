@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Board, BoardMember, ListShare, TodoItem, TodoList
+from .models import Board, BoardMember, Invitation, ListShare, TodoItem, TodoList
 
 
 @admin.register(Board)
@@ -28,6 +28,13 @@ class TodoListAdmin(admin.ModelAdmin):
 @admin.register(ListShare)
 class ListShareAdmin(admin.ModelAdmin):
     list_display = ("todo_list", "user", "created_at")
+
+
+@admin.register(Invitation)
+class InvitationAdmin(admin.ModelAdmin):
+    list_display = ("email", "kind", "board", "todo_list", "role", "expires_at", "accepted_at")
+    list_filter = ("kind", "role")
+    search_fields = ("email", "board__name", "todo_list__title")
 
 
 @admin.register(TodoItem)

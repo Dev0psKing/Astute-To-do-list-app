@@ -1,4 +1,5 @@
 import calendar
+import secrets
 import uuid
 from datetime import date, timedelta
 
@@ -6,6 +7,11 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
+
+
+def invitation_token():
+    """An unguessable, URL-safe token for an emailed invitation link."""
+    return secrets.token_urlsafe(32)
 
 
 class Board(models.Model):
@@ -119,6 +125,85 @@ class ListShare(models.Model):
 
     def __str__(self):
         return f"{self.todo_list.title} shared with {self.user.email}"
+
+
+class Invitation(models.Model):
+    """A pending email invitation to a board or to one list.
+
+    Created when an owner invites an address that has no account yet. The
+    recipient accepts it from the emailed link; board invitations become a
+    BoardMember row and list invitations become a ListShare row. Expired and
+    accepted invitations are kept for a trail but can no longer be accepted.
+    """
+
+    KIND_BOARD = "board"
+    KIND_LIST = "list"
+    KIND_CHOICES = [
+        (KIND_BOARD, "Board"),
+        (KIND_LIST, "List"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    email = models.EmailField(db_index=True)
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="invitations",
+    )
+    todo_list = models.ForeignKey(
+        TodoList,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="invitations",
+    )
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    role = models.CharField(
+        max_length=10, choices=BoardMember.ROLE_CHOICES, default=BoardMember.ROLE_EDITOR
+    )
+    invited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sent_invitations",
+    )
+    token = models.CharField(max_length=64, unique=True, default=invitation_token)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    accepted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="accepted_invitations",
+    )
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["board", "email"],
+                condition=models.Q(kind="board", accepted_at__isnull=True),
+                name="uniq_pending_board_invitation",
+            ),
+            models.UniqueConstraint(
+                fields=["todo_list", "email"],
+                condition=models.Q(kind="list", accepted_at__isnull=True),
+                name="uniq_pending_list_invitation",
+            ),
+        ]
+
+    def __str__(self):
+        target = self.todo_list.title if self.todo_list_id else self.board.name
+        return f"Invite for {self.email} to {target}"
+
+    @property
+    def is_expired(self):
+        return self.expires_at <= timezone.now()
+
+    @property
+    def is_pending(self):
+        return self.accepted_at is None and not self.is_expired
 
 
 class TodoItem(models.Model):

@@ -34,6 +34,15 @@ export interface BoardMember {
   role: BoardRole;
 }
 
+export interface PendingInvite {
+  id: string;
+  email: string;
+  role: MemberRole;
+  kind: "board" | "list";
+  created_at: string;
+  expires_at: string;
+}
+
 export interface TodoList {
   id: string;
   title: string;
@@ -49,6 +58,7 @@ export interface TodoList {
   owner_email: string;
   shared_with: string[];
   shared_users: SharedUser[];
+  pending_invites: PendingInvite[];
   open_count: number;
   items: TodoItem[];
 }
@@ -63,6 +73,7 @@ export interface BoardSummary {
   can_manage: boolean;
   member_count: number;
   members: BoardMember[];
+  pending_invites: PendingInvite[];
   list_count: number;
   open_count: number;
   created_at: string;

@@ -50,7 +50,7 @@ The project is a deliberately small, production-shaped system rather than a prot
 - **Board-first workspace:** boards, ordered lists and cream paper cards with `All`, `Open` and `Done` filters, search, and manual, priority or due-date sorting.
 - **Fast capture and editing:** column quick-add syntax, a full `New card` composer, and a right-hand card drawer where every change saves automatically.
 - **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and drag, keyboard or mobile swipe moves.
-- **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only.
+- **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only. Email invitations let you invite any address, even before that person has an Astute account; they join automatically when they accept the emailed link.
 - **Safety and recovery:** undo toasts, a trash modal for archived boards, deleted lists and deleted cards, and JSON export and import for backup and migration.
 - **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a one-time welcome email, new-device login alerts, per-user deadline reminder preferences with saved timezones, an aggregate members/active-now counter, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
 
@@ -120,7 +120,7 @@ Every feature area below has its own board-style visual and practical usage note
 | 05 | Subtasks | One-level checklists with progress inside a card | [Open](#feature-05) |
 | 06 | Recurring tasks | Daily, weekly and monthly cards that schedule their next turn | [Open](#feature-06) |
 | 07 | Drag, keyboard and mobile moves | Move cards with a drag, modifier keys or touch swipe | [Open](#feature-07) |
-| 08 | Sharing and roles | Board members as editor or viewer plus single-list guests | [Open](#feature-08) |
+| 08 | Sharing and roles | Board members, single-list guests and email invitations | [Open](#feature-08) |
 | 09 | Search | Filter the open board locally while searching every accessible board | [Open](#feature-09) |
 | 10 | Command palette | Jump to any action from `Ctrl/Cmd+K` | [Open](#feature-10) |
 | 11 | Activity log | A newest-first feed of list and card actions you can see | [Open](#feature-11) |
@@ -325,7 +325,7 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 <img src="assets/features/08-sharing-roles.svg" width="100%" alt="Sharing and roles illustration: a Share dialog with board members as Editor or Viewer, an invite form, and a single-list guest access panel." />
 
-**What it does.** Astute has two levels of sharing. Board membership gives someone access to the whole board as an `Editor` or `Viewer`. Single-list sharing gives a guest access to one list without exposing the rest of the board. The board owner keeps full control, including who has access.
+**What it does.** Astute has two levels of sharing. Board membership gives someone access to the whole board as an `Editor` or `Viewer`. Single-list sharing gives a guest access to one list without exposing the rest of the board. The board owner keeps full control, including who has access. Owners can invite any email address: if the address already belongs to an account, access is granted immediately; if not, Astute sends a branded invitation email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). The recipient opens the link, signs up or signs in with the invited address and accepts it to join the board with the chosen role or edit the shared list. Pending invitations are listed in the Share dialog and can be revoked before they are accepted.
 
 **Roles**
 
@@ -336,17 +336,19 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 **Sharing dialogs**
 
-- The owner's Share dialog shows `Board members` with an invite form: email address (placeholder `teammate@example.com`), role selector `Editor` / `Viewer`, and `Invite`. Invites must match an existing registered account; an unknown email returns a `404` error.
-- Each non-owner board member row shows their role and a remove button that asks `Remove access?` before revoking board access. Changing the role select updates access immediately.
-- The `Single-list access` section lists each list with a people count or `Board only` and a `Manage` button. Opening a list shows its list-scoped invite form (`Share list`) and a remove action that asks `Revoke list access?`; revoked users lose access immediately.
+- The owner's Share dialog shows `Board members` with an invite form: email address (placeholder `teammate@example.com`), role selector `Editor` / `Viewer`, and `Invite`. A known account is added directly with a toast such as `Invited teammate@example.com as editor`; an unknown address receives an emailed invitation (`Invitation sent to ...`) and is listed as a `Pending` row under the members with an expiry note and a revoke button.
+- Each non-owner board member row shows their role and a remove button that asks `Remove access?` before revoking board access. Changing the role select updates access immediately. Re-inviting the same pending address refreshes its role, expiry and link instead of creating a duplicate.
+- The `Single-list access` section lists each list with a people count or `Board only` and a `Manage` button. Opening a list shows its list-scoped invite form (`Share list`), pending email invitations for that list and a remove action that asks `Revoke list access?`; revoked users and revoked invitations lose access immediately.
 - Non-owners can open the dialog to see who has access, but only the owner can change it. Guests see a simple panel explaining which list or lists they can edit.
+- Revoking a pending invitation deletes it, so the emailed link stops working (it returns `404`). An accepted invitation is marked with its timestamp and accepting user and can no longer be reused or revoked. Expired invitations stay recorded but their links show an `Invitation expired` page.
 
 **How to use it**
 
 1. As the board owner, click `Share` in the board header or choose `People` from the board menu.
-2. Invite an existing account by email as `Editor` or `Viewer`; change the role select or remove a member when needed.
-3. Under `Single-list access`, choose `Manage` next to a list, enter the guest's email and click `Share list`. Use the remove button on a guest row to revoke that list share.
-4. As an invited user, open the board under `Shared with me` in the sidebar. See the [permissions matrix](#permissions-matrix) for the full capability comparison.
+2. Invite someone by email as `Editor` or `Viewer`; change the role select or remove a member when needed. If the address has no account yet, Astute emails them an invitation that stays valid for 14 days.
+3. Under `Single-list access`, choose `Manage` next to a list, enter the guest's email and click `Share list`. Use the remove button on a guest row to revoke that list share or on a pending row to cancel the invitation.
+4. As the invited person, open the link in the invitation email. Create an account or sign in with the invited address, then press `Accept invitation`. The board or shared list appears in your sidebar right away. If you were already signed in as a different email, the page offers to sign out first.
+5. If an invitation link has expired, ask the owner to invite the address again; re-inviting issues a fresh link and expiry. See the [permissions matrix](#permissions-matrix) for the full capability comparison.
 
 ---
 
@@ -647,9 +649,10 @@ The login page heading is `Pick up where you left off.`, the signup page heading
 **Emails and unsubscribe links**
 
 - **Welcome email:** a one-time message sent when a new account signs up through allauth. It introduces the board workspace, links to the app and notification settings, and includes an opt-out link. Sending is best-effort and never blocks signup.
+- **Collaboration invitations:** sent once when an owner invites an address that has no account yet to a board (`Editor` or `Viewer`) or a single list. The email names the inviter, target and role, and links to `/invite/<token>/`. Because the recipient has no account or notification preferences yet, invitation emails carry no unsubscribe link; the link is single-use, bound to the invited address and expires after `INVITATION_EXPIRY_DAYS` (default `14`). Re-inviting the same pending address refreshes the role, link and expiry.
 - **New-device login alerts:** sent when an account signs in from a browser not seen before, unless the user turns them off. See [17 - Login security](#feature-17).
 - **Deadline reminders:** the daily digest controlled by the user's lead days and timezone. See [14 - Reminders and cron](#feature-14).
-- **Service messages:** password resets and account-security emails are always sent and are not controlled by notification toggles.
+- **Service messages:** password resets, account-security emails and collaboration invitations are always sent and are not controlled by notification toggles.
 - All optional emails are sent as plain text plus HTML with an unsubscribe link built from `SITE_URL`. Unsubscribe tokens are signed with Django's signer (`astute.notifications.unsubscribe` salt, kinds `all`, `deadline` and `login`) and expire after `UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS` (default `90`). The unsubscribe page works without signing in: a GET shows what will be turned off, and a POST applies it. No other preference can be changed from an unsubscribe token.
 - **Notification preferences:** the `/accounts/notifications/` page saves `deadline_reminders`, `login_alerts`, `reminder_lead_days` (`0` to `14`) and an IANA `timezone` choice into the user's `NotificationPreference` row. The default preference row is created on first use with both emails on, one day ahead and `UTC`.
 
@@ -751,7 +754,7 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 
 - `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: portrait-primary`, theme and background color `#012a40`, and two SVG icons: `icons/icon.svg` (`any`) and `icons/icon-maskable.svg` (`maskable`).
 - `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
-- The cache name is `todo-shell-v1`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
+- The cache name is `todo-shell-v8`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
 - The worker only handles same-origin `GET` requests. It skips `/api/export*`, everything under `/accounts/` and `/sw.js`, so downloads, authentication pages and the worker itself are never cached.
 
 **Caching strategies**
@@ -769,7 +772,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), load it once so the worker installs, then use your browser's install or `Add to home screen` action.
 2. Go offline and reload: page navigations show the styled offline page with `Try again`. Reconnect and click `Try again` to load the app again.
-3. In DevTools you can inspect the `todo-shell-v1` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
+3. In DevTools you can inspect the `todo-shell-v8` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
 
 ---
 
@@ -847,7 +850,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 - Access is checked on the server for every request. A resource you cannot access returns `404`; an action you can see but are not allowed to perform (read-only edit, owner-only management) returns `403`.
 - A single-list share grants card editing on that list even if the user also has a read-only board role; board management stays with the owner.
-- Board owners and list owners can invite only existing registered email addresses. An unknown email returns `404` with `No user found with that email address.`
+- Board owners and list owners can invite any email address. Existing accounts get access immediately; an unknown address gets a pending `Invitation` email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). Accepting an invitation requires signing in as the same email address (case-insensitive), and the invitation single-use link stops working once accepted or revoked.
 
 ---
 
@@ -869,6 +872,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `/accounts/2fa/` and `/accounts/2fa/totp/activate/`, `/accounts/2fa/recovery-codes/`, `/accounts/2fa/recovery-codes/generate/` | Security and two-factor pages; allauth also provides its authenticate/challenge and recovery code download routes |
 | `/accounts/notifications/` | Notification preferences: deadline reminders, login alerts, reminder lead days and timezone (login required) |
 | `/accounts/notifications/unsubscribe/?token=...` | Signed-token opt-out page for optional emails; works without login, GET confirms and POST applies |
+| `/invite/<token>/` | Invitation landing page and acceptance form for emailed board and list invitations; GET shows the invite and signup/login paths, POST accepts it for the matching signed-in email |
 | `/admin/` | Django admin for staff accounts |
 | `GET /health` | Public database health probe; `200 {"status":"ok","database":"ok"}` or `503 {"status":"error","database":"unavailable"}` |
 | `GET /api/cron/reminders` | Bearer-protected cron target; returns `{"status":"ok"}` or `401 {"error":"Not found."}` |
@@ -883,12 +887,13 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `GET`, `PATCH`, `DELETE` | `/api/boards/<uuid>/` | Fetch a board, rename it (owner), or archive it (owner) |
 | `POST` | `/api/boards/<uuid>/restore/` | Restore an archived board (owner) |
 | `GET` | `/api/boards/<uuid>/activity/` | Newest 100 visible activity entries plus the synthetic `board.create` entry |
-| `POST` | `/api/boards/<uuid>/members/` | Invite an existing user by email with role `editor` or `viewer` (owner) |
+| `POST` | `/api/boards/<uuid>/members/` | Invite an email address with role `editor` or `viewer` (owner); existing accounts are added directly, unknown addresses get a pending email invitation (`invitation_sent`) |
 | `PATCH`, `DELETE` | `/api/boards/<uuid>/members/<int:user_id>/` | Change a member's role or remove their board access (owner) |
 | `GET`, `POST` | `/api/lists/` | List accessible active lists, or create a list on a board |
 | `PATCH`, `DELETE` | `/api/lists/<uuid>/` | Rename or soft-delete a list (owner) |
-| `POST` | `/api/lists/<uuid>/share/` | Share a list with an existing user by email (owner) |
+| `POST` | `/api/lists/<uuid>/share/` | Share a list by email (owner); existing accounts get access directly, unknown addresses get a pending email invitation (`invitation_sent`) |
 | `DELETE` | `/api/lists/<uuid>/share/<int:user_id>/` | Revoke a user's list share (owner) |
+| `DELETE` | `/api/invitations/<uuid>/` | Revoke a pending email invitation before it is accepted (owner) |
 | `POST` | `/api/lists/<uuid>/restore/` | Restore a deleted list (owner) |
 | `GET` | `/api/lists/<uuid>/activity/` | Recent activity for one list |
 | `POST` | `/api/lists/<uuid>/clear-completed/` | Soft-delete completed cards and return `deleted_ids` |
@@ -932,7 +937,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
 | Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
-| Quality | 45 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
+| Quality | 50 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
 
 ### Runtime flow
 
@@ -947,7 +952,7 @@ flowchart LR
 
 ### Data model
 
-`tasks/models.py` defines nine models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice` and `UserPresence`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts.
+`tasks/models.py` defines ten models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice`, `UserPresence` and `Invitation`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts. `Invitation` stores a pending email invitation to a board or one list with a unique URL-safe 64-character token, role, inviter, expiry and optional acceptance timestamp and accepting user; partial unique constraints allow one pending invitation per board or list and email address.
 
 ```mermaid
 erDiagram
@@ -965,6 +970,9 @@ erDiagram
     USER ||--o| NOTIFICATION_PREFERENCE : configures
     USER ||--o{ KNOWN_DEVICE : signs_in_on
     USER ||--o| USER_PRESENCE : seen
+    BOARD ||--o{ INVITATION : invites_to
+    TODO_LIST ||--o{ INVITATION : invites_to
+    USER ||--o{ INVITATION : sends
 
     BOARD {
         uuid id PK
@@ -1035,13 +1043,27 @@ erDiagram
         int user_id FK
         datetime last_seen_at
     }
+    INVITATION {
+        uuid id PK
+        string email
+        uuid board_id FK
+        uuid todo_list_id FK
+        string kind
+        string role
+        int invited_by_id FK
+        string token
+        datetime created_at
+        datetime expires_at
+        datetime accepted_at
+        int accepted_by_id FK
+    }
 ```
 
 ### Code map
 
-- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, stats, notification settings, unsubscribe, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds the notification preference form; `email_backends.py` adds the Resend HTTPS backend; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the 45-test suite.
-- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats endpoint; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
-- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `notification_settings.html`, `notification_unsubscribe.html` and `email/{welcome,login_alert,due_digest}.{txt,html}` render notification preferences and emails; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
+- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, stats, notification settings, unsubscribe, invitation acceptance/revocation, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert/invitation emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds the notification preference form; `email_backends.py` adds the Resend HTTPS backend; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the 50-test suite.
+- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats and invitation endpoints; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, pending invitations, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
+- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `notification_settings.html`, `notification_unsubscribe.html`, `invitation.html` and `email/{welcome,login_alert,due_digest,invitation}.{txt,html}` render notification preferences, invitations and emails; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
 - **Static assets (`static/`):** `css/` holds the styles; `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
 - **Docs and visuals (`assets/`):** `banner.svg` and `features/*.svg` are the board-palette illustrations embedded in this README.
 
@@ -1164,8 +1186,9 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `CRON_SECRET` | empty | Bearer secret for `GET /api/cron/reminders`; when empty or mismatched the endpoint returns `401 {"error":"Not found."}` |
 | `USE_DB_CACHE` | unset; `True` selects database cache | Uses `DatabaseCache` in table `django_cache` outside Vercel; run `python manage.py createcachetable` first |
 | `SITE_NAME` | `Astute` | Brand name used in email subjects, welcome/login/digest templates and the default account email subject prefix |
-| `SITE_URL` | `https://www.todo.uwabor.me` | Absolute base URL for links in emails: welcome, login alerts, digests (`/?board=<uuid>`) and unsubscribe pages. Trailing slashes are trimmed; set it to the public URL in every deployed environment |
+| `SITE_URL` | `https://www.todo.uwabor.me` | Absolute base URL for links in emails: welcome, login alerts, invitations, digests (`/?board=<uuid>`) and unsubscribe pages. Trailing slashes are trimmed; set it to the public URL in every deployed environment |
 | `UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS` | `90` | Days a signed unsubscribe link stays valid before the page reports it expired |
+| `INVITATION_EXPIRY_DAYS` | `14` | Days an emailed collaboration invitation stays pending and its link usable before it expires |
 | `STATS_ACTIVE_WINDOW_MINUTES` | `5` | Minutes after a presence heartbeat a signed-in user still counts as active now |
 | `STATS_CACHE_TTL` | `60` | Seconds the aggregate `members` and `active_now` counts are cached |
 | `PRESENCE_THROTTLE_SECONDS` | `60` | Minimum seconds between presence writes for the same user |
@@ -1190,7 +1213,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 
 ### Email delivery and password resets
 
-Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, new-device login alerts and the daily due-task digest. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets and account-security mail are service messages and are always sent. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
+Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, collaboration invitations, new-device login alerts and the daily due-task digest. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets, account-security mail and one-time invitation emails (sent to recipients who have no account or preferences yet) are service messages and are always sent. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
 
 **Option A — Resend HTTPS API (recommended on Vercel)**
 
@@ -1261,24 +1284,24 @@ Astute-To-do-list-app/
 │   ├── management/commands/
 │   │   ├── seed_judge.py           # Demo account and sample boards
 │   │   └── send_due_reminders.py   # Due-task email digest command
-│   ├── migrations/                 # Schema, soft-delete/board and notification/presence migrations
-│   ├── templates/tasks/            # dashboard, rate_limited, notification settings/unsubscribe and email templates
+│   ├── migrations/                 # Schema, soft-delete/board, notification/presence and invitation migrations
+│   ├── templates/tasks/            # dashboard, rate_limited, notification settings/unsubscribe, invitation and email templates
 │   ├── admin.py
 │   ├── apps.py                     # Connects notification signals
 │   ├── email_backends.py           # Resend HTTPS email backend
 │   ├── forms.py                    # NotificationPreferenceForm
 │   ├── middleware.py               # LoginRateLimitMiddleware and PresenceMiddleware
-│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence
-│   ├── notifications.py            # Preferences, unsubscribe tokens, device alerts, digest emails
+│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence, Invitation
+│   ├── notifications.py            # Preferences, unsubscribe tokens, invitation/welcome/device-alert/digest emails
 │   ├── presence.py                 # Throttled presence and aggregate stats
-│   ├── tests.py                    # 45 Django tests
-│   ├── urls.py                     # App, API, stats, notifications, cron and PWA routes
+│   ├── tests.py                    # 50 Django tests
+│   ├── urls.py                     # App, API, stats, notifications, invitations, cron and PWA routes
 │   └── views.py                    # Permissions, JSON API and page views
 ├── static/
 │   ├── css/                        # theme.css, board.css, settings.css, app.css
 │   ├── icons/                      # icon.svg and icon-maskable.svg
 │   ├── js/
-│   │   ├── sw.js                   # Service worker (todo-shell-v1)
+│   │   ├── sw.js                   # Service worker (todo-shell-v8)
 │   │   └── app.js                  # Generated esbuild bundle, gitignored
 │   └── offline.html                # Precached offline fallback page
 ├── templates/                      # base.html, settings shell, auth/MFA/social templates
@@ -1308,8 +1331,8 @@ npx tsc --noEmit
 npm run build
 ```
 
-- The Django suite currently contains 45 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
-- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 45 test(s).` followed by the test summary.
+- The Django suite currently contains 50 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
+- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 50 test(s).` followed by the test summary.
 - `npx tsc --noEmit` type-checks the TypeScript modules without emitting files, and `npm run build` verifies that esbuild produces the browser bundle.
 
 ### What CI runs
@@ -1320,7 +1343,7 @@ The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests targ
 2. Set up Python 3.12, install `requirements.txt` and start a PostgreSQL 16 service container with database `todo_test`.
 3. Run `python manage.py check` and `python manage.py test` with `DEBUG=True`, `SECRET_KEY=ci-test-secret-key`, `DATABASE_URL=postgres://postgres:postgres@localhost:5432/todo_test?sslmode=disable` and `ALLOWED_HOSTS=localhost,127.0.0.1`.
 
-The test suite covers the core board/list/card behavior, permissions and sharing, trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration.
+The test suite covers the core board/list/card behavior, permissions and sharing, email invitations (delivery, signup/login acceptance, single-list guest acceptance, expiry, revocation and re-invite refresh), trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration.
 
 ---
 
@@ -1363,8 +1386,8 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - [ ] `DATABASE_URL` points to a reachable PostgreSQL database and migrations ran during the build or release step.
 - [ ] `ALLOWED_HOSTS` covers your custom domain, and `CSRF_TRUSTED_ORIGINS` covers any non-Vercel proxy origin.
 - [ ] `CRON_SECRET` is set in both the deployment and any external scheduler; the scheduler calls `/api/cron/reminders` with a matching Bearer header.
-- [ ] `SITE_URL` is set to the public URL (for example `https://www.todo.uwabor.me`) so welcome, login-alert, reminder and unsubscribe links open the live site.
-- [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets or reminders should leave the server; verify with `python manage.py send_test_email you@example.com` and preview digests with `send_due_reminders --dry-run` first.
+- [ ] `SITE_URL` is set to the public URL (for example `https://www.todo.uwabor.me`) so welcome, login-alert, invitation, reminder and unsubscribe links open the live site.
+- [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets, invitations or reminders should leave the server; verify with `python manage.py send_test_email you@example.com` and preview digests with `send_due_reminders --dry-run` first.
 - [ ] A staff account exists for `/admin/` if you need to configure OAuth providers or inspect data.
 - [ ] The `/health` endpoint is wired to your uptime monitor.
 - [ ] `seed_judge` was not run on a production database unless you intentionally want public demo credentials there.
@@ -1385,7 +1408,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 ### Authorization
 
 - Every board, list, item, search, trash, export and import handler checks access on the server; UI hiding is never the only control.
-- Board owners control membership and list shares. Editors can work with cards on board lists; viewers are read-only; single-list guests can edit cards only on lists shared with them.
+- Board owners control membership and list shares. Editors can work with cards on board lists; viewers are read-only; single-list guests can edit cards only on lists shared with them. Email invitations use a random 64-character URL-safe token, expire after `INVITATION_EXPIRY_DAYS` (default `14`), are accepted only by a signed-in account whose email matches the invited address (case-insensitive), and can be revoked by the owner before acceptance. The invitation landing page treats a posted link as a normal form with CSRF protection and never reveals whether another account exists.
 - Inaccessible objects return `404` rather than leaking their existence; read-only or owner-only actions return `403` with a JSON error.
 - Exports only include boards and lists the caller owns and that are active. Imports create fresh private copies owned by the importer in a single transaction and never alter existing boards.
 
@@ -1396,7 +1419,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - When `DEBUG=False`, the app enforces HTTPS redirects, secure session and CSRF cookies, recognizes `X-Forwarded-Proto` from a TLS-terminating proxy and sends HSTS headers for one year with subdomains and preload.
 - Login POSTs are throttled by `LoginRateLimitMiddleware` per client IP, with allauth's layered limits beneath it. On Vercel the counter uses the database cache table so multiple function instances share it.
 - The cron endpoint fails closed: an unset `CRON_SECRET` or a mismatched Authorization header returns `401 {"error":"Not found."}` without running the command.
-- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v1` for offline read fallback; clear site data when using a shared browser profile.
+- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v8` for offline read fallback; clear site data when using a shared browser profile.
 - `/health` is public and only reports a database ping. `/admin/` is the standard Django admin protected by staff authentication.
 
 ### Operational hygiene
@@ -1418,6 +1441,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 | UI has no styles or `static/js/app.js` returns 404 | Frontend bundle was not built, or `DEBUG=False` has no collected static files | Run `npm ci && npm run build`; with `DEBUG=False` run `python manage.py collectstatic --noinput`; `dev.cmd` auto-builds a missing bundle |
 | Login page shows `429` | The custom login throttle or an allauth rate limit was reached | Wait `LOGIN_RATE_WINDOW` seconds (default 300) or review `LOGIN_RATE_LIMIT`; ensure `django_cache` exists with `python manage.py createcachetable` when using the database cache |
 | Password reset or reminder email does not arrive | Default console backend, missing provider variables, or unverified sender/domain | Set `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` or the SMTP `EMAIL_*` variables; verify the sender/domain with the provider and run `python manage.py send_test_email you@example.com`; preview digests with `python manage.py send_due_reminders --dry-run` |
+| Collaboration invitation email does not arrive | Recipient not found in the mailbox, console backend or unconfigured provider, or the invite was revoked or expired | Check the pending/expired row in the Share dialog and re-invite the address to send a fresh link; configure a provider and verify `DEFAULT_FROM_EMAIL`; check spam |
 | Cron call returns `401 {"error":"Not found."}` | `CRON_SECRET` is unset or the Bearer header does not match | Set the same header-safe secret in the app environment and caller, then send `Authorization: Bearer <secret>` |
 | Import reports an error or nothing is added | File is not valid JSON, not an Astute export, has zero lists, or exceeds 200 lists | Use an Astute JSON export with at least one list and at most 200 lists; other existing boards remain untouched |
 | Enabling 2FA asks for the password again | Allauth requires reauthentication for sensitive changes | Re-enter the account password to continue; unverified email is allowed for MFA because `MFA_ALLOW_UNVERIFIED_EMAIL = True` |

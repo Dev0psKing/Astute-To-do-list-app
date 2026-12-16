@@ -240,6 +240,9 @@ STATS_EXCLUDED_EMAIL_DOMAINS = [
 # Signed unsubscribe links stay usable for this many days.
 UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS = int(os.getenv("UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS", "90"))
 
+# Collaboration invites sent by email stay pending for this many days.
+INVITATION_EXPIRY_DAYS = int(os.getenv("INVITATION_EXPIRY_DAYS", "14"))
+
 # Production HTTPS Hardening (automatically activates when DEBUG=False)
 if not DEBUG:
     SECURE_SSL_REDIRECT = True

@@ -89,7 +89,7 @@ export const api = {
     boardId: string,
     email: string,
     role: MemberRole
-  ): Promise<{ board: BoardSummary }> {
+  ): Promise<{ board: BoardSummary; invitation_sent?: boolean }> {
     return request(`/api/boards/${boardId}/members/`, {
       method: "POST",
       body: JSON.stringify({ email, role }),
@@ -150,7 +150,10 @@ export const api = {
     return request(`/api/lists/${listId}/restore/`, { method: "POST" });
   },
 
-  shareList(listId: string, email: string): Promise<{ list: TodoList }> {
+  shareList(
+    listId: string,
+    email: string
+  ): Promise<{ list: TodoList; invitation_sent?: boolean }> {
     return request(`/api/lists/${listId}/share/`, {
       method: "POST",
       body: JSON.stringify({ email }),
@@ -159,6 +162,10 @@ export const api = {
 
   unshareList(listId: string, userId: number): Promise<{ list: TodoList }> {
     return request(`/api/lists/${listId}/share/${userId}/`, { method: "DELETE" });
+  },
+
+  revokeInvitation(invitationId: string): Promise<{ revoked: boolean }> {
+    return request(`/api/invitations/${invitationId}/`, { method: "DELETE" });
   },
 
   clearCompleted(

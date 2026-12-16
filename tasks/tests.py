@@ -20,6 +20,7 @@ from .models import (
     ActivityLog,
     Board,
     BoardMember,
+    Invitation,
     KnownDevice,
     ListShare,
     NotificationPreference,
@@ -1598,3 +1599,314 @@ class ResendEmailBackendTests(SimpleTestCase):
     def test_requires_api_key(self):
         with self.assertRaises(ImproperlyConfigured):
             ResendEmailBackend(api_key="")
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://astute.example.test",
+)
+class CollaborationInvitationTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        mail.outbox.clear()
+        self.owner = User.objects.create_user(
+            username="owner", email="owner@example.com", password="StrongPassword123!"
+        )
+        self.other = User.objects.create_user(
+            username="other", email="other@example.com", password="StrongPassword123!"
+        )
+        self.client_owner = Client()
+        self.client_owner.force_login(self.owner)
+        self.client_other = Client()
+        self.client_other.force_login(self.other)
+
+    def post_json(self, client, url, payload):
+        return client.post(url, data=json.dumps(payload), content_type="application/json")
+
+    def create_board(self, name="Team board"):
+        res = self.post_json(self.client_owner, reverse("api_boards"), {"name": name})
+        self.assertEqual(res.status_code, 201)
+        return res.json()["board"]
+
+    def invite_to_board(self, board_id, email="newbie@example.com", role="editor"):
+        return self.post_json(
+            self.client_owner,
+            reverse("api_board_members", args=[board_id]),
+            {"email": email, "role": role},
+        )
+
+    def share_list(self, list_id, email="guest@example.com"):
+        return self.post_json(
+            self.client_owner,
+            reverse("api_list_share", args=[list_id]),
+            {"email": email},
+        )
+
+    def test_board_invite_emails_non_user_and_accepts_after_signup(self):
+        board = self.create_board()
+        board_id = board["id"]
+
+        res = self.invite_to_board(board_id, "newbie@example.com", "viewer")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["invitation_sent"])
+        pending = res.json()["board"]["pending_invites"]
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(pending[0]["email"], "newbie@example.com")
+        self.assertEqual(pending[0]["role"], "viewer")
+
+        invitation = Invitation.objects.get(email="newbie@example.com")
+        self.assertEqual(invitation.kind, Invitation.KIND_BOARD)
+        self.assertEqual(invitation.role, "viewer")
+        self.assertAlmostEqual(
+            (invitation.expires_at - timezone.now()).days, 14, delta=1
+        )
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["newbie@example.com"])
+        self.assertIn("owner@example.com invited you to Team board", message.subject)
+        invite_path = f"/invite/{invitation.token}/"
+        self.assertIn(f"https://astute.example.test{invite_path}", message.body)
+        self.assertIn("Team board", message.body)
+        self.assertIn("viewer", message.body)
+        self.assertIn("14 days", message.body)
+        self.assertIn("Team board", message.alternatives[0][0])
+
+        anonymous = Client()
+        page = anonymous.get(invite_path)
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Create an account")
+        self.assertContains(page, "email=newbie%40example.com")
+        self.assertContains(page, "next=%2Finvite%2F")
+
+        # Signing out of the invite leads to signup with the address prefilled,
+        # then back to the invite to accept it.
+        mail.outbox.clear()
+        signup = anonymous.post(
+            reverse("account_signup"),
+            {
+                "email": "newbie@example.com",
+                "password1": "NewMemberPass2026!",
+                "password2": "NewMemberPass2026!",
+                "next": invite_path,
+            },
+        )
+        self.assertEqual(signup.status_code, 302)
+        self.assertEqual(signup.url, invite_path)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Welcome to Astute", mail.outbox[0].subject)
+
+        page_after_signup = anonymous.get(invite_path)
+        self.assertContains(page_after_signup, "Accept invitation")
+
+        accepted = anonymous.post(invite_path)
+        self.assertEqual(accepted.status_code, 302)
+        self.assertIn(f"/?board={board_id}", accepted.url)
+
+        invitation.refresh_from_db()
+        new_user = User.objects.get(email="newbie@example.com")
+        self.assertIsNotNone(invitation.accepted_at)
+        self.assertEqual(invitation.accepted_by, new_user)
+        membership = BoardMember.objects.get(board_id=board_id, user=new_user)
+        self.assertEqual(membership.role, "viewer")
+
+        detail = anonymous.get(reverse("api_board_detail", args=[board_id]))
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(detail.json()["board"]["role"], "viewer")
+        self.assertEqual(detail.json()["board"]["pending_invites"], [])
+
+        again = anonymous.get(invite_path)
+        self.assertContains(again, "already been accepted")
+
+    def test_list_invite_accepts_after_login_and_grants_single_list(self):
+        board = self.create_board()
+        first_list = board["lists"][0]
+
+        res = self.share_list(first_list["id"], "guest@example.com")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["invitation_sent"])
+        pending = res.json()["list"]["pending_invites"]
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(pending[0]["email"], "guest@example.com")
+
+        invitation = Invitation.objects.get(email="guest@example.com")
+        self.assertEqual(invitation.kind, Invitation.KIND_LIST)
+        self.assertEqual(str(invitation.todo_list_id), first_list["id"])
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["guest@example.com"])
+        self.assertIn("invited you to To do", message.subject)
+        self.assertIn("Team board", message.body)
+        self.assertIn("edit the list", message.body)
+
+        guest = User.objects.create_user(
+            username="guest", email="guest@example.com", password="StrongPassword123!"
+        )
+        guest_client = Client()
+        login = guest_client.post(
+            reverse("account_login"),
+            {"login": "guest@example.com", "password": "StrongPassword123!"},
+        )
+        self.assertEqual(login.status_code, 302)
+
+        invite_path = f"/invite/{invitation.token}/"
+        page = guest_client.get(invite_path)
+        self.assertContains(page, "Accept invitation")
+        accepted = guest_client.post(invite_path)
+        self.assertEqual(accepted.status_code, 302)
+        self.assertIn(f"/?board={board['id']}", accepted.url)
+
+        self.assertTrue(
+            ListShare.objects.filter(todo_list_id=first_list["id"], user=guest).exists()
+        )
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.accepted_by, guest)
+
+        lists = guest_client.get(reverse("api_lists")).json()["lists"]
+        self.assertEqual([entry["id"] for entry in lists], [first_list["id"]])
+        self.assertTrue(lists[0]["can_edit"])
+        board_detail = guest_client.get(
+            reverse("api_board_detail", args=[board["id"]])
+        ).json()["board"]
+        self.assertEqual(board_detail["role"], "guest")
+        self.assertEqual(
+            [entry["id"] for entry in board_detail["lists"]], [first_list["id"]]
+        )
+        activity = guest_client.get(
+            reverse("api_list_activity", args=[first_list["id"]])
+        ).json()["activity"]
+        self.assertTrue(
+            any("joined the list via email invitation" in entry["detail"] for entry in activity)
+        )
+
+    def test_pending_invite_can_be_revoked_and_reinvited(self):
+        board = self.create_board()
+        board_id = board["id"]
+
+        first = self.invite_to_board(board_id, "newbie@example.com", "viewer")
+        invitation = Invitation.objects.get(email="newbie@example.com")
+        old_token = invitation.token
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Re-inviting the same pending address updates the role instead of duplicating.
+        second = self.invite_to_board(board_id, "newbie@example.com", "editor")
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(len(second.json()["board"]["pending_invites"]), 1)
+        self.assertEqual(
+            second.json()["board"]["pending_invites"][0]["role"], "editor"
+        )
+        self.assertEqual(Invitation.objects.filter(email="newbie@example.com").count(), 1)
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.role, "editor")
+        self.assertNotEqual(invitation.token, old_token)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn(invitation.token, mail.outbox[1].body)
+
+        revoked_old = self.client_other.delete(
+            reverse("api_invitation_revoke", args=[invitation.id])
+        )
+        self.assertEqual(revoked_old.status_code, 403)
+        self.assertTrue(Invitation.objects.filter(id=invitation.id).exists())
+
+        revoked = self.client_owner.delete(
+            reverse("api_invitation_revoke", args=[invitation.id])
+        )
+        self.assertEqual(revoked.status_code, 200)
+        self.assertTrue(revoked.json()["revoked"])
+        self.assertFalse(Invitation.objects.filter(id=invitation.id).exists())
+        self.assertEqual(
+            Client().get(f"/invite/{invitation.token}/").status_code, 404
+        )
+        refreshed = self.client_owner.get(
+            reverse("api_board_detail", args=[board_id])
+        ).json()["board"]
+        self.assertEqual(refreshed["pending_invites"], [])
+
+    def test_invitation_rejects_wrong_account_expired_links_and_self_invite(self):
+        board = self.create_board()
+        board_id = board["id"]
+
+        self.assertEqual(
+            self.invite_to_board(board_id, "owner@example.com").status_code, 400
+        )
+        self.assertEqual(len(mail.outbox), 0)
+
+        res = self.invite_to_board(board_id, "newbie@example.com", "editor")
+        self.assertEqual(res.status_code, 200)
+        invitation = Invitation.objects.get(email="newbie@example.com")
+        invite_path = f"/invite/{invitation.token}/"
+
+        wrong = self.client_other.post(invite_path, follow=True)
+        self.assertEqual(wrong.status_code, 200)
+        self.assertContains(wrong, "This invitation was sent to newbie@example.com")
+        self.assertFalse(
+            BoardMember.objects.filter(
+                board_id=board_id, user__email="newbie@example.com"
+            ).exists()
+        )
+        invitation.refresh_from_db()
+        self.assertIsNone(invitation.accepted_at)
+
+        Invitation.objects.filter(id=invitation.id).update(
+            expires_at=timezone.now() - timedelta(minutes=1)
+        )
+        anonymous = Client()
+        expired_page = anonymous.get(invite_path)
+        self.assertEqual(expired_page.status_code, 200)
+        self.assertContains(expired_page, "expired")
+        self.assertNotContains(expired_page, "Accept invitation")
+
+        # Re-inviting refreshes the expired invitation with a fresh token.
+        renewed = self.invite_to_board(board_id, "newbie@example.com", "viewer")
+        self.assertEqual(renewed.status_code, 200)
+        self.assertTrue(renewed.json()["invitation_sent"])
+        invitation.refresh_from_db()
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(Client().get(invite_path).status_code, 404)
+        renewed_path = f"/invite/{invitation.token}/"
+        self.assertEqual(anonymous.get(renewed_path).status_code, 200)
+
+        newbie = User.objects.create_user(
+            username="newbie", email="newbie@example.com", password="StrongPassword123!"
+        )
+        newbie_client = Client()
+        newbie_client.force_login(newbie)
+        renewed_page = newbie_client.get(renewed_path)
+        self.assertContains(renewed_page, "Accept invitation")
+        accepted = newbie_client.post(renewed_path)
+        self.assertEqual(accepted.status_code, 302)
+        self.assertEqual(
+            BoardMember.objects.get(board_id=board_id, user=newbie).role, "viewer"
+        )
+
+    def test_existing_user_board_invite_still_adds_directly_without_email(self):
+        board = self.create_board()
+        # Simulate a pending invite sent before the address signed up.
+        Invitation.objects.create(
+            board_id=board["id"],
+            email="other@example.com",
+            kind=Invitation.KIND_BOARD,
+            role="viewer",
+            invited_by=self.owner,
+            expires_at=timezone.now() + timedelta(days=14),
+        )
+        res = self.invite_to_board(board["id"], "other@example.com", "editor")
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.json()["invitation_sent"])
+        self.assertEqual(mail.outbox, [])
+        self.assertFalse(
+            Invitation.objects.filter(
+                board_id=board["id"], email="other@example.com"
+            ).exists()
+        )
+        self.assertTrue(
+            BoardMember.objects.filter(
+                board_id=board["id"], user=self.other, role="editor"
+            ).exists()
+        )
+        self.assertEqual(
+            self.client_other.get(
+                reverse("api_board_detail", args=[board["id"]])
+            ).json()["board"]["role"],
+            "editor",
+        )

@@ -30,7 +30,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import KnownDevice, NotificationPreference
+from .models import Invitation, KnownDevice, NotificationPreference
 
 logger = logging.getLogger(__name__)
 
@@ -270,18 +270,24 @@ def _base_email_context(user):
     }
 
 
-def _send_html_email(user, subject, template_stem, context, fail_silently=False):
-    merged = {**_base_email_context(user), **context}
-    text_body = render_to_string(f"tasks/email/{template_stem}.txt", merged)
-    html_body = render_to_string(f"tasks/email/{template_stem}.html", merged)
+def _send_plain_html_email(to_email, subject, template_stem, context, fail_silently=False):
+    text_body = render_to_string(f"tasks/email/{template_stem}.txt", context)
+    html_body = render_to_string(f"tasks/email/{template_stem}.html", context)
     message = EmailMultiAlternatives(
         subject=subject,
         body=text_body,
         from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[user.email],
+        to=[to_email],
     )
     message.attach_alternative(html_body, "text/html")
     return message.send(fail_silently=fail_silently)
+
+
+def _send_html_email(user, subject, template_stem, context, fail_silently=False):
+    merged = {**_base_email_context(user), **context}
+    return _send_plain_html_email(
+        user.email, subject, template_stem, merged, fail_silently=fail_silently
+    )
 
 
 def send_welcome_email(user, request=None):
@@ -393,6 +399,55 @@ def send_due_digest(user, items, today, horizon, preferences=None):
     return (
         _send_html_email(user, digest_subject(len(items)), "due_digest", context) > 0
     )
+
+
+def invitation_url(invitation):
+    return f"{settings.SITE_URL}{reverse('invitation_detail', args=[invitation.token])}"
+
+
+def send_invitation_email(invitation):
+    """Emails a pending board or list invitation to its recipient."""
+    board = invitation.board
+    is_board_invite = invitation.kind == Invitation.KIND_BOARD
+    if is_board_invite:
+        subject = (
+            f"{invitation.invited_by.email} invited you to {board.name} "
+            f"on {settings.SITE_NAME}"
+        )
+    else:
+        subject = (
+            f"{invitation.invited_by.email} invited you to "
+            f"{invitation.todo_list.title} on {settings.SITE_NAME}"
+        )
+    context = {
+        "site_name": settings.SITE_NAME,
+        "app_url": app_url(),
+        "inviter_email": invitation.invited_by.email,
+        "board_name": board.name,
+        "list_title": invitation.todo_list.title if invitation.todo_list_id else "",
+        "role": invitation.role,
+        "is_board_invite": is_board_invite,
+        "invitation_url": invitation_url(invitation),
+        "expires_on": timezone.localtime(invitation.expires_at).strftime("%d %b %Y"),
+        "expiry_days": settings.INVITATION_EXPIRY_DAYS,
+        "email": invitation.email,
+    }
+    try:
+        return (
+            _send_plain_html_email(
+                invitation.email,
+                subject,
+                "invitation",
+                context,
+                fail_silently=True,
+            )
+            > 0
+        )
+    except Exception:
+        logger.exception(
+            "Could not send invitation email to %s", invitation.email
+        )
+        return False
 
 
 # ---------------------------------------------------------------------------

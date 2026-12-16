@@ -3,7 +3,8 @@
 import hmac
 import json
 import uuid
-from datetime import date
+from datetime import date, timedelta
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -14,15 +15,26 @@ from django.db import connection, transaction
 from django.db.models import Max, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .forms import NotificationPreferenceForm
-from .models import ActivityLog, Board, BoardMember, ListShare, TodoItem, TodoList
+from .models import (
+    ActivityLog,
+    Board,
+    BoardMember,
+    Invitation,
+    ListShare,
+    TodoItem,
+    TodoList,
+    invitation_token,
+)
 from .notifications import (
     UNSUBSCRIBE_KIND_LABELS,
     apply_unsubscribe,
     preferences_for,
+    send_invitation_email,
     unsubscribe_already_applied,
     user_from_unsubscribe_token,
 )
@@ -242,6 +254,96 @@ def _active_items(todo_list):
     return items, children
 
 
+def _serialize_invitation(invitation):
+    return {
+        "id": str(invitation.id),
+        "email": invitation.email,
+        "role": invitation.role,
+        "kind": invitation.kind,
+        "created_at": invitation.created_at.isoformat(),
+        "expires_at": invitation.expires_at.isoformat(),
+    }
+
+
+def _pending_invitations(queryset):
+    return [
+        _serialize_invitation(invitation)
+        for invitation in queryset.filter(
+            accepted_at__isnull=True, expires_at__gt=timezone.now()
+        ).order_by("created_at")
+    ]
+
+
+def _pending_board_invites(board):
+    return _pending_invitations(
+        board.invitations.filter(kind=Invitation.KIND_BOARD)
+    )
+
+
+def _pending_list_invites(todo_list):
+    return _pending_invitations(
+        todo_list.invitations.filter(kind=Invitation.KIND_LIST)
+    )
+
+
+def _create_or_refresh_invitation(*, board, todo_list, email, role, invited_by):
+    """Creates a pending invitation, or refreshes one already waiting on the same target."""
+    kind = Invitation.KIND_LIST if todo_list is not None else Invitation.KIND_BOARD
+    expires_at = timezone.now() + timedelta(days=settings.INVITATION_EXPIRY_DAYS)
+    filters = {"board": board, "email": email, "kind": kind}
+    if todo_list is not None:
+        filters["todo_list"] = todo_list
+    invitation = (
+        Invitation.objects.filter(accepted_at__isnull=True, **filters)
+        .order_by("-created_at")
+        .first()
+    )
+    if invitation is None:
+        invitation = Invitation(
+            board=board,
+            todo_list=todo_list,
+            email=email,
+            kind=kind,
+            role=role,
+            invited_by=invited_by,
+            token=invitation_token(),
+            expires_at=expires_at,
+        )
+    else:
+        invitation.role = role
+        invitation.invited_by = invited_by
+        invitation.expires_at = expires_at
+        invitation.token = invitation_token()
+    invitation.save()
+    return invitation
+
+
+def _accept_invitation(invitation, user):
+    """Turns a pending invitation into real membership or list access."""
+    with transaction.atomic():
+        if invitation.kind == Invitation.KIND_BOARD:
+            BoardMember.objects.get_or_create(
+                board=invitation.board,
+                user=user,
+                defaults={"role": invitation.role},
+            )
+        else:
+            _, created = ListShare.objects.get_or_create(
+                todo_list=invitation.todo_list, user=user
+            )
+            if created:
+                _log(
+                    invitation.todo_list,
+                    user,
+                    "list.share",
+                    "joined the list via email invitation",
+                )
+        invitation.accepted_at = timezone.now()
+        invitation.accepted_by = user
+        invitation.save(update_fields=["accepted_at", "accepted_by"])
+    return invitation
+
+
 def _serialize_list(todo_list, current_user, board_role=None):
     items, children = _active_items(todo_list)
     open_count = sum(1 for item in items if not item.is_done)
@@ -283,6 +385,9 @@ def _serialize_list(todo_list, current_user, board_role=None):
             ]
             if is_board_owner
             else []
+        ),
+        "pending_invites": (
+            _pending_list_invites(todo_list) if is_board_owner else []
         ),
         "open_count": open_count,
         "items": [
@@ -339,6 +444,7 @@ def _serialize_board(board, current_user, role=None, include_lists=False):
         "can_manage": is_owner,
         "member_count": len(members),
         "members": members,
+        "pending_invites": _pending_board_invites(board) if is_owner else [],
         "list_count": visible_lists.count(),
         "open_count": TodoItem.objects.filter(
             todo_list__in=visible_lists.values("id"),
@@ -587,19 +693,34 @@ def board_member_create(request, board_id):
         )
 
     target_user = User.objects.filter(email__iexact=email).first()
-    if not target_user:
-        return JsonResponse(
-            {"error": "No user found with that email address."}, status=404
+    invitation = None
+    if target_user is None:
+        invitation = _create_or_refresh_invitation(
+            board=board,
+            todo_list=None,
+            email=email,
+            role=role,
+            invited_by=request.user,
         )
-
-    membership, created = BoardMember.objects.get_or_create(
-        board=board, user=target_user, defaults={"role": role}
-    )
-    if not created and membership.role != role:
-        membership.role = role
-        membership.save(update_fields=["role"])
+        send_invitation_email(invitation)
+    else:
+        Invitation.objects.filter(
+            board=board,
+            email__iexact=email,
+            kind=Invitation.KIND_BOARD,
+            accepted_at__isnull=True,
+        ).delete()
+        membership, created = BoardMember.objects.get_or_create(
+            board=board, user=target_user, defaults={"role": role}
+        )
+        if not created and membership.role != role:
+            membership.role = role
+            membership.save(update_fields=["role"])
     return JsonResponse(
-        {"board": _serialize_board(board, request.user, ROLE_OWNER)}
+        {
+            "board": _serialize_board(board, request.user, ROLE_OWNER),
+            "invitation_sent": invitation is not None,
+        }
     )
 
 
@@ -820,18 +941,39 @@ def list_share(request, list_id):
         return JsonResponse({"error": "You already own this list."}, status=400)
 
     target_user = User.objects.filter(email__iexact=email).first()
-    if not target_user:
-        return JsonResponse({"error": "No user found with that email address."}, status=404)
-
-    _, created = ListShare.objects.get_or_create(todo_list=todo_list, user=target_user)
-    if created:
-        _log(
-            todo_list,
-            request.user,
-            "list.share",
-            f"shared the list with {target_user.email}",
+    invitation = None
+    if target_user is None:
+        invitation = _create_or_refresh_invitation(
+            board=todo_list.board,
+            todo_list=todo_list,
+            email=email,
+            role=BoardMember.ROLE_EDITOR,
+            invited_by=request.user,
         )
-    return JsonResponse({"list": _serialize_list(todo_list, request.user)})
+        send_invitation_email(invitation)
+    else:
+        Invitation.objects.filter(
+            todo_list=todo_list,
+            email__iexact=email,
+            kind=Invitation.KIND_LIST,
+            accepted_at__isnull=True,
+        ).delete()
+        _, created = ListShare.objects.get_or_create(
+            todo_list=todo_list, user=target_user
+        )
+        if created:
+            _log(
+                todo_list,
+                request.user,
+                "list.share",
+                f"shared the list with {target_user.email}",
+            )
+    return JsonResponse(
+        {
+            "list": _serialize_list(todo_list, request.user),
+            "invitation_sent": invitation is not None,
+        }
+    )
 
 
 @login_required
@@ -848,6 +990,91 @@ def list_unshare(request, list_id, user_id):
     share.delete()
     _log(todo_list, request.user, "list.unshare", f"revoked access for {email}")
     return JsonResponse({"list": _serialize_list(todo_list, request.user)})
+
+
+@login_required
+@require_http_methods(["DELETE"])
+def invitation_revoke(request, invitation_id):
+    """Cancels a pending email invitation before it is accepted."""
+    invitation = get_object_or_404(
+        Invitation.objects.select_related("board"),
+        id=invitation_id,
+        accepted_at__isnull=True,
+    )
+    if invitation.board.owner_id != request.user.id:
+        return _board_owner_only_response(
+            "Only the board owner can revoke invitations."
+        )
+    invitation.delete()
+    return JsonResponse({"revoked": True})
+
+
+@require_http_methods(["GET", "POST"])
+def invitation_detail(request, token):
+    """Landing page for an emailed invite; accepts it for the matching account."""
+    invitation = get_object_or_404(
+        Invitation.objects.select_related("board", "todo_list", "invited_by"),
+        token=token,
+    )
+    user = request.user
+    email_matches = (
+        user.is_authenticated
+        and user.email.lower() == invitation.email.lower()
+    )
+    is_accepted = invitation.accepted_at is not None
+    is_expired = not is_accepted and invitation.expires_at <= timezone.now()
+    is_unavailable = invitation.board.archived_at is not None or (
+        invitation.todo_list_id is not None
+        and invitation.todo_list.deleted_at is not None
+    )
+    is_pending = not is_accepted and not is_expired and not is_unavailable
+
+    if request.method == "POST":
+        if not is_pending:
+            messages.error(request, "This invitation is no longer available.")
+        elif not user.is_authenticated:
+            query = urlencode({"next": request.path})
+            return redirect(f"{reverse('account_login')}?{query}")
+        elif not email_matches:
+            messages.error(
+                request,
+                f"This invitation was sent to {invitation.email}. "
+                "Sign in with that email address to accept it.",
+            )
+        else:
+            _accept_invitation(invitation, user)
+            if invitation.kind == Invitation.KIND_BOARD:
+                messages.success(
+                    request,
+                    f"Invitation accepted. You joined {invitation.board.name}.",
+                )
+            else:
+                messages.success(
+                    request,
+                    f"Invitation accepted. You can now edit {invitation.todo_list.title}.",
+                )
+            return redirect(f"{reverse('dashboard')}?board={invitation.board_id}")
+        return redirect(request.path)
+
+    next_url = request.get_full_path()
+    signup_query = urlencode({"email": invitation.email, "next": next_url})
+    login_query = urlencode({"next": next_url})
+    context = {
+        "invitation": invitation,
+        "is_pending": is_pending,
+        "is_accepted": is_accepted,
+        "is_expired": is_expired,
+        "is_unavailable": is_unavailable,
+        "email_matches": email_matches,
+        "is_board_invite": invitation.kind == Invitation.KIND_BOARD,
+        "signup_url": f"{reverse('account_signup')}?{signup_query}",
+        "login_url": f"{reverse('account_login')}?{login_query}",
+        "board_url": f"{reverse('dashboard')}?board={invitation.board_id}",
+        "expires_on": timezone.localtime(invitation.expires_at).strftime(
+            "%d %b %Y"
+        ),
+    }
+    return render(request, "tasks/invitation.html", context)
 
 
 @login_required
