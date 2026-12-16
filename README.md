@@ -29,7 +29,7 @@ A calm, board-first to-do workspace with real collaboration, keyboard speed, sof
 
 </div>
 
-> **Live demo:** [astute-to-do-list-app.vercel.app](https://astute-to-do-list-app.vercel.app)
+> **Live demo:** [astute-to-do-app](https://www.todo.uwabor.me/)
 >
 > **Demo account:** `judge@todoapp.demo` · **Password:** `JudgeDemoPassword2026!`
 >
