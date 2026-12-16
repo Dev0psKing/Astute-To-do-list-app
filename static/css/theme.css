@@ -214,7 +214,7 @@ html.light .toast-action{color:#8a6400}
   .task{flex-wrap:wrap;gap:.6rem}
   .task-actions{width:100%;justify-content:flex-start;padding-left:1.9rem}
   .subtasks{margin-left:1rem}
-}`
+}
 @media (min-width:761px){.backdrop{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -242,4 +242,28 @@ button,a,summary{touch-action:manipulation}
   .card{padding:1.35rem 1.15rem}
   .field{padding:.8rem .9rem}
   .after{margin-top:1.1rem}
+}
+
+/* Pocket Signal: native-feel sign-in card on phones (same navy/yellow tokens) */
+@media (max-width:760px){
+  .auth{
+    gap:1.25rem;
+    padding:calc(1.4rem + env(safe-area-inset-top)) calc(1.1rem + env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) calc(1.1rem + env(safe-area-inset-left));
+  }
+  .auth .mark{font-size:1.15rem;margin-left:2px}
+  .auth h1{font-size:clamp(2rem,9.5vw,2.5rem);line-height:1.04;letter-spacing:-.03em;margin:1rem 0 0;text-wrap:balance}
+  .auth .card{
+    border:1px solid var(--line);border-radius:20px;
+    padding:1.4rem 1.2rem 1.3rem;
+    box-shadow:var(--shadow);
+  }
+  .auth .card .group{margin-bottom:1rem}
+  .auth .card label{font-size:.8rem;color:var(--muted);margin-bottom:.4rem}
+  .auth .card .field{
+    height:50px;padding:0 .95rem;border-radius:12px;
+    background:var(--well);border-color:var(--line);font-size:16px;
+  }
+  .auth .card .field:focus{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow);outline:0}
+  .auth .card .btn{min-height:50px;border-radius:12px;font-size:.94rem}
+  .auth .after{font-size:.86rem}
 }

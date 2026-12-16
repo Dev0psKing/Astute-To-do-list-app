@@ -12,7 +12,7 @@ import {
 import { closeDrawer, initDrawer, renderDrawer } from "./drawer";
 import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palette";
 import { initModals } from "./modals";
-import { initSearch } from "./search";
+import { closeSearch, initSearch } from "./search";
 import { applyThemeIcon, initTheme, renderSidebar } from "./sidebar";
 import { initTransfer } from "./transfer";
 
@@ -24,6 +24,7 @@ function renderAll(): void {
 }
 
 function openSidebar(): void {
+  closeSearch();
   $("#sidebar")?.classList.add("open");
   $("#sidebar-backdrop")?.classList.add("show");
 }
@@ -51,6 +52,7 @@ function initBoardsSidebar(): void {
     }
   });
   $("#sidebar-backdrop")?.addEventListener("click", closeSidebar);
+  $("#sidebar-close-btn")?.addEventListener("click", closeSidebar);
   // Trash opens a sheet over the board; tuck the mobile drawer away first so
   // dismissing the sheet lands back on the board, not the menu.
   $("#trash-btn")?.addEventListener("click", closeSidebar);
@@ -115,6 +117,10 @@ function initGlobalKeys(): void {
     const modal = document.querySelector<HTMLElement>(".modal.open");
     if (modal) {
       closeModal(modal);
+      return;
+    }
+    if ($(".topbar")?.classList.contains("search-open")) {
+      closeSearch();
       return;
     }
     closeMenus();

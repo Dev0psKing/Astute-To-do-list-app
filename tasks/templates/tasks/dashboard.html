@@ -27,10 +27,14 @@
       <label class="sr-only" for="search-input">Search cards</label>
       <input id="search-input" type="search" placeholder="Search cards on this board…" autocomplete="off" />
       <button id="palette-hint-btn" class="kbd-btn" type="button" title="Open the command palette (Ctrl+K)">Ctrl K</button>
+      <button id="search-cancel-btn" type="button">Cancel</button>
       <div id="search-results" class="search-results hidden" role="listbox" aria-label="Search results"></div>
     </div>
 
     <div class="topbar-right">
+      <button class="icon-btn" id="mobile-search-btn" type="button" aria-label="Search cards" aria-controls="search-wrap" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
+      </button>
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
       <details class="menu user-menu">
         <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
@@ -53,6 +57,17 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
     <aside class="sidebar" id="sidebar" aria-label="Your boards">
+      <div class="side-drawer-head">
+        <a class="brand" href="/" aria-label="Astute boards">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+          </span>
+          <span>Astute</span>
+        </a>
+        <button class="icon-btn" id="sidebar-close-btn" type="button" aria-label="Close boards">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
       <section class="side-section">
         <div class="side-head">
           <h2>Boards</h2>
@@ -81,9 +96,9 @@
       </section>
 
       <div class="side-foot">
-        <button id="trash-btn" type="button">Trash</button>
-        <button id="export-btn" type="button">Export</button>
-        <button id="import-btn" type="button">Import</button>
+        <button id="trash-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
+        <button id="export-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
+        <button id="import-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
         <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
       </div>
     </aside>
@@ -103,7 +118,7 @@
 
           <div class="board-actions">
             <div class="avatar-stack" id="board-people" role="group" aria-label="People with access"></div>
-            <button class="btn btn-line" id="share-board-btn" type="button">Share</button>
+            <button class="btn btn-line" id="share-board-btn" type="button"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></svg><span class="btn-label">Share</span></button>
             <button class="btn btn-primary hidden" id="new-card-btn" type="button">+ New card</button>
             <button class="btn btn-primary hidden" id="add-list-btn" type="button">+ Add list</button>
             <details class="menu board-menu hidden" id="board-menu">

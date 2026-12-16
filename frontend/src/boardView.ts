@@ -145,7 +145,11 @@ function renderHeader(board: Board | null): void {
 
   if (share) {
     share.classList.remove("hidden");
-    share.textContent = board.role === "guest" ? "List access" : "Share";
+    const shareLabel = board.role === "guest" ? "List access" : "Share";
+    const labelEl = share.querySelector<HTMLElement>(".btn-label");
+    if (labelEl) labelEl.textContent = shareLabel;
+    else share.textContent = shareLabel;
+    share.setAttribute("aria-label", shareLabel === "Share" ? "Share board" : shareLabel);
     share.title =
       board.role === "guest"
         ? "You have access to one list only"

@@ -237,3 +237,52 @@ textarea.field-control.codes{
   .gate-card .panel-body{padding:16px}
   .gate-foot{padding:12px 16px}
 }
+
+/* Pocket Signal: rounded native phone settings (tokens unchanged) */
+@media (max-width:760px){
+  .settings-side{
+    padding:10px calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left));
+    background:var(--bg);
+  }
+  .settings-nav{gap:8px}
+  .settings-nav a{
+    min-height:48px;padding:10px 12px;
+    border:1px solid var(--line);border-bottom:1px solid var(--line);
+    border-radius:12px;background:var(--panel);
+    color:var(--muted);font-size:.84rem;font-weight:600;
+  }
+  .settings-nav a[aria-current="page"]{
+    border-color:var(--yellow);border-bottom-color:var(--yellow);
+    background:var(--well);color:var(--text);
+    box-shadow:inset 3px 0 0 var(--yellow);
+  }
+  .settings-main{
+    padding:16px calc(14px + var(--safe-right)) calc(40px + var(--safe-bottom)) calc(14px + var(--safe-left));
+  }
+  .settings-head h1{font-size:1.5rem}
+  .panel{border-radius:16px;border-color:var(--line)}
+  .panel-head{padding:14px 16px}
+  .panel-head h2{font-size:1rem}
+  .panel-body{padding:14px 16px;gap:13px}
+  .panel-foot{padding:12px 16px;gap:10px}
+  .panel-foot .btn,.form-actions .btn,.provider-grid .btn{
+    min-height:48px;border-radius:12px;padding:0 16px;
+  }
+  .field-control{
+    height:48px;border-radius:12px;padding:0 12px;
+    font-size:16px;background:var(--well);border-color:var(--line);
+  }
+  select.field-control{
+    background-position:calc(100% - 16px) 21px,calc(100% - 12px) 21px;
+    padding-right:34px;
+  }
+  textarea.field-control.codes{border-radius:12px;padding:12px}
+  .notice{border-radius:12px;border-left-width:4px;padding:12px 13px}
+  .status{border-radius:999px;padding:4px 9px}
+  .choice{padding:12px 0}
+  .gate-card{border-radius:20px}
+  .gate-head{padding:18px 16px 14px}
+  .gate-card .panel-body{padding:16px}
+  .gate-foot{padding:12px 16px;gap:10px}
+  .gate-foot .btn{min-height:48px;border-radius:12px}
+}

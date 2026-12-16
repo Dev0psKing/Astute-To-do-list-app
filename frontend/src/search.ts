@@ -20,6 +20,26 @@ function hideResults(): void {
   inputEl?.setAttribute("aria-expanded", "false");
 }
 
+function mobileSearchOpen(): boolean {
+  return document.querySelector(".topbar")?.classList.contains("search-open") ?? false;
+}
+
+export function closeSearch(): void {
+  const topbar = document.querySelector(".topbar");
+  topbar?.classList.remove("search-open");
+  $("#mobile-search-btn")?.setAttribute("aria-expanded", "false");
+  const hadQuery = !!inputEl?.value || !!state.query;
+  if (inputEl) {
+    inputEl.value = "";
+    inputEl.blur();
+  }
+  state.query = "";
+  searchSeq += 1;
+  window.clearTimeout(searchTimer);
+  hideResults();
+  if (hadQuery) requestRender();
+}
+
 function highlight(index: number): void {
   if (!resultsEl || !currentResults.length) return;
   activeIndex = (index + currentResults.length) % currentResults.length;
@@ -74,8 +94,13 @@ async function runSearch(query: string): Promise<void> {
 
 async function openResult(result: SearchResult): Promise<void> {
   const targetId = result.item.parent_id || result.item.id;
+  document.querySelector(".topbar")?.classList.remove("search-open");
+  $("#mobile-search-btn")?.setAttribute("aria-expanded", "false");
   hideResults();
-  if (inputEl) inputEl.value = "";
+  if (inputEl) {
+    inputEl.value = "";
+    inputEl.blur();
+  }
   state.query = "";
   requestRender();
 
@@ -115,6 +140,11 @@ export function initSearch(): void {
   inputEl.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
+      if (mobileSearchOpen()) {
+        closeSearch();
+        return;
+      }
       inputEl!.value = "";
       state.query = "";
       searchSeq += 1;
@@ -154,9 +184,24 @@ export function initSearch(): void {
     if (result) void openResult(result);
   });
 
+  const mobileSearchBtn = $("#mobile-search-btn");
+  const searchCancelBtn = $("#search-cancel-btn");
+  mobileSearchBtn?.addEventListener("click", () => {
+    const topbar = document.querySelector(".topbar");
+    if (!topbar || !inputEl) return;
+    $("#sidebar")?.classList.remove("open");
+    $("#sidebar-backdrop")?.classList.remove("show");
+    topbar.classList.add("search-open");
+    mobileSearchBtn.setAttribute("aria-expanded", "true");
+    window.requestAnimationFrame(() => inputEl?.focus());
+  });
+  searchCancelBtn?.addEventListener("click", () => closeSearch());
+
   document.addEventListener("click", (event) => {
     const target = event.target as Node;
+    if (target instanceof Element && target.closest("#mobile-search-btn")) return;
     if ($("#search-wrap")?.contains(target)) return;
     hideResults();
+    if (mobileSearchOpen()) closeSearch();
   });
 }
