@@ -15,6 +15,7 @@
 <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
 <img src="https://img.shields.io/badge/PWA-offline--ready-5A0FC8?style=flat-square" alt="Installable PWA with offline support" />
 <img src="https://img.shields.io/badge/2FA-TOTP-1F6FEB?style=flat-square" alt="TOTP two-factor authentication" />
+<a href="https://astute-to-do-list-app.vercel.app"><img src="https://img.shields.io/badge/Live%20demo-vercel.app-000000?style=flat-square&logo=vercel&logoColor=white" alt="Live demo on Vercel" /></a>
 
 <br /><br />
 
@@ -24,6 +25,12 @@ Private lists, real collaboration, priorities, subtasks and repeats — with und
 </div>
 
 ---
+
+> [!TIP]
+> **Try it live → [astute-to-do-list-app.vercel.app](https://astute-to-do-list-app.vercel.app)**
+>
+> Sign in with the judge account — `judge@todoapp.demo` / `JudgeDemoPassword2026!` — pre-seeded with two lists.
+> Hosted on Vercel with a Neon Postgres database, daily reminder cron and HTTPS-only cookies.
 
 ## Overview
 
@@ -446,7 +453,7 @@ Open **http://127.0.0.1:8000/** and sign in.
 
 ## Demo account
 
-The seed command creates a ready-made account with two lists covering open, completed and overdue tasks:
+The [live demo](https://astute-to-do-list-app.vercel.app) ships with this account already seeded. Locally, the seed command recreates it with two lists covering open, completed and overdue tasks:
 
 ```bash
 dev.cmd seed_judge      # Windows
