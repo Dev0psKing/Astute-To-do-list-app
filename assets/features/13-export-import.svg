@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="f13Title f13Desc">
+  <title id="f13Title">Portable JSON that keeps boards intact</title>
+  <desc id="f13Desc">An Export JSON panel showing everything and single-board download actions, file name patterns and a sample version 1 JSON document with boards and a mirrored lists array. An Import JSON panel shows a file picker preview, confirmation counts for two boards and four lists, private-import badges, caps and an Import from JSON button.</desc>
+  <defs>
+    <linearGradient id="f13bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#012f49"/>
+      <stop offset="0.55" stop-color="#012a40"/>
+      <stop offset="1" stop-color="#002136"/>
+    </linearGradient>
+    <radialGradient id="f13glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2b50d" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#f2b50d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="f13dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.45" fill="#9fb6c3" opacity="0.16"/>
+    </pattern>
+    <filter id="f13shadow" x="-25%" y="-25%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#001019" flood-opacity="0.52"/>
+    </filter>
+    <filter id="f13shadowLg" x="-25%" y="-25%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000a12" flood-opacity="0.62"/>
+    </filter>
+    <style>
+      text{font-family:'Instrument Sans','Segoe UI',system-ui,sans-serif;}
+      .display{font-family:'Bricolage Grotesque','Trebuchet MS','Segoe UI',sans-serif;font-weight:700;letter-spacing:-0.6px;}
+      .kicker{font-weight:700;letter-spacing:2.1px;}
+      .mono{font-family:'Cascadia Code','SFMono-Regular',Consolas,monospace;}
+    </style>
+
+  </defs>
+  <rect width="1200" height="680" fill="url(#f13bg)"/>
+  <rect width="1200" height="680" fill="url(#f13dots)"/>
+  <circle cx="1090" cy="42" r="320" fill="url(#f13glow)"/>
+  <g>
+    <text x="56" y="51" class="kicker mono" font-size="13" font-weight="400" fill="#f2b50d">13 / EXPORT &amp; IMPORT</text>
+    <text x="56" y="100" class="display" font-size="38" font-weight="400" fill="#f4f7f8">Portable JSON that keeps boards intact</text>
+    <text x="56" y="131" font-size="17" font-weight="400" fill="#9fb6c3">Download everything or one board, then import it safely into another account.</text>
+    <g transform="translate(1024,42)">
+      <g><rect x="0" y="0" width="38" height="38" rx="10" fill="#f2b50d"/><g transform="translate(7.6000000000000005,7.22) scale(0.9816666666666666)" fill="none" stroke="#132631" stroke-width="3.0560271646859087" stroke-linecap="round" stroke-linejoin="round" color="#132631"><path d="m5 12 4 4L19 6"/></g></g>
+      <text x="50" y="17" class="display" font-size="17" font-weight="700" fill="#f6f2e7">Astute</text>
+      <text x="50" y="33" class="mono" font-size="10" font-weight="700" fill="#7f99a7" letter-spacing="1.8">TASK BOARD</text>
+    </g>
+  </g>
+  <g>
+    <rect x="48" y="156" width="1104" height="468" rx="19" fill="#03314a" stroke="#1d4459" stroke-width="1.5"/>
+    <rect x="70" y="176" width="520" height="428" rx="12" fill="#021f31" stroke="#1d4459" stroke-width="1.2"/><text x="94" y="205" class="mono" font-size="10.5" font-weight="700" fill="#f2b50d" letter-spacing="1.6">DOWNLOAD</text><text x="94" y="234" class="display" font-size="24" font-weight="700" fill="#f4f7f8">Export JSON</text><text x="94" y="257" font-size="12.5" font-weight="400" fill="#9fb6c3">Your active owned boards, lists, cards and subtasks.</text><g><rect x="94" y="272" width="172" height="36" rx="6" fill="#f2b50d" stroke="#f2b50d" stroke-width="1"/><text x="180" y="294.5" font-size="12.5" font-weight="650" fill="#132631" text-anchor="middle">Export everything</text></g><g><rect x="278" y="272" width="132" height="36" rx="6" fill="#043650" stroke="#41647a" stroke-width="1"/><text x="344" y="294.5" font-size="12.5" font-weight="650" fill="#f4f7f8" text-anchor="middle">Export this board</text></g><text x="94" y="326" class="mono" font-size="10.5" font-weight="400" fill="#7f99a7">everything: astute-export-YYYY-MM-DD.json</text><text x="94" y="342" class="mono" font-size="10.5" font-weight="400" fill="#7f99a7">one board: astute-&lt;slug&gt;-YYYY-MM-DD.json</text><rect x="94" y="356" width="472" height="230" rx="10" fill="#002136" stroke="#1d4459" stroke-width="1"/><rect x="94" y="356" width="472" height="31" rx="10" fill="#043650"/><rect x="94" y="374" width="472" height="13" rx="0" fill="#043650"/><text x="110" y="376" class="mono" font-size="10.5" font-weight="400" fill="#9fb6c3">todo-export-2026-12-16.json</text><circle cx="544" cy="371" r="4" fill="#e14b4f"/><rect x="94" y="387" width="472" height="1" rx="0" fill="#1d4459"/><text x="110" y="410" class="mono" font-size="11" font-weight="400" fill="#9fb6c3">{</text><text x="110" y="427.5" class="mono" font-size="11" font-weight="400" fill="#f6f2e7">  &quot;version&quot;: 1,</text><text x="110" y="445" class="mono" font-size="11" font-weight="400" fill="#f6f2e7">  &quot;application&quot;: &quot;Astute Todo-List&quot;,</text><text x="110" y="462.5" class="mono" font-size="11" font-weight="400" fill="#f6f2e7">  &quot;exported_at&quot;: &quot;2026-12-16T09:00:00Z&quot;,</text><text x="110" y="480" class="mono" font-size="11" font-weight="400" fill="#f2b50d">  &quot;boards&quot;: [</text><text x="110" y="497.5" class="mono" font-size="11" font-weight="400" fill="#f6f2e7">    { &quot;name&quot;: &quot;Product launch&quot;,</text><text x="110" y="515" class="mono" font-size="11" font-weight="400" fill="#9fb6c3">      &quot;lists&quot;: [ { &quot;title&quot;: &quot;To do&quot;, &quot;items&quot;: [ ... ] } ] }</text><text x="110" y="532.5" class="mono" font-size="11" font-weight="400" fill="#f2b50d">  ],</text><text x="110" y="550" class="mono" font-size="11" font-weight="400" fill="#9fb6c3">  &quot;lists&quot;: [ ... same lists mirrored flat ... ]</text><text x="110" y="567.5" class="mono" font-size="11" font-weight="400" fill="#9fb6c3">}</text><text x="94" y="593" font-size="11" font-weight="400" fill="#7f99a7">Subtask arrays travel inside each card · deleted or archived content excluded.</text><rect x="614" y="176" width="518" height="428" rx="12" fill="#043650" stroke="#41647a" stroke-width="1.2"/><text x="638" y="205" class="mono" font-size="10.5" font-weight="700" fill="#f2b50d" letter-spacing="1.6">RESTORE OR MOVE</text><text x="638" y="234" class="display" font-size="24" font-weight="700" fill="#f4f7f8">Import JSON</text><text x="638" y="257" font-size="12.5" font-weight="400" fill="#9fb6c3">Board-aware exports and legacy flat lists both load.</text><rect x="638" y="270" width="470" height="102" rx="10" fill="#021f31" stroke="#41647a" stroke-width="1.3"/><circle cx="873" cy="303" r="18" fill="#043650" stroke="#41647a" stroke-width="1"/><g transform="translate(864,294) scale(0.75)" fill="none" stroke="#f2b50d" stroke-width="2.533333333333333" stroke-linecap="round" stroke-linejoin="round" color="#f2b50d"><path d="M12 21V9m-5 5 5-5 5 5M4 3h16"/></g><text x="873" y="342" font-size="13.5" font-weight="650" fill="#f4f7f8" text-anchor="middle">Select an Astute JSON export</text><text x="873" y="359" font-size="11.5" font-weight="400" fill="#9fb6c3" text-anchor="middle">The file picker reads it, then a confirm shows the counts.</text><rect x="638" y="386" width="230" height="34" rx="8" fill="#021f31" stroke="#1d4459" stroke-width="1"/><text x="650" y="408" font-size="12.5" font-weight="600" fill="#f6f2e7">2 boards · 4 lists · 18 cards</text><g><rect x="880" y="390" width="108" height="26" rx="13" fill="#f2b50d"/><text x="934" y="407.14" font-size="11.5" font-weight="600" fill="#132631" text-anchor="middle">Private to you</text></g><g><rect x="998" y="390" width="110" height="26" rx="13" fill="#021f31" stroke="#1d4459" stroke-width="1"/><text x="1053" y="407.14" font-size="11.5" font-weight="600" fill="#9fb6c3" text-anchor="middle">No overwrite</text></g><g transform="translate(638,438) scale(0.8333333333333334)" fill="none" stroke="#f2b50d" stroke-width="2.16" stroke-linecap="round" stroke-linejoin="round" color="#f2b50d"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></g><text x="668" y="449" font-size="13" font-weight="650" fill="#f4f7f8">Capped for safety</text><text x="668" y="466" font-size="11.5" font-weight="400" fill="#9fb6c3">Up to 200 lists per file; the first 100 boards, 1,000 cards</text><text x="668" y="481" font-size="11.5" font-weight="400" fill="#9fb6c3">per list and 100 subtasks per card are kept.</text><g transform="translate(638,504) scale(0.8333333333333334)" fill="none" stroke="#f2b50d" stroke-width="2.16" stroke-linecap="round" stroke-linejoin="round" color="#f2b50d"><path d="M12 5v14M5 12h14"/></g><text x="668" y="515" font-size="13" font-weight="650" fill="#f4f7f8">Merges without touching existing boards</text><text x="668" y="532" font-size="11.5" font-weight="400" fill="#9fb6c3">Fresh copies land privately under your account; the UI confirms</text><text x="668" y="547" font-size="11.5" font-weight="400" fill="#9fb6c3">counts before refreshing and toasting what was imported.</text><g><rect x="638" y="566" width="150" height="34" rx="6" fill="#f2b50d" stroke="#f2b50d" stroke-width="1"/><text x="713" y="587.32" font-size="12" font-weight="650" fill="#132631" text-anchor="middle">Import from JSON</text></g><text x="802" y="587" font-size="11.5" font-weight="400" fill="#7f99a7">Invalid files get a clear error.</text>
+  </g>
+  <g>
+    <text x="56" y="655" font-size="13" font-weight="400" fill="#7f99a7">Export owner&#39;s active data · Import validates, caps, merges privately and never overwrites</text>
+    <text x="1144" y="655" font-size="13" font-weight="400" fill="#7f99a7" text-anchor="end">13 · Export &amp; import</text>
+  </g>
+</svg>

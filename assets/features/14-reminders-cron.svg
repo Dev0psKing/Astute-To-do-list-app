@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="f14Title f14Desc">
+  <title id="f14Title">Due soon, on time, in one email</title>
+  <desc id="f14Desc">An email digest card lists an overdue card, a task due today and a task due tomorrow with list context and an Open board button. A management command terminal shows send_due_reminders --days 1, --days N and --dry-run. A Vercel Cron panel shows the 0 8 * * * UTC schedule, the /api/cron/reminders path, Bearer CRON_SECRET authorization, a 401 response for wrong secrets and recipient deduplication rules.</desc>
+  <defs>
+    <linearGradient id="f14bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#012f49"/>
+      <stop offset="0.55" stop-color="#012a40"/>
+      <stop offset="1" stop-color="#002136"/>
+    </linearGradient>
+    <radialGradient id="f14glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2b50d" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#f2b50d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="f14dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.45" fill="#9fb6c3" opacity="0.16"/>
+    </pattern>
+    <filter id="f14shadow" x="-25%" y="-25%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#001019" flood-opacity="0.52"/>
+    </filter>
+    <filter id="f14shadowLg" x="-25%" y="-25%" width="150%" height="170%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000a12" flood-opacity="0.62"/>
+    </filter>
+    <style>
+      text{font-family:'Instrument Sans','Segoe UI',system-ui,sans-serif;}
+      .display{font-family:'Bricolage Grotesque','Trebuchet MS','Segoe UI',sans-serif;font-weight:700;letter-spacing:-0.6px;}
+      .kicker{font-weight:700;letter-spacing:2.1px;}
+      .mono{font-family:'Cascadia Code','SFMono-Regular',Consolas,monospace;}
+    </style>
+
+  </defs>
+  <rect width="1200" height="680" fill="url(#f14bg)"/>
+  <rect width="1200" height="680" fill="url(#f14dots)"/>
+  <circle cx="1090" cy="42" r="320" fill="url(#f14glow)"/>
+  <g>
+    <text x="56" y="51" class="kicker mono" font-size="13" font-weight="400" fill="#f2b50d">14 / REMINDERS &amp; CRON</text>
+    <text x="56" y="100" class="display" font-size="38" font-weight="400" fill="#f4f7f8">Due soon, on time, in one email</text>
+    <text x="56" y="131" font-size="17" font-weight="400" fill="#9fb6c3">Daily digests gather overdue and upcoming open cards, then Vercel Cron runs the sender every morning.</text>
+    <g transform="translate(1024,42)">
+      <g><rect x="0" y="0" width="38" height="38" rx="10" fill="#f2b50d"/><g transform="translate(7.6000000000000005,7.22) scale(0.9816666666666666)" fill="none" stroke="#132631" stroke-width="3.0560271646859087" stroke-linecap="round" stroke-linejoin="round" color="#132631"><path d="m5 12 4 4L19 6"/></g></g>
+      <text x="50" y="17" class="display" font-size="17" font-weight="700" fill="#f6f2e7">Astute</text>
+      <text x="50" y="33" class="mono" font-size="10" font-weight="700" fill="#7f99a7" letter-spacing="1.8">TASK BOARD</text>
+    </g>
+  </g>
+  <g>
+    <rect x="48" y="156" width="1104" height="468" rx="19" fill="#03314a" stroke="#1d4459" stroke-width="1.5"/>
+    <rect x="70" y="176" width="520" height="428" rx="12" fill="#021f31" stroke="#1d4459" stroke-width="1.2"/><text x="94" y="205" class="mono" font-size="10.5" font-weight="700" fill="#f2b50d" letter-spacing="1.6">EMAIL REMINDERS</text><text x="94" y="234" class="display" font-size="24" font-weight="700" fill="#f4f7f8">Due work, in the right inbox</text><text x="94" y="257" font-size="12.5" font-weight="400" fill="#9fb6c3">One concise digest per person, covering only what they can access.</text><rect x="94" y="274" width="472" height="310" rx="10" fill="#f6f2e7" filter="url(#f14shadow)"/><g><rect x="112" y="290" width="24" height="24" rx="6" fill="#f2b50d"/><g transform="translate(116.8,294.56) scale(0.62)" fill="none" stroke="#132631" stroke-width="4.838709677419355" stroke-linecap="round" stroke-linejoin="round" color="#132631"><path d="m5 12 4 4L19 6"/></g></g><text x="144" y="307" font-size="14" font-weight="700" fill="#0c2a3a">Astute reminders</text><text x="548" y="307" font-size="11" font-weight="400" fill="#506a78" text-anchor="end">Wed, Dec 16</text><rect x="112" y="324" width="436" height="1" rx="0" fill="#ded6c4"/><rect x="112" y="336" width="436" height="58" rx="6" fill="#fdfaf3" stroke="#ded6c4" stroke-width="1"/><rect x="112" y="336" width="4" height="58" rx="2" fill="#e14b4f"/><text x="128" y="360" font-size="13.5" font-weight="650" fill="#0c2a3a">Fix mobile layout</text><text x="128" y="378" font-size="10.5" font-weight="400" fill="#506a78">Product launch · To do · was due Dec 15</text><g><rect x="482" y="354" width="60" height="20" rx="4" fill="#f6d5d5"/><text x="512" y="367.6" font-size="10" font-weight="650" fill="#9f1f24" text-anchor="middle">Overdue</text></g><rect x="112" y="402" width="436" height="58" rx="6" fill="#fdfaf3" stroke="#ded6c4" stroke-width="1"/><rect x="112" y="402" width="4" height="58" rx="2" fill="#f2b50d"/><text x="128" y="426" font-size="13.5" font-weight="650" fill="#0c2a3a">Send weekly report</text><text x="128" y="444" font-size="10.5" font-weight="400" fill="#506a78">Product launch · Doing · due today</text><g><rect x="494" y="420" width="48" height="20" rx="4" fill="#f8e7b8"/><text x="518" y="433.6" font-size="10" font-weight="650" fill="#755500" text-anchor="middle">Today</text></g><rect x="112" y="468" width="436" height="58" rx="6" fill="#fdfaf3" stroke="#ded6c4" stroke-width="1"/><rect x="112" y="468" width="4" height="58" rx="2" fill="#8aa2af"/><text x="128" y="492" font-size="13.5" font-weight="650" fill="#0c2a3a">Email venue</text><text x="128" y="510" font-size="10.5" font-weight="400" fill="#506a78">Product launch · To do · due Dec 17</text><g><rect x="474" y="486" width="68" height="20" rx="4" fill="#e8e2d5"/><text x="508" y="499.6" font-size="10" font-weight="650" fill="#334f5e" text-anchor="middle">Tomorrow</text></g><rect x="112" y="538" width="436" height="1" rx="0" fill="#ded6c4"/><text x="112" y="563" font-size="10.5" font-weight="400" fill="#506a78">2 overdue · 1 today · 1 tomorrow</text><rect x="444" y="544" width="104" height="28" rx="6" fill="#0c2a3a"/><text x="496" y="562" font-size="11" font-weight="650" fill="#f6f2e7" text-anchor="middle">Open board</text><rect x="614" y="176" width="516" height="196" rx="12" fill="#021f31" stroke="#1d4459" stroke-width="1.2"/><text x="638" y="205" class="mono" font-size="10.5" font-weight="700" fill="#f2b50d" letter-spacing="1.6">MANAGEMENT COMMAND</text><text x="638" y="233" class="display" font-size="21" font-weight="700" fill="#f4f7f8">Send due reminders on demand</text><rect x="638" y="248" width="468" height="104" rx="9" fill="#002136" stroke="#1d4459" stroke-width="1"/><text x="654" y="272" class="mono" font-size="11.5" font-weight="600" fill="#f2b50d">$ python manage.py send_due_reminders --days 1</text><text x="654" y="292" class="mono" font-size="11" font-weight="400" fill="#f6f2e7">Digests sent for overdue, today and tomorrow tasks.</text><text x="654" y="312" class="mono" font-size="10.5" font-weight="400" fill="#9fb6c3">--days N sets the look-ahead window · default 1</text><text x="654" y="330" class="mono" font-size="10.5" font-weight="400" fill="#7f99a7">--dry-run previews recipients without sending</text><rect x="614" y="388" width="516" height="216" rx="12" fill="#021f31" stroke="#1d4459" stroke-width="1.2"/><text x="638" y="417" class="mono" font-size="10.5" font-weight="700" fill="#f2b50d" letter-spacing="1.6">VERCEL CRON</text><rect x="638" y="430" width="150" height="54" rx="8" fill="#01283d" stroke="#41647a" stroke-width="1"/><text x="713" y="455" class="mono" font-size="19" font-weight="600" fill="#f2b50d" text-anchor="middle">0 8 * * *</text><text x="713" y="473" font-size="10" font-weight="400" fill="#9fb6c3" text-anchor="middle">08:00 UTC every day</text><rect x="800" y="430" width="306" height="54" rx="8" fill="#01283d" stroke="#1d4459" stroke-width="1"/><text x="816" y="453" class="mono" font-size="12.5" font-weight="600" fill="#f6f2e7">GET /api/cron/reminders</text><text x="816" y="471" class="mono" font-size="10" font-weight="400" fill="#9fb6c3">Authorization: Bearer $CRON_SECRET</text><g transform="translate(638,498) scale(0.75)" fill="none" stroke="#f2b50d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" color="#f2b50d"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></g><text x="666" y="512" font-size="12.5" font-weight="650" fill="#f4f7f8">Missing or wrong secret returns 401</text><text x="666" y="529" class="mono" font-size="10.5" font-weight="400" fill="#9fb6c3">{&quot;error&quot;:&quot;Not found.&quot;}</text><g transform="translate(638,542) scale(0.75)" fill="none" stroke="#f2b50d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" color="#f2b50d"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></g><text x="666" y="556" font-size="12.5" font-weight="650" fill="#f4f7f8">Recipients are deduplicated per task</text><text x="666" y="573" font-size="11" font-weight="400" fill="#9fb6c3">List owner, board owner, members and list shares</text><text x="1110" y="594" font-size="10.5" font-weight="400" fill="#7f99a7" text-anchor="end">Done, deleted and archived items are skipped</text>
+  </g>
+  <g>
+    <text x="56" y="655" font-size="13" font-weight="400" fill="#7f99a7">One digest per recipient · overdue plus next N days · skipped when done or archived</text>
+    <text x="1144" y="655" font-size="13" font-weight="400" fill="#7f99a7" text-anchor="end">14 · Reminders &amp; cron</text>
+  </g>
+</svg>

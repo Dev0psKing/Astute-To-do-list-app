@@ -1,281 +1,942 @@
+<a id="top"></a>
+
 <div align="center">
 
-<img src="assets/banner.svg" alt="Astute To-Do List â€” an animated banner showing the product name, a drawing checkmark, and the stack" width="100%" />
+<img src="assets/banner.svg" alt="Astute banner: a board-first to-do workspace with cream paper cards on navy, a yellow rail, and the stack line Django + TypeScript · Board-first workflow." width="100%" />
 
 <br />
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&pause=1200&color=6B8AFD&center=true&vCenter=true&width=820&lines=Boards%2C+columns+%26+cards;Priorities%2C+subtasks+%26+repeats;Undo%2C+trash+%26+activity+log;Server+search+%2B+Ctrl%2BK+palette;PWA+offline%2C+2FA+%26+JSON+backup" alt="Animated tagline listing key features" />
+<img src="https://readme-typing-svg.demolab.com?font=Instrument+Sans&weight=600&size=20&pause=1200&color=F2B50D&amp;center=true&amp;vCenter=true&amp;width=860&amp;lines=Boards%2C+lists+and+paper+cards;Priorities%2C+subtasks+and+repeat+rules;Undo%2C+trash+and+activity+log;Global+search+and+Ctrl%2BK+palette;PWA+offline%2C+2FA+and+JSON+backup" alt="Animated tagline: boards, lists and paper cards; priorities, subtasks and repeat rules; undo, trash and activity log; global search and Ctrl+K palette; PWA offline, 2FA and JSON backup." />
 
 <br /><br />
 
 <a href="https://github.com/Dev0psKing/Astute-To-do-list-app/actions/workflows/ci.yml"><img src="https://github.com/Dev0psKing/Astute-To-do-list-app/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
-<img src="https://img.shields.io/badge/Django-6.1-0C4B33?style=flat-square&logo=django&logoColor=white" alt="Django 6.1" />
-<img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12+" />
-<img src="https://img.shields.io/badge/TypeScript-7.0-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7" />
-<img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16" />
-<img src="https://img.shields.io/badge/PWA-offline--ready-5A0FC8?style=flat-square" alt="Installable PWA with offline support" />
-<img src="https://img.shields.io/badge/2FA-TOTP-1F6FEB?style=flat-square" alt="TOTP two-factor authentication" />
-<a href="https://astute-to-do-list-app.vercel.app"><img src="https://img.shields.io/badge/Live%20demo-vercel.app-000000?style=flat-square&logo=vercel&logoColor=white" alt="Live demo on Vercel" /></a>
+<img src="https://img.shields.io/badge/Django-6.1.4-012A40?style=flat-square&amp;logo=django&amp;logoColor=F6F2E7" alt="Django 6.1.4" />
+<img src="https://img.shields.io/badge/Python-3.12%2B-03314A?style=flat-square&amp;logo=python&amp;logoColor=F2B50D" alt="Python 3.12+" />
+<img src="https://img.shields.io/badge/TypeScript-7.0-012A40?style=flat-square&amp;logo=typescript&amp;logoColor=F6F2E7" alt="TypeScript 7.0" />
+<img src="https://img.shields.io/badge/PostgreSQL-16-03314A?style=flat-square&amp;logo=postgresql&amp;logoColor=F6F2E7" alt="PostgreSQL 16" />
+<img src="https://img.shields.io/badge/PWA-offline%20ready-F2B50D?style=flat-square&amp;labelColor=012A40" alt="PWA offline ready" />
+<img src="https://img.shields.io/badge/2FA-TOTP%20%2B%20recovery%20codes-03314A?style=flat-square&amp;labelColor=012A40" alt="Two-factor authentication: TOTP and recovery codes" />
+<img src="https://img.shields.io/badge/UI-board%20palette-F2B50D?style=flat-square&amp;labelColor=012A40" alt="Board palette UI" />
 
 <br /><br />
 
-**A shared to-do app that stays out of your way.**<br />
-Boards above lists, columns that read like a plan â€” with real collaboration, priorities, subtasks and repeats, undo, offline access and two-factor security.
+**Boards, lists and paper cards that make the next step obvious.**
+
+A calm, board-first to-do workspace with real collaboration, keyboard speed, soft-delete safety, JSON backup, two-factor authentication and an offline-aware PWA shell.
+
+[Live demo](https://astute-to-do-list-app.vercel.app) · [Product tour](#feature-tour) · [Quick start](#quick-start) · [API reference](#api-and-routes)
 
 </div>
+
+> **Live demo:** [astute-to-do-list-app.vercel.app](https://astute-to-do-list-app.vercel.app)
+>
+> **Demo account:** `judge@todoapp.demo` · **Password:** `JudgeDemoPassword2026!`
+>
+> The demo workspace is shared and may be reset at any time. Do not store private information in it.
 
 ---
 
-> [!TIP]
-> **Try it live â†’ [astute-to-do-list-app.vercel.app](https://astute-to-do-list-app.vercel.app)**
->
-> Sign in with the judge account â€” `judge@todoapp.demo` / `JudgeDemoPassword2026!` â€” pre-seeded with two boards.
-> Hosted on Vercel with a Neon Postgres database, daily reminder cron and HTTPS-only cookies.
+<a id="overview"></a>
 
 ## Overview
 
-Astute is a multi-user, board-first task manager built on Django and a hand-written TypeScript frontend. Work is organized the way a plan reads: boards hold columns, columns hold cards. Every board belongs to exactly one owner and can be shared with editors and viewers; a single list can still be granted to a guest. State lives in the database, not in your browser tab, so a card dragged across columns survives a refresh, a logout and a different device.
+Astute is a full-stack, multi-user to-do workspace built around a simple product idea: a board is the calm home for work, and any card can open into as much structure as it needs. Start with a quick capture in a column, add priority, due date, subtasks or a repeat rule when you are ready, and share either the whole board or a single list without exposing the rest of the board.
 
-The frontend ships as one compiled bundle. No framework runtime, no client-side router â€” the page is server-rendered HTML, hydrated by about 98 KB of JavaScript that talks to JSON endpoints. A service worker adds installability and an offline fallback without a build-time dependency.
+The project is a deliberately small, production-shaped system rather than a prototype. It ships 19 feature areas covered in detail below, a Django JSON API with server-side permission checks, a TypeScript frontend bundled with esbuild, PostgreSQL in CI and production, an installable PWA shell, and GitHub Actions checks.
 
-```
-Django views  â”€â”€â–º  JSON endpoints  â”€â”€â–º  TypeScript client
-      â”‚                                        â”‚
-      â”œâ”€â”€  login throttle middleware           â”œâ”€â”€  service worker cache
-      â”‚                                        â”‚
-      â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€  PostgreSQL  â—„â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
-```
+**What is inside**
 
-## The 13 features, by tier
+- **Board-first workspace:** boards, ordered lists and cream paper cards with `All`, `Open` and `Done` filters, search, and manual, priority or due-date sorting.
+- **Fast capture and editing:** column quick-add syntax, a full `New card` composer, and a right-hand card drawer where every change saves automatically.
+- **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and drag, keyboard or mobile swipe moves.
+- **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only.
+- **Safety and recovery:** undo toasts, a trash modal for archived boards, deleted lists and deleted cards, and JSON export and import for backup and migration.
+- **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
 
-These are the 13 graded features. They now live inside a board-first workspace â€” boards â†’ columns â†’ cards â€” with sharing, drag moves, a card drawer and a command palette layered on top.
+---
 
-| Tier | Feature | What shipped |
-|---|---|---|
-| 1 | **Revoke sharing** | `DELETE /api/lists/<id>/share/<user_id>/`; access disappears immediately from lists, items, search, trash and activity |
-| 1 | **Undo & trash** | Soft-delete items and lists, an undo toast, a trash dialog and restore endpoints â€” even "clear completed" is reversible |
-| 1 | **Server-side search** | Global search endpoint plus `?q=` list filtering; matched text stays scoped to lists you own or that are shared with you |
-| 1 | **Login rate limiting** | Cache-backed per-IP throttle on failed password posts, a friendly `429` page, and a counter that resets on success |
-| 2 | **Priorities** | `P1 Â· High`, `P2 Â· Medium` (default), `P3 Â· Low` on every task, with badges and a sort-by-priority view |
-| 2 | **Subtasks** | One level deep, nested in list payloads, completed with their parent, never allowed to recurse further |
-| 2 | **Recurring tasks** | Daily, weekly and monthly repeats; the next occurrence is created on a fresh completion, with month-end clamping |
-| 2 | **Command palette** | `Ctrl`/`Cmd` + `K` for creating tasks, jumping to lists, searching, opening trash/activity and more |
-| 2 | **Activity log** | A per-list, human-readable feed of who created, renamed, shared, completed, deleted or restored what |
-| 3 | **Email reminders** | `manage.py send_due_reminders` builds one digest per user for tasks due soon (including overdue), with `--dry-run` |
-| 3 | **PWA & offline** | Web manifest, maskable icons, a root-scoped service worker and a styled offline page; cached API reads when the network drops |
-| 3 | **Two-factor authentication** | TOTP authenticator apps plus recovery codes, protected by password re-entry when enabling |
-| 3 | **Export / import** | Download every owned list as JSON (including subtasks) and re-import it into any account |
+<a id="design-language"></a>
+
+## Design language
+
+Astute looks like a well-kept desk: deep navy surfaces, recessed wells, cream paper cards and a single yellow light that tells you where the action is. The README feature visuals are bespoke static SVG illustrations built from the same design tokens and UI patterns as the product, not screen captures.
+
+| Token | Value | Where it lives |
+| --- | --- | --- |
+| Navy | `#012a40` | Page canvas, top bar, hero surfaces, default theme background |
+| Panel | `#03314a` | Raised panels, dialogs, drawers and secondary surfaces |
+| Well | `#021f31` | Recessed inputs, dropdowns and dense content areas |
+| Cream | `#f6f2e7` | Paper cards and primary text on navy |
+| Yellow | `#f2b50d` | Rails, active highlights, focus rings and primary accents |
+| Red | `#e14b4f` | Overdue dates, high-priority rails and destructive actions |
+
+- **Typography:** `Bricolage Grotesque` for headings and display labels, `Instrument Sans` for body and UI text, loaded from Google Fonts with system fallbacks.
+- **Motifs:** a subtle dot-grid surface, cream paper cards with priority rails, compact board columns, small keyboard hints and rounded panels.
+- **Themes:** navy is the default. A light theme is available from the top bar, the settings shell and the command palette, and the choice is saved in `localStorage` under `theme`. See [19 · Themes and accessibility](#feature-19).
+- **Feature visuals:** each of the 19 feature sections below embeds its own SVG from [`assets/features/`](assets/features/). The SVGs include `role="img"`, a `<title>` and a `<desc>` for assistive technology.
+
+---
+
+<a id="contents"></a>
+
+## Contents
+
+- [Overview](#overview)
+- [Design language](#design-language)
+- [Feature tour](#feature-tour) with the [19-feature index](#feature-index)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Permissions matrix](#permissions-matrix)
+- [API and routes](#api-and-routes)
+- [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [Environment variables](#environment-variables)
+- [Demo account](#demo-account)
+- [Project structure](#project-structure)
+- [Testing and CI](#testing-and-ci)
+- [Deployment](#deployment)
+- [Security model](#security-model)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
+
+---
+
+<a id="feature-tour"></a>
 
 ## Feature tour
 
-Illustrations of the shipped interface â€” same palette, type and controls as the live app.
+Every feature area below has its own board-style visual and practical usage notes. The reference sections after the tour cover shortcuts, permissions, API routes, architecture, setup, deployment and troubleshooting.
 
-<table>
-<tr>
-<td width="50%"><img src="assets/features/01-board-workspace.svg" width="100%" alt="Astute board workspace with sidebar, filters and To do, Doing and Done columns of paper cards" /></td>
-<td width="50%"><img src="assets/features/02-card-drawer.svg" width="100%" alt="Card drawer open beside a board with priority, due date, repeat, list and trash controls" /></td>
-</tr>
-<tr>
-<td width="50%"><img src="assets/features/03-quick-add.svg" width="100%" alt="Quick add short codes parsed into a card beside the full New card composer" /></td>
-<td width="50%"><img src="assets/features/04-priorities-sorting.svg" width="100%" alt="Priority rails and the Manual, Priority and Due date sort cycle" /></td>
-</tr>
-<tr>
-<td width="50%"><img src="assets/features/05-subtasks.svg" width="100%" alt="Subtasks nested one level deep with progress and parent completion rules" /></td>
-<td width="50%"><img src="assets/features/06-recurring-tasks.svg" width="100%" alt="Recurring weekly and monthly cards creating the next occurrence with month-end clamping" /></td>
-</tr>
-<tr>
-<td colspan="2" align="center"><img src="assets/features/07-drag-keyboard-move.svg" alt="Dragging a card across columns or moving it with Ctrl or Cmd plus the arrow keys" width="49%" /></td>
-</tr>
-</table>
+<a id="feature-index"></a>
 
-## Features
+### 19-feature index
 
-### Boards
+| # | Feature area | In one line | Jump |
+| --- | --- | --- | --- |
+| 01 | Board workspace | Boards, lists, filters and one calm home for work | [Open](#feature-01) |
+| 02 | Card drawer | A right-hand editing surface where changes save automatically | [Open](#feature-02) |
+| 03 | Quick add | Capture a card from a column with priority and date codes | [Open](#feature-03) |
+| 04 | Priorities, sorting and filtering | High, Medium and Low rails plus three sort and filter modes | [Open](#feature-04) |
+| 05 | Subtasks | One-level checklists with progress inside a card | [Open](#feature-05) |
+| 06 | Recurring tasks | Daily, weekly and monthly cards that schedule their next turn | [Open](#feature-06) |
+| 07 | Drag, keyboard and mobile moves | Move cards with a drag, modifier keys or touch swipe | [Open](#feature-07) |
+| 08 | Sharing and roles | Board members as editor or viewer plus single-list guests | [Open](#feature-08) |
+| 09 | Search | Filter the open board locally while searching every accessible board | [Open](#feature-09) |
+| 10 | Command palette | Jump to any action from `Ctrl/Cmd+K` | [Open](#feature-10) |
+| 11 | Activity log | A newest-first feed of list and card actions you can see | [Open](#feature-11) |
+| 12 | Undo, trash and restore | Soft deletes, undo toasts and a grouped trash modal | [Open](#feature-12) |
+| 13 | Export and import | Version 1 JSON backups and private, atomic imports | [Open](#feature-13) |
+| 14 | Reminders and cron | Due-task email digests from a command or protected endpoint | [Open](#feature-14) |
+| 15 | Account and settings | Email, password, connected accounts and the settings shell | [Open](#feature-15) |
+| 16 | Two-factor authentication | TOTP authenticator setup with one-time recovery codes | [Open](#feature-16) |
+| 17 | Login security | Email-only login, throttling, password rules and HTTPS hardening | [Open](#feature-17) |
+| 18 | PWA and offline behavior | Installable shell, offline fallback page and service worker caching | [Open](#feature-18) |
+| 19 | Themes and accessibility | Persistent light and navy themes plus keyboard and ARIA support | [Open](#feature-19) |
 
-- **Board-first dashboard.** A board is a real shared object, not a filter: it owns its columns and cards, remembers its members and appears in the sidebar for everyone it is shared with. New boards start with **To do / Doing / Done**; `My board` is created on demand for legacy clients.
-- **Columns and cards.** Columns sit side by side and scroll horizontally on narrow screens. Cards show priority, due state, subtask tally and recurrence at a glance; opening one slides in a card drawer with notes, schedule, repeat, subtask and move controls.
-- **Quick add.** Every column has a one-line composer. `!1`/`!2`/`!3` or `!high`/`!medium`/`!low` set priority, `#today`, `#tomorrow` or `#YYYY-MM-DD` set the due date, and `Enter` adds without leaving the column (`Shift` + `Enter` for a new line).
-- **Drag and keyboard moves.** Drag a card to another column, or focus it and press `Ctrl`/`Cmd` + `â†`/`â†’`. Moves are limited to top-level cards on the same board and require edit rights on both source and target. Manual sort is the drag order; priority and due sort are views that never overwrite it.
-- **Filters, search and activity.** `All / Open / Done` filters and server search narrow every column at once. Board activity aggregates the visible lists; list activity stays available per column.
-- **Sharing.** The owner invites **editors** (cards) or **viewers** (read-only) by email and can change their role or remove them at any time. A direct list share remains a one-list guest pass and still allows card editing on that list.
-- **Archive, not delete.** Archiving a board removes it from the sidebar but keeps it in Trash; restoring brings back its columns and cards.
+---
 
-### Accounts and security
+<a id="feature-01"></a>
 
-| Capability | Behaviour |
-|---|---|
-| Email-first authentication | `django-allauth`, login by email rather than username |
-| Registration | Instant sign-in; duplicate emails rejected, password confirmed twice |
-| Password policy | Django validators â€” min 8 characters, blocks common, numeric and similarity-based passwords |
-| Persistent sessions | 14-day session cookie (`1209600s`), refreshed on every request |
-| Logout | POST-only with CSRF token, so a stray link can't sign you out |
-| Password reset | Full allauth reset flow; emails print to the console in development |
-| Failed-login throttle | After `LOGIN_RATE_LIMIT` failures (default 10) in `LOGIN_RATE_WINDOW` seconds (default 300) from one IP, login returns `429` until the window expires; a successful sign-in clears the counter |
-| Two-factor authentication | Enable an authenticator app under **Security**, scan the QR code, confirm a code, then sign in with password + rotating code. Recovery codes are generated as a backup |
-| Sensitive-change re-authentication | Enabling 2FA asks for your password again before showing the QR code |
-| Account settings pages | Email, password, connections, security and sign-out share the board shell, theme toggle and a responsive settings nav |
-| OAuth (optional) | Google and GitHub providers are installed and routed â€” activate by adding credentials |
+### 01 · Board workspace
 
-The throttle is backed by Django's cache. Locally that is `LocMemCache`, which is per-process; a multi-worker deployment should point `CACHES` at Redis or Memcached so all workers share the counter. allauth also enforces its own per-account and per-IP failure limits, so the two protections layer rather than conflict.
+<img src="assets/features/01-board-workspace.svg" width="100%" alt="Board workspace illustration: Astute sidebar with Product launch and Personal boards, All, Open and Done filters, and To do, Doing and Done columns holding cream paper cards." />
 
-### Lists
+**What it does.** The board is the workspace. A sidebar handles navigation and tools, the header shows the open-card tally, people with access and board actions, and ordered lists hold cream paper cards. Boards are the permission boundary above lists. Creating a board creates three starter lists, `To do`, `Doing` and `Done`, so work has somewhere to land immediately. The sidebar groups boards you own under `Boards` and boards shared with you under `Shared with me`, with `Trash`, `Export`, `Import` and `Security` tools below. The active board is saved in `localStorage` under `astute-active-board` and falls back to the first accessible board if that board disappears.
 
-- Lists are the **columns** on a board. Owners create them from the board header; editors and viewers see them in place.
-- Rename a column inline from its menu. Deleting a column opens a focus-trapped confirmation dialog that closes on `Escape`.
-- A live **open-card counter** per column, recomputed server-side on every mutation and inclusive of open subtasks.
-- Deleting a list is a **soft delete**: it leaves the board, appears in Trash, and can be restored with its cards intact. Deleting a list also works from the command palette and card actions.
-- Share a single list with another registered user by email. The share dialog lists guests with a **Revoke** button; access is removed immediately.
-- Lists you own and lists shared with you appear in the same sidebar with distinct badges. Only the board owner can rename, delete, share or revoke lists.
+**How to use it**
 
-### Tasks
+1. Sign in and open the dashboard at `/`. If your account has no accessible board yet, the app creates a starter board named `My board`.
+2. Create a board with the `+` button beside `Boards` in the sidebar. Enter a name and choose `Create`; the new board starts with `To do`, `Doing` and `Done`.
+3. Switch boards from the sidebar. On mobile, the bottom `Boards` tab opens the sidebar drawer.
+4. Use the toolbar tabs `All`, `Open` and `Done` to filter cards in the current board, or open `Activity` to review recent changes.
+5. Board owners can click the board title to rename it, or open the board menu for `Rename board`, `People`, `Activity`, `Export board` and `Archive board`. Owners also see `+ Add list` and each list menu with `Rename list`, `Share this list`, `Clear done cards` and `Delete list`.
+6. `+ New card` is shown only when at least one list on the board is editable. On small screens the floating `Add card` button opens the same composer for an editable list.
 
-- Add cards from the static **New card** dialog, the column quick composer, or the command palette, with an **optional due date**, a **priority**, a **repeat rule**, or as a **subtask** of the selected task.
-- **Inline editing** via the edit button or double-click; `Enter` saves, `Escape` cancels. The card drawer edits the same fields plus column moves.
-- Toggle completion â€” completed cards strike through and sink to the bottom of the column.
-- **Drag to reorder** within a column or across columns with SortableJS; positions persist to the database. A toolbar toggle cycles **Manual / Priority / Due** sort views without discarding the manual order.
-- Filter by **All / Open / Done**, and clear completed tasks in one action. Cleared cards go to Trash, so the toast can undo the whole batch.
-- Overdue cards are flagged automatically: due before today **and** not done.
+**Permissions at a glance.** Only the board owner sees the board menu, list menus and `+ Add list`. Editors and single-list guests can edit cards only in the lists they can edit; viewers get a read-only board. See the full [permissions matrix](#permissions-matrix).
 
-**Priorities.** Every task carries `1` (P1 Â· High), `2` (P2 Â· Medium, the default) or `3` (P3 Â· Low). The API rejects anything else with `400`; the UI shows a coloured badge and can sort by priority without losing manual positions.
+---
 
-**Subtasks.** Any top-level task can own subtasks, one level deep. Creating a subtask of a subtask returns `400`. Completing a parent completes its open subtasks; reopening the parent leaves the subtasks done, so completion is never silently undone.
+<a id="feature-02"></a>
 
-**Recurrence.** A repeating task stores `daily`, `weekly` or `monthly`. Completing it for the first time creates the next occurrence in the same list and returns it as `next_item`; toggling the same task done again does not spawn duplicates. The next date is based on the previous due date (or today when none was set); monthly repeats clamp to the last day of the target month, so Jan 31 â†’ Feb 28. Recurrence is only valid on top-level tasks, and subtasks inherit nothing.
+### 02 · Card drawer
 
-### Search, command palette and activity
+<img src="assets/features/02-card-drawer.svg" width="100%" alt="Card drawer illustration: a Product launch board with the Finalize launch notes card open in a right-hand drawer showing priority, due date, repeat, list and move to trash controls." />
 
-- **Search** is server-side. The header box queries `GET /api/search/?q=` and shows matches across every accessible board and list, with board and list context. Selecting a result switches to the right board, opens the card and flashes it. The same query filters cards in every column as you type, and `GET /api/lists/?q=` matches column titles or active card text.
-- **Command palette** opens with `Ctrl`/`Cmd` + `K` (or the header button). It offers: new card, new list (board owners), new board, search cards, filter by All/Open/Done, sort by manual/priority/due, board activity, share board, export this board or everything, open Trash, import, theme toggle, security settings, and a jump command for every column and board. Type to filter, arrow keys to move, `Enter` to run, `Escape` to close.
-- **Activity log** records board creation/rename/archive/restore and membership changes, list creation/rename/delete/restore/share/revoke, and card create/update/move/delete/restore/clear/repeat, with the actor's email and a readable sentence. The newest 100 entries are available per list or across a board to anyone with access.
+**What it does.** Clicking or tapping a card opens the right-hand card drawer. The drawer is the single place to edit a card in depth: title, completion, priority, due date, repeat rule, list, subtasks and deletion. Changes save automatically as you make them. There is no inline editing on the card itself; cards open in the drawer instead.
 
-### Undo, trash and data portability
+**Drawer controls**
 
-- Deletes are **soft**: `deleted_at` is set instead of destroying rows, and boards are archived with `archived_at`. The toast's **Undo** action restores the last deleted card or list; the Trash dialog lists archived boards, deleted lists and deleted cards and can restore any entry.
-- `GET /api/trash/` returns archived boards you own, deleted lists you own and deleted cards in lists you can edit. Restoring a board brings back its columns and cards; restoring a list brings back its cards; restoring a card brings back its subtasks.
-- **Export** downloads `todo-export-YYYY-MM-DD.json` with `version: 1`, an extra `boards` array and a flat `lists` array for backward compatibility, including each card's text, completion, due date, priority, recurrence and nested subtasks. The palette can export the whole workspace or just the active board.
-- **Import** accepts that same shape and creates fresh copies under the signed-in account, preferring `boards` and falling back to legacy flat `lists`, then reports `imported_lists` and `imported_items`. Empty payloads are rejected; imports are capped at 200 lists, 1,000 tasks per list and 100 subtasks per task. Imported boards and lists are always private to the importer.
+- **Title:** a growing text area. Press `Enter` to commit the title or `Shift+Enter` for a new line. Clicking away also saves; an empty title is rejected with a toast and the previous value is restored.
+- **Mark complete:** toggles the card between open and done. Completed cards show a `Completed` date; editable cards otherwise show `Changes save automatically`.
+- **Priority:** a segmented control for `High`, `Medium` and `Low`.
+- **Due date:** a date field plus `Today`, `Tomorrow` and `Clear date` quick actions.
+- **Repeat:** `Does not repeat`, `Every day`, `Every week` or `Every month`.
+- **List:** move the card to another editable list on the same board. The selector is disabled when there is no second editable list or the card is read-only.
+- **Subtasks:** progress count, meter, checklist toggles, delete buttons and an `Add a subtask` field with `Add`.
+- **Move to trash:** a soft delete with an `Undo` toast. Read-only cards show disabled controls and a view-only note instead.
 
-### Installable PWA and offline behaviour
+**How to use it**
 
-- `/manifest.webmanifest` declares a standalone app with name, theme colours and ordinary + maskable SVG icons.
-- `/sw.js` is served from the site root with `Service-Worker-Allowed: /`, so it controls the whole app.
-- Navigations always try the network first and fall back to the styled `/static/offline.html` page when offline.
-- Static assets are cache-first and refresh in the background; API reads are network-first with the last successful response as a fallback.
-- Auth pages, the service worker itself and `/api/export/` are never cached, so credentials and exports never leak into the cache.
-- Install it from Chrome/Edge's install button or **Add to Home Screen** in Safari. Installing requires HTTPS (or `localhost` during development).
+1. Click any card on the board, or focus a card and press `Enter` or `Space`.
+2. Change the fields you need; each edit is sent to the API and the board refreshes. For a new subtask, type and press `Enter` or click `Add`.
+3. Close the drawer with the `X` button, the overlay or `Escape`. On a read-only card, ask the board owner for edit access if you need to make changes.
 
-### Email reminders
+---
 
-`send_due_reminders` groups tasks by user and sends one digest per person:
+<a id="feature-03"></a>
+
+### 03 · Quick add
+
+<img src="assets/features/03-quick-add.svg" width="100%" alt="Quick add illustration: a quick-add input with priority code !1 and date code #tomorrow turning into a cream paper card, beside the full New card composer." />
+
+**What it does.** Each editable list has a quick-add text area with the placeholder `Write a card... !1 high · #today due`. Text is parsed on submit, so you can capture a card without opening a dialog. The full `New card` composer is available when you want every field laid out in one form.
+
+**Quick-add syntax**
+
+| Code | Effect |
+| --- | --- |
+| `!high`, `!medium`, `!low` or `!1`, `!2`, `!3` | Sets priority High, Medium or Low |
+| `#today` | Sets the due date to today |
+| `#tomorrow` | Sets the due date to tomorrow |
+| `#YYYY-MM-DD` | Sets an explicit due date, for example `#2026-12-20` |
+
+Recognized tokens are stripped from the card title. If no priority code is present, the card gets Medium priority. Press `Enter` to submit; press `Shift+Enter` for a new line. The helper below the field reads `Enter adds · Shift Enter for a new line`.
+
+**Full composer.** The header `+ New card` button, the mobile `Add card` button and the palette command `New card` open a modal titled `New card` with `Card title` (placeholder `What needs doing?`), `List`, `Due date`, `Priority` (`P1 · High`, `P2 · Medium` default, `P3 · Low`) and `Repeat` (`Does not repeat`, `Every day`, `Every week`, `Every month`). Choose `Add card` to create it or `Cancel` to close.
+
+**How to use it**
+
+- Try `Email venue !1 #tomorrow` for a high-priority card due tomorrow.
+- Try `Review copy !high #2026-12-20` for an explicit date.
+- Use the composer when you need to choose the list, repeat rule and due date up front. The button is hidden when you have no editable list; viewers cannot add cards.
+
+---
+
+<a id="feature-04"></a>
+
+### 04 · Priorities, sorting and filtering
+
+<img src="assets/features/04-priorities-sorting.svg" width="100%" alt="Priority and sorting illustration: a To do column sorted by priority with High, Medium and Low cards and due tags including Overdue." />
+
+**What it does.** Every card carries a priority from `P1 · High`, `P2 · Medium` or `P3 · Low`, shown as a compact label and a colored rail on the paper card. Cards can also show due-date tags such as `Overdue`, `Today`, `Tomorrow` or a formatted date, a recurrence tag, and a subtask count. The toolbar gives you fast ways to narrow and reorder the board.
+
+- **Filter tabs:** `All`, `Open` and `Done`, each with a live count. The active tab is marked with `aria-pressed`.
+- **Sort control:** cycles `Sort: Manual` -> `Sort: Priority` -> `Sort: Due date` -> `Sort: Manual`. Priority sorts from High to Low; due-date sorts earliest first. Both keep done cards last and fall back to manual position for ties.
+- **In-board filter:** typing in the header search filters the current board's cards by card title and subtask text.
+- **Defaulting:** creating a card without a valid priority gives it Medium; updating a card with an invalid priority returns a `400` validation error.
+
+**How to use it**
+
+1. Click `All`, `Open` or `Done` to change which cards are visible; click the active tab's peers to switch back.
+2. Click the sort button in the toolbar to cycle through Manual, Priority and Due date. Sorting never mutates the stored manual positions, so returning to Manual restores your arrangement.
+3. Change a card's priority from the drawer's `Priority` segmented control, the quick-add code or the `New card` composer.
+4. Drag and drop is available only in Manual sort with the `All` filter and an empty search query. Other combinations temporarily lock manual dragging to avoid surprises. See [07 · Drag, keyboard and mobile moves](#feature-07).
+
+---
+
+<a id="feature-05"></a>
+
+### 05 · Subtasks
+
+<img src="assets/features/05-subtasks.svg" width="100%" alt="Subtasks illustration: a card drawer with a subtask progress count and meter, checked and unchecked subtasks, and an add subtask field." />
+
+**What it does.** Subtasks break a top-level card into small, checkable pieces. They live inside the card drawer and are deliberately limited to one level. The drawer shows a done/total count, a progress meter and a checklist; the card itself shows a compact subtask count tag when it has subtasks.
+
+**Rules that keep subtasks predictable**
+
+- Only top-level cards can have subtasks. Creating a subtask under another subtask is rejected with `400` and the message `Subtasks can only be one level deep.`
+- Recurring subtasks are rejected with `400` and `Recurring tasks must be top-level tasks.` Put the repeat rule on the parent card instead.
+- Completing a top-level parent completes its open subtasks. Reopening and editing work as expected.
+- Moving a parent card to another list carries its subtasks with it.
+- Deleting a parent soft-deletes its open subtasks; restoring the parent restores the deleted subtasks.
+- In-board filtering matches subtask text, and global search matches subtask rows and can open the parent card.
+
+**How to use it**
+
+1. Open a card in the drawer and scroll to `Subtasks`.
+2. Type the subtask in `Add a subtask` and press `Enter` or click `Add`.
+3. Check a subtask's checkbox to mark it done; the count and meter update. Click the `x` beside a subtask to delete it.
+4. To complete the whole card, use `Mark complete` or the card checkbox; all remaining subtasks are completed with the parent.
+
+---
+
+<a id="feature-06"></a>
+
+### 06 · Recurring tasks
+
+<img src="assets/features/06-recurring-tasks.svg" width="100%" alt="Recurring tasks illustration: a weekly repeating card being completed and its next occurrence appearing on the board." />
+
+**What it does.** Top-level cards can repeat on a daily, weekly or monthly cadence. Choose a repeat rule in the `New card` composer or the drawer's `Repeat` selector: `Does not repeat` (the default), `Every day`, `Every week` or `Every month`. Cards with a repeat rule show a recurrence tag on the board.
+
+**How the next occurrence works**
+
+- Completing a recurring card for the first time marks that card done and creates a fresh open occurrence at the end of the same list.
+- The new card copies the title, priority and repeat rule. It does not copy subtasks.
+- Its due date advances from the completed card's due date by 1 day, 7 days or 1 calendar month. If the original card had no due date, the next due date is calculated from today. Monthly dates clamp to the last day of a shorter month.
+- Only a fresh completion creates the next occurrence; editing a done card does not create duplicates.
+- The completion logs `item.recur` with a detail naming the next due date.
+- Recurrence belongs on the top-level card only. A subtask with a repeat rule returns a `400` error.
+
+**How to use it**
+
+1. Open a card and choose a rule in `Repeat`, or pick one when creating a card with `+ New card`.
+2. When the work is done, check the card or use `Mark complete` in the drawer. The completed card remains visible as done and the next open occurrence appears with its new due date.
+3. Click the new occurrence to open it, edit it or add fresh subtasks for that cycle.
+
+---
+
+<a id="feature-07"></a>
+
+### 07 · Drag, keyboard and mobile moves
+
+<img src="assets/features/07-drag-keyboard-move.svg" width="100%" alt="Drag and keyboard move illustration: cards moving between To do, Doing and Done lists with drag, Ctrl/Cmd arrow and mobile swipe cues." />
+
+**What it does.** Cards can move between lists and reorder within a list in three ways, so the board works with a mouse, a keyboard or a touch screen. All three routes use the same server rules: only top-level cards move between lists, cards stay on the same board, you need edit rights on both the source and target lists, and subtasks travel with their parent. Cross-list moves log `item.move`; reordering inside the same list does not.
+
+**Desktop drag and drop**
+
+- Drag the whole card; no separate handle is needed.
+- Dragging is enabled only when the sort is `Sort: Manual`, the filter is `All` and the search query is empty. The cursor and sort button reflect this: non-manual sorts and active filters disable drag to keep the visible order truthful.
+- Drop within a list to reorder it, or drop on another editable list to move the card. Reordering persists through the move/reorder API rather than relying on DOM order.
+
+**Keyboard**
+
+- Focus a card with `Tab`.
+- Press `Ctrl+Left` or `Cmd+Left` to move the focused card to the previous editable list, and `Ctrl+Right` or `Cmd+Right` for the next editable list.
+- Press `Enter` or `Space` on a focused card to open its drawer.
+- You can also change lists from the drawer's `List` selector.
+
+**Mobile and touch**
+
+- On narrow viewports, drag-and-drop is skipped in favor of touch swipe. Swipe left on a card to target the next editable list, or swipe right for the previous one; release over the target to move it.
+- Swiping only considers editable lists, and a touch gesture that starts vertically is left alone for scrolling.
+
+**How to use it**
+
+1. For a drag, make sure the sort button reads `Sort: Manual`, the filter is `All` and the search field is empty, then drag the card to its new list or position.
+2. For keyboard moves, focus the card and use `Ctrl/Cmd+Left` or `Ctrl/Cmd+Right`.
+3. For touch, swipe a card horizontally toward the next or previous editable list. To move a card into a list that is read-only or hidden, you cannot move it; ask the board owner for access.
+
+---
+
+<a id="feature-08"></a>
+
+### 08 · Sharing and roles
+
+<img src="assets/features/08-sharing-roles.svg" width="100%" alt="Sharing and roles illustration: a Share dialog with board members as Editor or Viewer, an invite form, and a single-list guest access panel." />
+
+**What it does.** Astute has two levels of sharing. Board membership gives someone access to the whole board as an `Editor` or `Viewer`. Single-list sharing gives a guest access to one list without exposing the rest of the board. The board owner keeps full control, including who has access.
+
+**Roles**
+
+- **Owner:** full access, including renaming and archiving the board, adding lists, editing list details, clearing done cards, deleting lists, restoring owned lists and boards, inviting members, changing roles, removing members and managing single-list shares.
+- **Editor:** a board member who can add and edit cards on all lists of the board, move cards between editable lists and reorder them. Editors cannot manage lists, board settings or access, and do not see the owner-only board and list menus.
+- **Viewer:** a read-only board member. Viewers can read the board, cards and activity for visible lists, but their edit controls are disabled and they cannot add cards.
+- **Single-list guest:** someone invited to one or more individual lists rather than the board. A list share grants edit rights on that list even when the rest of the board stays private. A guest's `Share` button changes to `List access`, and the dialog shows a guest panel instead of the full member manager.
+
+**Sharing dialogs**
+
+- The owner's Share dialog shows `Board members` with an invite form: email address (placeholder `teammate@example.com`), role selector `Editor` / `Viewer`, and `Invite`. Invites must match an existing registered account; an unknown email returns a `404` error.
+- Each non-owner board member row shows their role and a remove button that asks `Remove access?` before revoking board access. Changing the role select updates access immediately.
+- The `Single-list access` section lists each list with a people count or `Board only` and a `Manage` button. Opening a list shows its list-scoped invite form (`Share list`) and a remove action that asks `Revoke list access?`; revoked users lose access immediately.
+- Non-owners can open the dialog to see who has access, but only the owner can change it. Guests see a simple panel explaining which list or lists they can edit.
+
+**How to use it**
+
+1. As the board owner, click `Share` in the board header or choose `People` from the board menu.
+2. Invite an existing account by email as `Editor` or `Viewer`; change the role select or remove a member when needed.
+3. Under `Single-list access`, choose `Manage` next to a list, enter the guest's email and click `Share list`. Use the remove button on a guest row to revoke that list share.
+4. As an invited user, open the board under `Shared with me` in the sidebar. See the [permissions matrix](#permissions-matrix) for the full capability comparison.
+
+---
+
+<a id="feature-09"></a>
+
+### 09 · Search
+
+<img src="assets/features/09-search.svg" width="100%" alt="Search illustration: a focused search box with the query launch and results across Product launch and Personal boards, plus a side panel explaining global API search and local board filtering." />
+
+**What it does.** The header search box has a placeholder that reads `Search cards on this board...`, and it does two complementary jobs while you type.
+
+1. **In-board filtering:** the currently open board filters its cards immediately by card title and subtask text. This is local to the loaded board and works with the `All`, `Open` and `Done` filters and sorting.
+2. **Global server search:** a debounced request to `GET /api/search/?q=...` searches across all active lists and boards you can access. The API matches card text and subtask rows, excludes deleted and archived content, orders results by done state, priority and creation date, and returns at most 50 matches. An empty query returns an empty result set.
+
+Results in the dropdown include their board and list context. Choosing a result switches to that board, opens the card drawer and flashes the card; if the hit is a subtask, the parent card opens. Use `ArrowDown` and `ArrowUp` to move through results, `Enter` to open the highlighted result, and `Escape` to clear and close the dropdown.
+
+**How to use it**
+
+1. Click the search field in the top bar or press the palette command `Search cards`.
+2. Type a phrase. The open board narrows as you type, while the dropdown fills with cross-board matches.
+3. Pick a result with the mouse or `Enter` to jump straight to the card. Clear the field or press `Escape` to remove the in-board filter and close the dropdown.
+4. On mobile, the bottom navigation's `Search` item focuses the search field.
+
+**Tip:** because an active search query locks manual drag-and-drop on the board, clear the search before dragging cards. See [07 · Drag, keyboard and mobile moves](#feature-07).
+
+---
+
+<a id="feature-10"></a>
+
+### 10 · Command palette
+
+<img src="assets/features/10-command-palette.svg" width="100%" alt="Command palette illustration: a Ctrl K palette open over a board with commands for creating, filtering, sorting, navigation and tools." />
+
+**What it does.** The command palette is a keyboard-first launcher for nearly everything in the workspace. Open it with `Ctrl+K` or `Cmd+K`, or click the `Ctrl K` button in the header. Type to filter commands by label or hint, use `ArrowUp` and `ArrowDown` to move through matches, `Enter` to run the highlighted command and `Escape` to close. Navigation wraps at the ends of the list, and closing the palette returns focus to the element that opened it.
+
+**Command groups**
+
+- **Create:** `New card`, `New list` (only when you can manage the board), `New board`.
+- **Find and view:** `Search cards`, `Show all cards`, `Show open cards`, `Show done cards`.
+- **Sort:** `Sort by manual`, `Sort by priority`, `Sort by due date`.
+- **Board:** `Board activity`, `Share board`, `Export this board`, `Jump to <list>` for every list on the active board, and `Go to <board>` for every other accessible board.
+- **Tools:** `Open trash`, `Export everything`, `Import from JSON`, `Toggle theme`, `Security and two-factor`.
+
+`Share board` appears whenever a board is selected, including read-only boards. With an empty search term the palette shows the first 18 commands; with a typed term it shows up to 24 matching commands. The placeholder reads `Type a command...` and the footer reads `↑ ↓ navigate · Enter run · Esc close`.
+
+**How to use it**
+
+1. Press `Ctrl+K` or `Cmd+K` anywhere in the app, or click `Ctrl K` in the header.
+2. Type a fragment such as `trash`, `theme` or `New card`, highlight the command and press `Enter`.
+3. Press `Escape` to close without running anything. Use the palette as a fast path to actions that are otherwise in the sidebar, board menu or toolbar.
+
+---
+
+<a id="feature-11"></a>
+
+### 11 · Activity log
+
+<img src="assets/features/11-activity-log.svg" width="100%" alt="Activity log illustration: an Activity dialog showing a newest-first board feed with list and card actions performed by team members." />
+
+**What it does.** Astute keeps a human-readable activity feed for work on lists and cards. Open the `Activity` dialog from the toolbar `Activity` button, the board menu's `Activity` entry or the palette command `Board activity`. The dialog shows the newest 100 entries across the lists you can see on the current board, with the actor's email, a plain-language detail, a relative timestamp and the list title. The board feed also includes a synthetic `board.create` entry for the board itself. If the actor's account has been deleted, their name is shown as `A deleted user`.
+
+**Logged actions**
+
+| Action key | What creates it |
+| --- | --- |
+| `list.create` | Creating a list, including the starter lists on a new board |
+| `list.rename` | Renaming a list when the title actually changes |
+| `list.delete` | Deleting a list |
+| `list.restore` | Restoring a list from trash |
+| `list.share` | Newly sharing a list with a user |
+| `list.unshare` | Revoking a list share |
+| `list.import` | Importing lists from JSON |
+| `item.create` | Adding a card or subtask |
+| `item.update` | Editing card fields or toggling completion |
+| `item.delete` | Moving a card to trash |
+| `item.restore` | Restoring a card from trash |
+| `item.move` | Moving a card to a different list on the board |
+| `item.recur` | Completing a recurring card and scheduling its next occurrence |
+| `items.clear` | Clearing completed cards from a list |
+
+**What is not logged.** Board renames, board archive/restore and member or role changes are not written to the activity feed, and same-list card reordering does not create an entry. Activity details are truncated to 255 characters. The board activity API returns the newest 100 visible entries, and each list also exposes its own feed at `GET /api/lists/<uuid>/activity/`.
+
+**How to use it**
+
+1. Click `Activity` in the board toolbar, choose `Activity` from the board menu, or run `Board activity` in the palette.
+2. Read the newest events at the top. Guests only see activity for lists visible to them, and viewers see activity for lists they can read.
+3. Close the dialog with the `X` button, the overlay or `Escape`. Treat the feed as a helpful product audit trail, not as a tamper-evident compliance log.
+
+---
+
+<a id="feature-12"></a>
+
+### 12 · Undo, trash and restore
+
+<img src="assets/features/12-undo-trash.svg" width="100%" alt="Undo and trash illustration: a Trash dialog with archived boards, deleted lists and deleted cards beside an Undo toast for clearing done cards." />
+
+**What it does.** Deleting in Astute is reversible. Cards, lists and archived boards are soft-deleted into the trash rather than removed immediately, and common destructive actions raise an undo toast. The trash modal's lead text reads: `Deleted cards, lists and archived boards stay here until you restore them.`
+
+**How items reach the trash**
+
+- **Cards:** open a card and choose `Move to trash` in the drawer. Deleting a parent card soft-deletes its open subtasks too.
+- **Lists:** owners use the list menu's `Delete list` and confirm with `Delete list`.
+- **Boards:** owners use the board menu's `Archive board` and confirm with `Archive board`.
+- **Clear done cards:** owners use the list menu's `Clear done cards`. Completed top-level cards and completed subtasks under them are soft-deleted, and the API returns the deleted card ids as `deleted_ids`.
+
+Each of these actions shows a toast with an `Undo` button. Toasts appear in `#toast`, a `role="status" aria-live="polite"` region, and the `Undo` button restores the affected items through the restore endpoints. Clearing done cards restores each deleted card id; restoring a parent card also restores its deleted subtasks.
+
+**The Trash dialog**
+
+Open it from the sidebar `Trash` button or the palette command `Open trash`. It is split into `Archived boards`, `Lists` and `Cards`:
+
+- **Archived boards:** archived boards you own, with their list count and how long ago they were archived; choose `Restore`.
+- **Lists:** deleted lists you own on active boards; choose `Restore` to put the list back on its board.
+- **Cards:** deleted cards in active lists and boards where you are the list owner, board owner, list share recipient or a board editor. Viewers are excluded from seeing deleted cards. Choose `Restore` to bring the card back.
+
+The trash API returns at most the newest 200 entries. Successful restores show the toasts `Board restored`, `List restored` or `Card restored`.
+
+**How to use it**
+
+1. Delete a card, list or board as usual, then click `Undo` in the toast if it was a mistake.
+2. For anything you did not undo immediately, open `Trash` from the sidebar or palette, find the item under its group and click `Restore`.
+3. If you are a viewer or cannot see deleted cards, ask the board owner or list owner to restore the item. Archived boards and deleted lists are restored by their owner.
+
+---
+
+<a id="feature-13"></a>
+
+### 13 · Export and import
+
+<img src="assets/features/13-export-import.svg" width="100%" alt="Export and import illustration: an Export JSON panel with everything and single-board download actions and sample version 1 JSON, beside an Import JSON file picker preview, confirmation details and caps." />
+
+**What it does.** Export gives you a portable JSON backup of your owned work. Import adds an Astute JSON export back as private copies under your account without touching existing boards. The UI uses a file picker for import; there is no drag-and-drop drop zone.
+
+**Export**
+
+- **Export everything:** click `Export` in the sidebar or run `Export everything` in the palette. The app downloads `astute-export-YYYY-MM-DD.json` and shows the toast `Exported every board as JSON`. The backing endpoint is `GET /api/export/`, which returns an attachment named `todo-export-YYYY-MM-DD.json`.
+- **Export this board:** open the board menu and choose `Export board`, or run `Export this board` in the palette. The download is `astute-<slug>-YYYY-MM-DD.json` and contains only that board.
+- **Scope:** export includes only boards and lists you own that are active, plus active cards and subtasks. Archived boards, deleted lists and deleted cards are excluded.
+
+**Version 1 document shape**
+
+Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, a `boards` array and a flat `lists` mirror. Each board has an `id`, `name` and `lists`; each list has a `title` and `items`; each item has `text`, `is_done`, `due_date`, `priority`, `recurrence` and `subtasks`, where each subtask has `text`, `is_done`, `due_date` and `priority`.
+
+```json
+{
+  "version": 1,
+  "application": "Astute Todo-List",
+  "exported_at": "2026-12-16T09:00:00+00:00",
+  "boards": [
+    {
+      "id": "2a9f0a5e-8d3f-4a1f-9f2b-9a1d0c8e7b11",
+      "name": "Product launch",
+      "lists": [
+        {
+          "title": "Product Launch Checklist",
+          "items": [
+            {
+              "text": "Finalize README documentation & demo account",
+              "is_done": false,
+              "due_date": "2026-12-18",
+              "priority": 2,
+              "recurrence": "none",
+              "subtasks": [
+                {
+                  "text": "Add live demo link",
+                  "is_done": true,
+                  "due_date": null,
+                  "priority": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lists": [
+    {
+      "title": "Product Launch Checklist",
+      "items": [
+        {
+          "text": "Finalize README documentation & demo account",
+          "is_done": false,
+          "due_date": "2026-12-18",
+          "priority": 2,
+          "recurrence": "none",
+          "subtasks": [
+            {
+              "text": "Add live demo link",
+              "is_done": true,
+              "due_date": null,
+              "priority": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+**How to use it**
+
+1. Click `Import` in the sidebar or run `Import from JSON` in the palette. This opens a hidden file picker that accepts `.json` files; choose an Astute JSON export.
+2. The client validates the file before sending it. Invalid JSON shows `That file is not valid JSON.`; an unrelated object shows `That file does not look like an Astute export.`; a file with no lists shows `No lists were found in that file.`
+3. A confirmation dialog titled `Import this file?` shows the counts and the message `This adds X list(s) across Y board(s) to your workspace. Existing boards stay untouched.` The confirm button is `Import`.
+4. On success Astute shows `Imported X list(s) and Y card(s)` and refreshes the workspace. Imported content is created as private copies under your account and does not inherit shares from the file.
+
+**Server rules and limits**
+
+- The importer reads the `boards` array first; if that yields no lists, it falls back to the flat `lists` mirror. Legacy flat-list files are placed on your default board (the oldest active board you own, or a new `My board` if needed).
+- The whole import runs in a database transaction: either the file is imported or nothing is written.
+- Only the first 100 boards, the first 1,000 cards per list and the first 100 subtasks per card are kept. More than 200 lists in total returns `400` with `Too many lists (maximum 200).`; an empty file returns `400` with `No lists found in that file.`
+- Invalid priorities default to Medium, invalid recurrences default to `none`, and invalid or missing due dates become `null`.
+- Import creates `list.import` activity entries on the new lists and returns `imported_lists` and `imported_items` counts.
+
+---
+
+<a id="feature-14"></a>
+
+### 14 · Reminders and cron
+
+<img src="assets/features/14-reminders-cron.svg" width="100%" alt="Reminders and cron illustration: a grouped due-task email digest next to the send_due_reminders command and the protected cron endpoint." />
+
+**What it does.** Astute can send each person a single digest of open tasks that are due soon or already overdue. You can run the digest as a management command or let the Vercel Cron endpoint call it daily. The command is `send_due_reminders`, and the HTTP entry point is `GET /api/cron/reminders`.
+
+**Who receives what**
+
+- The command selects open, non-deleted cards with a due date on or before today plus `N` days, on active lists and active boards. Overdue cards are included; done cards, deleted cards, deleted lists and archived boards are excluded. Cards with no due date are never included.
+- For each task, recipients are the list owner, the board owner, all users with a list share on that list and all board members, deduplicated per user and task. Only active users with an email address are included.
+- Each user receives one digest email listing their due tasks with list names and due dates (overdue entries are marked). Users with nothing due get no email.
+
+**Command usage**
 
 ```bash
-dev.cmd send_due_reminders --dry-run --days 0    # preview today's digest
-dev.cmd send_due_reminders --days 1              # today + tomorrow + overdue
+# Preview digests on the console without sending anything
+python manage.py send_due_reminders --dry-run
+
+# Look three days ahead instead of the default one day
+python manage.py send_due_reminders --days 3
+
+# Send the digests through the configured email backend
+python manage.py send_due_reminders
 ```
 
-- `--days N` includes tasks due within the next N days (default `1`); overdue open tasks are always included.
-- Completed and soft-deleted tasks are excluded, and users with nothing due receive no email.
-- `--dry-run` prints the digests and recipients without sending anything.
-- Real delivery needs an SMTP backend â€” see [Environment variables](#environment-variables). In development the console backend prints the message.
+- `--days N` defaults to `1` and is clamped to a minimum of `0`. The default therefore covers overdue tasks, today and tomorrow.
+- `--dry-run` prints each preview with a `--- user@example.com ---` header, subject and body, then reports `Previewed X reminder email(s) covering Y task(s).` A real run reports `Sent X reminder email(s) covering Y task(s).`
+- The default email backend is Django's console backend, so development digests print in the terminal. Configure the `EMAIL_*` variables with SMTP details to deliver real mail. See [Environment variables](#environment-variables).
 
-Schedule it with any cron runner. On Vercel, `vercel.json` registers the secured `/api/cron/reminders` endpoint at 08:00 UTC and Vercel authenticates with `Authorization: Bearer $CRON_SECRET`; Hobby schedules run once a day. On a VPS:
+**Cron endpoint**
 
-```cron
-0 8 * * * cd /srv/astute && ./.venv/bin/python manage.py send_due_reminders --days 1
-```
+- `GET /api/cron/reminders` requires no login session. It requires `Authorization: Bearer <CRON_SECRET>` using the value of the `CRON_SECRET` environment variable.
+- If `CRON_SECRET` is unset or the header does not match, the endpoint returns `401` with `{"error":"Not found."}`.
+- On success it calls `send_due_reminders` with `days=1` and returns `{"status":"ok"}`.
+- `vercel.json` schedules the endpoint at `0 8 * * *` (08:00 UTC). Vercel Hobby projects run cron once daily.
 
-### Interface
+**How to use it**
 
-- **Board-first shell.** A top bar, collapsible board sidebar and horizontally scrolling columns keep the Trello-style mental model while preserving Astute's navy/yellow palette, Bricolage Grotesque + Instrument Sans type and sharp edges.
-- **Card drawer and stacked dialogs.** Cards open in a right-hand drawer; share, members, activity, Trash, confirm and command-palette modals stack cleanly with focus trapped and returned.
-- **Account settings skins.** Email, password, connections, security/2FA and sign-out pages share the board shell, settings nav and theme toggle.
-- **Dark and light themes** with `localStorage` persistence, one canonical `dark`/`light` class on `<html>` and a zero-flash first paint.
-- **Responsive**: board columns scroll horizontally, the sidebar slides over on mobile with a backdrop, and settings pages collapse to a compact nav.
-- **Keyboard first**: the command palette, focus-managed modals, `Enter`/`Escape` handling, `Ctrl`/`Cmd` + arrow card moves and visible focus rings.
-- **Accessible**: ARIA labels, `aria-live` status announcements, semantic dialogs, and `prefers-reduced-motion` honoured throughout.
+1. Configure SMTP env vars in production and set a header-safe `CRON_SECRET` in the deployment environment.
+2. Test locally with `python manage.py send_due_reminders --dry-run` to see exactly who would receive which tasks.
+3. Trigger manually with `curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.example/api/cron/reminders`, or let the configured cron call it.
 
-### Keyboard shortcuts
+---
 
-| Keys | Action |
-|---|---|
-| `Ctrl` + `K` / `Cmd` + `K` | Open or close the command palette |
-| `Ctrl`/`Cmd` + `â†` / `â†’` | Move the focused card to the previous/next column |
-| `â†‘` / `â†“` | Move through palette results |
-| `Enter` | Run the highlighted palette command, add a quick card, or save an inline edit |
-| `Shift` + `Enter` | Insert a new line in a card composer or description |
-| `Escape` | Close a palette/dialog/drawer, or cancel an inline edit |
-| Double-click task text | Start editing that task inline |
-| Drag the handle | Reorder cards within or across columns; positions persist |
+<a id="feature-15"></a>
 
-## Tech stack
+### 15 · Account and settings
 
-<div align="center">
-<img src="https://skillicons.dev/icons?i=py,django,ts,postgres,node,git,githubactions&theme=dark" alt="Python, Django, TypeScript, PostgreSQL, Node.js, Git, GitHub Actions" />
-</div>
+<img src="assets/features/15-account-settings.svg" width="100%" alt="Account settings illustration: a settings shell with Email addresses, Password, Connections and Security and 2FA navigation, profile controls and theme toggle." />
 
-| Layer | Choice | Why |
-|---|---|---|
-| Web framework | **Django 6.1** | Server-rendered shell plus plain JSON endpoints; no API framework needed at this size |
-| Auth | **django-allauth 65** | Email login, signup, reset, OAuth and TOTP MFA in one dependency |
-| Two-factor | **allauth.mfa** with `qrcode` + `fido2` | TOTP secrets and QR codes server-side; recovery codes included |
-| Frontend | **TypeScript 7**, bundled with **esbuild** | Type safety without a framework runtime; ~20 ms builds |
-| Drag & drop | **SortableJS** | Accessible pointer and touch reordering with a small footprint |
-| PWA | Hand-written **service worker** | Offline fallback and read-through caching without Workbox |
-| Database | **PostgreSQL 16** (Neon in production) | Real constraints; SQLite accepted for local development |
-| Static files | **WhiteNoise** / Vercel CDN | Manifest-hashed assets served by WhiteNoise on a VPS and by Vercel's CDN on Vercel |
-| Reminders | **Management command + SMTP** | Cron-friendly digests without a background worker; Vercel Cron hits a secured endpoint |
-| Throttling cache | **Django cache** (LocMem locally, database cache on Vercel) | Per-IP counters that stay global across serverless instances |
-| Hosting | **Vercel** (primary) or a VPS | Vercel auto-detects Django and serves static from its CDN; `build.sh` covers self-hosted VPS deploys |
-| CI | **GitHub Actions** | Type-check, bundle, then the Django suite against a real Postgres 16 service |
+**What it does.** Account management is powered by `django-allauth` and presented in a board-styled settings shell. Sign-in is email-based with a unique email address, and signup asks for email plus a password twice. Email verification is intentionally set to `none` so a new account can sign in immediately; there is no verification email in the default flow. Password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords. Sessions last 14 days and are saved on every request. Logout is POST-only and CSRF protected.
+
+**Settings shell and routes**
+
+The settings layout has navigation for `Email addresses`, `Password`, `Connections` and `Security & 2FA`, plus a theme toggle and a POST logout form.
+
+| Route | Purpose |
+| --- | --- |
+| `/accounts/login/` | Email and password sign-in, with a `Forgot password?` path |
+| `/accounts/signup/` | Create an account with email and password |
+| `/accounts/logout/` | Logout flow; POST performs the logout |
+| `/accounts/email/` | Manage email addresses |
+| `/accounts/password/change/` | Change the current password |
+| `/accounts/password/reset/` | Request a password reset email |
+| `/accounts/3rdparty/` | Manage connected Google and GitHub accounts |
+| `/accounts/2fa/` | Security and two-factor settings |
+| `/accounts/2fa/totp/activate/` | Activate an authenticator app |
+| `/accounts/2fa/recovery-codes/` | View or manage recovery codes |
+| `/accounts/2fa/recovery-codes/generate/` | Generate a new recovery code set |
+
+The login page heading is `Pick up where you left off.`, the signup page heading is `Get it out of your head.` and the password reset page heading is `Forgot it? It happens.` Google and GitHub providers are installed in the Django project, but they only appear and work after you configure their OAuth credentials and site domain in Django admin or environment configuration. Email and password accounts work without any social provider setup.
+
+**How to use it**
+
+1. Open the avatar menu in the top bar and choose `Security & two-factor`, click `Security` in the sidebar tools, or run `Security and two-factor` in the command palette.
+2. Use the settings navigation to update your email, change your password, review connected accounts or manage two-factor authentication (see [16 · Two-factor authentication](#feature-16)).
+3. Use the top-bar theme button to switch between the default navy theme and the light theme; the choice is remembered in this browser.
+4. To sign out, open the avatar menu and click `Log out` (this submits a POST form). Visiting `/` while signed out redirects to `/accounts/login/`.
+
+---
+
+<a id="feature-16"></a>
+
+### 16 · Two-factor authentication
+
+<img src="assets/features/16-two-factor.svg" width="100%" alt="Two-factor authentication illustration: Security and two-factor settings showing an active authenticator app card with Deactivate, a QR setup mock, six verification boxes and a recovery codes panel with View, Download and Generate new codes actions." />
+
+**What it does.** Astute supports time-based one-time passwords (TOTP) from authenticator apps plus one-time recovery codes. The supported MFA types are `totp` and `recovery_codes`, the TOTP issuer is `Todo-List`, and codes are the standard 6 digits with a 30-second period. New recovery code sets contain 10 eight-digit codes by default. Because email verification is off, `MFA_ALLOW_UNVERIFIED_EMAIL = True` allows two-factor authentication to be enabled without a verified email address; email is still the unique login identity.
+
+**Enabling two-factor authentication**
+
+1. Sign in and open `Security & 2FA` from the avatar menu, sidebar `Security` link, or palette command `Security and two-factor`.
+2. Choose to activate the authenticator app. Allauth requires reauthentication before this sensitive change, so re-enter your password if prompted.
+3. Scan the QR code or enter the setup key into your authenticator app, then enter the 6-digit code on the activation form to confirm. Once active, the Security page shows the authenticator app as enabled with a `Deactivate` action.
+4. Open the recovery codes page. The page shows the unused codes, how many remain and a status of `N left` or `Used up`. Use `View` to reveal codes when hidden, `Download codes` to save them, and `Generate new codes` to replace the set. Each recovery code can be used once.
+5. Store the recovery codes somewhere safe and offline. If you lose access to the authenticator app, use a recovery code at the login challenge.
+
+**Signing in with two-factor authentication**
+
+After your email and password are accepted, Astute shows the `Two-factor authentication` challenge page asking for an authenticator or recovery code. Enter the current 6-digit TOTP code or one unused recovery code to finish signing in. If you need to turn 2FA off while signed in, open `Security & 2FA`, choose `Deactivate` for the authenticator app and confirm with your password if asked.
+
+**How to use it**
+
+- Enable TOTP from `/accounts/2fa/`, complete the QR/key step in your authenticator app and save recovery codes before leaving the recovery codes page.
+- Download or view codes again later from `/accounts/2fa/recovery-codes/`; generating new codes invalidates the old set.
+- Use the recovery codes page to monitor remaining codes and generate a fresh set after using several.
+
+---
+
+<a id="feature-17"></a>
+
+### 17 · Login security
+
+<img src="assets/features/17-login-security.svg" width="100%" alt="Login security illustration: a sign-in screen with email-only login, a rate-limit shield and production HTTPS hardening notes." />
+
+**What it does.** Login security is layered across Django, allauth and a small custom middleware. Email and password are required to sign in, login is email-only, signup validates passwords with Django's configured validators, and account sessions are protected by secure cookies and POST-only logout in production.
+
+**Failed-login throttling**
+
+- A custom `LoginRateLimitMiddleware` only inspects `POST /accounts/login/`. It keys by the first `X-Forwarded-For` address when present, otherwise `REMOTE_ADDR`, using `login-throttle:<ip>`.
+- Once the cached count reaches `LOGIN_RATE_LIMIT` (default `10`), further POSTs to the login URL receive the styled `tasks/rate_limited.html` page with status `429` before the auth view runs, so the password is not even checked until the window expires.
+- A login response with status `301` or `302` clears the counter. Any other response increments the cached count with a TTL of `LOGIN_RATE_WINDOW` seconds (default `300`).
+- Locally the cache is per-process `LocMemCache`. On Vercel (or when `USE_DB_CACHE=True`) Astute switches to `DatabaseCache` in the `django_cache` table; the Vercel build command runs `createcachetable` so the counter is shared across function instances.
+
+**Allauth layered limits**
+
+Django allauth adds its own defaults on top of the custom login throttle:
+
+| allauth scope | Default limit |
+| --- | --- |
+| `login_failed` | 10 per minute per IP plus 5 per 300 seconds per key |
+| `login` | 30 per minute per IP |
+| `signup` | 20 per minute per IP |
+| `reset_password` | 20 per minute per IP plus 5 per minute per key |
+| `change_password` | 5 per minute per user |
+| `reauthenticate` | 10 per minute per user |
+
+**Production hardening**
+
+When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), `config/settings.py` enables `SECURE_SSL_REDIRECT`, secure session and CSRF cookies, `SECURE_PROXY_SSL_HEADER` for `X-Forwarded-Proto: https`, and HSTS for 31,536,000 seconds with `includeSubDomains` and `preload`. The app also includes Django's CSRF middleware, clickjacking protection and WhiteNoise static serving. Password reset and reminder emails use Django's email backend; the default console backend prints them locally, so configure SMTP in production.
+
+**How to use it**
+
+- Keep `DEBUG=True` for local HTTP development and `DEBUG=False` in production behind HTTPS.
+- If a user hits the 429 page, wait for `LOGIN_RATE_WINDOW` seconds before retrying, or review the limit values if your deployment needs different thresholds.
+- Configure `SECRET_KEY`, `ALLOWED_HOSTS`, `DATABASE_URL` and `CRON_SECRET` per environment; see [Environment variables](#environment-variables) and [Deployment](#deployment).
+- Treat the public demo credentials as public: never reuse them for a real account and never store private data in the demo workspace.
+
+---
+
+<a id="feature-18"></a>
+
+### 18 · PWA and offline behavior
+
+<img src="assets/features/18-pwa-offline.svg" width="100%" alt="PWA and offline illustration: an installable Todo-List app card, the You're offline fallback page with a Try again button, and a service worker panel listing network-first navigation, cache-first static assets, network-first API reads and uncached sensitive routes." />
+
+**What it does.** Astute is installable as a progressive web app with a web manifest, maskable icons and a service worker served from the site root. The PWA experience favors fresh data when online and a clear fallback when offline instead of silently showing stale or broken screens.
+
+**Manifest and service worker**
+
+- `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: portrait-primary`, theme and background color `#012a40`, and two SVG icons: `icons/icon.svg` (`any`) and `icons/icon-maskable.svg` (`maskable`).
+- `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
+- The cache name is `todo-shell-v1`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
+- The worker only handles same-origin `GET` requests. It skips `/api/export*`, everything under `/accounts/` and `/sw.js`, so downloads, authentication pages and the worker itself are never cached.
+
+**Caching strategies**
+
+| Request type | Strategy | Offline behavior |
+| --- | --- | --- |
+| Page navigations | Network first | Falls back to the precached `/static/offline.html` page |
+| `/static/*` assets | Cache first | Cache hits answer immediately; a miss fetches and stores the response. Cache hits are not refreshed in the background |
+| `/api/*` GET reads | Network first | Successful responses are cached; if the network fails, the last cached response answers |
+| Non-GET requests | Not intercepted | Require a connection; there is no offline mutation queue |
+
+The offline page reads `You're offline.` followed by `Your lists are saved on the server. Reconnect to add, edit or complete tasks. Anything you changed earlier is waiting there.` and a `Try again` button. Changes you make while online are saved to the server; actions taken without a connection fail rather than queuing in the background.
+
+**How to use it**
+
+1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), load it once so the worker installs, then use your browser's install or `Add to home screen` action.
+2. Go offline and reload: page navigations show the styled offline page with `Try again`. Reconnect and click `Try again` to load the app again.
+3. In DevTools you can inspect the `todo-shell-v1` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
+
+---
+
+<a id="feature-19"></a>
+
+### 19 · Themes and accessibility
+
+<img src="assets/features/19-themes-accessibility.svg" width="100%" alt="Themes and accessibility illustration: navy and light theme previews with board color tokens, a keyboard focus ring, reduced motion and live region notes." />
+
+**What it does.** Astute ships with the signature navy board theme as the default and a light theme for bright environments. The interface also includes purposeful accessibility support across keyboard, screen reader, focus and motion preferences.
+
+**Themes**
+
+- The top-bar theme button and the button in the settings shell toggle between navy and light. The palette command `Toggle theme` does the same.
+- The choice is stored in `localStorage` under `theme` (`light` or `dark`). A small pre-paint script in `templates/base.html` applies the `light` or `dark` class before the page renders, avoiding a flash of the wrong theme.
+- Theme buttons update their accessible label between `Switch to light mode` and `Switch to dark mode`, and the active theme icon matches the current mode.
+
+**Accessibility features**
+
+- **Keyboard coverage:** cards are focusable and open with `Enter` or `Space`; `Ctrl/Cmd+Left/Right` moves a focused card; the command palette and search results support arrow keys, `Enter` and `Escape`; modals, the drawer, menus and the mobile list tabs can be operated from the keyboard.
+- **Visible focus:** focus-visible outlines use a high-contrast yellow ring in navy mode and a navy ring in light mode, and are never removed from interactive controls.
+- **ARIA and semantics:** dialogs use `role="dialog"`, `aria-modal="true"` and labelled headings; toggle controls use `aria-pressed`; the active sidebar board and settings navigation use `aria-current`; toasts use `role="status" aria-live="polite"`; hidden labels use an `.sr-only` utility; icons are hidden from assistive tech where decorative.
+- **Reduced motion:** CSS includes `prefers-reduced-motion: reduce` rules that disable animations and transitions, and the board view checks the same preference before smooth scrolling or haptic feedback.
+- **Touch and pointer alternatives:** touch swipe and keyboard moves complement desktop drag-and-drop, and the mobile bottom navigation exposes `Boards`, `Search` and `Settings`.
+- **Text alternatives in docs:** the banner and all 19 feature visuals are SVG images with `role="img"`, `<title>`, `<desc>` and descriptive `alt` attributes in this README.
+
+**How to use it**
+
+1. Click the sun or moon icon in the top bar, or use the settings theme toggle, to switch themes; reload to confirm the preference persists.
+2. Navigate the board with `Tab`, open cards with `Enter`, move cards with `Ctrl/Cmd+Left/Right`, and open the palette with `Ctrl/Cmd+K`.
+3. If you extend the UI, follow the existing patterns: label icon buttons, keep `aria-pressed` and `aria-current` in sync, preserve visible focus rings and respect `prefers-reduced-motion`.
+
+---
+
+<a id="keyboard-shortcuts"></a>
+
+## Keyboard shortcuts
+
+| Shortcut | Where | Action |
+| --- | --- | --- |
+| `Ctrl+K` / `Cmd+K` | Anywhere in the app | Open or close the command palette |
+| `ArrowDown` / `ArrowUp` | Command palette, search dropdown | Move the highlighted command or result |
+| `Enter` | Command palette or search dropdown | Run the highlighted item or open the highlighted result |
+| `Enter` | Quick-add field | Submit the card |
+| `Shift+Enter` | Quick-add field, card title in drawer | Insert a new line instead of submitting |
+| `Enter` | Card drawer title | Commit the title and leave the field |
+| `Enter` / `Space` | Focused card on the board | Open the card drawer |
+| `Ctrl+Left` / `Ctrl+Right` | Focused card on the board | Move the card to the previous or next editable list |
+| `Cmd+Left` / `Cmd+Right` | Focused card on macOS | Move the card to the previous or next editable list |
+| `Escape` | Anywhere | Close the palette, drawer or open modal, then menus and the mobile sidebar |
+| `Escape` | Search field or rename field | Clear and close search, or cancel a rename |
+
+**Touch and pointer equivalents:** swipe a card left or right on a narrow viewport to move it between editable lists; drag the whole card on desktop when sorting is Manual, filtering is All and search is empty.
+
+---
+
+<a id="permissions-matrix"></a>
+
+## Permissions matrix
+
+| Capability | Board owner | Board editor | Board viewer | Single-list guest |
+| --- | --- | --- | --- | --- |
+| View the board | All lists | All lists | All lists | Shared list or lists only |
+| Add and edit cards | All lists | All lists | No, read only | Shared list or lists only |
+| Move and reorder cards | All editable lists | Editable lists on the board | No | Shared editable lists |
+| Subtasks and repeat rules | Yes | Yes | No | Yes, on shared editable lists |
+| Create, rename, delete or restore lists | Yes | No | No | No |
+| Clear done cards | Yes | No | No | No |
+| Rename or archive the board | Yes | No | No | No |
+| Invite or remove board members, change roles | Yes | No | No | No |
+| Manage single-list shares | Yes | No | No | No |
+| View activity | Visible lists on the board | Visible lists on the board | Visible lists on the board | Shared list or lists only |
+| Trash visibility | Archived owned boards, deleted owned lists, deleted cards in accessible lists | Deleted cards in accessible board lists | No deleted cards | Deleted cards in shared lists |
+| Receive due reminders | Yes | Yes | Yes | Yes |
+
+- Access is checked on the server for every request. A resource you cannot access returns `404`; an action you can see but are not allowed to perform (read-only edit, owner-only management) returns `403`.
+- A single-list share grants card editing on that list even if the user also has a read-only board role; board management stays with the owner.
+- Board owners and list owners can invite only existing registered email addresses. An unknown email returns `404` with `No user found with that email address.`
+
+---
+
+<a id="api-and-routes"></a>
+
+## API and routes
+
+All application routes are mounted from `tasks/urls.py` plus Django admin and `django-allauth`. JSON endpoints under `/api/` authenticate with the Django session cookie and expect the CSRF token on unsafe methods, which the frontend sends from the `<meta name="csrf-token">` value. Errors are JSON with an `error` message: `400` for validation failures, `403` for read-only or owner-only actions, `404` for missing or inaccessible objects, and `401`/`429` for cron auth and login throttling.
+
+### Pages, auth and operations
+
+| Method and route | Description |
+| --- | --- |
+| `GET /` | Main dashboard; requires login and redirects to `/accounts/login/` when signed out |
+| `/accounts/login/`, `/accounts/signup/` | allauth sign-in and sign-up pages |
+| `POST /accounts/logout/` | CSRF-protected logout; GET does not log the user out |
+| `/accounts/email/`, `/accounts/password/change/`, `/accounts/password/reset/` | Email and password management |
+| `/accounts/3rdparty/` | Connected social accounts |
+| `/accounts/2fa/` and `/accounts/2fa/totp/activate/`, `/accounts/2fa/recovery-codes/`, `/accounts/2fa/recovery-codes/generate/` | Security and two-factor pages; allauth also provides its authenticate/challenge and recovery code download routes |
+| `/admin/` | Django admin for staff accounts |
+| `GET /health` | Public database health probe; `200 {"status":"ok","database":"ok"}` or `503 {"status":"error","database":"unavailable"}` |
+| `GET /api/cron/reminders` | Bearer-protected cron target; returns `{"status":"ok"}` or `401 {"error":"Not found."}` |
+| `GET /manifest.webmanifest` | PWA manifest |
+| `GET /sw.js` | Service worker with root scope header and `no-cache` |
+
+### JSON API
+
+| Method(s) | Route | Purpose |
+| --- | --- | --- |
+| `GET`, `POST` | `/api/boards/` | List accessible active boards, or create a board with its starter lists |
+| `GET`, `PATCH`, `DELETE` | `/api/boards/<uuid>/` | Fetch a board, rename it (owner), or archive it (owner) |
+| `POST` | `/api/boards/<uuid>/restore/` | Restore an archived board (owner) |
+| `GET` | `/api/boards/<uuid>/activity/` | Newest 100 visible activity entries plus the synthetic `board.create` entry |
+| `POST` | `/api/boards/<uuid>/members/` | Invite an existing user by email with role `editor` or `viewer` (owner) |
+| `PATCH`, `DELETE` | `/api/boards/<uuid>/members/<int:user_id>/` | Change a member's role or remove their board access (owner) |
+| `GET`, `POST` | `/api/lists/` | List accessible active lists, or create a list on a board |
+| `PATCH`, `DELETE` | `/api/lists/<uuid>/` | Rename or soft-delete a list (owner) |
+| `POST` | `/api/lists/<uuid>/share/` | Share a list with an existing user by email (owner) |
+| `DELETE` | `/api/lists/<uuid>/share/<int:user_id>/` | Revoke a user's list share (owner) |
+| `POST` | `/api/lists/<uuid>/restore/` | Restore a deleted list (owner) |
+| `GET` | `/api/lists/<uuid>/activity/` | Recent activity for one list |
+| `POST` | `/api/lists/<uuid>/clear-completed/` | Soft-delete completed cards and return `deleted_ids` |
+| `POST` | `/api/lists/<uuid>/reorder/` | Persist card order; body `{"ordered_ids": ["<item-uuid>", "..."]}` |
+| `POST` | `/api/lists/<uuid>/items/` | Create a top-level card or subtask |
+| `PATCH`, `DELETE` | `/api/items/<uuid>/` | Edit a card, toggle completion, or soft-delete it |
+| `POST` | `/api/items/<uuid>/move/` | Move or reorder a top-level card within the board; body `{"list_id": "<list-uuid>", "position": 0}` with `position` optional |
+| `POST` | `/api/items/<uuid>/restore/` | Restore a soft-deleted card and its deleted subtasks |
+| `GET` | `/api/search/?q=...` | Search accessible active cards and subtasks; max 50 results; empty query returns empty |
+| `GET` | `/api/trash/` | Archived owned boards, deleted owned lists and deleted cards visible to you, up to 200 newest entries |
+| `GET` | `/api/export/` | Download owned active data as version 1 JSON attachment |
+| `POST` | `/api/import/` | Import version 1 JSON as private copies; atomic and capped |
+
+### Request conventions
+
+- **Identifiers:** boards, lists, items and activity entries use UUID strings in URLs and payloads.
+- **Priority:** `1` is High, `2` is Medium and `3` is Low. On item creation, a missing or invalid priority defaults to Medium; on patch, an invalid priority returns `400`.
+- **Recurrence:** `none`, `daily`, `weekly` or `monthly`. On item creation, a missing or invalid recurrence defaults to `none`; on patch, an invalid value returns `400`. Recurrence on a subtask returns `400` with `Recurring tasks must be top-level tasks.`
+- **Subtasks:** create with `parent_id` pointing to a top-level active card in the same list. Nesting deeper than one level returns `400` with `Subtasks can only be one level deep.` and a missing parent returns `404`.
+- **Dates:** `due_date` uses `YYYY-MM-DD`; send `null` or an empty value to clear it. Invalid due dates return `400` on edit.
+- **Moves:** `POST /api/items/<uuid>/move/` accepts a destination `list_id` on the same board and optional non-negative `position`; negative positions clamp to `0`. Both source and destination must be editable by the caller, and only top-level cards move between lists. Subtasks move with their parent.
+- **Create board/list defaults:** creating a board creates `To do`, `Doing` and `Done` lists. `POST /api/lists/` without a `board_id` targets the oldest active board you own, creating `My board` if needed for legacy clients.
+- **Completing cards:** completing a parent completes open subtasks; completing a recurring top-level card creates the next occurrence. Deleting a parent soft-deletes open subtasks; restoring a parent restores deleted subtasks.
+- **Import and export contracts:** see the document shape and limits in [13 · Export and import](#feature-13). Export never includes archived boards, deleted lists or deleted cards.
+
+---
+
+<a id="architecture"></a>
 
 ## Architecture
 
+### Stack
+
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| Backend | Django 6.1.4 on Python 3.12+ | Function-based JSON views, explicit permission helpers, Django templates for the app shell and account pages |
+| Frontend | TypeScript 7.0.2, esbuild, SortableJS | No SPA framework; TypeScript modules render the board, drawer, modals and palette; `npm run build` bundles and minifies `frontend/src/main.ts` to `static/js/app.js` |
+| Styling | Hand-authored CSS with board tokens | `static/css/theme.css`, `board.css`, `settings.css` and compiled Tailwind `app.css`; fonts from Google Fonts with fallbacks |
+| Data | PostgreSQL 16 in production and CI; SQLite for local tests | `dj-database-url` parses `DATABASE_URL`; server-side cursors are disabled for PgBouncer-style pools such as Neon |
+| Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
+| Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
+| Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
+| Quality | 28 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
+
+### Runtime flow
+
 ```mermaid
 flowchart LR
-    subgraph Browser
-        HTML["Server-rendered shell<br/>dashboard.html"]
-        JS["app.js<br/>TypeScript bundle"]
-        SW["sw.js<br/>offline cache"]
-    end
-
-    subgraph Django["Django application"]
-        MW["LoginRateLimitMiddleware<br/>per-IP throttle"]
-        AUTH["django-allauth<br/>login Â· signup Â· reset Â· 2FA"]
-        VIEWS["tasks.views<br/>JSON endpoints"]
-        ORM["Django ORM"]
-        CMD["send_due_reminders<br/>management command"]
-    end
-
-    DB[("PostgreSQL<br/>Neon in production")]
-    STATIC["WhiteNoise<br/>hashed static assets"]
-
-    HTML --> JS
-    JS -->|"fetch JSON + CSRF"| VIEWS
-    JS -.->|"register"| SW
-    HTML -->|"form POST"| MW --> AUTH
-    VIEWS --> ORM
-    AUTH --> ORM
-    CMD --> ORM
-    ORM --> DB
-    STATIC -.-> HTML
-    SW -.->|"offline fallback"| STATIC
+    Browser["Browser or installed PWA<br/>TypeScript UI and service worker"] -->|"HTTPS JSON and CSRF"| Django["Django on Vercel<br/>views, permissions, allauth"]
+    Django --> DB[("PostgreSQL 16<br/>SQLite for local tests")]
+    WhiteNoise["WhiteNoise static files"] --> Browser
+    Cron["Vercel Cron 08:00 UTC"] -->|"Bearer CRON_SECRET"| Django
+    Django --> Email["SMTP or console email backend"]
 ```
 
 ### Data model
 
+`tasks/models.py` defines six models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `TodoItem` and `ActivityLog`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor.
+
 ```mermaid
 erDiagram
     USER ||--o{ BOARD : owns
-    USER ||--o{ BOARDMEMBER : receives
-    BOARD ||--o{ BOARDMEMBER : grants
-    BOARD ||--o{ TODOLIST : contains
-    USER ||--o{ TODOLIST : owns
-    USER ||--o{ LISTSHARE : receives
-    TODOLIST ||--o{ LISTSHARE : grants
-    TODOLIST ||--o{ TODOITEM : contains
-    TODOLIST ||--o{ ACTIVITYLOG : records
-    USER ||--o{ ACTIVITYLOG : acts
-    TODOITEM ||--o{ TODOITEM : "parent of"
+    USER ||--o{ BOARD_MEMBER : joins
+    BOARD ||--o{ BOARD_MEMBER : has
+    BOARD ||--o{ TODO_LIST : groups
+    USER ||--o{ TODO_LIST : owns
+    TODO_LIST ||--o{ LIST_SHARE : shared
+    USER ||--o{ LIST_SHARE : receives
+    TODO_LIST ||--o{ TODO_ITEM : holds
+    TODO_ITEM |o--o{ TODO_ITEM : parent_of
+    TODO_LIST ||--o{ ACTIVITY_LOG : logs
+    USER |o--o{ ACTIVITY_LOG : acts
 
     BOARD {
         uuid id PK
@@ -283,24 +944,26 @@ erDiagram
         uuid owner_id FK
         datetime archived_at
         datetime created_at
-        datetime updated_at
     }
-    BOARDMEMBER {
+    BOARD_MEMBER {
         int id PK
         uuid board_id FK
-        uuid user_id FK
+        int user_id FK
         string role
-        datetime created_at
     }
-    TODOLIST {
+    TODO_LIST {
         uuid id PK
-        uuid board_id FK
         string title
+        uuid board_id FK
         uuid owner_id FK
         datetime deleted_at
-        datetime created_at
     }
-    TODOITEM {
+    LIST_SHARE {
+        int id PK
+        uuid todo_list_id FK
+        int user_id FK
+    }
+    TODO_ITEM {
         uuid id PK
         uuid todo_list_id FK
         uuid parent_id FK
@@ -309,457 +972,382 @@ erDiagram
         date due_date
         int priority
         string recurrence
-        int position
         datetime completed_at
         datetime deleted_at
-        datetime created_at
+        int position
     }
-    LISTSHARE {
-        int id PK
+    ACTIVITY_LOG {
+        uuid id PK
         uuid todo_list_id FK
-        uuid user_id FK
-        datetime created_at
-    }
-    ACTIVITYLOG {
-        bigint id PK
-        uuid todo_list_id FK
-        uuid actor_id FK
+        int actor_id FK
         string action
         string detail
         datetime created_at
     }
 ```
 
-Four invariants hold this together:
+### Code map
 
-1. **UUID primary keys** â€” list and task URLs are unguessable, and ownership is still checked on every request.
-2. **Board permissions compose** â€” `Board.owner` controls the board and its lists; `BoardMember` adds editor or viewer access; `ListShare` remains a single-list guest grant that allows card editing. Every list lives on exactly one board.
-3. **Position ordering** â€” `TodoItem.Meta.ordering` is `(is_done, position, created_at)`, so completed work sorts itself to the bottom without a client-side sort.
-4. **Soft delete everywhere** â€” `deleted_at` filters are applied to lists, items, search, trash and export, while `archived_at` hides whole boards; neither ever hard-deletes user content.
+- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, health, cron and PWA handlers plus permission helpers; `middleware.py` implements the login throttle; `urls.py` maps every route; `management/commands/` holds `seed_judge` and `send_due_reminders`; `tests.py` holds the 28-test suite.
+- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data and refreshes the app; `api.ts` wraps fetch calls; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation and theme state; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
+- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
+- **Static assets (`static/`):** `css/` holds the styles; `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
+- **Docs and visuals (`assets/`):** `banner.svg` and `features/*.svg` are the board-palette illustrations embedded in this README.
 
-## API reference
+---
 
-All `/api/*` endpoints are `@login_required` and return JSON. Access is resolved through `_get_accessible_board()`, `_get_accessible_list()` and `_get_accessible_item()`. Records you cannot see return `404`, so existence is never confirmed; actions on a record you can see but cannot change (viewer card edits, editor list settings) return `403`. Validation failures return `400`.
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/api/boards/` | Boards you own, belong to, or reach through a list share |
-| `POST` | `/api/boards/` | Create a board with **To do / Doing / Done** columns |
-| `GET` | `/api/boards/<uuid>/` | Board detail: lists with nested cards, members and your role |
-| `PATCH` | `/api/boards/<uuid>/` | Rename a board (owner only) |
-| `DELETE` | `/api/boards/<uuid>/` | Archive a board (owner only) |
-| `POST` | `/api/boards/<uuid>/restore/` | Restore an archived board (owner only) |
-| `GET` | `/api/boards/<uuid>/activity/` | Board-wide activity across all visible lists |
-| `POST` | `/api/boards/<uuid>/members/` | Invite an editor or viewer by email (owner only) |
-| `PATCH` | `/api/boards/<uuid>/members/<user_id>/` | Change a member's role (owner only) |
-| `DELETE` | `/api/boards/<uuid>/members/<user_id>/` | Remove a member (owner only) |
-| `GET` | `/api/lists/` | Every list on a board you own or belong to, plus lists shared with you directly; includes `board_id`, `role`, `can_edit` and `read_only` |
-| `GET` | `/api/lists/?q=term` | The same payload filtered by list title or active task text |
-| `GET` | `/api/lists/?board=<uuid>` | Only the lists on one board |
-| `POST` | `/api/lists/` | Create a list on `board_id` (owner only); omitting `board_id` uses your oldest active board |
-| `PATCH` | `/api/lists/<uuid>/` | Rename a list (board owner only) |
-| `DELETE` | `/api/lists/<uuid>/` | Soft-delete a list (board owner only) |
-| `POST` | `/api/lists/<uuid>/restore/` | Restore a deleted list from the trash (board owner only) |
-| `POST` | `/api/lists/<uuid>/share/` | Share one list with an existing user by email (board owner only) |
-| `DELETE` | `/api/lists/<uuid>/share/<user_id>/` | Revoke a list guest's access (board owner only) |
-| `GET` | `/api/lists/<uuid>/activity/` | Newest 100 activity entries for an accessible list |
-| `POST` | `/api/lists/<uuid>/clear-completed/` | Soft-delete all completed tasks and return their ids |
-| `POST` | `/api/lists/<uuid>/reorder/` | Persist a new task order |
-| `POST` | `/api/lists/<uuid>/items/` | Create a task, optionally with `due_date`, `priority`, `recurrence`, `parent_id` |
-| `PATCH` | `/api/items/<uuid>/` | Edit text, `is_done`, `due_date`, `priority` or `recurrence` |
-| `POST` | `/api/items/<uuid>/move/` | Move a top-level card to another column (`list_id`, optional `position`) on the same board; requires edit rights on source and target |
-| `DELETE` | `/api/items/<uuid>/` | Soft-delete a task (subtasks travel with it) |
-| `POST` | `/api/items/<uuid>/restore/` | Restore a deleted task and its subtasks |
-| `GET` | `/api/search/?q=term` | Global task search across accessible boards and lists (max 50), with list and board context |
-| `GET` | `/api/trash/` | Deleted lists, deleted cards you can edit, and archived boards you own |
-| `GET` | `/api/export/` | Download all owned boards and lists as a JSON attachment |
-| `POST` | `/api/import/` | Import an exported JSON document into the current account |
-| `GET` | `/manifest.webmanifest` | PWA manifest (public) |
-| `GET` | `/sw.js` | Service worker, root scope (public) |
-| `GET` | `/health` | Public health probe; checks the database and returns `503` when it is unreachable |
-| `GET` | `/api/cron/reminders` | Vercel Cron digest trigger; requires `Authorization: Bearer $CRON_SECRET` |
-
-### Board permissions
-
-| Role | Sees | Can change | Cannot change |
-|---|---|---|---|
-| **Owner** (`Board.owner`) | Every list and card, members, trash, archive | Board name, lists, sharing, every card | â€” |
-| **Editor** (`BoardMember.role=editor`) | Every list and card, members | Add, edit, complete, reorder and delete cards | Board settings, list names, sharing, archive |
-| **Viewer** (`BoardMember.role=viewer`) | Every list and card, members | Nothing â€” the drawer is read-only | Cards, lists, sharing, archive |
-| **Guest** (`ListShare`) | Exactly the one list shared with them | Cards on that one list | Other lists, list settings, sharing, board |
-
-The legacy `TodoList.owner` field is preserved for compatibility, but management authority now comes from the board. A direct `ListShare` still grants card editing on that single list, even for a board viewer.
-
-<details>
-<summary><strong>Example â€” create a high-priority subtask</strong></summary>
-
-```http
-POST /api/lists/7b072de9-de3a-4402-b9e2-5a9b02c2ad60/items/
-Content-Type: application/json
-X-CSRFToken: <token>
-Cookie: sessionid=<session>
-
-{
-  "text": "Book flights",
-  "due_date": "2026-12-18",
-  "priority": 1,
-  "parent_id": "2352bc54-38af-479a-9b84-dc3b12dde6a1"
-}
-```
-
-```json
-{
-  "item": {
-    "id": "9c1f5c3a-6aa0-4b6d-9c8e-0f4f0f0a6f11",
-    "text": "Book flights",
-    "is_done": false,
-    "due_date": "2026-12-18",
-    "is_overdue": false,
-    "position": 0,
-    "priority": 1,
-    "priority_label": "P1 Â· High",
-    "recurrence": "none",
-    "recurrence_label": "Does not repeat",
-    "completed_at": null,
-    "parent_id": "2352bc54-38af-479a-9b84-dc3b12dde6a1",
-    "subtasks": []
-  },
-  "open_count": 2
-}
-```
-
-</details>
-
-<details>
-<summary><strong>Example â€” complete a weekly task and receive the next occurrence</strong></summary>
-
-```http
-PATCH /api/items/2352bc54-38af-479a-9b84-dc3b12dde6a1/
-Content-Type: application/json
-
-{ "is_done": true }
-```
-
-```json
-{
-  "item": { "id": "2352bc54-...", "is_done": true, "completed_at": "2026-12-16T09:00:00Z", "...": "..." },
-  "next_item": {
-    "id": "c4d1e8b2-...",
-    "text": "Send the weekly report",
-    "is_done": false,
-    "due_date": "2026-12-23",
-    "recurrence": "weekly",
-    "priority": 1,
-    "...": "..."
-  },
-  "open_count": 4
-}
-```
-
-`next_item` appears only on a fresh completion. PK/validation errors use `400`; inaccessible records use `404`; unauthenticated API calls redirect to the login page.
-
-</details>
+<a id="quick-start"></a>
 
 ## Quick start
 
-**Prerequisites:** Python 3.12+, Node.js 20+, and a PostgreSQL URL (local Postgres or a free [Neon](https://neon.tech) database).
+### Prerequisites
+
+- Python 3.12 or newer
+- Node.js 20 recommended (the CI baseline) with npm
+- Git
+- PostgreSQL 16 for a production-like local setup, or a SQLite URL for a zero-config local database
+
+### 1. Clone and install the backend
 
 ```bash
 git clone https://github.com/Dev0psKing/Astute-To-do-list-app.git
 cd Astute-To-do-list-app
 ```
 
-### Windows
+On Windows PowerShell:
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm install
-copy .env.example .env      # then edit the values below
-npm run build
-.\dev.cmd migrate
-.\dev.cmd seed_judge        # optional demo data
-.\dev.cmd                   # start the server with auto-reload
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-`dev.cmd` is a thin wrapper around `.venv\Scripts\python.exe manage.py`, so you never have to activate the environment by hand. It also builds the frontend bundle if `static/js/app.js` is missing. Pass any management command to it: `dev.cmd test`, `dev.cmd check`, `dev.cmd send_due_reminders --dry-run`, `dev.cmd shell`.
-
-### macOS / Linux
+On macOS or Linux:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-npm install
-cp .env.example .env        # then edit the values below
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 2. Create the environment file
+
+Copy `.env.example` to `.env` and adjust it. The example targets PostgreSQL; for a quick local run you can use a SQLite URL instead. Keep `DEBUG=True` for local HTTP development.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Example local values:
+
+```dotenv
+DEBUG=True
+SECRET_KEY=local-dev-secret-change-me
+DATABASE_URL=sqlite:///db.sqlite3
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+To use PostgreSQL locally, set a URL such as `postgresql://user:password@localhost:5432/astute`. `load_dotenv()` reads `.env` automatically, and `.env` is ignored by git.
+
+### 3. Build the frontend
+
+```bash
+npm ci
+npx tsc --noEmit
 npm run build
+```
+
+`npm run build` runs `build:ts` and writes the bundled, minified `static/js/app.js` from `frontend/src/main.ts` using esbuild. There is no CSS build step in the npm scripts; the stylesheets are already present under `static/css/`.
+
+### 4. Migrate the database and seed the demo account (optional)
+
+```bash
 python manage.py migrate
-python manage.py seed_judge # optional demo data
+python manage.py seed_judge
+```
+
+`seed_judge` creates or resets the demo account and its sample boards. It is safe to rerun; see [Demo account](#demo-account). Create a staff account for `/admin/` with `python manage.py createsuperuser` if you want to use Django admin or configure OAuth providers.
+
+### 5. Run the development server
+
+```bash
 python manage.py runserver
 ```
 
-<details>
-<summary><strong>Using SQLite instead of PostgreSQL</strong></summary>
+Open `http://127.0.0.1:8000/`. Signed-out visitors are redirected to `/accounts/login/`; create an account at `/accounts/signup/` or use the seeded demo credentials.
 
-`DATABASE_URL` is parsed by `dj-database-url`, which also understands SQLite. Point it at a local file to run without any database server:
+### Windows shortcut
 
-```env
-DATABASE_URL=sqlite:///C:/Users/you/Astute-To-do-list-app/db.sqlite3
+`dev.cmd` wraps the project virtualenv. From a Command Prompt in the repository root:
+
+```bat
+dev
+dev check
+dev migrate
+dev seed_judge
+dev test
+dev shell
 ```
 
-`db.sqlite3` is gitignored, so this stays local. Every feature in this README works on SQLite â€” the models use only portable field types.
+With no arguments it runs `manage.py runserver`. If `static/js/app.js` is missing, it runs `npm run build` first and exits with an error if that build fails.
 
-</details>
+---
 
-Open **http://127.0.0.1:8000/** and sign in.
+<a id="environment-variables"></a>
 
 ## Environment variables
 
-| Variable | Required | Default | Notes |
-|---|---|---|---|
-| `DEBUG` | yes | `False` | Must be the string `True` to enable debug; also disables SSL redirect and manifest static hashing |
-| `SECRET_KEY` | yes | unsafe dev key | Generate with `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"` |
-| `DATABASE_URL` | yes | â€” | `postgresql://â€¦?sslmode=require` for Neon, or a `sqlite:///` URL locally |
-| `ALLOWED_HOSTS` | yes | `localhost,127.0.0.1` | Comma-separated |
-| `CSRF_TRUSTED_ORIGINS` | production | empty | Comma-separated `https://` origins |
-| `VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | Vercel | â€” | Injected by Vercel; appended to allowed hosts and CSRF origins automatically |
-| `CRON_SECRET` | Vercel cron | empty | Bearer token Vercel sends to `/api/cron/reminders`; leave unset to disable the endpoint |
-| `USE_DB_CACHE` | no | `False` | Set `True` to force the shared database cache; automatic when `VERCEL` is set |
-| `LOGIN_RATE_LIMIT` | no | `10` | Failed login attempts per client IP before `429` |
-| `LOGIN_RATE_WINDOW` | no | `300` | Throttle window in seconds |
-| `EMAIL_BACKEND` | no | console backend | Set `django.core.mail.backends.smtp.EmailBackend` for real mail |
-| `DEFAULT_FROM_EMAIL` | no | `noreply@todoapp.local` | Sender for resets and reminder digests |
-| `EMAIL_HOST` | SMTP | `localhost` | SMTP server hostname |
-| `EMAIL_PORT` | no | `587` | SMTP port |
-| `EMAIL_HOST_USER` | SMTP | empty | SMTP username |
-| `EMAIL_HOST_PASSWORD` | SMTP | empty | SMTP password or API key |
-| `EMAIL_USE_TLS` | no | `True` | Set `False` for a plaintext local SMTP relay |
+Settings are read from the process environment and from `.env` via `python-dotenv`.
+
+| Variable | Default or example | Purpose |
+| --- | --- | --- |
+| `DEBUG` | `False`; only the literal string `True` enables debug mode | Local development sets `True`; production leaves it false and activates HTTPS, secure cookie and HSTS settings |
+| `SECRET_KEY` | `unsafe-dev-key-change-in-production` fallback; set a strong random value in production | Django cryptographic signing and session protection |
+| `DATABASE_URL` | PostgreSQL URL in `.env.example`, e.g. `postgresql://user:password@host:5432/dbname?sslmode=require` | Parsed by `dj-database-url`; SQLite URLs such as `sqlite:///db.sqlite3` work locally; tests override to SQLite unless `CI` is set |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hostnames accepted by Django |
+| `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated trusted origins; Vercel hostnames are appended automatically as `https://...` |
+| `LOGIN_RATE_LIMIT` | `10` | Number of non-redirect login POST responses per IP before the middleware returns `429` |
+| `LOGIN_RATE_WINDOW` | `300` | Seconds the login throttle counter lives in the cache |
+| `CRON_SECRET` | empty | Bearer secret for `GET /api/cron/reminders`; when empty or mismatched the endpoint returns `401 {"error":"Not found."}` |
+| `USE_DB_CACHE` | unset; `True` selects database cache | Uses `DatabaseCache` in table `django_cache` outside Vercel; run `python manage.py createcachetable` first |
+| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` | Set `django.core.mail.backends.smtp.EmailBackend` for real delivery |
+| `DEFAULT_FROM_EMAIL` | `noreply@todoapp.local` | From address for password resets and reminders |
+| `EMAIL_HOST` | `localhost` | SMTP host when using the SMTP backend |
+| `EMAIL_PORT` | `587` | SMTP port |
+| `EMAIL_HOST_USER` | empty | SMTP username |
+| `EMAIL_HOST_PASSWORD` | empty | SMTP password |
+| `EMAIL_USE_TLS` | `True`; only the literal string `True` enables TLS | SMTP STARTTLS setting |
+| `VERCEL` | injected by Vercel when present | Switches cache to `DatabaseCache` and database `conn_max_age` to `0` |
+| `VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | injected by Vercel | Each value is appended to `ALLOWED_HOSTS` and as `https://<host>` to `CSRF_TRUSTED_ORIGINS` |
+
+**Testing overrides:** when `manage.py test` is run without the `CI` environment variable, the test database is always overridden to SQLite at `test_db.sqlite3`. With `CI=true` the suite uses `DATABASE_URL`; GitHub Actions points it at the PostgreSQL 16 service database `todo_test`.
+
+---
+
+<a id="demo-account"></a>
 
 ## Demo account
 
-The [live demo](https://astute-to-do-list-app.vercel.app) ships with this account already seeded. Locally, the seed command recreates it with two boards â€” **Product launch** and **Personal** â€” covering open, completed and overdue tasks:
+The live demo is at [astute-to-do-list-app.vercel.app](https://astute-to-do-list-app.vercel.app) and the local seed command is `python manage.py seed_judge`.
 
-```bash
-dev.cmd seed_judge      # Windows
-python manage.py seed_judge   # macOS / Linux
-```
+| Field | Value |
+| --- | --- |
+| Email | `judge@todoapp.demo` |
+| Password | `JudgeDemoPassword2026!` |
+| Username | `judge_demo` |
+| Seed command | `python manage.py seed_judge` |
 
-| Email | Password |
-|---|---|
-| `judge@todoapp.demo` | `JudgeDemoPassword2026!` |
+`seed_judge` resets the demo user's password, removes that user's existing lists and boards, and recreates the sample content so reruns are idempotent. It does not clear two-factor authentication settings on the account.
 
-The demo account can also enable 2FA from **Security** â€” the flow works end to end, including password re-entry and recovery codes.
+**Seeded workspace**
+
+- **Board `Product launch`**, list `Product Launch Checklist`:
+  - Done: `Review deployment security & HTTPS headers`
+  - Open, due in 2 days: `Finalize README documentation & demo account`
+  - Open, overdue by 1 day: `Fix overdue mobile Safari layout bug`
+- **Board `Personal`**, list `Weekend Errands`:
+  - Open: `Buy coffee beans and oat milk`
+  - Done: `Book dentist appointment`
+
+Due dates are relative to the day the command runs. The live demo credentials are public and shared; anyone can edit the demo workspace, so never use it for private tasks or real credentials.
+
+---
+
+<a id="project-structure"></a>
 
 ## Project structure
 
 ```text
 Astute-To-do-list-app/
-â”œâ”€â”€ assets/
-â”‚   â””â”€â”€ banner.svg              # animated README banner (self-hosted)
-â”œâ”€â”€ config/                     # Django project: settings, URLs, WSGI/ASGI
-â”œâ”€â”€ prototype/                  # approved board-first concept (HTML/CSS/JS reference)
-â”œâ”€â”€ frontend/src/
-â”‚   â”œâ”€â”€ main.ts                 # dashboard bootstrap, global keys, sidebar, board creation
-â”‚   â”œâ”€â”€ boardView.ts            # columns, cards, filters/sort, drag, quick add, keyboard moves
-â”‚   â”œâ”€â”€ cardView.ts             # card markup, badges and counts
-â”‚   â”œâ”€â”€ drawer.ts               # card drawer: edit, schedule, subtasks, move
-â”‚   â”œâ”€â”€ modals.ts               # share, members, activity, Trash and stacked confirms
-â”‚   â”œâ”€â”€ palette.ts              # command palette commands and keyboard navigation
-â”‚   â”œâ”€â”€ search.ts               # server search results and card jump
-â”‚   â”œâ”€â”€ sidebar.ts              # board and shared-list sidebar rendering
-â”‚   â”œâ”€â”€ controller.ts           # state transitions, refresh and board switching
-â”‚   â”œâ”€â”€ state.ts                # board, filters, sort, modal and undo state
-â”‚   â”œâ”€â”€ transfer.ts             # export/import dialogs and summaries
-â”‚   â”œâ”€â”€ dom.ts                  # focus-trapped modals, toasts, icons and helpers
-â”‚   â”œâ”€â”€ api.ts                  # typed fetch wrappers + CSRF handling
-â”‚   â”œâ”€â”€ types.ts                # shared JSON shapes
-â”‚   â””â”€â”€ input.css               # stylesheet entry
-â”œâ”€â”€ tasks/
-â”‚   â”œâ”€â”€ models.py               # Board Â· BoardMember Â· TodoList Â· TodoItem Â· ListShare Â· ActivityLog
-â”‚   â”œâ”€â”€ views.py                # board roles, JSON endpoints, card moves, export/import and soft-delete scoping
-â”‚   â”œâ”€â”€ urls.py                 # board, list, item, move, PWA and cron routes
-â”‚   â”œâ”€â”€ middleware.py           # cache-backed login throttle
-â”‚   â”œâ”€â”€ tests.py                # 28 tests across all tiers, including board permissions and pooled cursors
-â”‚   â”œâ”€â”€ templates/tasks/        # board dashboard + rate-limited page
-â”‚   â”œâ”€â”€ migrations/             # boards, default-board backfill, priorities, repeats, soft delete
-â”‚   â””â”€â”€ management/commands/    # seed_judge Â· send_due_reminders
-â”œâ”€â”€ templates/                  # base layout, settings/MFA skins + allauth page overrides
-â”œâ”€â”€ static/
-â”‚   â”œâ”€â”€ css/board.css           # board-first dashboard, drawer, modals, mobile shell
-â”‚   â”œâ”€â”€ css/settings.css        # account settings and MFA pages
-â”‚   â”œâ”€â”€ css/theme.css           # theme tokens, palette, trash, activity, subtask styles
-â”‚   â”œâ”€â”€ icons/                  # manifest icons (ordinary + maskable)
-â”‚   â”œâ”€â”€ js/sw.js                # service worker (copied to the site root)
-â”‚   â”œâ”€â”€ offline.html            # offline fallback page
-â”‚   â””â”€â”€ js/app.js               # compiled bundle (generated)
-â”œâ”€â”€ .github/workflows/ci.yml    # type-check, build, test on Postgres 16
-â”œâ”€â”€ build.sh                    # production build for self-hosted VPS deploys
-â”œâ”€â”€ vercel.json                 # Vercel build command, function timeout and cron
-â””â”€â”€ dev.cmd                     # Windows shortcut for manage.py commands
+├── .github/workflows/ci.yml        # Node 20 build/type-check + Python 3.12 tests on Postgres 16
+├── assets/
+│   ├── banner.svg                  # README hero banner
+│   └── features/                   # 19 bespoke board-style SVG feature illustrations
+├── config/                         # Django project: settings.py, urls.py, wsgi.py, asgi.py
+├── frontend/src/                   # TypeScript source modules + input.css
+├── tasks/
+│   ├── management/commands/
+│   │   ├── seed_judge.py           # Demo account and sample boards
+│   │   └── send_due_reminders.py   # Due-task email digest command
+│   ├── migrations/                 # Initial schema + soft-delete/board migrations
+│   ├── templates/tasks/            # dashboard.html and rate_limited.html
+│   ├── admin.py
+│   ├── middleware.py               # LoginRateLimitMiddleware
+│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog
+│   ├── tests.py                    # 28 Django tests
+│   ├── urls.py                     # App, API, cron and PWA routes
+│   └── views.py                    # Permissions, JSON API and page views
+├── static/
+│   ├── css/                        # theme.css, board.css, settings.css, app.css
+│   ├── icons/                      # icon.svg and icon-maskable.svg
+│   ├── js/
+│   │   ├── sw.js                   # Service worker (todo-shell-v1)
+│   │   └── app.js                  # Generated esbuild bundle, gitignored
+│   └── offline.html                # Precached offline fallback page
+├── templates/                      # base.html, settings shell, auth/MFA/social templates
+├── build.sh                        # Generic platform build script
+├── dev.cmd                         # Windows virtualenv wrapper
+├── manage.py
+├── package.json / package-lock.json
+├── requirements.txt
+├── tsconfig.json
+└── vercel.json                     # Vercel build command, WSGI duration and cron schedule
 ```
 
-## Testing
+`staticfiles/`, `db.sqlite3`, `.env*`, `node_modules/`, `.venv/` and `static/js/app.js` are ignored by git; `.env.example` documents the expected environment keys.
+
+---
+
+<a id="testing-and-ci"></a>
+
+## Testing and CI
+
+### Run checks locally
 
 ```bash
-dev.cmd test        # Windows
-python manage.py test     # macOS / Linux
+python manage.py check
+python manage.py test
+npx tsc --noEmit
+npm run build
 ```
 
-The suite has **28 integration tests**:
+- The Django suite currently contains 28 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
+- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 28 test(s).` followed by the test summary.
+- `npx tsc --noEmit` type-checks the TypeScript modules without emitting files, and `npm run build` verifies that esbuild produces the browser bundle.
 
-| Area | Tests |
-|---|---|
-| Original requirements | anonymous redirects; list CRUD + open count; cross-user isolation and sharing |
-| Boards | default **To do / Doing / Done** columns; legacy list landing; owner/editor/viewer permissions; single-list guests; board archive/restore; same-board card moves; board-aware export/import and reminders |
-| Tier 1 | share revocation; item soft delete/restore/trash; list soft delete/restore; search scoping; login throttle |
-| Tier 2 | priorities and activity; subtask nesting/completion/counting; recurrence and month-end clamping; activity log; dashboard controls |
-| Tier 3 | export/import round trip; reminder command and secured cron endpoint; manifest + service worker; MFA routes; health probe; auth guards on new endpoints; pooled Postgres cursor safeguard |
+### What CI runs
 
-Locally the suite runs against SQLite for speed; CI swaps in PostgreSQL 16 so production-only SQL problems surface before a deploy. The settings/MFA templates were also rendered end to end in a headless browser on desktop and mobile, covering all five settings pages, the theme toggle and persistence.
+The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests targeting `main`:
 
-Beyond the unit suite, the project was verified over real HTTP against production with a 41-check requirements audit, a 129-check feature audit (CSRF tokens, session cookies, file uploads, TOTP codes, throttle counters and all 13 features), and a 74-check board audit covering owner/editor/viewer/guest roles, archive and restore, revocation, and board-aware export/import. All pass end to end.
+1. Checkout, set up Node.js 20 with npm caching, then run `npm ci`, `npx tsc --noEmit` and `npm run build`.
+2. Set up Python 3.12, install `requirements.txt` and start a PostgreSQL 16 service container with database `todo_test`.
+3. Run `python manage.py check` and `python manage.py test` with `DEBUG=True`, `SECRET_KEY=ci-test-secret-key`, `DATABASE_URL=postgres://postgres:postgres@localhost:5432/todo_test?sslmode=disable` and `ALLOWED_HOSTS=localhost,127.0.0.1`.
 
-## Continuous integration
+The test suite covers the core board/list/card behavior, permissions and sharing, trash and restore, import/export rules, reminder command and cron behavior, health and PWA endpoints, login throttling and security configuration.
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+---
 
-1. `npm ci` â†’ `tsc --noEmit` â†’ `npm run build` (a type error fails the build, not the browser).
-2. `pip install -r requirements.txt`.
-3. `python manage.py check` â†’ `python manage.py test` against a `postgres:16` service container.
+<a id="deployment"></a>
 
 ## Deployment
 
-The app runs on Vercel in production; the same code and Neon database can also be self-hosted on a VPS.
-
 ### Vercel
 
-Vercel detects Django from `manage.py` and `WSGI_APPLICATION`, runs the build command in `vercel.json`, publishes the collected static files to its CDN, and serves the app as one Vercel Function.
+The repository includes `vercel.json`, so importing the repository into Vercel gives you the production build and daily cron out of the box.
 
-1. Import the repository at [vercel.com/new](https://vercel.com/new). Leave the framework preset on auto-detect.
-2. Add environment variables for **Production** (and Preview if you use it): `DEBUG=False`, `SECRET_KEY`, `DATABASE_URL` (Neon, ending in `?sslmode=require`), `CRON_SECRET` (16+ header-safe characters), and the optional `EMAIL_*` values.
-3. Deploy. The build runs `npm ci`, bundles TypeScript, collects static files, creates the cache table and applies migrations against Neon.
-4. Seed the demo account once against the same database:
+1. **Create the project** in Vercel from the [GitHub repository](https://github.com/Dev0psKing/Astute-To-do-list-app) and provision a PostgreSQL database (for example Neon or Vercel Postgres). Use a pooled connection string that works with `DISABLE_SERVER_SIDE_CURSORS = True`.
+2. **Set environment variables** for Production (and Preview if needed):
+   - `SECRET_KEY`: a long random secret.
+   - `DATABASE_URL`: your PostgreSQL URL, for example `postgresql://user:password@host:5432/dbname?sslmode=require`.
+   - `CRON_SECRET`: a header-safe random secret, 16 or more characters.
+   - `DEBUG`: leave unset or set `False`.
+   - `ALLOWED_HOSTS`: optional; Vercel's `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are appended automatically, and custom domains should be added here.
+   - Email variables: set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` and `DEFAULT_FROM_EMAIL` values if you want password reset and reminder emails delivered.
+3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
+4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache` and database `conn_max_age` to `0`.
+5. **Cron:** `vercel.json` schedules `GET /api/cron/reminders` at `0 8 * * *` (08:00 UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run cron once daily.
+6. **Verify:** request `GET /health` and expect `200 {"status":"ok","database":"ok"}`. Then open the app, sign in or seed a demo account, and confirm `https://` redirects and session cookies behave as expected.
 
-   ```powershell
-   $env:DATABASE_URL='postgresql://...'
-   dev.cmd seed_judge
-   ```
+### Generic platforms with `build.sh`
 
-Notes:
-
-- With `VERCEL` set, the app switches from per-process LocMem to Neon-backed `DatabaseCache`, so the login throttle is shared by every function instance. `createcachetable` runs in the build step.
-- Serverless invocations use short-lived database connections (`conn_max_age=0`); use Neon's pooled connection string.
-- Pooled Postgres endpoints (Neon/PgBouncer) run in transaction mode. The app sets `DISABLE_SERVER_SIDE_CURSORS = True` so Django's `QuerySet.iterator()` cannot lose a named cursor between fetches â€” the cause of a rare `InvalidCursorName` 500 during sign-in before the fix.
-- `vercel.json` registers `/api/cron/reminders` at 08:00 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET`; if `CRON_SECRET` is unset the endpoint answers `401`. Cron jobs run only on production deployments, and Hobby plans run them once a day.
-- `/health` is a database-backed probe for uptime monitors.
-
-### Self-hosted VPS
-
-`build.sh` is the whole deploy contract:
+`build.sh` provides a portable build sequence for other hosts:
 
 ```bash
-npm ci && npm run build
-pip install -r requirements.txt
-python manage.py collectstatic --no-input
-python manage.py migrate
+bash build.sh
 ```
 
-Set the required environment variables, point `DATABASE_URL` at Neon (ending in `?sslmode=require`), and let WhiteNoise serve the hashed static files â€” no separate CDN or static host. Point the service health check at `/health`; it returns `200` only when the database is reachable. Run the Python service under Gunicorn (or any WSGI server) behind an HTTPS reverse proxy.
+It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python manage.py collectstatic --no-input` and `python manage.py migrate`. Start the app with a WSGI server; `gunicorn` is already in `requirements.txt`, for example `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`. Set `DEBUG=False`, a strong `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS` and your email variables, and run `python manage.py createcachetable` once if you use `USE_DB_CACHE=True`. Health probes should target `/health`.
 
-For reminder emails, schedule `python manage.py send_due_reminders --days 1` with system cron and configure the `EMAIL_*` variables. For multiple web workers, configure a shared `CACHES` backend so the login throttle is enforced across processes; the default LocMem cache is intentionally per-process.
+### Production checklist
+
+- [ ] `DEBUG` is `False` (or unset) and the app is served over HTTPS.
+- [ ] `SECRET_KEY` is strong and stored only in the platform's environment settings.
+- [ ] `DATABASE_URL` points to a reachable PostgreSQL database and migrations ran during the build or release step.
+- [ ] `ALLOWED_HOSTS` covers your custom domain, and `CSRF_TRUSTED_ORIGINS` covers any non-Vercel proxy origin.
+- [ ] `CRON_SECRET` is set in both the deployment and any external scheduler; the scheduler calls `/api/cron/reminders` with a matching Bearer header.
+- [ ] SMTP email variables are set if password resets or reminders should leave the server; test with `send_due_reminders --dry-run` first.
+- [ ] A staff account exists for `/admin/` if you need to configure OAuth providers or inspect data.
+- [ ] The `/health` endpoint is wired to your uptime monitor.
+- [ ] `seed_judge` was not run on a production database unless you intentionally want public demo credentials there.
+
+---
+
+<a id="security-model"></a>
 
 ## Security model
 
-| Concern | Mitigation |
-|---|---|
-| Cross-tenant reads | Every board, list and item lookup filters by ownership, board membership or list share at the queryset level â€” including search, trash, activity, moves and export |
-| Board permissions | Board owners control board settings, lists, sharing and archive; editors edit cards; viewers are read-only; a direct list share is scoped to that one list and still allows card editing |
-| Enumeration | Unauthorised access returns `404`, so record existence is never confirmed; visible but read-only actions return `403` |
-| Brute force | Per-IP failed-login throttle (`10/5 min` by default) returns `429` before the auth view runs; success clears the counter. On Vercel the counter lives in the shared database cache. allauth adds its own per-account and per-IP limits |
-| Account takeover | Optional TOTP 2FA with recovery codes; enabling it requires password re-entry |
-| CSRF | All mutating endpoints require a token; logout is POST-only |
-| Session hijacking surface | `HttpOnly` session cookies, 14-day expiry, refreshed each request; secure cookies in production |
-| Deleted-data leakage | Soft-deleted rows are excluded from lists, search, trash counts, activity payloads and export, and restores re-check ownership |
-| Import abuse | JSON imports are shape-checked and capped (200 lists, 1,000 tasks/list, 100 subtasks/task) |
-| Offline cache leakage | The service worker never caches `/accounts/`, `/api/export/` or `/sw.js` |
-| Secrets | Loaded from `.env` via `python-dotenv`; `.env`, `db.sqlite3` and build output are gitignored |
-| Transport | With `DEBUG=False`, `SECURE_SSL_REDIRECT`, secure cookies and proxy SSL headers are enabled |
+### Authentication and sessions
 
-## Accessibility
+- `django-allauth` handles email-based sign-in, signup, password change and reset, social connections and MFA. Email addresses are unique, signup requires email plus a repeated password, and password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords.
+- Email verification is intentionally `none` by default so signup logs the user in immediately and 2FA can be enabled without a verified address. If your threat model requires verified email ownership, add an email backend and change the allauth verification setting.
+- Sessions last 14 days (`SESSION_COOKIE_AGE = 1209600`) and are saved on every request (`SESSION_SAVE_EVERY_REQUEST = True`). Logout requires POST and is CSRF protected (`ACCOUNT_LOGOUT_ON_GET = False`).
+- TOTP two-factor authentication is available from `/accounts/2fa/` with 6-digit 30-second codes and one-time recovery codes. Sensitive changes require reauthentication by default in allauth.
 
-- Modals use `role="dialog"`, `aria-modal`, labelled titles and focus return on close.
-- Status changes are announced through an `aria-live="polite"` region.
-- Drag-and-drop is an enhancement â€” filtering, keyboard ordering and buttons still work without it.
-- The command palette is fully keyboard-driven, and every control has a visible focus ring.
-- `prefers-reduced-motion` removes transitions, including the animated README banner above.
+### Authorization
+
+- Every board, list, item, search, trash, export and import handler checks access on the server; UI hiding is never the only control.
+- Board owners control membership and list shares. Editors can work with cards on board lists; viewers are read-only; single-list guests can edit cards only on lists shared with them.
+- Inaccessible objects return `404` rather than leaking their existence; read-only or owner-only actions return `403` with a JSON error.
+- Exports only include boards and lists the caller owns and that are active. Imports create fresh private copies owned by the importer in a single transaction and never alter existing boards.
+
+### Request and browser protections
+
+- Django CSRF middleware protects unsafe requests; the TypeScript client sends the CSRF token from the page meta tag.
+- Clickjacking protection is enabled through `XFrameOptionsMiddleware`, and static files are served by WhiteNoise with manifest storage in production.
+- When `DEBUG=False`, the app enforces HTTPS redirects, secure session and CSRF cookies, recognizes `X-Forwarded-Proto` from a TLS-terminating proxy and sends HSTS headers for one year with subdomains and preload.
+- Login POSTs are throttled by `LoginRateLimitMiddleware` per client IP, with allauth's layered limits beneath it. On Vercel the counter uses the database cache table so multiple function instances share it.
+- The cron endpoint fails closed: an unset `CRON_SECRET` or a mismatched Authorization header returns `401 {"error":"Not found."}` without running the command.
+- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v1` for offline read fallback; clear site data when using a shared browser profile.
+- `/health` is public and only reports a database ping. `/admin/` is the standard Django admin protected by staff authentication.
+
+### Operational hygiene
+
+- Keep `.env` and secrets out of version control; `.env*` is ignored.
+- Back up PostgreSQL at the infrastructure level. User-facing JSON export is a personal backup and migration tool, not a substitute for database backups or point-in-time recovery.
+- The seeded demo account uses public credentials. Never enable it on a real workspace with private data, and use separate strong credentials for real users.
+- Serve the app over HTTPS (or `localhost`) so secure cookies and the service worker work as intended.
+
+---
+
+<a id="troubleshooting"></a>
 
 ## Troubleshooting
 
-<details>
-<summary><strong>Buttons or drag-and-drop do nothing</strong></summary>
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| Local app redirects to HTTPS or cookies do not stick | `DEBUG` is not the literal string `True` | Set `DEBUG=True` in `.env`, restart the server, and use `http://127.0.0.1:8000/` |
+| UI has no styles or `static/js/app.js` returns 404 | Frontend bundle was not built, or `DEBUG=False` has no collected static files | Run `npm ci && npm run build`; with `DEBUG=False` run `python manage.py collectstatic --noinput`; `dev.cmd` auto-builds a missing bundle |
+| Login page shows `429` | The custom login throttle or an allauth rate limit was reached | Wait `LOGIN_RATE_WINDOW` seconds (default 300) or review `LOGIN_RATE_LIMIT`; ensure `django_cache` exists with `python manage.py createcachetable` when using the database cache |
+| Password reset or reminder email does not arrive | Default email backend is the console backend | Set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_*` variables; preview digests with `python manage.py send_due_reminders --dry-run` |
+| Cron call returns `401 {"error":"Not found."}` | `CRON_SECRET` is unset or the Bearer header does not match | Set the same header-safe secret in the app environment and caller, then send `Authorization: Bearer <secret>` |
+| Import reports an error or nothing is added | File is not valid JSON, not an Astute export, has zero lists, or exceeds 200 lists | Use an Astute JSON export with at least one list and at most 200 lists; other existing boards remain untouched |
+| Enabling 2FA asks for the password again | Allauth requires reauthentication for sensitive changes | Re-enter the account password to continue; unverified email is allowed for MFA because `MFA_ALLOW_UNVERIFIED_EMAIL = True` |
+| PWA does not install or offline reload shows a browser error | The app is not on HTTPS or `localhost`, or the service worker has not installed yet | Serve over HTTPS or `localhost`, load once, then install; clear old site data and reload if a previous worker cache is stale |
+| Dragging cards does nothing | Sort is not Manual, a filter or search query is active, the list is read-only, or the viewport is mobile | Reset to `Sort: Manual`, `All` and an empty search query on desktop; use the drawer `List` selector, `Ctrl/Cmd+Left/Right`, or swipe on touch |
+| Clicking a card does not let you edit inline | Card editing lives in the drawer by design | Click the card to open the drawer and edit there; viewers need edit access from the board owner |
+| Google or GitHub buttons do not appear | Providers are installed but have no OAuth credentials configured | Add the provider credentials and site domain in Django admin or settings; email/password login works without them |
+| A restored parent card is missing subtasks after restore | Only deleted subtasks under a restored parent are restored; subtasks deleted separately remain in trash | Restore the separate subtask or check the card's subtask list; deleting and restoring the parent handles its open subtasks together |
 
-`static/js/app.js` is generated and gitignored. Run `npm run build`, then hard-refresh (`Ctrl` + `Shift` + `R`).
-</details>
+---
 
-<details>
-<summary><strong>Database connection error on start</strong></summary>
+<a id="license"></a>
 
-Check `DATABASE_URL` for stray quotes or spaces. Neon pooled connections must end with `?sslmode=require` when `DEBUG=False`.
-</details>
+## License
 
-<details>
-<summary><strong>Rare <code>InvalidCursorName</code> 500 on sign-in</strong></summary>
-
-PgBouncer transaction pooling (Neon's pooled endpoint) can drop Django's named server-side cursors between fetches. `config/settings.py` sets `DISABLE_SERVER_SIDE_CURSORS = True` for every database configuration; keep it when changing the database setup, and make sure the deployment uses the latest commit.
-</details>
-
-<details>
-<summary><strong>Locked out with HTTP 429</strong></summary>
-
-The login throttle blocks the client IP after `LOGIN_RATE_LIMIT` failures for `LOGIN_RATE_WINDOW` seconds. Wait for the window to expire, or restart the dev server to clear its LocMem cache. Check the real IP behind a proxy via `X-Forwarded-For`.
-</details>
-
-<details>
-<summary><strong>Two-factor authentication is unavailable</strong></summary>
-
-Sign-up in this app does not verify email addresses, so `MFA_ALLOW_UNVERIFIED_EMAIL = True` lets 2FA be enabled anyway. If you change that setting, users must verify their address first.
-</details>
-
-<details>
-<summary><strong>Reminder emails only appear in the terminal</strong></summary>
-
-The default `EMAIL_BACKEND` is the console backend. Set the SMTP backend plus `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `EMAIL_USE_TLS`, then test with `dev.cmd send_due_reminders --dry-run` before sending for real.
-</details>
-
-<details>
-<summary><strong>The app will not install as a PWA</strong></summary>
-
-Service workers require HTTPS or `localhost`. Confirm `/sw.js` returns `200`, then hard-refresh. The manifest and icons are served at `/manifest.webmanifest` and `/static/icons/`.
-</details>
-
-<details>
-<summary><strong>Port 8000 already in use</strong></summary>
-
-```powershell
-Get-NetTCPConnection -LocalPort 8000 -State Listen | Select-Object OwningProcess
-Stop-Process -Id <pid>
-```
-
-Or start on another port: `dev.cmd runserver 8001`.
-</details>
-
-<details>
-<summary><strong><code>No module named django</code></strong></summary>
-
-The project's packages live in `.venv`. Use `dev.cmd <command>`, or activate first with `.\.venv\Scripts\Activate.ps1`.
-</details>
+The package metadata in `package.json` declares `ISC`. No `LICENSE` file is currently checked into the repository; add one before redistributing.
 
 ---
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0e1830,100:070c18&height=100&section=footer" alt="" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=012a40&amp;height=140&amp;section=footer" width="100%" alt="Astute footer wave in navy" />
 
-<sub>Built with Django, TypeScript and a stubborn insistence on keyboard support.</sub>
+<sub><strong>Astute</strong> · Boards, lists and paper cards on a calm navy surface.</sub>
+
+<br />
+
+<sub><a href="#top">Back to top</a> · <a href="#feature-tour">Feature tour</a> · <a href="https://github.com/Dev0psKing/Astute-To-do-list-app">GitHub</a></sub>
 
 </div>
