@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Owner analytics · Astute{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/board.css' %}" />
+<link rel="stylesheet" href="{% static 'css/analytics.css' %}" />
+<meta name="robots" content="noindex,nofollow" />
+{% endblock %}
+
+{% block content %}
+<div class="app" id="app">
+  <header class="topbar analytics-topbar">
+    <div class="topbar-left">
+      <a class="brand" href="{% url 'dashboard' %}" aria-label="Astute boards">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+        </span>
+        <span>Astute</span>
+      </a>
+    </div>
+
+    <span class="analytics-topbar-title">Owner analytics</span>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <details class="menu user-menu">
+        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
+        <div class="menu-panel user-panel">
+          <div class="user-id">
+            <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+            <span>{{ request.user.email }}</span>
+          </div>
+          <a href="{% url 'dashboard' %}">Back to boards</a>
+          <a href="{% url 'notification_settings' %}">Notifications</a>
+          <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit">Log out</button>
+          </form>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="analytics-scroll">
+    <div class="analytics-wrap">
+      <header class="insights-head">
+        <span class="board-kicker">Private · Owner only</span>
+        <h1>Who's real, and what the public sees.</h1>
+        <p class="insights-lede">A live read of the production database at <strong>{{ analytics.generated_at|date:"j M Y, H:i" }} UTC</strong>. Only <code>OWNER_EMAILS</code> or staff accounts can open this page.</p>
+      </header>
+
+      {% for message in messages %}
+        <div class="insight-notice" role="status">{{ message }}</div>
+      {% endfor %}
+
+      <section class="insight-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h2 class="metric-label" id="hero-title">The reality check</h2>
+          <div class="hero-pair">
+            <div class="hero-real">
+              <strong class="hero-figure">{{ analytics.real.total }}</strong>
+              <span class="hero-name">real member{{ analytics.real.total|pluralize }}</span>
+              <span class="hero-sub">active, non-staff accounts with a normal email address</span>
+            </div>
+            <div class="hero-public">
+              <span class="metric-label">Public counter shows</span>
+              <strong class="hero-figure hero-figure-muted">{{ analytics.public.cached_members }}</strong>
+              <span class="hero-sub">live recompute: {{ analytics.public.live_members }} · refreshes every {{ analytics.public.cache_ttl }}s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-comp">
+          <div class="comp-head">
+            <span class="metric-label">What the live counter is made of</span>
+            <span class="comp-total">{{ analytics.composition.live_members }} counted</span>
+          </div>
+          <div class="comp-bar" role="img" aria-label="Public counter composition: {{ analytics.composition.real }} real members ({{ analytics.composition.real_pct }} percent) and {{ analytics.composition.test }} test or QA accounts ({{ analytics.composition.test_pct }} percent).">
+            {% if analytics.composition.real %}<span class="comp-seg comp-real" style="flex: {{ analytics.composition.real }} 1 0"></span>{% endif %}
+            {% if analytics.composition.test %}<span class="comp-seg comp-test" style="flex: {{ analytics.composition.test }} 1 0"></span>{% endif %}
+          </div>
+          <ul class="comp-legend">
+            <li>
+              <span class="swatch swatch-real" aria-hidden="true"></span>
+              <span class="legend-label">Real</span>
+              <strong>{{ analytics.composition.real }}</strong>
+              <span class="legend-pct">{{ analytics.composition.real_pct }}%</span>
+            </li>
+            <li>
+              <span class="swatch swatch-test" aria-hidden="true"></span>
+              <span class="legend-label">Test / QA</span>
+              <strong>{{ analytics.composition.test }}</strong>
+              <span class="legend-pct">{{ analytics.composition.test_pct }}%</span>
+            </li>
+          </ul>
+          <p class="hero-note">The gap between the two headline numbers is your marketing buffer — test and QA accounts still count publicly unless their domain is in <code>STATS_EXCLUDED_EMAIL_DOMAINS</code>.</p>
+        </div>
+      </section>
+
+      <section class="stat-grid" aria-label="Real member activity">
+        <div class="stat">
+          <span class="metric-label">Active now · real</span>
+          <strong class="stat-figure">{{ analytics.real.active_now }}</strong>
+          <span class="stat-sub">seen in the last {{ analytics.public.active_window }} min</span>
+        </div>
+        <div class="stat">
+          <span class="metric-label">Active · 7 days</span>
+          <strong class="stat-figure">{{ analytics.real.active_7d }}</strong>
+          <span class="stat-sub">{{ analytics.real.active_24h }} in the last 24h</span>
+        </div>
+        <div class="stat">
+          <span class="metric-label">New real · 7 days</span>
+          <strong class="stat-figure">{{ analytics.real.new_7d }}</strong>
+          <span class="stat-sub">{{ analytics.real.new_today }} today</span>
+        </div>
+        <div class="stat">
+          <span class="metric-label">New real · 30 days</span>
+          <strong class="stat-figure">{{ analytics.real.new_30d }}</strong>
+          <span class="stat-sub">{{ analytics.total_accounts }} account{{ analytics.total_accounts|pluralize }} in the database</span>
+        </div>
+      </section>
+
+      <div class="insights-grid">
+        <section class="ipanel signup-panel" aria-labelledby="signup-title">
+          <div class="ipanel-head">
+            <div>
+              <h2 id="signup-title">Signup rhythm</h2>
+              <p>{{ analytics.signups.range_start|date:"j M" }} – {{ analytics.signups.range_end|date:"j M" }} · new accounts per day</p>
+            </div>
+            <div class="chart-legend" aria-hidden="true">
+              <span><i class="swatch swatch-real"></i> Real</span>
+              <span><i class="swatch swatch-test"></i> Test / QA</span>
+            </div>
+          </div>
+          <div class="ipanel-body">
+            {% if analytics.signups.max %}
+            <div class="chart-wrap">
+              <div class="chart-y" aria-hidden="true">
+                <span>{{ analytics.signups.max }}</span>
+                <span>0</span>
+              </div>
+              <div class="chart-main">
+                <div class="chart-plot" role="group" aria-label="Daily signups for the last {{ analytics.signups.days|length }} days">
+                  {% for day in analytics.signups.days %}
+                  <div class="chart-day">
+                    <div class="chart-stack" role="img" aria-label="{{ day.label }}" title="{{ day.label }}">
+                      {% if day.test %}<span class="seg seg-test" style="height: {{ day.test_height }}%"></span>{% endif %}
+                      {% if day.real %}<span class="seg seg-real" style="height: {{ day.real_height }}%"></span>{% endif %}
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+                <div class="chart-x" aria-hidden="true">
+                  {% for day in analytics.signups.days %}<span>{{ day.date|date:"j" }}</span>{% endfor %}
+                </div>
+              </div>
+            </div>
+            {% else %}
+              <p class="ipanel-empty">No real or test signups in the last 14 days. Quiet stretch — the boards are ready when someone arrives.</p>
+            {% endif %}
+            <p class="panel-footnote">{{ analytics.signups.real_total }} real and {{ analytics.signups.test_total }} test/QA signup{{ analytics.signups.test_total|pluralize }} in this window.</p>
+          </div>
+        </section>
+
+        <section class="ipanel mix-panel" aria-labelledby="mix-title">
+          <div class="ipanel-head">
+            <div>
+              <h2 id="mix-title">Account mix</h2>
+              <p>{{ analytics.total_accounts }} total account{{ analytics.total_accounts|pluralize }} in the database</p>
+            </div>
+          </div>
+          <div class="ipanel-body">
+            <ul class="mix-list">
+              {% for bucket in analytics.buckets %}
+              <li class="mix-row mix-{{ bucket.key }}">
+                <div class="mix-main">
+                  <span class="mix-name">{{ bucket.label }}</span>
+                  <span class="mix-count">{{ bucket.total }}</span>
+                </div>
+                <p class="mix-note">{{ bucket.note }}</p>
+                <div class="mix-tags">
+                  {% if bucket.counted %}<span class="tag tag-counted">{{ bucket.counted }} counted publicly</span>{% endif %}
+                  {% if bucket.key == "real" or bucket.key == "test" %}
+                    <span class="tag">{{ bucket.active_7d }} active 7d</span>
+                    <span class="tag">{{ bucket.new_30d }} new 30d</span>
+                  {% endif %}
+                </div>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+
+        <section class="ipanel members-panel" aria-labelledby="members-title">
+          <div class="ipanel-head">
+            <div>
+              <h2 id="members-title">Real members</h2>
+              <p>{% if analytics.real_members.total %}Newest {{ analytics.real_members.rows|length }} of {{ analytics.real_members.total }} real account{{ analytics.real_members.total|pluralize }}.{% else %}No real signups yet.{% endif %}</p>
+            </div>
+          </div>
+          {% if analytics.real_members.rows %}
+          <div class="table-wrap">
+            <table class="member-table">
+              <thead>
+                <tr>
+                  <th scope="col">Member</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col">Last seen</th>
+                  <th scope="col" class="num">Boards owned</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for member in analytics.real_members.rows %}
+                <tr>
+                  <td data-label="Member"><span class="member-email">{{ member.email }}</span></td>
+                  <td data-label="Joined" class="nowrap">{{ member.joined|date:"j M Y" }}</td>
+                  <td data-label="Last seen" class="nowrap">{% if member.last_seen %}<span title="{{ member.last_seen|date:'j M Y, H:i' }} UTC">{{ member.last_seen|timesince }} ago</span>{% else %}<span class="muted">Never</span>{% endif %}</td>
+                  <td data-label="Boards owned" class="num">{{ member.boards }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="ipanel-body">
+            <p class="ipanel-empty">No real member accounts yet. Test and demo accounts are broken out in the account mix above.</p>
+          </div>
+          {% endif %}
+        </section>
+
+        <section class="ipanel pulse-panel" aria-labelledby="pulse-title">
+          <div class="ipanel-head">
+            <div>
+              <h2 id="pulse-title">Workspace pulse</h2>
+              <p>What's actually inside Astute right now</p>
+            </div>
+          </div>
+          <div class="ipanel-body">
+            <dl class="pulse-grid">
+              <div class="pulse-item"><dt>Active boards</dt><dd>{{ analytics.content.boards_active }}</dd></div>
+              <div class="pulse-item"><dt>Archived boards</dt><dd>{{ analytics.content.boards_archived }}</dd></div>
+              <div class="pulse-item"><dt>Lists</dt><dd>{{ analytics.content.lists }}</dd></div>
+              <div class="pulse-item"><dt>Open cards</dt><dd>{{ analytics.content.cards_open }}</dd></div>
+              <div class="pulse-item"><dt>Completed cards</dt><dd>{{ analytics.content.cards_done }}</dd></div>
+              <div class="pulse-item{% if analytics.content.cards_overdue %} is-warn{% endif %}"><dt>Overdue cards</dt><dd>{{ analytics.content.cards_overdue }}</dd></div>
+              <div class="pulse-item"><dt>Board collaborators</dt><dd>{{ analytics.content.board_members }}</dd></div>
+              <div class="pulse-item"><dt>Shared lists</dt><dd>{{ analytics.content.list_shares }}</dd></div>
+              <div class="pulse-item"><dt>Invites accepted</dt><dd>{{ analytics.content.invites_accepted }}</dd></div>
+              <div class="pulse-item"><dt>Invites pending</dt><dd>{{ analytics.content.invites_pending }}</dd></div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="ipanel counter-panel" aria-labelledby="counter-title">
+          <div class="ipanel-head">
+            <div>
+              <h2 id="counter-title">Public counter mechanics</h2>
+              <p>What the sidebar counter (<code>GET /api/stats/</code>) returns, and how accounts are sorted</p>
+            </div>
+          </div>
+          <div class="ipanel-body">
+            <dl class="pulse-grid pulse-grid-4">
+              <div class="pulse-item"><dt>Cached public members</dt><dd>{{ analytics.public.cached_members }}</dd></div>
+              <div class="pulse-item"><dt>Live recomputed members</dt><dd>{{ analytics.public.live_members }}</dd></div>
+              <div class="pulse-item"><dt>Cached active now</dt><dd>{{ analytics.public.cached_active_now }}</dd></div>
+              <div class="pulse-item"><dt>Live active now</dt><dd>{{ analytics.public.live_active_now }}</dd></div>
+            </dl>
+            <ul class="rule-list">
+              <li><strong>Real:</strong> active, non-staff account whose domain is not excluded and whose address is not a test pattern.</li>
+              <li><strong>Test / QA:</strong> any domain in <code>ANALYTICS_TEST_EMAIL_DOMAINS</code> ({{ analytics.test_domains|join:", " }}) or an audit/feat/qa/test-style address with a number suffix.</li>
+              <li><strong>Hidden from the public counter:</strong> domains in <code>STATS_EXCLUDED_EMAIL_DOMAINS</code> ({{ analytics.excluded_domains|join:", " }}), plus staff and inactive accounts.</li>
+              <li>Counter cache: <code>{{ analytics.public.cache_key }}</code> with a {{ analytics.public.cache_ttl }}s TTL and a {{ analytics.public.active_window }} min active window. Cached values can lag up to one TTL.</li>
+            </ul>
+            {% if analytics.recent_test_accounts.rows %}
+            <details class="recent-test">
+              <summary>Recent test / QA accounts ({{ analytics.recent_test_accounts.total }})</summary>
+              <ul class="recent-test-list">
+                {% for account in analytics.recent_test_accounts.rows %}
+                <li><code>{{ account.email }}</code><span>joined {{ account.joined|date:"j M Y" }}</span></li>
+                {% endfor %}
+              </ul>
+            </details>
+            {% endif %}
+          </div>
+          <div class="ipanel-foot">
+            <form method="post" action="{% url 'owner_insights' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-sm">Refresh public counter now</button>
+            </form>
+            <span class="panel-footnote">Clears the cached counter so new signups and deletions show on the very next page load.</span>
+          </div>
+        </section>
+      </div>
+
+      <p class="insights-foot">Private to {{ request.user.email }}. Not linked publicly, marked noindex, and the service worker never stores this page.</p>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var toggle = document.getElementById("theme-toggle");
+    if (!toggle) return;
+    var sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    var moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>';
+    function syncLabel() {
+      var light = document.documentElement.classList.contains("light");
+      var label = light ? "Switch to dark mode" : "Switch to light mode";
+      toggle.setAttribute("aria-label", label);
+      toggle.title = label;
+      toggle.innerHTML = light ? moonIcon : sunIcon;
+    }
+    syncLabel();
+    toggle.addEventListener("click", function () {
+      var isLight = document.documentElement.classList.toggle("light");
+      document.documentElement.classList.toggle("dark", !isLight);
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+      if (window.astuteSyncThemeColor) window.astuteSyncThemeColor();
+      syncLabel();
+    });
+  })();
+</script>
+{% endblock %}

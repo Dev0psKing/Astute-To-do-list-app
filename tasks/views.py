@@ -13,12 +13,14 @@ from django.contrib.auth.decorators import login_required
 from django.core.management import call_command
 from django.db import connection, transaction
 from django.db.models import Max, Q
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .analytics import build_analytics, is_app_owner
 from .forms import NotificationPreferenceForm
 from .models import (
     ActivityLog,
@@ -38,7 +40,7 @@ from .notifications import (
     unsubscribe_already_applied,
     user_from_unsubscribe_token,
 )
-from .presence import public_stats
+from .presence import clear_public_stats_cache, public_stats
 
 User = get_user_model()
 
@@ -474,7 +476,11 @@ def _next_position(todo_list, parent=None):
 @login_required
 def dashboard(request):
     """Renders the main single-page To-Do workspace for authenticated users."""
-    return render(request, "tasks/dashboard.html")
+    return render(
+        request,
+        "tasks/dashboard.html",
+        {"show_owner_insights": is_app_owner(request.user)},
+    )
 
 
 @login_required
@@ -482,6 +488,31 @@ def dashboard(request):
 def stats(request):
     """Aggregate community counts for the sidebar; never returns identities."""
     return JsonResponse(public_stats())
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def owner_insights(request):
+    """Private analytics for the app owner and staff accounts.
+
+    Everyone else signed in gets a 404 so the page's existence is not
+    advertised. POST clears the public counter cache and redirects back.
+    """
+    if not is_app_owner(request.user):
+        raise Http404("Not found.")
+    if request.method == "POST":
+        clear_public_stats_cache()
+        messages.success(
+            request,
+            "Public member counter cache cleared. The next visitor sees fresh numbers.",
+        )
+        return redirect("owner_insights")
+    return render(
+        request,
+        "tasks/insights.html",
+        {"analytics": build_analytics()},
+    )
 
 
 @login_required

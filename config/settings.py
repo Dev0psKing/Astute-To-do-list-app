@@ -237,6 +237,24 @@ STATS_EXCLUDED_EMAIL_DOMAINS = [
     if domain.strip()
 ]
 
+# The app owner can open /insights/ to see real vs test members and workspace
+# activity. Staff accounts can open it too. Comma-separated emails.
+OWNER_EMAILS = [
+    email.strip().lower()
+    for email in os.getenv("OWNER_EMAILS", "legendarycolins@yahoo.com").split(",")
+    if email.strip()
+]
+# Email domains treated as test/QA signups in the owner analytics breakdown.
+# This only classifies accounts for /insights/; to hide those accounts from the
+# public counter as well, add the domain to STATS_EXCLUDED_EMAIL_DOMAINS.
+ANALYTICS_TEST_EMAIL_DOMAINS = [
+    domain.strip().lower()
+    for domain in os.getenv(
+        "ANALYTICS_TEST_EMAIL_DOMAINS", "example.com,example.org,example.net"
+    ).split(",")
+    if domain.strip()
+]
+
 # Signed unsubscribe links stay usable for this many days.
 UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS = int(os.getenv("UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS", "90"))
 

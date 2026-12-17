@@ -12,6 +12,8 @@ urlpatterns = [
     path("api/cron/reminders", views.cron_reminders, name="api_cron_reminders"),
     # Aggregate community counts for the sidebar
     path("api/stats/", views.stats, name="api_stats"),
+    # Private owner analytics dashboard (owner email or staff only)
+    path("insights/", views.owner_insights, name="owner_insights"),
 
     # Notification preferences and signed-token unsubscribe page
     path("accounts/notifications/", views.notification_settings, name="notification_settings"),

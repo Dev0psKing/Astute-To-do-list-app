@@ -15,6 +15,7 @@ from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from .analytics import build_analytics, classify_account, is_app_owner
 from .email_backends import ResendEmailBackend
 from .models import (
     ActivityLog,
@@ -33,6 +34,7 @@ from .notifications import (
     preferences_for,
     unsubscribe_token,
 )
+from .presence import STATS_CACHE_KEY
 
 User = get_user_model()
 
@@ -1909,4 +1911,249 @@ class CollaborationInvitationTests(TestCase):
                 reverse("api_board_detail", args=[board["id"]])
             ).json()["board"]["role"],
             "editor",
+        )
+
+
+@override_settings(
+    OWNER_EMAILS=["owner@gmail.com"],
+    ANALYTICS_TEST_EMAIL_DOMAINS=["example.com", "example.org", "example.net"],
+    STATS_EXCLUDED_EMAIL_DOMAINS=["todoapp.demo"],
+    STATS_ACTIVE_WINDOW_MINUTES=5,
+    STATS_CACHE_TTL=60,
+)
+class OwnerInsightsTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.now = timezone.now()
+        self.owner = User.objects.create_user(
+            username="boss", email="owner@gmail.com", password="StrongPassword123!"
+        )
+        self.alice = User.objects.create_user(
+            username="alice", email="alice@gmail.com", password="StrongPassword123!"
+        )
+        self.bob = User.objects.create_user(
+            username="bob", email="bob@yahoo.com", password="StrongPassword123!"
+        )
+        User.objects.filter(pk=self.bob.pk).update(
+            date_joined=self.now - timedelta(days=40)
+        )
+        self.qa = User.objects.create_user(
+            username="qa", email="qa123@example.com", password="StrongPassword123!"
+        )
+        self.feat = User.objects.create_user(
+            username="feat", email="feat1797@gmail.com", password="StrongPassword123!"
+        )
+        self.demo = User.objects.create_user(
+            username="demo", email="judge@todoapp.demo", password="StrongPassword123!"
+        )
+        self.staff = User.objects.create_user(
+            username="staff",
+            email="staff@gmail.com",
+            password="StrongPassword123!",
+            is_staff=True,
+        )
+        self.gone = User.objects.create_user(
+            username="gone",
+            email="gone@gmail.com",
+            password="StrongPassword123!",
+            is_active=False,
+        )
+
+        UserPresence.objects.update_or_create(
+            user=self.alice, defaults={"last_seen_at": self.now}
+        )
+        UserPresence.objects.update_or_create(
+            user=self.qa, defaults={"last_seen_at": self.now}
+        )
+        UserPresence.objects.update_or_create(
+            user=self.bob,
+            defaults={"last_seen_at": self.now - timedelta(days=10)},
+        )
+
+        self.board = Board.objects.create(name="Roadmap", owner=self.alice)
+        self.todo_list = TodoList.objects.create(
+            title="Now", board=self.board, owner=self.alice
+        )
+        TodoItem.objects.create(
+            todo_list=self.todo_list,
+            text="Overdue card",
+            due_date=timezone.localtime(self.now).date() - timedelta(days=1),
+        )
+        TodoItem.objects.create(
+            todo_list=self.todo_list, text="Done card", is_done=True
+        )
+        BoardMember.objects.create(
+            board=self.board, user=self.bob, role=BoardMember.ROLE_VIEWER
+        )
+        ListShare.objects.create(todo_list=self.todo_list, user=self.bob)
+        Invitation.objects.create(
+            email="pending@gmail.com",
+            board=self.board,
+            kind=Invitation.KIND_BOARD,
+            invited_by=self.alice,
+            expires_at=self.now + timedelta(days=7),
+        )
+        Invitation.objects.create(
+            email="accepted@gmail.com",
+            board=self.board,
+            kind=Invitation.KIND_BOARD,
+            invited_by=self.alice,
+            expires_at=self.now + timedelta(days=7),
+            accepted_at=self.now,
+            accepted_by=self.bob,
+        )
+
+    def test_classify_account_sorts_real_test_demo_staff_and_inactive(self):
+        self.assertEqual(classify_account("Someone@Example.COM"), "test")
+        self.assertEqual(classify_account("qa_12@company.org"), "test")
+        self.assertEqual(classify_account("feat1797@company.org"), "test")
+        self.assertEqual(classify_account("qa@company.org"), "real")
+        self.assertEqual(classify_account("judge@todoapp.demo"), "demo")
+        self.assertEqual(
+            classify_account("owner@gmail.com", is_staff=True), "staff"
+        )
+        self.assertEqual(
+            classify_account("demo@example.com", is_active=False), "inactive"
+        )
+        self.assertTrue(is_app_owner(self.owner))
+        self.assertTrue(is_app_owner(self.staff))
+        self.assertFalse(is_app_owner(self.alice))
+
+    def test_build_analytics_reconciles_public_counter_and_real_members(self):
+        analytics = build_analytics(now=self.now)
+
+        buckets = {bucket["key"]: bucket for bucket in analytics["buckets"]}
+        self.assertEqual(analytics["total_accounts"], 8)
+        self.assertEqual(buckets["real"]["total"], 3)
+        self.assertEqual(buckets["test"]["total"], 2)
+        self.assertEqual(buckets["demo"]["total"], 1)
+        self.assertEqual(buckets["staff"]["total"], 1)
+        self.assertEqual(buckets["inactive"]["total"], 1)
+        self.assertEqual(buckets["real"]["counted"], 3)
+        self.assertEqual(buckets["test"]["counted"], 2)
+        self.assertEqual(buckets["demo"]["counted"], 0)
+        self.assertEqual(buckets["staff"]["counted"], 0)
+        self.assertEqual(buckets["inactive"]["counted"], 0)
+
+        self.assertEqual(analytics["composition"]["live_members"], 5)
+        self.assertEqual(analytics["composition"]["real"], 3)
+        self.assertEqual(analytics["composition"]["test"], 2)
+        self.assertEqual(analytics["composition"]["real_pct"], "60.0")
+        self.assertEqual(analytics["composition"]["test_pct"], "40.0")
+        self.assertEqual(analytics["public"]["cached_members"], 5)
+        self.assertEqual(analytics["public"]["live_members"], 5)
+        self.assertEqual(analytics["public"]["cached_active_now"], 2)
+        self.assertEqual(analytics["public"]["live_active_now"], 2)
+        self.assertEqual(analytics["public"]["cache_key"], STATS_CACHE_KEY)
+
+        self.assertEqual(analytics["real"]["active_now"], 1)
+        self.assertEqual(analytics["real"]["active_24h"], 1)
+        self.assertEqual(analytics["real"]["active_7d"], 1)
+        self.assertEqual(analytics["real"]["active_30d"], 2)
+        self.assertEqual(analytics["real"]["new_today"], 2)
+        self.assertEqual(analytics["real"]["new_7d"], 2)
+        self.assertEqual(analytics["real"]["new_30d"], 2)
+        self.assertEqual(analytics["test"]["active_now"], 1)
+        self.assertEqual(analytics["test"]["new_7d"], 2)
+
+        self.assertEqual(analytics["signups"]["max"], 4)
+        self.assertEqual(analytics["signups"]["real_total"], 2)
+        self.assertEqual(analytics["signups"]["test_total"], 2)
+        today_bar = [
+            day
+            for day in analytics["signups"]["days"]
+            if day["date"] == timezone.localtime(self.now).date()
+        ][0]
+        self.assertEqual(today_bar["real"], 2)
+        self.assertEqual(today_bar["test"], 2)
+        self.assertEqual(today_bar["real_height"], "50.0")
+
+        self.assertEqual(analytics["real_members"]["total"], 3)
+        boards_by_email = {
+            row["email"]: row["boards"]
+            for row in analytics["real_members"]["rows"]
+        }
+        self.assertEqual(boards_by_email, {
+            "owner@gmail.com": 0,
+            "alice@gmail.com": 1,
+            "bob@yahoo.com": 0,
+        })
+        self.assertEqual(analytics["recent_test_accounts"]["total"], 2)
+
+        content = analytics["content"]
+        self.assertEqual(content["boards_active"], 1)
+        self.assertEqual(content["lists"], 1)
+        self.assertEqual(content["cards_total"], 2)
+        self.assertEqual(content["cards_open"], 1)
+        self.assertEqual(content["cards_done"], 1)
+        self.assertEqual(content["cards_overdue"], 1)
+        self.assertEqual(content["board_members"], 1)
+        self.assertEqual(content["list_shares"], 1)
+        self.assertEqual(content["invites_total"], 2)
+        self.assertEqual(content["invites_accepted"], 1)
+        self.assertEqual(content["invites_pending"], 1)
+        self.assertEqual(
+            analytics["test_domains"],
+            ["example.com", "example.net", "example.org"],
+        )
+        self.assertEqual(analytics["excluded_domains"], ["todoapp.demo"])
+
+    def test_only_owner_and_staff_can_open_insights(self):
+        anonymous = Client()
+        response = anonymous.get(reverse("owner_insights"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+        member = Client()
+        member.force_login(self.alice)
+        self.assertEqual(
+            member.get(reverse("owner_insights")).status_code, 404
+        )
+
+        owner = Client()
+        owner.force_login(self.owner)
+        response = owner.get(reverse("owner_insights"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["analytics"]["real"]["total"], 3)
+        self.assertContains(response, "The reality check")
+        self.assertContains(response, "qa123@example.com")
+        self.assertContains(response, "noindex")
+        self.assertIn("no-store", response["Cache-Control"])
+
+        staff = Client()
+        staff.force_login(self.staff)
+        self.assertEqual(
+            staff.get(reverse("owner_insights")).status_code, 200
+        )
+
+    def test_dashboard_shows_insights_link_only_to_owner_or_staff(self):
+        owner = Client()
+        owner.force_login(self.owner)
+        page = owner.get(reverse("dashboard"))
+        self.assertContains(page, reverse("owner_insights"))
+        self.assertContains(page, "Owner analytics")
+
+        member = Client()
+        member.force_login(self.alice)
+        page = member.get(reverse("dashboard"))
+        self.assertNotContains(page, reverse("owner_insights"))
+
+    def test_post_clears_public_counter_cache(self):
+        owner = Client()
+        owner.force_login(self.owner)
+        cache.set(STATS_CACHE_KEY, {"members": 999, "active_now": 99}, 60)
+
+        response = owner.get(reverse("owner_insights"))
+        self.assertEqual(
+            response.context["analytics"]["public"]["cached_members"], 999
+        )
+
+        response = owner.post(reverse("owner_insights"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("owner_insights"))
+        self.assertIsNone(cache.get(STATS_CACHE_KEY))
+
+        fresh = owner.get(reverse("owner_insights"))
+        self.assertEqual(
+            fresh.context["analytics"]["public"]["cached_members"], 5
         )

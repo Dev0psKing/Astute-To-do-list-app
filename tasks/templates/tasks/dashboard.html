@@ -43,6 +43,7 @@
             <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
             <span>{{ request.user.email }}</span>
           </div>
+          {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
           <a href="/accounts/2fa/">Security &amp; two-factor</a>
           <a href="{% url 'notification_settings' %}">Notifications</a>
           <form method="POST" action="{% url 'account_logout' %}">

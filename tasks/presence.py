@@ -69,6 +69,11 @@ def touch_presence(user, now=None):
     return created
 
 
+def clear_public_stats_cache():
+    """Forgets the cached public counter so the next request recomputes it."""
+    cache.delete(STATS_CACHE_KEY)
+
+
 def public_stats():
     """Returns cached {"members": int, "active_now": int} with no identities."""
     cached = cache.get(STATS_CACHE_KEY)
