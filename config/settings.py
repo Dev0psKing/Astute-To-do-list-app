@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
     "allauth.socialaccount.providers.github",
+    "allauth.socialaccount.providers.microsoft",
     # Local Application
     "tasks",
 ]
@@ -165,6 +166,19 @@ MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
 # be delivered), so requiring a verified address here would make 2FA
 # impossible to switch on. Email is still the unique login identity.
 MFA_ALLOW_UNVERIFIED_EMAIL = True
+
+# Social sign-in (Google / Microsoft / GitHub). The auth pages render a
+# button per provider automatically, but only for providers with a SocialApp
+# configured for the current site (Django admin -> Social applications),
+# which holds the client ID/secret. Those records are created per
+# environment in the database, never in git; see the README deployment
+# section. Microsoft "common" accepts personal and work/school accounts.
+SOCIALACCOUNT_PROVIDERS = {
+    "microsoft": {"tenant": "common"},
+}
+# A social login whose verified email already belongs to an account signs
+# in to that account instead of returning an "account already exists" error.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 
 # Login throttling. The default cache is per-process; set a shared cache
 # (Redis/Memcached) if you ever run multiple web workers.
