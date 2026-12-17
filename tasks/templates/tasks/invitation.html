@@ -58,7 +58,7 @@
     <p class="field-hint">Use {{ invitation.email }} when you create an account or sign in, and you'll join automatically.</p>
   {% endif %}
 {% elif is_accepted %}
-  {% if user.is_authenticated and user.email|lower == invitation.email|lower %}
+  {% if email_matches %}
     <div class="form-actions">
       <a class="btn btn-primary" href="{{ board_url }}">Open board</a>
     </div>

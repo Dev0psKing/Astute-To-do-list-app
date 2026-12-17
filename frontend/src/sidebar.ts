@@ -19,6 +19,9 @@ function boardItemHTML(board: BoardSummary): string {
     </button>`;
 }
 
+let lastOwnedHTML: string | null = null;
+let lastSharedHTML: string | null = null;
+
 export function renderSidebar(): void {
   const ownedNav = $("#board-nav");
   const sharedNav = $("#shared-nav");
@@ -28,10 +31,18 @@ export function renderSidebar(): void {
   const owned = state.boards.filter((board) => board.is_board_owner);
   const shared = state.boards.filter((board) => !board.is_board_owner);
 
-  ownedNav.innerHTML = owned.length
+  const ownedHTML = owned.length
     ? owned.map(boardItemHTML).join("")
     : `<p class="side-empty">No boards yet. Create one with the + button.</p>`;
-  sharedNav.innerHTML = shared.map(boardItemHTML).join("");
+  const sharedHTML = shared.map(boardItemHTML).join("");
+  if (ownedHTML !== lastOwnedHTML) {
+    ownedNav.innerHTML = ownedHTML;
+    lastOwnedHTML = ownedHTML;
+  }
+  if (sharedHTML !== lastSharedHTML) {
+    sharedNav.innerHTML = sharedHTML;
+    lastSharedHTML = sharedHTML;
+  }
   sharedSection.classList.toggle("hidden", shared.length === 0);
 }
 

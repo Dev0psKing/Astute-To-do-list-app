@@ -8,38 +8,65 @@ import {
   Recurrence,
   SearchResult,
   StatsSummary,
+  SyncResponse,
   TodoItem,
   TodoList,
   TrashContents,
 } from "./types";
+
+let pendingLocalRequests = 0;
+
+export function hasPendingLocalRequests(): boolean {
+  return pendingLocalRequests > 0;
+}
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
 
 function getCsrfToken(): string {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
   return meta ? meta.content : "";
 }
 
-async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    "X-CSRFToken": getCsrfToken(),
-    ...(options.headers as Record<string, string> | undefined),
-  };
+async function request<T>(
+  url: string,
+  options: RequestInit = {},
+  trackLocal = true
+): Promise<T> {
+  if (trackLocal) pendingLocalRequests += 1;
+  try {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "X-CSRFToken": getCsrfToken(),
+      ...(options.headers as Record<string, string> | undefined),
+    };
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-    credentials: "same-origin",
-  });
+    const response = await fetch(url, {
+      ...options,
+      headers,
+      credentials: "same-origin",
+    });
 
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new ApiError(data.error || `Request failed (${response.status})`, response.status);
+    }
+    return data as T;
+  } finally {
+    if (trackLocal) pendingLocalRequests = Math.max(0, pendingLocalRequests - 1);
   }
-  return data as T;
 }
 
 export interface UpdateItemPayload {
   text?: string;
+  notes?: string;
   is_done?: boolean;
   due_date?: string | null;
   priority?: number;
@@ -70,6 +97,14 @@ export const api = {
     return request(`/api/boards/${boardId}/`);
   },
 
+  syncBoard(boardId: string, rev?: number): Promise<SyncResponse> {
+    const suffix =
+      typeof rev === "number" && Number.isFinite(rev)
+        ? `?rev=${encodeURIComponent(String(rev))}`
+        : "";
+    return request(`/api/boards/${boardId}/sync/${suffix}`, {}, false);
+  },
+
   renameBoard(boardId: string, name: string): Promise<{ board: BoardSummary }> {
     return request(`/api/boards/${boardId}/`, {
       method: "PATCH",
@@ -89,7 +124,12 @@ export const api = {
     boardId: string,
     email: string,
     role: MemberRole
-  ): Promise<{ board: BoardSummary; invitation_sent?: boolean }> {
+  ): Promise<{
+    board: BoardSummary;
+    invitation_sent: boolean;
+    email_sent: boolean;
+    pending_invite: boolean;
+  }> {
     return request(`/api/boards/${boardId}/members/`, {
       method: "POST",
       body: JSON.stringify({ email, role }),
@@ -153,7 +193,12 @@ export const api = {
   shareList(
     listId: string,
     email: string
-  ): Promise<{ list: TodoList; invitation_sent?: boolean }> {
+  ): Promise<{
+    list: TodoList;
+    invitation_sent: boolean;
+    email_sent: boolean;
+    pending_invite: boolean;
+  }> {
     return request(`/api/lists/${listId}/share/`, {
       method: "POST",
       body: JSON.stringify({ email }),

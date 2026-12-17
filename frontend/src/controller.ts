@@ -1,6 +1,6 @@
-import { api } from "./api";
+import { api, ApiError, hasPendingLocalRequests } from "./api";
 import { PRIORITY_LABEL } from "./cardView";
-import { showError } from "./dom";
+import { showError, toast } from "./dom";
 import {
   savedActiveBoard,
   saveActiveBoard,
@@ -8,8 +8,8 @@ import {
 } from "./state";
 import { Board, BoardSummary, Priority, TodoItem, TodoList } from "./types";
 
-export type RenderScope = "sidebar" | "board" | "drawer" | "theme";
-const ALL_SCOPES: RenderScope[] = ["sidebar", "board", "drawer", "theme"];
+export type RenderScope = "sidebar" | "board" | "drawer" | "theme" | "presence";
+const ALL_SCOPES: RenderScope[] = ["sidebar", "board", "drawer", "theme", "presence"];
 
 type Listener = (scopes: RenderScope[]) => void;
 const listeners = new Set<Listener>();
@@ -37,22 +37,27 @@ async function fetchBoard(id: string): Promise<Board> {
 export async function selectBoard(id: string, notify = true): Promise<void> {
   try {
     const board = await fetchBoard(id);
+    discardPendingRemote();
     state.board = board;
     state.activeBoardId = board.id;
     state.openCardId = null;
     state.quickAddListId = null;
     state.newListOpen = false;
     state.query = "";
+    state.presence = [];
     const input = document.getElementById("search-input") as HTMLInputElement | null;
     if (input) input.value = "";
     saveActiveBoard(board.id);
     if (notify) requestRender();
+    startSync();
   } catch (error) {
     showError(error);
   }
 }
 
 export async function refresh(): Promise<void> {
+  discardPendingRemote();
+  const previousBoardId = state.board?.id ?? null;
   try {
     const boards = await loadBoards();
     let id = state.activeBoardId;
@@ -65,6 +70,7 @@ export async function refresh(): Promise<void> {
         const board = await fetchBoard(id);
         state.board = board;
         state.activeBoardId = board.id;
+        if (board.id !== previousBoardId) state.presence = [];
         saveActiveBoard(board.id);
       } catch (boardError) {
         const fallback = boards.find((board) => board.id !== id);
@@ -72,6 +78,7 @@ export async function refresh(): Promise<void> {
           const board = await fetchBoard(fallback.id);
           state.board = board;
           state.activeBoardId = board.id;
+          if (board.id !== previousBoardId) state.presence = [];
           saveActiveBoard(board.id);
         } else {
           throw boardError;
@@ -80,11 +87,13 @@ export async function refresh(): Promise<void> {
     } else {
       state.board = null;
       state.activeBoardId = null;
+      state.presence = [];
       saveActiveBoard(null);
     }
   } catch (error) {
     showError(error);
   }
+  discardPendingRemote();
   requestRender();
 }
 
@@ -122,8 +131,10 @@ export async function bootstrap(): Promise<void> {
     }
 
     const board = await fetchBoard(id);
+    discardPendingRemote();
     state.board = board;
     state.activeBoardId = board.id;
+    state.presence = [];
     saveActiveBoard(board.id);
     if (requested) clearBoardQuery();
   } catch (error) {
@@ -131,6 +142,385 @@ export async function bootstrap(): Promise<void> {
   } finally {
     state.loading = false;
     requestRender();
+    startSync();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Live sync + presence polling
+// ---------------------------------------------------------------------------
+
+const SYNC_INTERVAL_MS = 4000;
+const PENDING_FLUSH_DELAY_MS = 180;
+const NON_TEXT_INPUT_TYPES = new Set([
+  "button",
+  "submit",
+  "reset",
+  "checkbox",
+  "radio",
+  "range",
+  "file",
+  "color",
+  "hidden",
+  "image",
+]);
+
+let syncStarted = false;
+let syncTimer: number | undefined;
+let syncToken = 0;
+let syncBusy = false;
+let syncQueued = false;
+let pendingRemoteBoard: Board | null = null;
+let pendingFlushTimer: number | undefined;
+let pendingFlushRetries = 0;
+
+function clearSyncTimer(): void {
+  if (syncTimer !== undefined) {
+    window.clearTimeout(syncTimer);
+    syncTimer = undefined;
+  }
+}
+
+function clearPendingFlushTimer(): void {
+  if (pendingFlushTimer !== undefined) {
+    window.clearTimeout(pendingFlushTimer);
+    pendingFlushTimer = undefined;
+  }
+}
+
+export function discardPendingRemote(): void {
+  pendingRemoteBoard = null;
+  clearPendingFlushTimer();
+  pendingFlushRetries = 0;
+}
+
+function scheduleSync(delay = SYNC_INTERVAL_MS): void {
+  clearSyncTimer();
+  if (!syncStarted || !state.board || document.visibilityState !== "visible") return;
+  const token = syncToken;
+  syncTimer = window.setTimeout(() => {
+    syncTimer = undefined;
+    void runSyncTick(token);
+  }, delay);
+}
+
+function triggerSyncNow(): void {
+  if (!syncStarted || document.visibilityState !== "visible" || !state.board) return;
+  if (syncBusy) {
+    syncQueued = true;
+    return;
+  }
+  clearSyncTimer();
+  void runSyncTick(syncToken);
+}
+
+function restartSync(): void {
+  syncToken += 1;
+  syncQueued = false;
+  clearSyncTimer();
+  discardPendingRemote();
+  if (!syncStarted) return;
+  if (state.board && document.visibilityState === "visible") triggerSyncNow();
+}
+
+function handleVisibilityChange(): void {
+  if (!syncStarted) return;
+  if (document.visibilityState === "hidden") {
+    clearSyncTimer();
+    syncQueued = false;
+    return;
+  }
+  triggerSyncNow();
+  if (pendingRemoteBoard) schedulePendingFlush(0);
+}
+
+function handleWindowFocus(): void {
+  if (!syncStarted || document.visibilityState !== "visible") return;
+  triggerSyncNow();
+  if (pendingRemoteBoard) schedulePendingFlush(0);
+}
+
+function handleFocusOut(): void {
+  if (pendingRemoteBoard) schedulePendingFlush(PENDING_FLUSH_DELAY_MS);
+}
+
+export function startSync(): void {
+  if (!syncStarted) {
+    syncStarted = true;
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleWindowFocus);
+    document.addEventListener("focusout", handleFocusOut, true);
+  }
+  restartSync();
+}
+
+function isEditableElement(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable) return true;
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+  if (el instanceof HTMLInputElement) return !NON_TEXT_INPUT_TYPES.has(el.type);
+  return false;
+}
+
+function hasDraftValue(root: Element): boolean {
+  const fields = Array.from(
+    root.querySelectorAll<HTMLElement>(
+      "input, textarea, select, [contenteditable=''], [contenteditable='true']"
+    )
+  );
+  for (const field of fields) {
+    if (field instanceof HTMLInputElement) {
+      if (NON_TEXT_INPUT_TYPES.has(field.type)) continue;
+      if (field.value.trim() !== "") return true;
+    } else if (field instanceof HTMLTextAreaElement) {
+      if (field.value.trim() !== "") return true;
+    } else if (field instanceof HTMLSelectElement) {
+      const selectedDefault = Array.from(field.options).findIndex(
+        (option) => option.defaultSelected
+      );
+      const baseline = selectedDefault === -1 ? 0 : selectedDefault;
+      if (field.selectedIndex !== baseline) return true;
+    } else if (field.isContentEditable && (field.textContent || "").trim() !== "") {
+      return true;
+    }
+  }
+  return false;
+}
+
+function boardAreaIsEditing(): boolean {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && isEditableElement(active)) {
+    if (active.closest("#board, .board-header")) return true;
+  }
+  if (document.querySelector(".column-title-input, .board-title-input")) return true;
+  const quick = document.querySelector<HTMLTextAreaElement>("#board .quick-add-input");
+  if (quick && quick.value.trim() !== "") return true;
+  const newList = document.querySelector<HTMLInputElement>("#new-list-input");
+  if (newList && newList.value.trim() !== "") return true;
+  const editable = document.querySelector<HTMLElement>(
+    "#board [contenteditable=''], #board [contenteditable='true'], .board-header [contenteditable=''], .board-header [contenteditable='true']"
+  );
+  if (editable && (editable.textContent || "").trim() !== "") return true;
+  return false;
+}
+
+function drawerIsEditing(): boolean {
+  const drawer = document.querySelector<HTMLElement>("#card-drawer.open");
+  if (!drawer) return false;
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && drawer.contains(active)) return true;
+
+  const located = state.openCardId ? findCard(state.openCardId) : null;
+  const title = drawer.querySelector<HTMLTextAreaElement>("#card-title-input");
+  if (title && located && title.value.trim() !== located.item.text) return true;
+  const notes = drawer.querySelector<HTMLTextAreaElement>("#card-notes");
+  if (notes && located && notes.value !== (located.item.notes ?? "")) return true;
+  const newSubtask = drawer.querySelector<HTMLInputElement>("#new-subtask");
+  if (newSubtask && newSubtask.value.trim() !== "") return true;
+  const due = drawer.querySelector<HTMLInputElement>("#drawer-due");
+  if (due && located && due.value !== (located.item.due_date ?? "")) return true;
+  const repeat = drawer.querySelector<HTMLSelectElement>("#drawer-repeat");
+  if (repeat && located && repeat.value !== located.item.recurrence) return true;
+  const move = drawer.querySelector<HTMLSelectElement>("#drawer-list");
+  if (move && located && move.value && move.value !== located.list.id) return true;
+  const editable = drawer.querySelector<HTMLElement>(
+    "[contenteditable=''], [contenteditable='true']"
+  );
+  if (editable && (editable.textContent || "").trim() !== "") return true;
+  return false;
+}
+
+function modalIsEditing(): boolean {
+  const active = document.activeElement;
+  const modals = Array.from(document.querySelectorAll<HTMLElement>(".modal.open"));
+  for (const modal of modals) {
+    if (active instanceof HTMLElement && modal.contains(active) && isEditableElement(active)) {
+      return true;
+    }
+    if (hasDraftValue(modal)) return true;
+  }
+  return false;
+}
+
+function isEditingBoard(): boolean {
+  return boardAreaIsEditing() || drawerIsEditing() || modalIsEditing();
+}
+
+function tryApplyPendingRemote(): boolean {
+  const pending = pendingRemoteBoard;
+  if (!pending) return true;
+  const current = state.board;
+  if (!current || current.id !== pending.id) {
+    discardPendingRemote();
+    return true;
+  }
+  if (isEditingBoard() || hasPendingLocalRequests()) return false;
+  pendingRemoteBoard = null;
+  pendingFlushRetries = 0;
+  clearPendingFlushTimer();
+  state.board = pending;
+  state.activeBoardId = pending.id;
+  saveActiveBoard(pending.id);
+  requestRender("board", "drawer");
+  return true;
+}
+
+function schedulePendingFlush(delay = PENDING_FLUSH_DELAY_MS, retry = 0): void {
+  if (!pendingRemoteBoard) return;
+  clearPendingFlushTimer();
+  pendingFlushRetries = retry;
+  pendingFlushTimer = window.setTimeout(() => {
+    pendingFlushTimer = undefined;
+    if (!pendingRemoteBoard) return;
+    if (tryApplyPendingRemote()) return;
+    if (!isEditingBoard() && hasPendingLocalRequests() && pendingFlushRetries < 20) {
+      schedulePendingFlush(200, pendingFlushRetries + 1);
+    }
+  }, delay);
+}
+
+async function runSyncTick(token: number): Promise<void> {
+  if (!syncStarted || token !== syncToken) return;
+  if (document.visibilityState !== "visible") return;
+  if (pendingRemoteBoard && !isEditingBoard() && !hasPendingLocalRequests()) {
+    tryApplyPendingRemote();
+  }
+  const board = state.board;
+  if (!board) return;
+  if (syncBusy) {
+    syncQueued = true;
+    return;
+  }
+  syncBusy = true;
+  const boardId = board.id;
+  const sentRevision = board.revision;
+  let lostAccess = false;
+  try {
+    const resp = await api.syncBoard(boardId, sentRevision);
+    if (token !== syncToken || state.board?.id !== boardId || state.activeBoardId !== boardId) {
+      return;
+    }
+    if (
+      !resp ||
+      typeof resp.changed !== "boolean" ||
+      typeof resp.revision !== "number" ||
+      !Array.isArray(resp.boards) ||
+      !Array.isArray(resp.presence)
+    ) {
+      // Session redirects or malformed replies should not break the loop.
+      return;
+    }
+    if (state.board.revision !== sentRevision) {
+      // A local refresh replaced the board while this poll was in flight.
+      return;
+    }
+
+    state.presence = resp.presence;
+    requestRender("presence");
+    state.boards = resp.boards;
+    requestRender("sidebar");
+
+    if (resp.changed && resp.board && resp.board.id === boardId) {
+      if (isEditingBoard() || hasPendingLocalRequests()) {
+        pendingRemoteBoard = resp.board;
+      } else {
+        pendingRemoteBoard = null;
+        state.board = resp.board;
+        state.activeBoardId = resp.board.id;
+        saveActiveBoard(resp.board.id);
+        requestRender("board", "drawer");
+      }
+    } else {
+      tryApplyPendingRemote();
+    }
+  } catch (error) {
+    if (token !== syncToken || state.board?.id !== boardId) return;
+    if (error instanceof ApiError && error.status === 404) {
+      lostAccess = true;
+      await handleLostBoardAccess(boardId);
+    }
+  } finally {
+    syncBusy = false;
+    if (!syncStarted || document.visibilityState !== "visible") return;
+    if (syncQueued) {
+      syncQueued = false;
+      if (state.board) triggerSyncNow();
+      return;
+    }
+    if (!lostAccess && token === syncToken && state.board) scheduleSync();
+  }
+}
+
+async function handleLostBoardAccess(lostBoardId: string): Promise<void> {
+  if (state.board?.id !== lostBoardId) return;
+  syncToken += 1;
+  syncQueued = false;
+  clearSyncTimer();
+  discardPendingRemote();
+  state.presence = [];
+  requestRender("presence");
+  toast("You no longer have access to this board.", undefined, true);
+
+  try {
+    const boards = await loadBoards();
+    if (state.board?.id !== lostBoardId) {
+      requestRender("sidebar");
+      startSync();
+      return;
+    }
+
+    let nextBoard: Board | null = null;
+    for (const entry of boards) {
+      if (entry.id === lostBoardId) continue;
+      try {
+        nextBoard = await fetchBoard(entry.id);
+        break;
+      } catch {
+        // Try the next accessible board.
+      }
+    }
+
+    if (state.board?.id !== lostBoardId) {
+      requestRender("sidebar");
+      startSync();
+      return;
+    }
+
+    if (nextBoard) {
+      state.board = nextBoard;
+      state.activeBoardId = nextBoard.id;
+      state.openCardId = null;
+      state.quickAddListId = null;
+      state.newListOpen = false;
+      state.query = "";
+      const input = document.getElementById("search-input") as HTMLInputElement | null;
+      if (input) input.value = "";
+      state.presence = [];
+      saveActiveBoard(nextBoard.id);
+      requestRender();
+      startSync();
+    } else {
+      state.board = null;
+      state.activeBoardId = null;
+      state.openCardId = null;
+      state.quickAddListId = null;
+      state.newListOpen = false;
+      state.query = "";
+      state.presence = [];
+      state.loading = false;
+      saveActiveBoard(null);
+      requestRender();
+    }
+  } catch {
+    if (state.board?.id === lostBoardId) {
+      state.boards = state.boards.filter((entry) => entry.id !== lostBoardId);
+      state.board = null;
+      state.activeBoardId = null;
+      state.presence = [];
+      state.loading = false;
+      saveActiveBoard(null);
+      requestRender();
+    }
   }
 }
 
@@ -191,6 +581,7 @@ export function locateItem(itemId: string): ItemLocation | null {
 
 function copyItemFields(target: TodoItem, server: TodoItem): void {
   target.text = server.text;
+  target.notes = server.notes ?? "";
   target.is_done = server.is_done;
   target.due_date = server.due_date;
   target.is_overdue = server.is_overdue;
@@ -226,6 +617,7 @@ function mergeSubtasks(target: TodoItem, incoming: TodoItem[]): void {
 }
 
 export function applyItemSnapshot(server: TodoItem): ItemLocation | null {
+  discardPendingRemote();
   const found = locateItem(server.id);
   if (!found) return null;
   if (found.parent) {
@@ -238,6 +630,7 @@ export function applyItemSnapshot(server: TodoItem): ItemLocation | null {
 }
 
 export function applyItemPriority(itemId: string, priority: Priority): ItemLocation | null {
+  discardPendingRemote();
   const found = locateItem(itemId);
   if (!found) return null;
   found.item.priority = priority;
@@ -261,6 +654,7 @@ function insertOrdered(items: TodoItem[], item: TodoItem): void {
  * located item (subtask lookup included), or null when its list/parent is gone.
  */
 export function insertServerItem(item: TodoItem, listId?: string): ItemLocation | null {
+  discardPendingRemote();
   const board = state.board;
   if (!board) return null;
 
@@ -301,6 +695,7 @@ export interface RemovedItem {
 }
 
 export function removeItemLocal(itemId: string): RemovedItem | null {
+  discardPendingRemote();
   const board = state.board;
   if (!board) return null;
   for (const list of board.lists) {
@@ -325,6 +720,7 @@ export function restoreItemLocal(
   listId: string,
   parentId: string | null = item.parent_id ?? null
 ): ItemLocation | null {
+  discardPendingRemote();
   const board = state.board;
   if (!board) return null;
   const list = board.lists.find((entry) => entry.id === listId);
@@ -358,7 +754,12 @@ export interface MoveSnapshot {
   to_list_id: string;
 }
 
-export function applyMoveLocal(result: MoveSnapshot, keepPriority?: Priority): boolean {
+export function applyMoveLocal(
+  result: MoveSnapshot,
+  keepPriority?: Priority,
+  keepNotes?: string
+): boolean {
+  discardPendingRemote();
   const board = state.board;
   if (!board) return false;
   const source = board.lists.find((list) => list.id === result.from_list_id);
@@ -378,6 +779,9 @@ export function applyMoveLocal(result: MoveSnapshot, keepPriority?: Priority): b
     if (keepPriority !== undefined) {
       item.priority = keepPriority;
       item.priority_label = PRIORITY_LABEL[keepPriority];
+    }
+    if (keepNotes !== undefined) {
+      item.notes = keepNotes;
     }
     insertOrdered(target.items, item);
   }

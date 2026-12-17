@@ -29,6 +29,9 @@ import { Priority, Recurrence, TodoItem } from "./types";
 let lastFocused: HTMLElement | null = null;
 let focusSubtaskInput = false;
 
+const MAX_NOTES_LENGTH = 10000;
+const NOTES_DEBOUNCE_MS = 650;
+
 interface PrioritySync {
   desired: Priority;
   confirmed: Priority;
@@ -39,6 +42,20 @@ interface PrioritySync {
 // the latest desired value is sent; older in-flight results never win.
 const prioritySync = new Map<string, PrioritySync>();
 
+interface NotesSync {
+  desired: string;
+  confirmed: string;
+  saving: boolean;
+  timer: number | undefined;
+}
+
+// Notes are debounced per card. The same coalescing rules as priority apply:
+// the latest text always wins, and a failed save rolls back to the last
+// server-confirmed value.
+const notesSync = new Map<string, NotesSync>();
+let notesUiItemId: string | null = null;
+let notesExpanded = false;
+
 function statusLabel(item: TodoItem, editable: boolean): string {
   if (item.is_done && item.completed_at) {
     return `Completed ${fmtDay(item.completed_at.slice(0, 10))}`;
@@ -47,14 +64,127 @@ function statusLabel(item: TodoItem, editable: boolean): string {
 }
 
 // Folds a server snapshot into state without clobbering an optimistic priority
-// that is still queued/saving for the same item.
+// or notes edit that is still queued/saving for the same item.
 function applyServerSnapshot(server: TodoItem): void {
   const pending = prioritySync.get(server.id);
+  const pendingNotes = notesSync.get(server.id);
   const found = applyItemSnapshot(server);
   if (found && pending) {
     found.item.priority = pending.desired;
     found.item.priority_label = PRIORITY_LABEL[pending.desired];
   }
+  if (found && pendingNotes) {
+    found.item.notes = pendingNotes.desired;
+  }
+}
+
+function paintCardNotes(itemId: string): void {
+  const found = locateItem(itemId);
+  if (found) updateCardElement(found.item, found.list.can_edit);
+}
+
+function paintNotesCount(itemId: string): void {
+  if (state.openCardId !== itemId) return;
+  const item = locateItem(itemId)?.item;
+  const count = $("#notes-count");
+  if (!item || !count) return;
+  const length = item.notes.length;
+  count.textContent = `${length.toLocaleString()}/${MAX_NOTES_LENGTH.toLocaleString()}`;
+  count.classList.toggle("is-near", length >= MAX_NOTES_LENGTH - 500);
+}
+
+function setNotesStatus(itemId: string, text: string, saved = false): void {
+  if (state.openCardId !== itemId) return;
+  const status = $("#notes-status");
+  if (!status) return;
+  status.textContent = text;
+  if (saved) {
+    status.dataset.saved = "1";
+  } else {
+    delete status.dataset.saved;
+  }
+}
+
+function flushNotesNow(itemId: string | null): void {
+  if (!itemId) return;
+  const sync = notesSync.get(itemId);
+  if (!sync) return;
+  if (sync.timer !== undefined) {
+    window.clearTimeout(sync.timer);
+    sync.timer = undefined;
+  }
+  if (sync.saving) return;
+  if (sync.desired === sync.confirmed) {
+    notesSync.delete(itemId);
+    return;
+  }
+  void flushNotes(itemId, sync);
+}
+
+function cancelNotes(itemId: string): void {
+  const sync = notesSync.get(itemId);
+  if (!sync) return;
+  if (sync.timer !== undefined) window.clearTimeout(sync.timer);
+  notesSync.delete(itemId);
+}
+
+async function flushNotes(itemId: string, sync: NotesSync): Promise<void> {
+  if (sync.timer !== undefined) {
+    window.clearTimeout(sync.timer);
+    sync.timer = undefined;
+  }
+  if (sync.saving) return;
+  if (sync.desired === sync.confirmed) {
+    if (notesSync.get(itemId) === sync) notesSync.delete(itemId);
+    setNotesStatus(itemId, "");
+    return;
+  }
+  sync.saving = true;
+  while (true) {
+    const target = sync.desired;
+    if (target === sync.confirmed) {
+      if (notesSync.get(itemId) === sync) notesSync.delete(itemId);
+      setNotesStatus(itemId, "");
+      break;
+    }
+    try {
+      const result = await api.updateItem(itemId, { notes: target });
+      const serverNotes = result.item.notes ?? "";
+      sync.confirmed = serverNotes;
+      if (sync.desired === target) {
+        if (notesSync.get(itemId) === sync) notesSync.delete(itemId);
+        applyServerSnapshot(result.item);
+        if (state.openCardId === itemId) {
+          const textarea = $("#card-notes") as HTMLTextAreaElement | null;
+          // The server may normalize whitespace-only notes or line endings;
+          // mirror that back into the open field when nothing newer is queued.
+          if (textarea && textarea.value !== serverNotes) textarea.value = serverNotes;
+        }
+        paintCardNotes(itemId);
+        paintNotesCount(itemId);
+        setNotesStatus(itemId, "Saved", true);
+        break;
+      }
+      // The user typed again while this request was in flight; loop and send
+      // the newer desired value without touching state yet.
+    } catch (error: unknown) {
+      if (sync.desired === target) {
+        if (notesSync.get(itemId) === sync) notesSync.delete(itemId);
+        const located = locateItem(itemId);
+        if (located) located.item.notes = sync.confirmed;
+        if (state.openCardId === itemId) {
+          const textarea = $("#card-notes") as HTMLTextAreaElement | null;
+          if (textarea) textarea.value = sync.confirmed;
+        }
+        paintCardNotes(itemId);
+        paintNotesCount(itemId);
+        setNotesStatus(itemId, "");
+        showError(error);
+        break;
+      }
+    }
+  }
+  sync.saving = false;
 }
 
 function paintPriority(itemId: string, priority: Priority): void {
@@ -130,6 +260,7 @@ function drawerOpen(): boolean {
 }
 
 export function closeDrawer(restoreFocus = true): void {
+  flushNotesNow(state.openCardId);
   const drawer = $("#card-drawer");
   drawer?.classList.remove("open");
   drawer?.setAttribute("aria-hidden", "true");
@@ -146,6 +277,14 @@ export function openCard(itemId: string): void {
   if (!found) {
     toast("That card is no longer available.", undefined, true);
     return;
+  }
+  if (state.openCardId && state.openCardId !== found.item.id) {
+    flushNotesNow(state.openCardId);
+  }
+  if (!drawerOpen() || notesUiItemId !== found.item.id) {
+    notesUiItemId = found.item.id;
+    // Phones start collapsed for empty notes and expanded when notes exist.
+    notesExpanded = Boolean(found.item.notes.trim());
   }
   lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   state.openCardId = found.item.id;
@@ -225,6 +364,14 @@ export function renderDrawer(): void {
       }</li>`;
 
   const completedLabel = statusLabel(item, editable);
+  const notes = item.notes ?? "";
+  const hasNotes = notes.trim().length > 0;
+  const showNotesSection = editable || hasNotes;
+  const notesStatus = notesSync.has(item.id) ? "Saving…" : "";
+  if (notesUiItemId !== item.id) {
+    notesUiItemId = item.id;
+    notesExpanded = hasNotes;
+  }
 
   content.innerHTML = `
     <div class="drawer-scroll">
@@ -318,6 +465,37 @@ export function renderDrawer(): void {
         </div>
       </div>
 
+      ${
+        showNotesSection
+          ? `<div class="drawer-section notes-section">
+               <div class="drawer-section-head notes-head">
+                 <h3 id="notes-label">Notes</h3>
+                 <div class="notes-head-actions">
+                   <span class="notes-status" id="notes-status" role="status" aria-live="polite">${esc(
+                     notesStatus
+                   )}</span>
+                   <button type="button" class="notes-toggle" data-notes-toggle aria-expanded="${notesExpanded}" aria-controls="notes-panel">${
+                     notesExpanded ? "Hide notes" : "Show notes"
+                   }</button>
+                 </div>
+               </div>
+               <div class="notes-panel ${notesExpanded ? "" : "is-collapsed"}" id="notes-panel">
+                 <textarea class="field-control notes-input" id="card-notes" rows="4" maxlength="${MAX_NOTES_LENGTH}" placeholder="Add context, links or details…" aria-labelledby="notes-label" aria-describedby="notes-hint notes-count" ${
+                   editable ? "" : "readonly"
+                 }>${esc(notes)}</textarea>
+                 <div class="notes-meta">
+                   <span class="notes-hint" id="notes-hint">${
+                     editable
+                       ? "Plain text. Line breaks are kept; notes save with the card."
+                       : "View only"
+                   }</span>
+                   <span class="notes-count" id="notes-count">${notes.length.toLocaleString()}/${MAX_NOTES_LENGTH.toLocaleString()}</span>
+                 </div>
+               </div>
+             </div>`
+          : ""
+      }
+
       <div class="drawer-section">
         <div class="drawer-section-head">
           <h3 id="subtask-label">Subtasks</h3>
@@ -399,6 +577,62 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   content.querySelector<HTMLButtonElement>("[data-close-drawer]")?.addEventListener("click", () => {
     closeDrawer();
   });
+
+  const notesPanel = content.querySelector<HTMLElement>("#notes-panel");
+  const notesToggle = content.querySelector<HTMLButtonElement>("[data-notes-toggle]");
+  if (notesPanel && notesToggle) {
+    notesToggle.addEventListener("click", () => {
+      notesExpanded = !notesExpanded;
+      notesUiItemId = itemId;
+      notesToggle.setAttribute("aria-expanded", String(notesExpanded));
+      notesToggle.textContent = notesExpanded ? "Hide notes" : "Show notes";
+      notesPanel.classList.toggle("is-collapsed", !notesExpanded);
+    });
+  }
+
+  const notesInput = content.querySelector<HTMLTextAreaElement>("#card-notes");
+  if (notesInput && editable) {
+    notesInput.addEventListener("input", () => {
+      const located = locateItem(itemId);
+      if (!located) return;
+      const value = notesInput.value.slice(0, MAX_NOTES_LENGTH);
+      if (notesInput.value.length > MAX_NOTES_LENGTH) notesInput.value = value;
+      const previous = located.item.notes ?? "";
+      if (value === previous && !notesSync.has(itemId)) return;
+      located.item.notes = value;
+      let sync = notesSync.get(itemId);
+      if (!sync) {
+        sync = {
+          desired: value,
+          confirmed: previous,
+          saving: false,
+          timer: undefined,
+        };
+        notesSync.set(itemId, sync);
+      } else {
+        sync.desired = value;
+      }
+      if (sync.desired === sync.confirmed && !sync.saving) {
+        if (sync.timer !== undefined) {
+          window.clearTimeout(sync.timer);
+          sync.timer = undefined;
+        }
+        notesSync.delete(itemId);
+        setNotesStatus(itemId, "");
+      } else {
+        setNotesStatus(itemId, "Saving…");
+        if (sync.timer !== undefined) window.clearTimeout(sync.timer);
+        sync.timer = window.setTimeout(() => {
+          if (notesSync.get(itemId) !== sync) return;
+          sync.timer = undefined;
+          void flushNotes(itemId, sync);
+        }, NOTES_DEBOUNCE_MS);
+      }
+      paintNotesCount(itemId);
+      paintCardNotes(itemId);
+    });
+    notesInput.addEventListener("blur", () => flushNotesNow(itemId));
+  }
 
   const title = content.querySelector<HTMLTextAreaElement>("#card-title-input");
   if (title) {
@@ -552,7 +786,11 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       .moveItem(itemId, targetId, null)
       .then((result) => {
         activeListId = result.to_list_id;
-        const countsChanged = applyMoveLocal(result, prioritySync.get(itemId)?.desired);
+        const countsChanged = applyMoveLocal(
+          result,
+          prioritySync.get(itemId)?.desired,
+          notesSync.get(itemId)?.desired
+        );
         const targetList = state.board?.lists.find((entry) => entry.id === result.to_list_id);
         const kicker = content.querySelector<HTMLElement>(".drawer-kicker strong");
         if (kicker && targetList) kicker.textContent = targetList.title;
@@ -666,6 +904,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     api
       .deleteItem(itemId)
       .then(() => {
+        cancelNotes(itemId);
         removeItemLocal(itemId);
         recomputeOpenCounts();
         closeDrawer(false);

@@ -36,7 +36,10 @@ function allCards(board: Board): TodoItem[] {
 
 function matchesQuery(item: TodoItem, query: string): boolean {
   if (!query) return true;
-  const haystack = `${item.text} ${item.subtasks.map((subtask) => subtask.text).join(" ")}`;
+  const subtaskText = item.subtasks
+    .map((subtask) => `${subtask.text} ${subtask.notes ?? ""}`)
+    .join(" ");
+  const haystack = `${item.text} ${item.notes ?? ""} ${subtaskText}`;
   return haystack.toLowerCase().includes(query.toLowerCase());
 }
 
@@ -190,6 +193,57 @@ function renderHeader(board: Board | null): void {
   }
 
   document.title = `${board.name} · Astute`;
+}
+
+export function renderPresence(): void {
+  const el = $("#board-presence");
+  if (!el) return;
+  const board = state.board;
+  const people = state.presence ?? [];
+  if (!board || !people.length) {
+    el.hidden = true;
+    el.innerHTML = "";
+    el.classList.remove("is-multi");
+    delete el.dataset.presenceHtml;
+    el.removeAttribute("title");
+    el.removeAttribute("aria-label");
+    return;
+  }
+
+  const ordered = people
+    .slice()
+    .sort((a, b) => Number(b.is_self) - Number(a.is_self));
+  const names = ordered.map((person) =>
+    person.is_self ? "You" : person.name || person.email
+  );
+  const count = ordered.length;
+  const summary = `${count} viewing · ${names.join(", ")}`;
+  const shown = ordered.slice(0, 3);
+  const extra = count - shown.length;
+  const avatars =
+    shown
+      .map(
+        (person) =>
+          `<span class="avatar presence-avatar" aria-hidden="true">${esc(
+            initials(person.name || person.email)
+          )}</span>`
+      )
+      .join("") +
+    (extra > 0
+      ? `<span class="avatar avatar-more presence-avatar" aria-hidden="true">+${extra}</span>`
+      : "");
+  const markup = `<span class="presence-stack" aria-hidden="true">${avatars}</span><span class="presence-text">${esc(
+    summary
+  )}</span>`;
+
+  if (el.dataset.presenceHtml !== markup) {
+    el.innerHTML = markup;
+    el.dataset.presenceHtml = markup;
+  }
+  el.hidden = false;
+  el.classList.toggle("is-multi", count > 1);
+  el.title = summary;
+  el.setAttribute("aria-label", summary);
 }
 
 // ---------------------------------------------------------------------------
@@ -373,6 +427,7 @@ function updateHint(): void {
 export function renderBoard(): void {
   const board = state.board;
   renderHeader(board);
+  renderPresence();
 
   const root = $("#board");
   if (!root) return;

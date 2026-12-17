@@ -259,11 +259,17 @@ function bindSharePanel(listId?: string): void {
       .then(async (result) => {
         await refresh();
         openShareModal();
-        toast(
-          result.invitation_sent
-            ? `Invitation sent to ${email}`
-            : `Invited ${email} as ${role}`
-        );
+        if (result.email_sent) {
+          toast(`Invitation sent to ${email}`);
+        } else if (result.pending_invite) {
+          toast(
+            `Invitation created for ${email}, but the email could not be sent.`,
+            undefined,
+            true
+          );
+        } else {
+          toast(`Invited ${email} as ${role}`);
+        }
       })
       .catch((error: unknown) => {
         showError(error);
@@ -286,11 +292,17 @@ function bindSharePanel(listId?: string): void {
       .then(async (result) => {
         await refresh();
         openShareModal(listId);
-        toast(
-          result.invitation_sent
-            ? `Invitation sent to ${email}`
-            : `Shared with ${email}`
-        );
+        if (result.email_sent) {
+          toast(`Invitation sent to ${email}`);
+        } else if (result.pending_invite) {
+          toast(
+            `Invitation created for ${email}, but the email could not be sent.`,
+            undefined,
+            true
+          );
+        } else {
+          toast(`Shared with ${email}`);
+        }
       })
       .catch((error: unknown) => {
         showError(error);

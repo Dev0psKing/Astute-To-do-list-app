@@ -46,6 +46,7 @@ urlpatterns = [
     path("api/boards/<uuid:board_id>/", views.board_detail, name="api_board_detail"),
     path("api/boards/<uuid:board_id>/restore/", views.board_restore, name="api_board_restore"),
     path("api/boards/<uuid:board_id>/activity/", views.board_activity, name="api_board_activity"),
+    path("api/boards/<uuid:board_id>/sync/", views.board_sync, name="api_board_sync"),
     path("api/boards/<uuid:board_id>/members/", views.board_member_create, name="api_board_members"),
     path(
         "api/boards/<uuid:board_id>/members/<int:user_id>/",

@@ -6,14 +6,17 @@ import uuid
 from datetime import date, timedelta
 from urllib.parse import urlencode
 
+from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.core.validators import validate_email
 from django.db import connection, transaction
-from django.db.models import Max, Q
+from django.db.models import F, Max, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -28,6 +31,7 @@ from .models import (
     ActivityLog,
     Board,
     BoardMember,
+    BoardPresence,
     FeedbackReport,
     Invitation,
     ListShare,
@@ -50,6 +54,7 @@ User = get_user_model()
 
 VALID_PRIORITIES = {TodoItem.PRIORITY_HIGH, TodoItem.PRIORITY_MEDIUM, TodoItem.PRIORITY_LOW}
 VALID_RECURRENCES = {choice[0] for choice in TodoItem.RECURRENCE_CHOICES}
+MAX_NOTES_LENGTH = 10000
 VALID_BOARD_ROLES = {BoardMember.ROLE_EDITOR, BoardMember.ROLE_VIEWER}
 
 # Roles are resolved per list because a user can reach a list in three ways:
@@ -220,6 +225,84 @@ def _parse_priority(value, default=None):
     return priority if priority in VALID_PRIORITIES else default
 
 
+def _normalize_notes_text(raw, *, truncate=False):
+    """Normalizes line endings and treats whitespace-only notes as empty."""
+    if not isinstance(raw, str):
+        return ""
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    if not text.strip():
+        return ""
+    if truncate and len(text) > MAX_NOTES_LENGTH:
+        text = text[:MAX_NOTES_LENGTH]
+    return text
+
+
+def _parse_notes_payload(data):
+    """Returns (notes, error_response) for create/update payloads."""
+    raw = data.get("notes")
+    if raw is None:
+        return "", None
+    if not isinstance(raw, str):
+        return None, JsonResponse(
+            {"error": "Notes must be plain text."}, status=400
+        )
+    notes = _normalize_notes_text(raw)
+    if len(notes) > MAX_NOTES_LENGTH:
+        return None, JsonResponse(
+            {"error": f"Notes can be at most {MAX_NOTES_LENGTH:,} characters."},
+            status=400,
+        )
+    return notes, None
+
+
+def _bump_board_revision(board):
+    """Marks a board as changed so live-sync clients fetch the new snapshot."""
+    Board.objects.filter(pk=board.pk).update(revision=F("revision") + 1)
+    board.revision = (board.revision or 0) + 1
+
+
+def _validate_invite_email(raw):
+    """Normalizes and validates an invitation email; returns (email, error)."""
+    email = (raw or "").strip().lower()
+    if not email:
+        return None, JsonResponse(
+            {"error": "Please enter an email address."}, status=400
+        )
+    try:
+        validate_email(email)
+    except ValidationError:
+        return None, JsonResponse(
+            {"error": "Enter a valid email address."}, status=400
+        )
+    return email, None
+
+
+def _find_user_by_email(email):
+    """Finds an account by its login email or any verified allauth email."""
+    user = User.objects.filter(email__iexact=email).first()
+    if user is not None:
+        return user
+    address = (
+        EmailAddress.objects.select_related("user")
+        .filter(email__iexact=email, verified=True)
+        .order_by("-primary", "id")
+        .first()
+    )
+    return address.user if address is not None else None
+
+
+def _user_has_email(user, email):
+    """True when the signed-in account owns the address (User.email or allauth)."""
+    target = (email or "").strip().lower()
+    if not target or not getattr(user, "is_authenticated", False):
+        return False
+    if (user.email or "").strip().lower() == target:
+        return True
+    return EmailAddress.objects.filter(
+        user=user, email__iexact=target, verified=True
+    ).exists()
+
+
 def _log(todo_list, actor, action, detail):
     ActivityLog.objects.create(
         todo_list=todo_list,
@@ -233,6 +316,7 @@ def _serialize_item(item, subtasks=None):
     return {
         "id": str(item.id),
         "text": item.text,
+        "notes": item.notes or "",
         "is_done": item.is_done,
         "due_date": item.due_date.isoformat() if item.due_date else None,
         "is_overdue": item.is_overdue,
@@ -344,6 +428,7 @@ def _accept_invitation(invitation, user):
                     "list.share",
                     "joined the list via email invitation",
                 )
+        _bump_board_revision(invitation.board)
         invitation.accepted_at = timezone.now()
         invitation.accepted_by = user
         invitation.save(update_fields=["accepted_at", "accepted_by"])
@@ -461,6 +546,7 @@ def _serialize_board(board, current_user, role=None, include_lists=False):
         "created_at": board.created_at.isoformat(),
         "updated_at": board.updated_at.isoformat(),
         "archived_at": board.archived_at.isoformat() if board.archived_at else None,
+        "revision": board.revision,
     }
     if include_lists:
         payload["lists"] = [
@@ -766,6 +852,7 @@ def board_detail(request, board_id):
         if board.archived_at is None:
             board.archived_at = timezone.now()
             board.save(update_fields=["archived_at", "updated_at"])
+            _bump_board_revision(board)
         return JsonResponse(
             {
                 "archived": True,
@@ -783,6 +870,7 @@ def board_detail(request, board_id):
         return JsonResponse({"error": "Board name cannot be empty."}, status=400)
     board.name = name[:150]
     board.save(update_fields=["name", "updated_at"])
+    _bump_board_revision(board)
     return JsonResponse(
         {"board": _serialize_board(board, request.user, role)}
     )
@@ -798,6 +886,7 @@ def board_restore(request, board_id):
     if board.archived_at is not None:
         board.archived_at = None
         board.save(update_fields=["archived_at", "updated_at"])
+        _bump_board_revision(board)
     return JsonResponse(
         {
             "board": _serialize_board(
@@ -820,10 +909,10 @@ def board_member_create(request, board_id):
     data, error = _json_body(request)
     if error:
         return error
-    email = (data.get("email") or "").strip().lower()
-    if not email:
-        return JsonResponse({"error": "Please enter an email address."}, status=400)
-    if email == request.user.email.lower():
+    email, error = _validate_invite_email(data.get("email"))
+    if error:
+        return error
+    if _user_has_email(request.user, email):
         return JsonResponse({"error": "You already own this board."}, status=400)
 
     role = (data.get("role") or ROLE_EDITOR).strip().lower()
@@ -832,8 +921,9 @@ def board_member_create(request, board_id):
             {"error": "Role must be editor or viewer."}, status=400
         )
 
-    target_user = User.objects.filter(email__iexact=email).first()
+    target_user = _find_user_by_email(email)
     invitation = None
+    email_sent = False
     if target_user is None:
         invitation = _create_or_refresh_invitation(
             board=board,
@@ -842,7 +932,7 @@ def board_member_create(request, board_id):
             role=role,
             invited_by=request.user,
         )
-        send_invitation_email(invitation)
+        email_sent = send_invitation_email(invitation)
     else:
         Invitation.objects.filter(
             board=board,
@@ -856,10 +946,13 @@ def board_member_create(request, board_id):
         if not created and membership.role != role:
             membership.role = role
             membership.save(update_fields=["role"])
+    _bump_board_revision(board)
     return JsonResponse(
         {
             "board": _serialize_board(board, request.user, ROLE_OWNER),
-            "invitation_sent": invitation is not None,
+            "invitation_sent": bool(invitation is not None and email_sent),
+            "email_sent": bool(email_sent),
+            "pending_invite": invitation is not None,
         }
     )
 
@@ -880,6 +973,8 @@ def board_member_detail(request, board_id, user_id):
 
     if request.method == "DELETE":
         membership.delete()
+        BoardPresence.objects.filter(board=board, user_id=user_id).delete()
+        _bump_board_revision(board)
         return JsonResponse(
             {"board": _serialize_board(board, request.user, ROLE_OWNER)}
         )
@@ -895,6 +990,7 @@ def board_member_detail(request, board_id, user_id):
     if membership.role != role:
         membership.role = role
         membership.save(update_fields=["role"])
+        _bump_board_revision(board)
     return JsonResponse(
         {"board": _serialize_board(board, request.user, ROLE_OWNER)}
     )
@@ -941,6 +1037,76 @@ def board_activity(request, board_id):
 
 
 @login_required
+@require_http_methods(["GET"])
+def board_sync(request, board_id):
+    """Poll target for live collaboration: revision, board snapshot, presence.
+
+    Every successful poll also heartbeats the caller's presence on the board.
+    Clients send ?rev=<last seen revision> and only receive a full board
+    snapshot when it changed (or when no revision was supplied).
+    """
+    board = _get_accessible_board(request.user, board_id)
+    role = _board_role(request.user, board)
+    now = timezone.now()
+    BoardPresence.objects.update_or_create(
+        board=board,
+        user=request.user,
+        defaults={"last_seen_at": now},
+    )
+    ttl = max(1, int(settings.BOARD_PRESENCE_TTL_SECONDS))
+    cutoff = now - timedelta(seconds=ttl)
+    BoardPresence.objects.filter(board=board, last_seen_at__lt=cutoff).delete()
+    presence_rows = (
+        BoardPresence.objects.filter(board=board, last_seen_at__gte=cutoff)
+        .select_related("user")
+        .order_by("last_seen_at", "id")
+    )
+    presence = [
+        {
+            "id": row.user_id,
+            "user_id": row.user_id,
+            "name": user_display_name(row.user) or row.user.email,
+            "email": row.user.email,
+            "is_self": row.user_id == request.user.id,
+        }
+        for row in presence_rows
+    ]
+
+    boards = (
+        Board.objects.filter(
+            Q(owner=request.user)
+            | Q(members__user=request.user)
+            | Q(lists__shares__user=request.user),
+            archived_at__isnull=True,
+        )
+        .select_related("owner")
+        .distinct()
+    )
+    roles = _board_roles_map(request.user, {item.id for item in boards})
+    payload = {
+        "revision": board.revision,
+        "changed": False,
+        "boards": [
+            _serialize_board(item, request.user, roles.get(item.id))
+            for item in boards
+        ],
+        "presence": presence,
+        "self_id": request.user.id,
+    }
+    raw_rev = request.GET.get("rev")
+    try:
+        client_rev = int(raw_rev) if raw_rev not in (None, "") else None
+    except (TypeError, ValueError):
+        client_rev = None
+    if client_rev != board.revision:
+        payload["changed"] = True
+        payload["board"] = _serialize_board(
+            board, request.user, role, include_lists=True
+        )
+    return JsonResponse(payload)
+
+
+@login_required
 @require_http_methods(["GET", "POST"])
 def list_create_or_get(request):
     if request.method == "GET":
@@ -974,7 +1140,10 @@ def list_create_or_get(request):
             lists = lists.filter(
                 Q(title__icontains=query)
                 | (
-                    Q(items__text__icontains=query)
+                    (
+                        Q(items__text__icontains=query)
+                        | Q(items__notes__icontains=query)
+                    )
                     & Q(items__deleted_at__isnull=True)
                 )
             ).distinct()
@@ -1019,6 +1188,7 @@ def list_create_or_get(request):
         title=title[:150], board=board, owner=request.user
     )
     _log(todo_list, request.user, "list.create", f'created the list "{todo_list.title}"')
+    _bump_board_revision(board)
     return JsonResponse({"list": _serialize_list(todo_list, request.user)}, status=201)
 
 
@@ -1037,6 +1207,7 @@ def list_detail_update_delete(request, list_id):
         todo_list.deleted_at = timezone.now()
         todo_list.save(update_fields=["deleted_at"])
         _log(todo_list, request.user, "list.delete", f'deleted the list "{todo_list.title}"')
+        _bump_board_revision(todo_list.board)
         return JsonResponse({"deleted": True, "type": "list", "id": str(todo_list.id)})
 
     # PATCH: Rename the list
@@ -1058,6 +1229,7 @@ def list_detail_update_delete(request, list_id):
             "list.rename",
             f'renamed the list from "{old_title}" to "{todo_list.title}"',
         )
+        _bump_board_revision(todo_list.board)
     return JsonResponse({"list": _serialize_list(todo_list, request.user)})
 
 
@@ -1074,14 +1246,15 @@ def list_share(request, list_id):
     if error:
         return error
 
-    email = (data.get("email") or "").strip().lower()
-    if not email:
-        return JsonResponse({"error": "Please enter an email address."}, status=400)
-    if email == request.user.email.lower():
+    email, error = _validate_invite_email(data.get("email"))
+    if error:
+        return error
+    if _user_has_email(request.user, email):
         return JsonResponse({"error": "You already own this list."}, status=400)
 
-    target_user = User.objects.filter(email__iexact=email).first()
+    target_user = _find_user_by_email(email)
     invitation = None
+    email_sent = False
     if target_user is None:
         invitation = _create_or_refresh_invitation(
             board=todo_list.board,
@@ -1090,7 +1263,7 @@ def list_share(request, list_id):
             role=BoardMember.ROLE_EDITOR,
             invited_by=request.user,
         )
-        send_invitation_email(invitation)
+        email_sent = send_invitation_email(invitation)
     else:
         Invitation.objects.filter(
             todo_list=todo_list,
@@ -1108,10 +1281,13 @@ def list_share(request, list_id):
                 "list.share",
                 f"shared the list with {target_user.email}",
             )
+    _bump_board_revision(todo_list.board)
     return JsonResponse(
         {
             "list": _serialize_list(todo_list, request.user),
-            "invitation_sent": invitation is not None,
+            "invitation_sent": bool(invitation is not None and email_sent),
+            "email_sent": bool(email_sent),
+            "pending_invite": invitation is not None,
         }
     )
 
@@ -1129,6 +1305,7 @@ def list_unshare(request, list_id, user_id):
     email = share.user.email
     share.delete()
     _log(todo_list, request.user, "list.unshare", f"revoked access for {email}")
+    _bump_board_revision(todo_list.board)
     return JsonResponse({"list": _serialize_list(todo_list, request.user)})
 
 
@@ -1145,7 +1322,9 @@ def invitation_revoke(request, invitation_id):
         return _board_owner_only_response(
             "Only the board owner can revoke invitations."
         )
+    board = invitation.board
     invitation.delete()
+    _bump_board_revision(board)
     return JsonResponse({"revoked": True})
 
 
@@ -1157,9 +1336,8 @@ def invitation_detail(request, token):
         token=token,
     )
     user = request.user
-    email_matches = (
-        user.is_authenticated
-        and user.email.lower() == invitation.email.lower()
+    email_matches = user.is_authenticated and _user_has_email(
+        user, invitation.email
     )
     is_accepted = invitation.accepted_at is not None
     is_expired = not is_accepted and invitation.expires_at <= timezone.now()
@@ -1233,6 +1411,7 @@ def list_restore(request, list_id):
         todo_list.deleted_at = None
         todo_list.save(update_fields=["deleted_at"])
         _log(todo_list, request.user, "list.restore", f'restored the list "{todo_list.title}"')
+        _bump_board_revision(todo_list.board)
     return JsonResponse({"list": _serialize_list(todo_list, request.user)})
 
 
@@ -1263,6 +1442,10 @@ def item_create(request, list_id):
     if recurrence not in VALID_RECURRENCES:
         recurrence = "none"
 
+    notes, notes_error = _parse_notes_payload(data)
+    if notes_error:
+        return notes_error
+
     parent = None
     parent_id = data.get("parent_id")
     if parent_id:
@@ -1283,6 +1466,7 @@ def item_create(request, list_id):
     item = TodoItem.objects.create(
         todo_list=todo_list,
         text=text[:500],
+        notes=notes,
         due_date=due_date_val,
         priority=priority,
         recurrence=recurrence,
@@ -1294,6 +1478,7 @@ def item_create(request, list_id):
     else:
         detail = f'added "{item.text}"'
     _log(todo_list, request.user, "item.create", detail)
+    _bump_board_revision(todo_list.board)
     return JsonResponse(
         {
             "item": _serialize_item(item),
@@ -1318,6 +1503,7 @@ def item_update_delete(request, item_id):
         # Deleting a parent hides its subtasks too; restoring the parent restores them.
         item.subtasks.filter(deleted_at__isnull=True).update(deleted_at=now)
         _log(todo_list, request.user, "item.delete", f'deleted "{item.text}"')
+        _bump_board_revision(todo_list.board)
         return JsonResponse(
             {
                 "deleted": True,
@@ -1370,6 +1556,14 @@ def item_update_delete(request, item_id):
             )
         item.recurrence = recurrence
 
+    # Notes are intentionally silent in the activity log: they are private-ish
+    # working context, not task-history events, so notes-only edits add no entry.
+    if "notes" in data:
+        notes, notes_error = _parse_notes_payload(data)
+        if notes_error:
+            return notes_error
+        item.notes = notes
+
     next_item = None
     became_done = False
     if "is_done" in data:
@@ -1397,6 +1591,7 @@ def item_update_delete(request, item_id):
         next_item = TodoItem.objects.create(
             todo_list=todo_list,
             text=item.text,
+            notes=item.notes,
             due_date=item.next_due_date(),
             priority=item.priority,
             recurrence=item.recurrence,
@@ -1416,6 +1611,7 @@ def item_update_delete(request, item_id):
     if changes:
         _log(todo_list, request.user, "item.update", "; ".join(changes))
 
+    _bump_board_revision(todo_list.board)
     payload = {
         "item": _serialize_item(item, item.subtasks.filter(deleted_at__isnull=True)),
         "open_count": todo_list.open_items_count,
@@ -1525,6 +1721,7 @@ def item_move(request, item_id):
                 f'to "{target_list.title}"',
             )
 
+    _bump_board_revision(source_list.board)
     return JsonResponse(
         {
             "moved": True,
@@ -1550,6 +1747,7 @@ def item_restore(request, item_id):
         item.save(update_fields=["deleted_at"])
         item.subtasks.filter(deleted_at__isnull=False).update(deleted_at=None)
         _log(item.todo_list, request.user, "item.restore", f'restored "{item.text}"')
+        _bump_board_revision(item.todo_list.board)
     return JsonResponse(
         {
             "item": _serialize_item(
@@ -1582,6 +1780,7 @@ def clear_completed(request, list_id):
             "items.clear",
             f"cleared {len(deleted_ids)} completed task(s)",
         )
+        _bump_board_revision(todo_list.board)
     return JsonResponse(
         {
             "list": _serialize_list(todo_list, request.user),
@@ -1614,6 +1813,7 @@ def reorder_items(request, list_id):
                 parent__isnull=True,
             ).update(position=index)
 
+    _bump_board_revision(todo_list.board)
     return JsonResponse({"reordered": True})
 
 
@@ -1731,8 +1931,8 @@ def search_items(request):
             todo_list__deleted_at__isnull=True,
             todo_list__board__archived_at__isnull=True,
             deleted_at__isnull=True,
-            text__icontains=query,
         )
+        .filter(Q(text__icontains=query) | Q(notes__icontains=query))
         .select_related("todo_list", "todo_list__board")
         .distinct()
         .order_by("is_done", "priority", "-created_at")[:50]
@@ -1755,6 +1955,7 @@ def search_items(request):
 def _export_item(item, subtasks):
     return {
         "text": item.text,
+        "notes": item.notes or "",
         "is_done": item.is_done,
         "due_date": item.due_date.isoformat() if item.due_date else None,
         "priority": item.priority,
@@ -1762,6 +1963,7 @@ def _export_item(item, subtasks):
         "subtasks": [
             {
                 "text": child.text,
+                "notes": child.notes or "",
                 "is_done": child.is_done,
                 "due_date": child.due_date.isoformat() if child.due_date else None,
                 "priority": child.priority,
@@ -1914,6 +2116,9 @@ def import_data(request):
                     parent = TodoItem.objects.create(
                         todo_list=todo_list,
                         text=text[:500],
+                        notes=_normalize_notes_text(
+                            raw_item.get("notes"), truncate=True
+                        ),
                         is_done=is_done,
                         due_date=due_date_val,
                         priority=priority,
@@ -1937,6 +2142,9 @@ def import_data(request):
                             todo_list=todo_list,
                             parent=parent,
                             text=sub_text[:500],
+                            notes=_normalize_notes_text(
+                                raw_sub.get("notes"), truncate=True
+                            ),
                             is_done=sub_done,
                             priority=_parse_priority(
                                 raw_sub.get("priority"), TodoItem.PRIORITY_MEDIUM
@@ -1951,6 +2159,8 @@ def import_data(request):
                     "list.import",
                     f"imported {position} task(s)",
                 )
+
+            _bump_board_revision(board)
 
     return JsonResponse(
         {"imported_lists": imported_lists, "imported_items": imported_items}

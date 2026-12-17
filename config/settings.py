@@ -231,6 +231,10 @@ CRON_SECRET = os.getenv("CRON_SECRET", "")
 # email domains are excluded before anything is counted.
 STATS_ACTIVE_WINDOW_MINUTES = int(os.getenv("STATS_ACTIVE_WINDOW_MINUTES", "5"))
 STATS_CACHE_TTL = int(os.getenv("STATS_CACHE_TTL", "60"))
+# A board viewer stays listed as "viewing" until this many seconds after their
+# last sync poll. Clients poll every 4s while visible, so 45s tolerates a few
+# missed polls before dropping someone from the presence list.
+BOARD_PRESENCE_TTL_SECONDS = int(os.getenv("BOARD_PRESENCE_TTL_SECONDS", "45"))
 PRESENCE_THROTTLE_SECONDS = int(os.getenv("PRESENCE_THROTTLE_SECONDS", "60"))
 STATS_EXCLUDED_EMAIL_DOMAINS = [
     domain.strip().lower()

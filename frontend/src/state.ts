@@ -1,4 +1,4 @@
-import { Board, BoardSummary, FilterMode, SortMode } from "./types";
+import { Board, BoardSummary, FilterMode, PresenceUser, SortMode } from "./types";
 
 export interface AppState {
   boards: BoardSummary[];
@@ -11,6 +11,7 @@ export interface AppState {
   newListOpen: boolean;
   openCardId: string | null;
   flashItemId: string | null;
+  presence: PresenceUser[];
   loading: boolean;
 }
 
@@ -25,6 +26,7 @@ export const state: AppState = {
   newListOpen: false,
   openCardId: null,
   flashItemId: null,
+  presence: [],
   loading: true,
 };
 

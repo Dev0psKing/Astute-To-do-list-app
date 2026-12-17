@@ -26,6 +26,7 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
   const due = dueInfo(item);
   const total = item.subtasks.length;
   const doneSubtasks = item.subtasks.filter((subtask) => subtask.is_done).length;
+  const hasNotes = Boolean(item.notes && item.notes.trim());
 
   const tags: string[] = [];
   tags.push(
@@ -50,6 +51,11 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
       `<span class="card-tag subtasks ${doneSubtasks === total ? "is-complete" : ""}" title="${doneSubtasks} of ${total} subtasks done">${ICONS.subtasks}${doneSubtasks}/${total}</span>`
     );
   }
+  if (hasNotes) {
+    tags.push(
+      `<span class="card-tag note-flag" title="Has notes" aria-hidden="true">${ICONS.note}</span>`
+    );
+  }
 
   const label = [
     item.text,
@@ -58,6 +64,7 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
     due ? `Due ${due.label}.` : "",
     item.recurrence !== "none" ? `Repeats ${RECURRENCE_LABEL[item.recurrence]}.` : "",
     total ? `${doneSubtasks} of ${total} subtasks done.` : "",
+    hasNotes ? "Has notes." : "",
   ]
     .filter(Boolean)
     .join(" ");

@@ -24,6 +24,7 @@ from .models import (
     ActivityLog,
     Board,
     BoardMember,
+    BoardPresence,
     FeedbackReport,
     Invitation,
     KnownDevice,
@@ -749,6 +750,279 @@ class TodoAppTests(TestCase):
         self.assertEqual(
             [hit["item"]["text"] for hit in res_b.json()["results"]], ["Secret milk stash"]
         )
+
+    def test_card_notes_create_update_normalization_and_validation(self):
+        list_id = self.make_list("Notes list")
+        bare = self.make_item(list_id, "No notes card")
+        self.assertEqual(bare["notes"], "")
+
+        item = self.make_item(
+            list_id,
+            "Has notes",
+            notes="Line one\r\nLine two\rTrailing\n",
+        )
+        self.assertEqual(item["notes"], "Line one\nLine two\nTrailing\n")
+
+        url = reverse("api_item_detail", args=[item["id"]])
+        res = self.patch_json(
+            self.client_a,
+            url,
+            {"notes": "  Keep leading and trailing \n\n"},
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            res.json()["item"]["notes"], "  Keep leading and trailing \n\n"
+        )
+
+        # Whitespace-only and null notes collapse to an empty string.
+        res = self.patch_json(self.client_a, url, {"notes": "   \n\t  "})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["item"]["notes"], "")
+
+        res = self.patch_json(self.client_a, url, {"notes": None})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["item"]["notes"], "")
+
+        for bad in (123, ["line"], {"a": 1}, True):
+            res = self.patch_json(self.client_a, url, {"notes": bad})
+            self.assertEqual(res.status_code, 400)
+
+        too_long = "a" * 10001
+        self.assertEqual(
+            self.patch_json(self.client_a, url, {"notes": too_long}).status_code,
+            400,
+        )
+        exact = "b" * 10000
+        res = self.patch_json(self.client_a, url, {"notes": exact})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["item"]["notes"], exact)
+
+        # item_create accepts optional notes and validates like PATCH.
+        created = self.make_item(list_id, "Create with notes", notes="Hello\r\nworld")
+        self.assertEqual(created["notes"], "Hello\nworld")
+        self.assertEqual(
+            self.post_json(
+                self.client_a,
+                reverse("api_item_create", args=[list_id]),
+                {"text": "Bad notes", "notes": 42},
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.post_json(
+                self.client_a,
+                reverse("api_item_create", args=[list_id]),
+                {"text": "Too long notes", "notes": "c" * 10001},
+            ).status_code,
+            400,
+        )
+
+    def test_notes_only_edits_do_not_log_activity(self):
+        list_id = self.make_list("Notes activity")
+        item = self.make_item(list_id, "Quiet card")
+        before = list(
+            ActivityLog.objects.filter(todo_list_id=list_id).values_list(
+                "action", "detail"
+            )
+        )
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"notes": "First note\nsecond line"},
+        )
+        self.assertEqual(res.status_code, 200)
+        after = list(
+            ActivityLog.objects.filter(todo_list_id=list_id).values_list(
+                "action", "detail"
+            )
+        )
+        self.assertEqual(before, after)
+        self.assertNotIn("First note", " ".join(detail for _, detail in after))
+
+        # A combined text + notes edit logs only the text change.
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"text": "Renamed card", "notes": "Another note"},
+        )
+        self.assertEqual(res.status_code, 200)
+        entries = ActivityLog.objects.filter(todo_list_id=list_id)
+        self.assertEqual(entries.count(), len(before) + 1)
+        self.assertEqual(entries.order_by("-created_at").first().action, "item.update")
+        self.assertIn("Renamed card", entries.order_by("-created_at").first().detail)
+        self.assertNotIn("Another note", entries.order_by("-created_at").first().detail)
+
+    def test_card_notes_respect_viewer_permissions(self):
+        board = self.create_board("Notes board")
+        list_id = board["lists"][0]["id"]
+        item = self.make_item(list_id, "Owner card", notes="Owner-only context")
+        self.assertEqual(self.invite(board["id"], role="editor").status_code, 200)
+        changed = self.patch_json(
+            self.client_a,
+            reverse("api_board_member_detail", args=[board["id"], self.user_b.id]),
+            {"role": "viewer"},
+        )
+        self.assertEqual(changed.status_code, 200)
+
+        viewer_board = self.client_b.get(
+            reverse("api_board_detail", args=[board["id"]])
+        )
+        self.assertEqual(viewer_board.status_code, 200)
+        viewer_item = viewer_board.json()["board"]["lists"][0]["items"][0]
+        self.assertEqual(viewer_item["notes"], "Owner-only context")
+        res = self.patch_json(
+            self.client_b,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"notes": "Viewer edit"},
+        )
+        self.assertEqual(res.status_code, 403)
+        owner_lists = self.client_a.get(reverse("api_lists")).json()["lists"]
+        owner_list = next(lst for lst in owner_lists if lst["id"] == list_id)
+        self.assertEqual(owner_list["items"][0]["notes"], "Owner-only context")
+
+    def test_search_matches_card_notes_globally_and_on_board(self):
+        list_id = self.make_list("Groceries")
+        self.make_item(list_id, "Buy milk", notes="Remember oat milk and coupon")
+        self.make_item(list_id, "Bake bread")
+        parent = self.make_item(list_id, "Plan trip")
+        self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[list_id]),
+            {"text": "Book flights", "parent_id": parent["id"], "notes": "use miles"},
+        )
+
+        res = self.client_a.get(reverse("api_search"), {"q": "oat milk"})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(
+            [hit["item"]["text"] for hit in res.json()["results"]], ["Buy milk"]
+        )
+        res = self.client_a.get(reverse("api_search"), {"q": "use miles"})
+        self.assertEqual(
+            [hit["item"]["text"] for hit in res.json()["results"]], ["Book flights"]
+        )
+        self.assertEqual(
+            [lst["title"] for lst in self.client_a.get(reverse("api_lists"), {"q": "coupon"}).json()["lists"]],
+            ["Groceries"],
+        )
+        self.assertEqual(
+            [lst["title"] for lst in self.client_a.get(reverse("api_lists"), {"q": "use miles"}).json()["lists"]],
+            ["Groceries"],
+        )
+
+        # Deleted cards' notes no longer match either search path.
+        deleted = self.make_item(list_id, "Deleted card", notes="secretnotephrase")
+        self.client_a.delete(reverse("api_item_detail", args=[deleted["id"]]))
+        self.assertEqual(
+            self.client_a.get(reverse("api_search"), {"q": "secretnotephrase"}).json()["results"],
+            [],
+        )
+        self.assertEqual(
+            self.client_a.get(reverse("api_lists"), {"q": "secretnotephrase"}).json()["lists"],
+            [],
+        )
+
+        # Notes on another user's private card never leak into search.
+        other = TodoList.objects.create(
+            title="Bob private notes",
+            board=self.make_board("Bob notes board", self.user_b),
+            owner=self.user_b,
+        )
+        TodoItem.objects.create(
+            todo_list=other, text="Private card", notes="bobnotesecret"
+        )
+        self.assertEqual(
+            self.client_a.get(reverse("api_search"), {"q": "bobnotesecret"}).json()["results"],
+            [],
+        )
+
+    def test_recurring_task_copies_notes_to_next_occurrence(self):
+        list_id = self.make_list("Recurring notes")
+        item = self.make_item(
+            list_id,
+            "Weekly review",
+            due_date="2026-03-01",
+            recurrence="weekly",
+            notes="Check metrics\nAsk team",
+        )
+        res = self.patch_json(
+            self.client_a,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"is_done": True},
+        )
+        self.assertEqual(res.status_code, 200)
+        next_item = res.json()["next_item"]
+        self.assertEqual(next_item["notes"], "Check metrics\nAsk team")
+        self.assertEqual(next_item["due_date"], "2026-03-08")
+
+    def test_export_and_import_round_trip_card_notes(self):
+        list_id = self.make_list("Notes export")
+        parent = self.make_item(
+            list_id,
+            "Parent notes card",
+            notes="Parent line 1\nParent line 2\n",
+        )
+        self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[list_id]),
+            {
+                "text": "Subtask notes card",
+                "parent_id": parent["id"],
+                "notes": "Subtask context",
+            },
+        )
+
+        payload = self.client_a.get(reverse("api_export")).json()
+        exported = payload["lists"][0]["items"][0]
+        self.assertEqual(exported["notes"], "Parent line 1\nParent line 2\n")
+        self.assertEqual(exported["subtasks"][0]["notes"], "Subtask context")
+
+        res = self.post_json(self.client_b, reverse("api_import"), payload)
+        self.assertEqual(res.status_code, 200)
+        imported = self.client_b.get(reverse("api_lists")).json()["lists"][0]
+        self.assertEqual(imported["items"][0]["notes"], "Parent line 1\nParent line 2\n")
+        self.assertEqual(
+            imported["items"][0]["subtasks"][0]["notes"], "Subtask context"
+        )
+
+        # Legacy files without notes stay valid; bad/long values are sanitized.
+        legacy_payload = {
+            "version": 1,
+            "lists": [
+                {
+                    "title": "Legacy notes",
+                    "items": [
+                        {
+                            "text": "No notes field",
+                            "subtasks": [{"text": "Old subtask"}],
+                        },
+                        {
+                            "text": "Bad notes value",
+                            "notes": 123,
+                            "subtasks": [{"text": "Bad sub notes", "notes": ["x"]}],
+                        },
+                        {
+                            "text": "Long notes value",
+                            "notes": "z" * 10050,
+                        },
+                        {
+                            "text": "Blank notes value",
+                            "notes": "  \r\n  ",
+                        },
+                    ],
+                }
+            ],
+        }
+        res = self.post_json(self.client_b, reverse("api_import"), legacy_payload)
+        self.assertEqual(res.status_code, 200)
+        imported_lists = self.client_b.get(reverse("api_lists")).json()["lists"]
+        legacy = next(lst for lst in imported_lists if lst["title"] == "Legacy notes")
+        by_text = {card["text"]: card for card in legacy["items"]}
+        self.assertEqual(by_text["No notes field"]["notes"], "")
+        self.assertEqual(by_text["No notes field"]["subtasks"][0]["notes"], "")
+        self.assertEqual(by_text["Bad notes value"]["notes"], "")
+        self.assertEqual(by_text["Bad notes value"]["subtasks"][0]["notes"], "")
+        self.assertEqual(len(by_text["Long notes value"]["notes"]), 10000)
+        self.assertEqual(by_text["Blank notes value"]["notes"], "")
 
     def test_login_rate_limit_blocks_after_repeated_failures(self):
         cache.clear()
@@ -2099,6 +2373,452 @@ class CollaborationInvitationTests(TestCase):
             ).json()["board"]["role"],
             "editor",
         )
+
+    def test_existing_user_invite_reports_no_email_and_no_pending_invite(self):
+        board = self.create_board()
+        res = self.invite_to_board(board["id"], "OTHER@example.com", "viewer")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertFalse(data["invitation_sent"])
+        self.assertFalse(data["email_sent"])
+        self.assertFalse(data["pending_invite"])
+        self.assertEqual(mail.outbox, [])
+        self.assertTrue(
+            BoardMember.objects.filter(
+                board_id=board["id"], user=self.other, role="viewer"
+            ).exists()
+        )
+
+    def test_invalid_or_blank_invite_email_is_rejected(self):
+        board = self.create_board()
+        first_list = board["lists"][0]
+        for bad in ("", "   ", "not-an-email", "missing@", "@example.com"):
+            board_res = self.invite_to_board(board["id"], bad)
+            self.assertEqual(board_res.status_code, 400, bad)
+            share_res = self.share_list(first_list["id"], bad)
+            self.assertEqual(share_res.status_code, 400, bad)
+        self.assertEqual(mail.outbox, [])
+        self.assertEqual(Invitation.objects.count(), 0)
+
+    def test_invite_email_failure_keeps_pending_invite_and_reports_unsent(self):
+        board = self.create_board()
+        first_list = board["lists"][0]
+        with patch("tasks.views.send_invitation_email", return_value=False):
+            board_res = self.invite_to_board(board["id"], "newbie@example.com", "viewer")
+            self.assertEqual(board_res.status_code, 200)
+            data = board_res.json()
+            self.assertFalse(data["invitation_sent"])
+            self.assertFalse(data["email_sent"])
+            self.assertTrue(data["pending_invite"])
+            self.assertEqual(
+                [entry["email"] for entry in data["board"]["pending_invites"]],
+                ["newbie@example.com"],
+            )
+            self.assertTrue(
+                Invitation.objects.filter(
+                    board_id=board["id"], email="newbie@example.com"
+                ).exists()
+            )
+            share_res = self.share_list(first_list["id"], "guest@example.com")
+            self.assertEqual(share_res.status_code, 200)
+            share_data = share_res.json()
+            self.assertFalse(share_data["invitation_sent"])
+            self.assertFalse(share_data["email_sent"])
+            self.assertTrue(share_data["pending_invite"])
+        self.assertEqual(mail.outbox, [])
+        self.assertTrue(
+            Invitation.objects.filter(
+                todo_list_id=first_list["id"], email="guest@example.com"
+            ).exists()
+        )
+
+    def test_verified_allauth_email_matches_invites_and_self_invite(self):
+        board = self.create_board()
+        first_list = board["lists"][0]
+        EmailAddress.objects.create(
+            user=self.owner, email="owner-alias@example.com", verified=True
+        )
+        self.assertEqual(
+            self.invite_to_board(board["id"], "owner-alias@example.com").status_code,
+            400,
+        )
+        self.assertEqual(
+            self.share_list(first_list["id"], "owner-alias@example.com").status_code,
+            400,
+        )
+
+        EmailAddress.objects.create(
+            user=self.other, email="other-alias@example.com", verified=True
+        )
+        res = self.invite_to_board(board["id"], "OTHER-ALIAS@example.com", "viewer")
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertFalse(data["invitation_sent"])
+        self.assertFalse(data["email_sent"])
+        self.assertFalse(data["pending_invite"])
+        self.assertEqual(mail.outbox, [])
+        self.assertTrue(
+            BoardMember.objects.filter(
+                board_id=board["id"], user=self.other, role="viewer"
+            ).exists()
+        )
+
+        # List sharing uses the same verified-email lookup.
+        other_list = board["lists"][1]
+        share = self.share_list(other_list["id"], "other-alias@example.com")
+        self.assertEqual(share.status_code, 200)
+        self.assertFalse(share.json()["invitation_sent"])
+        self.assertFalse(share.json()["pending_invite"])
+        self.assertTrue(
+            ListShare.objects.filter(
+                todo_list_id=other_list["id"], user=self.other
+            ).exists()
+        )
+
+    def test_unverified_allauth_email_does_not_match(self):
+        board = self.create_board()
+        EmailAddress.objects.create(
+            user=self.other, email="unverified@example.com", verified=False
+        )
+        res = self.invite_to_board(board["id"], "unverified@example.com", "viewer")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["invitation_sent"])
+        self.assertTrue(res.json()["pending_invite"])
+        self.assertFalse(
+            BoardMember.objects.filter(board_id=board["id"], user=self.other).exists()
+        )
+
+    def test_invitation_accepts_verified_allauth_email(self):
+        board = self.create_board()
+        res = self.invite_to_board(board["id"], "alias@example.com", "viewer")
+        self.assertEqual(res.status_code, 200)
+        invitation = Invitation.objects.get(email="alias@example.com")
+        # The address is verified only after the invite was created.
+        EmailAddress.objects.create(
+            user=self.other, email="alias@example.com", verified=True
+        )
+        path = f"/invite/{invitation.token}/"
+        page = self.client_other.get(path)
+        self.assertContains(page, "Accept invitation")
+        accepted = self.client_other.post(path)
+        self.assertEqual(accepted.status_code, 302)
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.accepted_by, self.other)
+        self.assertTrue(
+            BoardMember.objects.filter(
+                board_id=board["id"], user=self.other, role="viewer"
+            ).exists()
+        )
+        # The accepted page offers the board link to the matched account.
+        page_again = self.client_other.get(path)
+        self.assertContains(page_again, "Open board")
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://astute.example.test",
+    BOARD_PRESENCE_TTL_SECONDS=45,
+)
+class LiveSyncTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        mail.outbox.clear()
+        self.owner = User.objects.create_user(
+            username="owner", email="owner@example.com", password="StrongPassword123!"
+        )
+        self.member = User.objects.create_user(
+            username="member", email="member@example.com", password="StrongPassword123!"
+        )
+        self.outsider = User.objects.create_user(
+            username="outsider", email="outsider@example.com", password="StrongPassword123!"
+        )
+        self.client_owner = Client()
+        self.client_member = Client()
+        self.client_outsider = Client()
+        self.client_owner.force_login(self.owner)
+        self.client_member.force_login(self.member)
+        self.client_outsider.force_login(self.outsider)
+
+        res = self.post_json(self.client_owner, reverse("api_boards"), {"name": "Live board"})
+        self.assertEqual(res.status_code, 201)
+        self.board = res.json()["board"]
+        self.board_id = self.board["id"]
+        self.sync_url = reverse("api_board_sync", args=[self.board_id])
+        added = self.post_json(
+            self.client_owner,
+            reverse("api_board_members", args=[self.board_id]),
+            {"email": "member@example.com", "role": "editor"},
+        )
+        self.assertEqual(added.status_code, 200)
+
+    def post_json(self, client, url, payload):
+        return client.post(url, data=json.dumps(payload), content_type="application/json")
+
+    def get_sync(self, client, rev=None, url=None):
+        url = url or self.sync_url
+        if rev is not None:
+            url = f"{url}?rev={rev}"
+        return client.get(url)
+
+    def current_rev(self):
+        res = self.client_owner.get(reverse("api_board_detail", args=[self.board_id]))
+        return res.json()["board"]["revision"]
+
+    def test_sync_unchanged_then_changed_with_revision(self):
+        detail = self.client_owner.get(
+            reverse("api_board_detail", args=[self.board_id])
+        ).json()["board"]
+        rev = detail["revision"]
+        self.assertGreaterEqual(rev, 1)
+
+        # No rev: full snapshot plus a presence heartbeat.
+        first = self.get_sync(self.client_member)
+        self.assertEqual(first.status_code, 200)
+        data = first.json()
+        self.assertTrue(data["changed"])
+        self.assertEqual(data["revision"], rev)
+        self.assertEqual(data["board"]["id"], self.board_id)
+        self.assertEqual(data["board"]["revision"], rev)
+        self.assertEqual(data["self_id"], self.member.id)
+        self.assertEqual(data["boards"][0]["id"], self.board_id)
+        self.assertEqual(data["boards"][0]["revision"], rev)
+        self.assertEqual(len(data["presence"]), 1)
+        row = data["presence"][0]
+        self.assertEqual(
+            set(row), {"id", "user_id", "name", "email", "is_self"}
+        )
+        self.assertEqual(row["user_id"], self.member.id)
+        self.assertTrue(row["is_self"])
+        self.assertEqual(row["email"], "member@example.com")
+
+        # Unchanged poll with the current revision omits the board payload.
+        second = self.get_sync(self.client_member, rev)
+        self.assertEqual(second.status_code, 200)
+        data2 = second.json()
+        self.assertFalse(data2["changed"])
+        self.assertNotIn("board", data2)
+        self.assertEqual(data2["revision"], rev)
+
+        # A mutation bumps the revision and appears on the next poll.
+        list_id = detail["lists"][0]["id"]
+        created = self.post_json(
+            self.client_owner,
+            reverse("api_item_create", args=[list_id]),
+            {"text": "Live card"},
+        )
+        self.assertEqual(created.status_code, 201)
+        changed = self.get_sync(self.client_member, rev)
+        data3 = changed.json()
+        self.assertTrue(data3["changed"])
+        self.assertEqual(data3["revision"], rev + 1)
+        self.assertEqual(data3["board"]["revision"], rev + 1)
+        texts = [
+            item["text"]
+            for entry in data3["board"]["lists"]
+            for item in entry["items"]
+        ]
+        self.assertIn("Live card", texts)
+
+        # A non-numeric revision is treated as unknown and returns the board.
+        invalid = self.get_sync(self.client_member, "abc").json()
+        self.assertTrue(invalid["changed"])
+        self.assertEqual(invalid["board"]["revision"], rev + 1)
+
+    def test_presence_lists_viewers_and_expires_stale_heartbeats(self):
+        self.assertEqual(self.get_sync(self.client_owner).status_code, 200)
+        member_sync = self.get_sync(self.client_member).json()
+        presence = member_sync["presence"]
+        self.assertEqual(len(presence), 2)
+        by_email = {row["email"]: row for row in presence}
+        self.assertTrue(by_email["member@example.com"]["is_self"])
+        self.assertFalse(by_email["owner@example.com"]["is_self"])
+        self.assertEqual(by_email["owner@example.com"]["user_id"], self.owner.id)
+        self.assertEqual(by_email["owner@example.com"]["id"], self.owner.id)
+        self.assertTrue(by_email["owner@example.com"]["name"])
+
+        again = self.get_sync(self.client_owner).json()["presence"]
+        flags = {row["email"]: row["is_self"] for row in again}
+        self.assertEqual(
+            flags, {"owner@example.com": True, "member@example.com": False}
+        )
+
+        stale = timezone.now() - timedelta(seconds=120)
+        BoardPresence.objects.filter(
+            user=self.member, board_id=self.board_id
+        ).update(last_seen_at=stale)
+        refreshed = self.get_sync(self.client_owner).json()["presence"]
+        self.assertEqual([row["email"] for row in refreshed], ["owner@example.com"])
+        self.assertFalse(
+            BoardPresence.objects.filter(
+                user=self.member, board_id=self.board_id
+            ).exists()
+        )
+        self.get_sync(self.client_member)
+        self.assertTrue(
+            BoardPresence.objects.filter(
+                user=self.member, board_id=self.board_id
+            ).exists()
+        )
+
+    def test_sync_is_private_and_404_after_access_is_lost(self):
+        self.assertEqual(self.get_sync(self.client_outsider).status_code, 404)
+        self.assertEqual(Client().get(self.sync_url).status_code, 302)
+
+        removed = self.client_owner.delete(
+            reverse("api_board_member_detail", args=[self.board_id, self.member.id])
+        )
+        self.assertEqual(removed.status_code, 200)
+        self.assertEqual(self.get_sync(self.client_member).status_code, 404)
+
+        archived = self.client_owner.delete(
+            reverse("api_board_detail", args=[self.board_id])
+        )
+        self.assertEqual(archived.status_code, 200)
+        self.assertEqual(self.get_sync(self.client_owner).status_code, 404)
+
+        restored = self.client_owner.post(
+            reverse("api_board_restore", args=[self.board_id])
+        )
+        self.assertEqual(restored.status_code, 200)
+        self.assertEqual(self.get_sync(self.client_owner).status_code, 200)
+
+    def test_mutations_bump_board_revision(self):
+        def expect_bump(label, start):
+            now = self.current_rev()
+            self.assertEqual(now, start + 1, label)
+            return now
+
+        rev = self.current_rev()
+        detail = self.client_owner.get(
+            reverse("api_board_detail", args=[self.board_id])
+        ).json()["board"]
+        list_id = detail["lists"][0]["id"]
+        item_url = lambda item_id: reverse("api_item_detail", args=[item_id])
+
+        created = self.post_json(
+            self.client_owner,
+            reverse("api_item_create", args=[list_id]),
+            {"text": "Card"},
+        )
+        self.assertEqual(created.status_code, 201)
+        item_id = created.json()["item"]["id"]
+        rev = expect_bump("item.create", rev)
+
+        res = self.client_owner.patch(
+            item_url(item_id),
+            data=json.dumps({"text": "Card edited"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("item.update", rev)
+
+        res = self.post_json(
+            self.client_owner,
+            reverse("api_reorder_items", args=[list_id]),
+            {"ordered_ids": [item_id]},
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("item.reorder", rev)
+
+        res = self.client_owner.patch(
+            item_url(item_id),
+            data=json.dumps({"is_done": True}),
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("item.complete", rev)
+
+        res = self.post_json(
+            self.client_owner,
+            reverse("api_clear_completed", args=[list_id]),
+            {},
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("items.clear", rev)
+
+        res = self.post_json(
+            self.client_owner, reverse("api_item_restore", args=[item_id]), {}
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("item.restore", rev)
+
+        res = self.client_owner.delete(item_url(item_id))
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("item.delete", rev)
+
+        res = self.post_json(
+            self.client_owner,
+            reverse("api_lists"),
+            {"title": "Second list", "board_id": self.board_id},
+        )
+        self.assertEqual(res.status_code, 201)
+        second_list_id = res.json()["list"]["id"]
+        rev = expect_bump("list.create", rev)
+
+        res = self.client_owner.patch(
+            reverse("api_list_detail", args=[second_list_id]),
+            data=json.dumps({"title": "Renamed list"}),
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("list.rename", rev)
+
+        res = self.post_json(
+            self.client_owner,
+            reverse("api_list_share", args=[second_list_id]),
+            {"email": "outsider@example.com"},
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("list.share", rev)
+
+        res = self.client_owner.delete(
+            reverse("api_list_unshare", args=[second_list_id, self.outsider.id])
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("list.unshare", rev)
+
+        res = self.client_owner.delete(
+            reverse("api_list_detail", args=[second_list_id])
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("list.delete", rev)
+
+        res = self.post_json(
+            self.client_owner,
+            reverse("api_list_restore", args=[second_list_id]),
+            {},
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("list.restore", rev)
+
+        res = self.post_json(
+            self.client_owner,
+            reverse("api_board_members", args=[self.board_id]),
+            {"email": "pending@example.com", "role": "viewer"},
+        )
+        self.assertEqual(res.status_code, 200)
+        invitation_id = res.json()["board"]["pending_invites"][0]["id"]
+        rev = expect_bump("board.invite", rev)
+
+        res = self.client_owner.delete(
+            reverse("api_invitation_revoke", args=[invitation_id])
+        )
+        self.assertEqual(res.status_code, 200)
+        rev = expect_bump("invitation.revoke", rev)
+
+        board_before = Board.objects.get(pk=self.board_id).revision
+        res = self.client_owner.delete(
+            reverse("api_board_detail", args=[self.board_id])
+        )
+        self.assertEqual(res.status_code, 200)
+        board_after_archive = Board.objects.get(pk=self.board_id).revision
+        self.assertEqual(board_after_archive, board_before + 1)
+
+        res = self.client_owner.post(
+            reverse("api_board_restore", args=[self.board_id])
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(Board.objects.get(pk=self.board_id).revision, board_before + 2)
 
 
 @override_settings(

@@ -8,6 +8,7 @@ export type MemberRole = "editor" | "viewer";
 export interface TodoItem {
   id: string;
   text: string;
+  notes: string;
   is_done: boolean;
   due_date: string | null;
   is_overdue: boolean;
@@ -32,6 +33,14 @@ export interface BoardMember {
   email: string;
   name: string;
   role: BoardRole;
+}
+
+export interface PresenceUser {
+  id: number;
+  user_id: number;
+  name: string;
+  email: string;
+  is_self: boolean;
 }
 
 export interface PendingInvite {
@@ -76,6 +85,7 @@ export interface BoardSummary {
   pending_invites: PendingInvite[];
   list_count: number;
   open_count: number;
+  revision: number;
   created_at: string;
   updated_at: string;
   archived_at: string | null;
@@ -83,6 +93,15 @@ export interface BoardSummary {
 
 export interface Board extends BoardSummary {
   lists: TodoList[];
+}
+
+export interface SyncResponse {
+  changed: boolean;
+  revision: number;
+  boards: BoardSummary[];
+  presence: PresenceUser[];
+  self_id: number;
+  board?: Board;
 }
 
 export interface SearchResult {
@@ -136,6 +155,7 @@ export interface TrashContents {
 
 export interface CreateItemPayload {
   text: string;
+  notes?: string;
   due_date?: string | null;
   priority?: Priority;
   recurrence?: Recurrence;

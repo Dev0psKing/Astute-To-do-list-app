@@ -48,9 +48,9 @@ The project is a deliberately small, production-shaped system rather than a prot
 **What is inside**
 
 - **Board-first workspace:** boards, ordered lists and cream paper cards with `All`, `Open` and `Done` filters, search, and manual, priority or due-date sorting.
-- **Fast capture and editing:** column quick-add syntax, a full `New card` composer, and a right-hand card drawer where every change saves automatically.
+- **Fast capture and editing:** column quick-add syntax, a full `New card` composer, and a right-hand card drawer where every change saves automatically, including optional plain-text card notes.
 - **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and mouse drag, keyboard or touch moves (press and hold a card on touch screens, or use `Move to list` in the drawer).
-- **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only. Email invitations let you invite any address, even before that person has an Astute account; they join automatically when they accept the emailed link.
+- **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only. Email invitations let you invite any address, even before that person has an Astute account; they join automatically when they accept the emailed link. Open boards poll for live updates about every 4 seconds while the tab is visible and show active viewers in the board header.
 - **Safety and recovery:** undo toasts, a trash modal for archived boards, deleted lists and deleted cards, and JSON export and import for backup and migration.
 - **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a one-time welcome email, new-device login alerts, per-user deadline reminder preferences with saved timezones, an aggregate members/active-now counter, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
 - **Help and feedback:** a public, searchable Help & FAQ hub at `/docs/` that works without an account, plus separate signed-in `Report a bug` and `Send feedback` forms emailed to the team inbox with your account email as Reply-To.
@@ -114,7 +114,7 @@ Every feature area below has its own board-style visual and practical usage note
 
 | # | Feature area | In one line | Jump |
 | --- | --- | --- | --- |
-| 01 | Board workspace | Boards, lists, filters and one calm home for work | [Open](#feature-01) |
+| 01 | Board workspace | Boards, lists, filters, live sync and one calm home for work | [Open](#feature-01) |
 | 02 | Card drawer | A right-hand editing surface where changes save automatically | [Open](#feature-02) |
 | 03 | Quick add | Capture a card from a column with priority and date codes | [Open](#feature-03) |
 | 04 | Priorities, sorting and filtering | High, Medium and Low rails plus three sort and filter modes | [Open](#feature-04) |
@@ -142,7 +142,16 @@ Every feature area below has its own board-style visual and practical usage note
 
 <img src="assets/features/01-board-workspace.svg" width="100%" alt="Board workspace illustration: Astute sidebar with Product launch and Personal boards, All, Open and Done filters, and To do, Doing and Done columns holding cream paper cards." />
 
-**What it does.** The board is the workspace. A sidebar handles navigation and tools, the header shows the open-card tally, people with access and board actions, and ordered lists hold cream paper cards. Boards are the permission boundary above lists. Creating a board creates three starter lists, `To do`, `Doing` and `Done`, so work has somewhere to land immediately. The sidebar groups boards you own under `Boards` and boards shared with you under `Shared with me`, with `Trash`, `Export`, `Import` and `Security` tools below. The active board is saved in `localStorage` under `astute-active-board` and falls back to the first accessible board if that board disappears. At the bottom of the sidebar, an aggregate counter shows `X members · Y active now` and refreshes every 60 seconds; it counts active non-staff accounts outside demo domains and never exposes names. Opening `/?board=<uuid>` selects that board when you can access it and removes the query string from the address bar, so digest emails link straight to the board.
+**What it does.** The board is the workspace. A sidebar handles navigation and tools, the header shows the open-card tally, people with access, active viewers and board actions, and ordered lists hold cream paper cards. Boards are the permission boundary above lists. Creating a board creates three starter lists, `To do`, `Doing` and `Done`, so work has somewhere to land immediately. The sidebar groups boards you own under `Boards` and boards shared with you under `Shared with me`, with `Trash`, `Export`, `Import` and `Security` tools below. The active board is saved in `localStorage` under `astute-active-board` and falls back to the first accessible board if that board disappears. At the bottom of the sidebar, an aggregate counter shows `X members · Y active now` and refreshes every 60 seconds; it counts active non-staff accounts outside demo domains and never exposes names. Opening `/?board=<uuid>` selects that board when you can access it and removes the query string from the address bar, so digest emails link straight to the board.
+
+**Live board sync and presence**
+
+- **Polling, not push:** signed-in clients poll `GET /api/boards/<uuid>/sync/?rev=<int>` every 4 seconds while the tab is visible. Polling pauses while the tab is hidden and runs an immediate sync when visibility returns or the window regains focus. Changes from other people appear within a few seconds without a reload; this is short-interval polling, not WebSocket push.
+- **Responses:** when nothing changed, the response is `{"changed": false, "revision": <int>, "boards": [board summaries], "presence": [...], "self_id": <int>}` with no `board` key. When the revision changed or `rev` is omitted, the response is the same payload plus `board`, the full board payload including lists, cards/subtasks and its `revision`. A `404` means the board is no longer accessible (revoked, archived or deleted); the client falls back to another accessible board or creates `My board`.
+- **Revisions:** every accessible board payload includes a monotonically increasing `revision` integer. It is bumped on mutations to board settings, membership, list shares and invitations, lists, cards and subtasks, moves, restores, clear-completed and reorder.
+- **Presence:** the polling GET itself records the caller's presence heartbeat for that board. Presence rows older than `BOARD_PRESENCE_TTL_SECONDS` (default `45`) expire. Each presence entry carries `id`, `user_id`, `name`, `email` and `is_self`; `self_id` identifies the signed-in user. The board header shows active viewers as a compact chip/avatar list such as `N viewing`.
+- **Client behavior:** sync responses update sidebar boards and apply remote board snapshots without wiping in-progress edits. Applying a remote snapshot is deferred while the user is editing and catches up after blur or save.
+- **Limitations:** changes converge within a few seconds rather than instantly; there are no live cursors and no per-card conflict resolution yet. If two people save the same card at the same time, the last write wins. Background updates defer while you are typing.
 
 **How to use it**
 
@@ -163,7 +172,7 @@ Every feature area below has its own board-style visual and practical usage note
 
 <img src="assets/features/02-card-drawer.svg" width="100%" alt="Card drawer illustration: a Product launch board with the Finalize launch notes card open in a right-hand drawer showing priority, due date, repeat, list and move to trash controls." />
 
-**What it does.** Clicking or tapping a card opens the right-hand card drawer. The drawer is the single place to edit a card in depth: title, completion, priority, due date, repeat rule, list, subtasks and deletion. Changes save automatically as you make them. There is no inline editing on the card itself; cards open in the drawer instead.
+**What it does.** Clicking or tapping a card opens the right-hand card drawer. The drawer is the single place to edit a card in depth: title, completion, priority, due date, repeat rule, list, notes, subtasks and deletion. Changes save automatically as you make them. There is no inline editing on the card itself; cards open in the drawer instead. Cards with notes show a small note icon tag (never the note text itself), and the card `aria-label` includes `Has notes.`.
 
 **Drawer controls**
 
@@ -173,13 +182,14 @@ Every feature area below has its own board-style visual and practical usage note
 - **Due date:** a date field plus `Today`, `Tomorrow` and `Clear date` quick actions.
 - **Repeat:** `Does not repeat`, `Every day`, `Every week` or `Every month`.
 - **Move to list:** choose another editable list on the same board. On coarse-pointer (touch) layouts this group is led at the top of the drawer with a short hint about dragging. The selector is disabled when there is no second editable list or the card is read-only, and read-only cards omit the hint.
+- **Notes:** an optional plain-text textarea with placeholder `Add context, links or details…` and a 10,000-character counter. Notes save automatically after a short debounce (about 650 ms) and flush immediately when the field blurs, the drawer closes or another card opens. Interior line breaks and trailing line breaks are preserved; line endings are normalized to `\n`; whitespace-only notes become empty. Saving shows `Saving…` then `Saved`; a failed save restores the last server value and shows an error toast. Read-only cards show notes as read-only rather than editable. On coarse-pointer phones the section is collapsible with a `Show notes` / `Hide notes` toggle (with `aria-expanded` and `aria-controls`), collapsed by default when the card has no notes, and the textarea is compact with 16px text to avoid input zoom. Notes-only edits do not add activity-log entries and are limited to plain text (no rich text or Markdown).
 - **Subtasks:** progress count, meter, checklist toggles, delete buttons and an `Add a subtask` field with `Add`.
 - **Move to trash:** a soft delete with an `Undo` toast. Read-only cards show disabled controls and a view-only note instead.
 
 **How to use it**
 
 1. Click any card on the board, or focus a card and press `Enter` or `Space`.
-2. Change the fields you need; each edit is sent to the API and the board refreshes. For a new subtask, type and press `Enter` or click `Add`.
+2. Change the fields you need; each edit is sent to the API and the board refreshes. Notes save on their own after a short pause, on blur, or when you close the drawer. For a new subtask, type and press `Enter` or click `Add`.
 3. Close the drawer with the `X` button, the overlay or `Escape`. On a read-only card, ask the board owner for edit access if you need to make changes.
 
 ---
@@ -223,7 +233,7 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 - **Filter tabs:** `All`, `Open` and `Done`, each with a live count. The active tab is marked with `aria-pressed`.
 - **Sort control:** cycles `Sort: Manual` -> `Sort: Priority` -> `Sort: Due date` -> `Sort: Manual`. Priority sorts from High to Low; due-date sorts earliest first. Both keep done cards last and fall back to manual position for ties.
-- **In-board filter:** typing in the header search filters the current board's cards by card title and subtask text.
+- **In-board filter:** typing in the header search filters the current board's cards by card title, card notes and subtask text.
 - **Defaulting:** creating a card without a valid priority gives it Medium; updating a card with an invalid priority returns a `400` validation error.
 
 **How to use it**
@@ -328,7 +338,7 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 <img src="assets/features/08-sharing-roles.svg" width="100%" alt="Sharing and roles illustration: a Share dialog with board members as Editor or Viewer, an invite form, and a single-list guest access panel." />
 
-**What it does.** Astute has two levels of sharing. Board membership gives someone access to the whole board as an `Editor` or `Viewer`. Single-list sharing gives a guest access to one list without exposing the rest of the board. The board owner keeps full control, including who has access. Owners can invite any email address: if the address already belongs to an account, access is granted immediately; if not, Astute sends a branded invitation email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). The recipient opens the link, signs up or signs in with the invited address and accepts it to join the board with the chosen role or edit the shared list. Pending invitations are listed in the Share dialog and can be revoked before they are accepted.
+**What it does.** Astute has two levels of sharing. Board membership gives someone access to the whole board as an `Editor` or `Viewer`. Single-list sharing gives a guest access to one list without exposing the rest of the board. The board owner keeps full control, including who has access. Owners can invite any email address: if the address matches an existing account, access is granted immediately without an invitation email; if not, Astute creates a pending invitation and sends a branded invitation email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). The recipient opens the link, signs up or signs in with a matching verified email address and accepts it to join the board with the chosen role or edit the shared list. Pending invitations are listed in the Share dialog and can be revoked before they are accepted. Existing accounts see newly granted boards and lists appear through live board sync.
 
 **Roles**
 
@@ -339,19 +349,27 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 **Sharing dialogs**
 
-- The owner's Share dialog shows `Board members` with an invite form: email address (placeholder `teammate@example.com`), role selector `Editor` / `Viewer`, and `Invite`. A known account is added directly with a toast such as `Invited teammate@example.com as editor`; an unknown address receives an emailed invitation (`Invitation sent to ...`) and is listed as a `Pending` row under the members with an expiry note and a revoke button.
-- Each non-owner board member row shows their role and a remove button that asks `Remove access?` before revoking board access. Changing the role select updates access immediately. Re-inviting the same pending address refreshes its role, expiry and link instead of creating a duplicate.
-- The `Single-list access` section lists each list with a people count or `Board only` and a `Manage` button. Opening a list shows its list-scoped invite form (`Share list`), pending email invitations for that list and a remove action that asks `Revoke list access?`; revoked users and revoked invitations lose access immediately.
+- The owner's Share dialog shows `Board members` with an invite form: email address (placeholder `teammate@example.com`), role selector `Editor` / `Viewer`, and `Invite`. A known account is added directly with a toast such as `Invited teammate@example.com as editor`; an unknown address receives an emailed invitation (`Invitation sent to ...`) and is listed as a `Pending` row under the members with an expiry note and a revoke button. Invalid email input is rejected by server-side validation with a `400` error.
+- If the invitation email cannot be delivered, the pending invitation still exists (`pending_invite: true`) and the UI shows an error toast instead of claiming the invite was sent; the owner can re-invite the address to refresh and resend.
+- Each non-owner board member row shows their role and a remove button that asks `Remove access?` before revoking board access. Changing the role select updates access immediately. Re-inviting the same pending address refreshes its role, expiry and link instead of creating a duplicate, and retries email delivery.
+- The `Single-list access` section lists each list with a people count or `Board only` and a `Manage` button. Opening a list shows its list-scoped invite form (`Share list`), pending email invitations for that list and a remove action that asks `Revoke list access?`; revoked users and revoked invitations lose access immediately. List shares follow the same email validation, account matching and delivery-status rules as board invitations.
 - Non-owners can open the dialog to see who has access, but only the owner can change it. Guests see a simple panel explaining which list or lists they can edit.
 - Revoking a pending invitation deletes it, so the emailed link stops working (it returns `404`). An accepted invitation is marked with its timestamp and accepting user and can no longer be reused or revoked. Expired invitations stay recorded but their links show an `Invitation expired` page.
+
+**Invitation delivery and email matching**
+
+- **Email validation and account matching:** `POST /api/boards/<uuid>/members/` and `POST /api/lists/<uuid>/share/` validate email format server-side and return `400` for invalid addresses. Existing accounts are matched case-insensitively across `User.email` and verified django-allauth `EmailAddress` rows, including primary and secondary verified addresses. The same matching is used to reject self-invites.
+- **Immediate access vs. email:** existing accounts continue to be added directly with no invitation email, and they see the new board or list appear through live sync. Unknown addresses create a pending invitation and an email is attempted.
+- **Delivery status fields:** both endpoints return `invitation_sent`, `email_sent` and `pending_invite`. `invitation_sent` is `true` only when a pending email invitation was created and the email backend accepted the message. If email delivery fails, the pending invitation still exists (`pending_invite: true`) and the UI shows an error toast instead of claiming success; re-inviting refreshes and resends it.
+- **Accepting invitations:** `/invite/<token>/` accepts a signed-in account when the invited address matches any verified django-allauth email address on that account. The link stays single-use and bound to the invited address, and expiry and revocation rules are unchanged.
 
 **How to use it**
 
 1. As the board owner, click `Share` in the board header or choose `People` from the board menu.
-2. Invite someone by email as `Editor` or `Viewer`; change the role select or remove a member when needed. If the address has no account yet, Astute emails them an invitation that stays valid for 14 days.
+2. Invite someone by email as `Editor` or `Viewer`; change the role select or remove a member when needed. If the address has no matching account, Astute emails them an invitation that stays valid for 14 days.
 3. Under `Single-list access`, choose `Manage` next to a list, enter the guest's email and click `Share list`. Use the remove button on a guest row to revoke that list share or on a pending row to cancel the invitation.
-4. As the invited person, open the link in the invitation email. Create an account or sign in with the invited address, then press `Accept invitation`. The board or shared list appears in your sidebar right away. If you were already signed in as a different email, the page offers to sign out first.
-5. If an invitation link has expired, ask the owner to invite the address again; re-inviting issues a fresh link and expiry. See the [permissions matrix](#permissions-matrix) for the full capability comparison.
+4. As the invited person, open the link in the invitation email. Create an account or sign in with the invited address (or any verified email on your account that matches the invitation), then press `Accept invitation`. The board or shared list appears in your sidebar right away. If you were already signed in as a different email, the page offers to sign out first.
+5. If an invitation email did not arrive, check the pending row in the Share dialog and re-invite the address; the pending invitation still exists after a failed send. If an invitation link has expired, ask the owner to invite the address again; re-inviting issues a fresh link and expiry. See the [permissions matrix](#permissions-matrix) for the full capability comparison.
 
 ---
 
@@ -363,8 +381,8 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 **What it does.** The header search box has a placeholder that reads `Search cards on this board...`, and it does two complementary jobs while you type.
 
-1. **In-board filtering:** the currently open board filters its cards immediately by card title and subtask text. This is local to the loaded board and works with the `All`, `Open` and `Done` filters and sorting.
-2. **Global server search:** a debounced request to `GET /api/search/?q=...` searches across all active lists and boards you can access. The API matches card text and subtask rows, excludes deleted and archived content, orders results by done state, priority and creation date, and returns at most 50 matches. An empty query returns an empty result set.
+1. **In-board filtering:** the currently open board filters its cards immediately by card title, card notes and subtask text. This is local to the loaded board and works with the `All`, `Open` and `Done` filters and sorting.
+2. **Global server search:** a debounced request to `GET /api/search/?q=...` searches across all active lists and boards you can access. The API matches card text, card notes and subtask rows, excludes deleted and archived content, orders results by done state, priority and creation date, and returns at most 50 matches. An empty query returns an empty result set. The server-side list filter `GET /api/lists/?q=...` matches list titles, card text and card notes.
 
 Results in the dropdown include their board and list context. Choosing a result switches to that board, opens the card drawer and flashes the card; if the hit is a subtask, the parent card opens. Use `ArrowDown` and `ArrowUp` to move through results, `Enter` to open the highlighted result, and `Escape` to clear and close the dropdown.
 
@@ -493,7 +511,7 @@ The trash API returns at most the newest 200 entries. Successful restores show t
 
 **Version 1 document shape**
 
-Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, a `boards` array and a flat `lists` mirror. Each board has an `id`, `name` and `lists`; each list has a `title` and `items`; each item has `text`, `is_done`, `due_date`, `priority`, `recurrence` and `subtasks`, where each subtask has `text`, `is_done`, `due_date` and `priority`.
+Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, a `boards` array and a flat `lists` mirror. Each board has an `id`, `name` and `lists`; each list has a `title` and `items`; each item has `text`, `notes`, `is_done`, `due_date`, `priority`, `recurrence` and `subtasks`, where each subtask has `text`, `notes`, `is_done`, `due_date` and `priority`.
 
 ```json
 {
@@ -510,6 +528,7 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
           "items": [
             {
               "text": "Finalize README documentation & demo account",
+              "notes": "Mention the public Help & FAQ hub\nand refreshed demo account",
               "is_done": false,
               "due_date": "2026-12-18",
               "priority": 2,
@@ -517,6 +536,7 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
               "subtasks": [
                 {
                   "text": "Add live demo link",
+                  "notes": "",
                   "is_done": true,
                   "due_date": null,
                   "priority": 2
@@ -534,6 +554,7 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
       "items": [
         {
           "text": "Finalize README documentation & demo account",
+          "notes": "Mention the public Help & FAQ hub\nand refreshed demo account",
           "is_done": false,
           "due_date": "2026-12-18",
           "priority": 2,
@@ -541,6 +562,7 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
           "subtasks": [
             {
               "text": "Add live demo link",
+              "notes": "",
               "is_done": true,
               "due_date": null,
               "priority": 2
@@ -565,7 +587,7 @@ Exports include `version: 1`, `application: "Astute Todo-List"`, `exported_at`, 
 - The importer reads the `boards` array first; if that yields no lists, it falls back to the flat `lists` mirror. Legacy flat-list files are placed on your default board (the oldest active board you own, or a new `My board` if needed).
 - The whole import runs in a database transaction: either the file is imported or nothing is written.
 - Only the first 100 boards, the first 1,000 cards per list and the first 100 subtasks per card are kept. More than 200 lists in total returns `400` with `Too many lists (maximum 200).`; an empty file returns `400` with `No lists found in that file.`
-- Invalid priorities default to Medium, invalid recurrences default to `none`, and invalid or missing due dates become `null`.
+- Invalid priorities default to Medium, invalid recurrences default to `none`, and invalid or missing due dates become `null`. Missing or non-string `notes` are ignored as empty text; line endings are normalized and notes longer than 10,000 characters are truncated to 10,000. Older exports without `notes` import cleanly.
 - Import creates `list.import` activity entries on the new lists and returns `imported_lists` and `imported_items` counts.
 
 ---
@@ -653,7 +675,7 @@ The login page heading is `Pick up where you left off.`, the signup page heading
 **Emails and unsubscribe links**
 
 - **Welcome email:** a one-time message sent when a new account signs up through allauth. It introduces the board workspace, links to the app and notification settings, and includes an opt-out link. Sending is best-effort and never blocks signup.
-- **Collaboration invitations:** sent once when an owner invites an address that has no account yet to a board (`Editor` or `Viewer`) or a single list. The email names the inviter, target and role, and links to `/invite/<token>/`. Because the recipient has no account or notification preferences yet, invitation emails carry no unsubscribe link; the link is single-use, bound to the invited address and expires after `INVITATION_EXPIRY_DAYS` (default `14`). Re-inviting the same pending address refreshes the role, link and expiry.
+- **Collaboration invitations:** sent once when an owner invites an address with no matching account to a board (`Editor` or `Viewer`) or a single list. Existing accounts are matched case-insensitively across `User.email` and verified django-allauth `EmailAddress` rows and added directly without an email; they see the new board or list through live sync. The email names the inviter, target and role, and links to `/invite/<token>/`. Because the recipient has no account or notification preferences yet, invitation emails carry no unsubscribe link; the link is single-use, bound to the invited address and expires after `INVITATION_EXPIRY_DAYS` (default `14`). Accepting at `/invite/<token>/` works when the invited address is any verified django-allauth email on the signed-in account. Re-inviting the same pending address refreshes the role, link and expiry and retries delivery. Invite responses include `invitation_sent` (true only when a pending email invitation was created and the email backend accepted it), `email_sent` and `pending_invite`; if delivery fails, the pending invitation still exists (`pending_invite: true`) and the UI shows an error toast rather than claiming the invite was sent.
 - **New-device login alerts:** sent when an account signs in from a browser not seen before, unless the user turns them off. See [17 - Login security](#feature-17).
 - **Deadline reminders:** the daily digest controlled by the user's lead days and timezone. See [14 - Reminders and cron](#feature-14).
 - **Service messages:** password resets, account-security emails and collaboration invitations are always sent and are not controlled by notification toggles.
@@ -865,7 +887,8 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 - Access is checked on the server for every request. A resource you cannot access returns `404`; an action you can see but are not allowed to perform (read-only edit, owner-only management) returns `403`.
 - The Help & FAQ hub at `/docs/` is public and read-only; bug reports and feedback forms are available to any signed-in account, including viewers and single-list guests, because they only store and email the sender's own message.
 - A single-list share grants card editing on that list even if the user also has a read-only board role; board management stays with the owner.
-- Board owners and list owners can invite any email address. Existing accounts get access immediately; an unknown address gets a pending `Invitation` email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). Accepting an invitation requires signing in as the same email address (case-insensitive), and the invitation single-use link stops working once accepted or revoked.
+- Board owners and list owners can invite any email address after server-side email format validation (`400` on invalid input). Existing accounts matched case-insensitively across `User.email` and verified django-allauth `EmailAddress` rows get access immediately without an invitation email; an unknown address gets a pending `Invitation` email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). Invite responses include `invitation_sent` (true only when a pending email invitation was created and accepted by the email backend), `email_sent` and `pending_invite`; if delivery fails the pending invitation still exists and the UI reports an error. Accepting an invitation requires signing in as an account with a verified email address matching the invited address (case-insensitive), and the invitation single-use link stops working once accepted or revoked.
+- Live board sync and viewer presence follow the same access rules: the sync endpoint records a presence heartbeat only for boards the caller can access, returns `404` once access is revoked or the board is archived/deleted, and the board header's active-viewer list includes only other users currently allowed to view that board.
 
 ---
 
@@ -904,25 +927,26 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Method(s) | Route | Purpose |
 | --- | --- | --- |
 | `GET`, `POST` | `/api/boards/` | List accessible active boards, or create a board with its starter lists |
-| `GET`, `PATCH`, `DELETE` | `/api/boards/<uuid>/` | Fetch a board, rename it (owner), or archive it (owner) |
+| `GET`, `PATCH`, `DELETE` | `/api/boards/<uuid>/` | Fetch a board (including its current `revision`), rename it (owner), or archive it (owner) |
+| `GET` | `/api/boards/<uuid>/sync/?rev=<int>` | Live polling sync: records the caller's presence heartbeat and returns `changed`, `revision`, accessible `boards` summaries, `presence` viewers and `self_id`; when `rev` is omitted or stale the response also includes the full `board` payload (no `board` key when unchanged); `404` when the board is no longer accessible |
 | `POST` | `/api/boards/<uuid>/restore/` | Restore an archived board (owner) |
 | `GET` | `/api/boards/<uuid>/activity/` | Newest 100 visible activity entries plus the synthetic `board.create` entry |
-| `POST` | `/api/boards/<uuid>/members/` | Invite an email address with role `editor` or `viewer` (owner); existing accounts are added directly, unknown addresses get a pending email invitation (`invitation_sent`) |
+| `POST` | `/api/boards/<uuid>/members/` | Invite an email address with role `editor` or `viewer` (owner); validates email format (`400` invalid), matches existing accounts case-insensitively across `User.email` and verified allauth `EmailAddress` rows and adds them directly without an email, or creates a pending email invitation for unknown addresses; response includes `invitation_sent` (true only when the pending invitation was created and the email backend accepted it), `email_sent` and `pending_invite` |
 | `PATCH`, `DELETE` | `/api/boards/<uuid>/members/<int:user_id>/` | Change a member's role or remove their board access (owner) |
 | `GET`, `POST` | `/api/lists/` | List accessible active lists, or create a list on a board |
 | `PATCH`, `DELETE` | `/api/lists/<uuid>/` | Rename or soft-delete a list (owner) |
-| `POST` | `/api/lists/<uuid>/share/` | Share a list by email (owner); existing accounts get access directly, unknown addresses get a pending email invitation (`invitation_sent`) |
+| `POST` | `/api/lists/<uuid>/share/` | Share a list by email (owner); validates email format (`400` invalid), matches existing accounts case-insensitively across `User.email` and verified allauth `EmailAddress` rows and adds them directly without an email, or creates a pending email invitation for unknown addresses; response includes `invitation_sent` (true only when the pending invitation was created and the email backend accepted it), `email_sent` and `pending_invite` |
 | `DELETE` | `/api/lists/<uuid>/share/<int:user_id>/` | Revoke a user's list share (owner) |
 | `DELETE` | `/api/invitations/<uuid>/` | Revoke a pending email invitation before it is accepted (owner) |
 | `POST` | `/api/lists/<uuid>/restore/` | Restore a deleted list (owner) |
 | `GET` | `/api/lists/<uuid>/activity/` | Recent activity for one list |
 | `POST` | `/api/lists/<uuid>/clear-completed/` | Soft-delete completed cards and return `deleted_ids` |
 | `POST` | `/api/lists/<uuid>/reorder/` | Persist card order; body `{"ordered_ids": ["<item-uuid>", "..."]}` |
-| `POST` | `/api/lists/<uuid>/items/` | Create a top-level card or subtask |
-| `PATCH`, `DELETE` | `/api/items/<uuid>/` | Edit a card, toggle completion, or soft-delete it |
+| `POST` | `/api/lists/<uuid>/items/` | Create a top-level card or subtask; optional plain-text `notes` |
+| `PATCH`, `DELETE` | `/api/items/<uuid>/` | Edit a card (including `notes`), toggle completion, or soft-delete it |
 | `POST` | `/api/items/<uuid>/move/` | Move or reorder a top-level card within the board; body `{"list_id": "<list-uuid>", "position": 0}` with `position` optional |
 | `POST` | `/api/items/<uuid>/restore/` | Restore a soft-deleted card and its deleted subtasks |
-| `GET` | `/api/search/?q=...` | Search accessible active cards and subtasks; max 50 results; empty query returns empty |
+| `GET` | `/api/search/?q=...` | Search accessible active cards and subtasks by text and notes; max 50 results; empty query returns empty |
 | `GET` | `/api/trash/` | Archived owned boards, deleted owned lists and deleted cards visible to you, up to 200 newest entries |
 | `GET` | `/api/stats/` | Signed-in aggregate community counts, `{"members": n, "active_now": n}`, cached for 60 seconds; excludes staff, inactive accounts and `@todoapp.demo` addresses, and never returns names |
 | `GET` | `/api/export/` | Download owned active data as version 1 JSON attachment |
@@ -933,11 +957,16 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 - **Identifiers:** boards, lists, items and activity entries use UUID strings in URLs and payloads.
 - **Priority:** `1` is High, `2` is Medium and `3` is Low. On item creation, a missing or invalid priority defaults to Medium; on patch, an invalid priority returns `400`.
 - **Recurrence:** `none`, `daily`, `weekly` or `monthly`. On item creation, a missing or invalid recurrence defaults to `none`; on patch, an invalid value returns `400`. Recurrence on a subtask returns `400` with `Recurring tasks must be top-level tasks.`
+- **Notes:** `notes` is optional plain text up to 10,000 characters. `\r\n` and `\r` are normalized to `\n`; whitespace-only notes are stored as `""`; non-empty notes keep their internal and trailing line breaks. On create/update, non-string values (other than `null`, which clears the field) and values over 10,000 characters return `400`. Notes are returned in item payloads and included in JSON export/import; recurring cards copy notes to the next occurrence; notes-only edits are silent in the activity log.
 - **Subtasks:** create with `parent_id` pointing to a top-level active card in the same list. Nesting deeper than one level returns `400` with `Subtasks can only be one level deep.` and a missing parent returns `404`.
 - **Dates:** `due_date` uses `YYYY-MM-DD`; send `null` or an empty value to clear it. Invalid due dates return `400` on edit.
 - **Moves:** `POST /api/items/<uuid>/move/` accepts a destination `list_id` on the same board and optional non-negative `position`; negative positions clamp to `0`. Both source and destination must be editable by the caller, and only top-level cards move between lists. Subtasks move with their parent.
 - **Create board/list defaults:** creating a board creates `To do`, `Doing` and `Done` lists. `POST /api/lists/` without a `board_id` targets the oldest active board you own, creating `My board` if needed for legacy clients.
 - **Completing cards:** completing a parent completes open subtasks; completing a recurring top-level card creates the next occurrence. Deleting a parent soft-deletes open subtasks; restoring a parent restores deleted subtasks.
+- **Live sync and revisions:** every accessible board payload includes a monotonically increasing `revision` integer bumped on mutations to board settings, membership, list shares and invitations, lists, cards and subtasks, moves, restores, clear-completed and reorder. Clients poll `GET /api/boards/<uuid>/sync/?rev=<int>` about every 4 seconds while the tab is visible (paused when hidden, immediate sync on visibility regain/focus). When unchanged the response has `changed: false`, `revision`, accessible `boards` summaries, `presence` and `self_id` and no `board` key; when changed or `rev` is omitted it also includes the full `board` payload. A `404` tells the client the board is no longer accessible. This is polling, not WebSocket push.
+- **Presence:** the sync GET records the caller's presence heartbeat for that board. Each `presence` entry has `id`, `user_id`, `name`, `email` and `is_self`; rows older than `BOARD_PRESENCE_TTL_SECONDS` (default `45`) expire. The board header displays active viewers as `N viewing` avatars/chip, and remote snapshots are applied without wiping in-progress edits (deferred while typing, caught up after blur/save).
+- **Invitation delivery and email matching:** `POST /api/boards/<uuid>/members/` and `POST /api/lists/<uuid>/share/` return `400` for invalid email format and include `invitation_sent`, `email_sent` and `pending_invite` in the response. Existing accounts are matched case-insensitively across `User.email` and verified django-allauth `EmailAddress` rows (including primary and secondary verified addresses), added directly without an invitation email, and see the new board or list via live sync. The same matching is used for self-invite rejection and for accepting invitations at `/invite/<token>/`. Unknown addresses get a pending invitation email; `invitation_sent` is true only when a pending email invitation was created and the email backend accepted it. If email delivery fails, the pending invitation still exists (`pending_invite: true`) and the UI shows an error toast instead of claiming success; re-inviting refreshes and resends it.
+- **Live sync limitations:** updates converge within a few seconds; there are no live cursors or per-card conflict resolution yet, so two people saving the same card simultaneously resolve last-write-wins, and background updates defer while you are editing.
 - **Import and export contracts:** see the document shape and limits in [13 · Export and import](#feature-13). Export never includes archived boards, deleted lists or deleted cards.
 
 ---
@@ -957,7 +986,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
 | Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
-| Quality | 76 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
+| Quality | Django test suite, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
 
 ### Runtime flow
 
@@ -970,15 +999,21 @@ flowchart LR
     Django --> Email["SMTP or console email backend"]
 ```
 
+### Live collaboration and state
+
+Live collaboration is polling-based rather than WebSocket push. While the tab is visible, the signed-in client calls `GET /api/boards/<uuid>/sync/?rev=<int>` about every 4 seconds; polling pauses while hidden and syncs immediately when visibility returns or the window regains focus. Board payloads carry a monotonically increasing `revision` integer bumped on board, membership, invitation, list, card/subtask, move, restore, clear-completed and reorder mutations. The sync endpoint returns `404` once a board is no longer accessible, records the caller's presence heartbeat for that board, and expires presence rows after `BOARD_PRESENCE_TTL_SECONDS` (default `45`). The client shows active viewers in the board header, refreshes sidebar boards, and defers applying remote snapshots while the user is editing, catching up after blur or save. Changes converge within a few seconds; there are no live cursors or per-card conflict resolution yet, so simultaneous saves to the same card resolve last-write-wins.
+
 ### Data model
 
-`tasks/models.py` defines eleven models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `Invitation`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice`, `UserPresence` and `FeedbackReport`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts. `Invitation` stores a pending email invitation to a board or one list with a unique URL-safe 64-character token, role, inviter, expiry and optional acceptance timestamp and accepting user; partial unique constraints allow one pending invitation per board or list and email address. `FeedbackReport` stores each signed-in bug report or feedback submission with `kind` (`bug` or `feedback`), a nullable `user` (`SET_NULL`), a snapshot of the sender `email`, `subject`, `message`, optional `page_url`, `created_at` and `emailed_at` (set only after the team email is accepted).
+`tasks/models.py` defines twelve models: `Board`, `BoardMember`, `BoardPresence`, `TodoList`, `ListShare`, `Invitation`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice`, `UserPresence` and `FeedbackReport`. Boards soft-archive with `archived_at` and carry a monotonically increasing `revision` integer bumped on collaboration-visible mutations for live sync, lists and items soft-delete with `deleted_at`, `TodoItem.notes` stores optional plain-text card notes (blank by default), and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `BoardPresence` stores one last-sync heartbeat per user and board, used for the board header's active viewers and expired after `BOARD_PRESENCE_TTL_SECONDS` (default `45`). `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts. `Invitation` stores a pending email invitation to a board or one list with a unique URL-safe 64-character token, role, inviter, expiry and optional acceptance timestamp and accepting user; partial unique constraints allow one pending invitation per board or list and email address. `FeedbackReport` stores each signed-in bug report or feedback submission with `kind` (`bug` or `feedback`), a nullable `user` (`SET_NULL`), a snapshot of the sender `email`, `subject`, `message`, optional `page_url`, `created_at` and `emailed_at` (set only after the team email is accepted).
 
 ```mermaid
 erDiagram
     USER ||--o{ BOARD : owns
     USER ||--o{ BOARD_MEMBER : joins
     BOARD ||--o{ BOARD_MEMBER : has
+    USER ||--o{ BOARD_PRESENCE : views
+    BOARD ||--o{ BOARD_PRESENCE : viewed_by
     BOARD ||--o{ TODO_LIST : groups
     USER ||--o{ TODO_LIST : owns
     TODO_LIST ||--o{ LIST_SHARE : shared
@@ -1001,12 +1036,19 @@ erDiagram
         uuid owner_id FK
         datetime archived_at
         datetime created_at
+        int revision
     }
     BOARD_MEMBER {
         int id PK
         uuid board_id FK
         int user_id FK
         string role
+    }
+    BOARD_PRESENCE {
+        int id PK
+        uuid board_id FK
+        int user_id FK
+        datetime last_seen_at
     }
     TODO_LIST {
         uuid id PK
@@ -1025,6 +1067,7 @@ erDiagram
         uuid todo_list_id FK
         uuid parent_id FK
         string text
+        text notes
         bool is_done
         date due_date
         int priority
@@ -1093,8 +1136,8 @@ erDiagram
 
 ### Code map
 
-- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, stats, notification settings, unsubscribe, invitation acceptance/revocation, health, cron, PWA, owner analytics, public help hub, profile and feedback handlers plus permission helpers; `analytics.py` computes the owner-only `/insights/` breakdown and access check; `accounts.py` holds the display-name helpers (`clean_name`, `split_name`, `join_name`, `user_full_name`, `user_display_name`); `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert/invitation/feedback emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds `NotificationPreferenceForm`, `SignupForm`, `ProfileNameForm` and the feedback forms (`_FeedbackForm`, `BugReportForm`, `FeedbackForm`, including the hidden honeypot); `email_backends.py` adds the Resend HTTPS backend; `admin.py` registers the models including `FeedbackReport`; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the test suite.
-- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats and invitation endpoints; `boardView.ts` renders lists and cards and handles drag, keyboard, press-and-hold touch moves, the dismissible touch hint strip and quick add; `cardView.ts` renders card markup and labels including the touch grip marker; `drawer.ts` renders the card drawer with the `Move to list` group and touch hint; `modals.ts` handles sharing, pending invitations, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons (including the grip icon), toasts, dialogs and time formatting.
+- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, live board sync, stats, notification settings, unsubscribe, invitation acceptance/revocation, health, cron, PWA, owner analytics, public help hub, profile and feedback handlers plus permission helpers; `analytics.py` computes the owner-only `/insights/` breakdown and access check; `accounts.py` holds the display-name helpers (`clean_name`, `split_name`, `join_name`, `user_full_name`, `user_display_name`); `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert/invitation/feedback emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds `NotificationPreferenceForm`, `SignupForm`, `ProfileNameForm` and the feedback forms (`_FeedbackForm`, `BugReportForm`, `FeedbackForm`, including the hidden honeypot); `email_backends.py` adds the Resend HTTPS backend; `admin.py` registers the models including `FeedbackReport`; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the test suite.
+- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats and invitation endpoints; `boardView.ts` renders lists and cards and handles drag, keyboard, press-and-hold touch moves, the dismissible touch hint strip, local search including notes, and quick add; `cardView.ts` renders card markup and labels including the touch grip marker and note icon tag; `drawer.ts` renders the card drawer with the `Move to list` group, touch hint and debounced auto-saving notes section; `modals.ts` handles sharing, pending invitations, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons (including the grip icon), toasts, dialogs and time formatting.
 - **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell, `#touch-move-hint` strip and modal markup; `docs.html` is the public Help & FAQ hub with its search, FAQ filtering, contents scroll-spy and theme toggle script; `report_bug.html` and `send_feedback.html` are the signed-in feedback forms; `profile_settings.html` renders the profile name form; `insights.html` renders the private owner analytics dashboard; `notification_settings.html`, `notification_unsubscribe.html`, `invitation.html` and `email/{welcome,login_alert,due_digest,invitation,feedback_report,feedback_message}.{txt,html}` render notification preferences, invitations and emails; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
 - **Static assets (`static/`):** `css/` holds the styles (`theme.css`, `board.css`, `settings.css`, `docs.css`, compiled Tailwind `app.css`); `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
 - **Docs and visuals (`assets/`):** `banner.svg` and `features/*.svg` are the board-palette illustrations embedded in this README.
@@ -1221,6 +1264,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `SITE_URL` | `https://www.todo.uwabor.me` | Absolute base URL for links in emails: welcome, login alerts, invitations, digests (`/?board=<uuid>`) and unsubscribe pages. Trailing slashes are trimmed; set it to the public URL in every deployed environment |
 | `UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS` | `90` | Days a signed unsubscribe link stays valid before the page reports it expired |
 | `INVITATION_EXPIRY_DAYS` | `14` | Days an emailed collaboration invitation stays pending and its link usable before it expires |
+| `BOARD_PRESENCE_TTL_SECONDS` | `45` | Seconds after a user's last board sync heartbeat before they stop appearing in that board's active-viewers header |
 | `STATS_ACTIVE_WINDOW_MINUTES` | `5` | Minutes after a presence heartbeat a signed-in user still counts as active now |
 | `STATS_CACHE_TTL` | `60` | Seconds the aggregate `members` and `active_now` counts are cached |
 | `PRESENCE_THROTTLE_SECONDS` | `60` | Minimum seconds between presence writes for the same user |
@@ -1250,7 +1294,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 
 ### Email delivery and password resets
 
-Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, collaboration invitations, new-device login alerts, the daily due-task digest, and signed-in bug reports and feedback messages. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets, account-security mail, one-time invitation emails (sent to recipients who have no account or preferences yet) and feedback team notifications are service messages and are always sent. Bug-report and feedback messages go to `FEEDBACK_EMAIL` (default `legendarycolins@yahoo.com`) as plain text plus HTML with the sender's account email as `Reply-To`, so replying answers the person directly; they do not include unsubscribe links. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
+Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, collaboration invitations, new-device login alerts, the daily due-task digest, and signed-in bug reports and feedback messages. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets, account-security mail, one-time invitation emails (sent to recipients who have no account or preferences yet) and feedback team notifications are service messages and are always sent. Collaboration invite API responses report `invitation_sent`, `email_sent` and `pending_invite`: a failed send leaves the pending invitation in place (`pending_invite: true`) and surfaces an error toast so the owner can re-invite and resend. Bug-report and feedback messages go to `FEEDBACK_EMAIL` (default `legendarycolins@yahoo.com`) as plain text plus HTML with the sender's account email as `Reply-To`, so replying answers the person directly; they do not include unsubscribe links. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
 
 **Option A — Resend HTTPS API (recommended on Vercel)**
 
@@ -1329,10 +1373,10 @@ Astute-To-do-list-app/
 │   ├── email_backends.py           # Resend HTTPS email backend
 │   ├── forms.py                    # Notification, signup, profile and bug/feedback forms (with honeypot)
 │   ├── middleware.py               # LoginRateLimitMiddleware and PresenceMiddleware
-│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, Invitation, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence, FeedbackReport
+│   ├── models.py                   # Board, BoardMember, BoardPresence, TodoList, ListShare, Invitation, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence, FeedbackReport
 │   ├── notifications.py            # Preferences, unsubscribe tokens, invitation/welcome/device-alert/digest/feedback emails
 │   ├── presence.py                 # Throttled presence and aggregate stats
-│   ├── tests.py                    # 76 Django tests
+│   ├── tests.py                    # Django test suite
 │   ├── urls.py                     # App, API, stats, notifications, invitations, help/feedback, cron and PWA routes
 │   └── views.py                    # Permissions, JSON API, help hub, feedback and page views
 ├── static/
@@ -1369,8 +1413,8 @@ npx tsc --noEmit
 npm run build
 ```
 
-- The Django suite currently contains 76 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
-- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 76 test(s).` followed by the test summary.
+- The Django test suite covers the app's behavior end to end. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
+- `manage.py test` exercises the app with DEBUG-style local settings, prints the discovered test count, and ends with the test summary.
 - `npx tsc --noEmit` type-checks the TypeScript modules without emitting files, and `npm run build` verifies that esbuild produces the browser bundle.
 
 ### What CI runs
@@ -1381,7 +1425,7 @@ The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests targ
 2. Set up Python 3.12, install `requirements.txt` and start a PostgreSQL 16 service container with database `todo_test`.
 3. Run `python manage.py check` and `python manage.py test` with `DEBUG=True`, `SECRET_KEY=ci-test-secret-key`, `DATABASE_URL=postgres://postgres:postgres@localhost:5432/todo_test?sslmode=disable` and `ALLOWED_HOSTS=localhost,127.0.0.1`.
 
-The test suite covers the core board/list/card behavior, permissions and sharing, email invitations (delivery, signup/login acceptance, single-list guest acceptance, expiry, revocation and re-invite refresh), trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration, the public Help & FAQ hub and its menu links, and both feedback flows (stored records, team emails with Reply-To, validation, honeypot rejection, shared throttling, failed-email handling and the sender email snapshot after account deletion).
+The test suite covers the core board/list/card behavior, permissions and sharing, card notes (validation, normalization, silent activity behavior, viewer access, search matching, recurrence copying and export/import round trips), live board sync polling and revision bumps, board presence expiry, email invitations (delivery status fields, failed-email handling, signup/login acceptance, single-list guest acceptance, verified allauth email matching, expiry, revocation and re-invite refresh), trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration, the public Help & FAQ hub and its menu links, and both feedback flows (stored records, team emails with Reply-To, validation, honeypot rejection, shared throttling, failed-email handling and the sender email snapshot after account deletion).
 
 ---
 
@@ -1447,7 +1491,8 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 ### Authorization
 
 - Every board, list, item, search, trash, export and import handler checks access on the server; UI hiding is never the only control.
-- Board owners control membership and list shares. Editors can work with cards on board lists; viewers are read-only; single-list guests can edit cards only on lists shared with them. Email invitations use a random 64-character URL-safe token, expire after `INVITATION_EXPIRY_DAYS` (default `14`), are accepted only by a signed-in account whose email matches the invited address (case-insensitive), and can be revoked by the owner before acceptance. The invitation landing page treats a posted link as a normal form with CSRF protection and never reveals whether another account exists.
+- Board owners control membership and list shares. Editors can work with cards on board lists; viewers are read-only; single-list guests can edit cards only on lists shared with them. Email invitations use a random 64-character URL-safe token, expire after `INVITATION_EXPIRY_DAYS` (default `14`), are accepted only by a signed-in account whose email matches the invited address (case-insensitive across `User.email` and verified django-allauth `EmailAddress` rows), and can be revoked by the owner before acceptance. Existing accounts matched the same way are added directly without an invitation email; invite responses report `invitation_sent`, `email_sent` and `pending_invite` so a failed send leaves the pending invitation in place (`pending_invite: true`) without being reported as sent. The invitation landing page treats a posted link as a normal form with CSRF protection and never reveals whether another account exists.
+- Live board sync enforces the same board access checks: `GET /api/boards/<uuid>/sync/` returns `404` for boards the caller cannot access and records presence only for accessible boards. Presence entries are limited to the board's active viewers and expire after `BOARD_PRESENCE_TTL_SECONDS` (default `45`).
 - Inaccessible objects return `404` rather than leaking their existence; read-only or owner-only actions return `403` with a JSON error.
 - `/insights/` is a server-rendered, owner-only dashboard: anonymous visitors are redirected to sign-in, signed-in non-owners get `404`, and access requires either membership in `OWNER_EMAILS` (matched against `User.email` or any django-allauth `EmailAddress` on the account) or `is_staff`. Responses are sent with `no-store` caching headers, the page carries `noindex, nofollow`, and it is never cached by the service worker. The dashboard only reads data; its sole action is a CSRF-protected POST that clears the public counter cache.
 - Exports only include boards and lists the caller owns and that are active. Imports create fresh private copies owned by the importer in a single transaction and never alter existing boards.
@@ -1483,7 +1528,8 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 | UI has no styles or `static/js/app.js` returns 404 | Frontend bundle was not built, or `DEBUG=False` has no collected static files | Run `npm ci && npm run build`; with `DEBUG=False` run `python manage.py collectstatic --noinput`; `dev.cmd` auto-builds a missing bundle |
 | Login page shows `429` | The custom login throttle or an allauth rate limit was reached | Wait `LOGIN_RATE_WINDOW` seconds (default 300) or review `LOGIN_RATE_LIMIT`; ensure `django_cache` exists with `python manage.py createcachetable` when using the database cache |
 | Password reset or reminder email does not arrive | Default console backend, missing provider variables, or unverified sender/domain | Set `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` or the SMTP `EMAIL_*` variables; verify the sender/domain with the provider and run `python manage.py send_test_email you@example.com`; preview digests with `python manage.py send_due_reminders --dry-run` |
-| Collaboration invitation email does not arrive | Recipient not found in the mailbox, console backend or unconfigured provider, or the invite was revoked or expired | Check the pending/expired row in the Share dialog and re-invite the address to send a fresh link; configure a provider and verify `DEFAULT_FROM_EMAIL`; check spam |
+| Collaboration invitation email does not arrive | Recipient not found in the mailbox, console backend or unconfigured provider, or the invite was revoked or expired | Check the pending/expired row in the Share dialog (a failed send still keeps `pending_invite: true`) and re-invite the address to resend and refresh the link; configure a provider and verify `DEFAULT_FROM_EMAIL`; check spam |
+| Live board updates take a few seconds or do not appear | Live sync is 4-second polling, not WebSocket push, and pauses while the tab is hidden or while you are editing | Keep the tab visible and blur or save any field you are editing so deferred remote snapshots can apply; expect changes to converge within a few seconds, and remember simultaneous saves to the same card resolve last-write-wins |
 | Cron call returns `401 {"error":"Not found."}` | `CRON_SECRET` is unset or the Bearer header does not match | Set the same header-safe secret in the app environment and caller, then send `Authorization: Bearer <secret>` |
 | Import reports an error or nothing is added | File is not valid JSON, not an Astute export, has zero lists, or exceeds 200 lists | Use an Astute JSON export with at least one list and at most 200 lists; other existing boards remain untouched |
 | Enabling 2FA asks for the password again | Allauth requires reauthentication for sensitive changes | Re-enter the account password to continue; unverified email is allowed for MFA because `MFA_ALLOW_UNVERIFIED_EMAIL = True` |

@@ -31,6 +31,9 @@ class Board(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     archived_at = models.DateTimeField(null=True, blank=True)
+    # Bumped on every collaboration-visible mutation so clients can poll for
+    # changes cheaply with GET /api/boards/<id>/sync/?rev=<revision>.
+    revision = models.PositiveBigIntegerField(default=0)
 
     class Meta:
         ordering = ["created_at"]
@@ -77,6 +80,29 @@ class BoardMember(models.Model):
 
     def __str__(self):
         return f"{self.user.email} ({self.role}) on {self.board.name}"
+
+
+class BoardPresence(models.Model):
+    """Last sync heartbeat per user and board, used for "who is viewing"."""
+
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="presences",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="board_presences",
+    )
+    last_seen_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        unique_together = ("board", "user")
+        ordering = ["-last_seen_at"]
+
+    def __str__(self):
+        return f"{self.user} on {self.board.name}"
 
 
 class TodoList(models.Model):
@@ -230,6 +256,7 @@ class TodoItem(models.Model):
         related_name="items",
     )
     text = models.CharField(max_length=500)
+    notes = models.TextField(blank=True, default="")
     is_done = models.BooleanField(default=False)
     due_date = models.DateField(null=True, blank=True)
     position = models.PositiveIntegerField(default=0)
