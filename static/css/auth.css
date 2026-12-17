@@ -57,14 +57,18 @@
   }
 }
 
-/* ── Two-column layout (56% / 44%) ─────────────────────────── */
+/* ── Two-column layout (53% / 47%) + full-width page footer ── */
 .auth-layout{
   position:relative;z-index:1;
   flex:1;width:100%;
   display:grid;
-  grid-template-columns:minmax(0,1.27fr) minmax(0,1fr);
-  grid-template-areas:"intro panel" "preview panel";
-  grid-template-rows:auto auto;
+  grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);
+  /* Flexible rows above and below the composition split spare height
+     evenly, keeping the intro/preview/panel block centred while the
+     footer row pins Help & FAQ to the foot of the page. Both flexible
+     rows collapse to the row-gap on short viewports (see below). */
+  grid-template-areas:"top top" "intro panel" "preview panel" "foot foot";
+  grid-template-rows:minmax(0,1fr) auto auto minmax(0,1fr);
   align-content:center;
   align-items:center;
   column-gap:clamp(2.5rem,5vw,5rem);
@@ -72,9 +76,10 @@
   max-width:1440px;margin:0 auto;
   padding:3rem clamp(1.5rem,4.5vw,4rem);
 }
-.auth-intro{grid-area:intro;max-width:620px;justify-self:start;width:100%}
+.auth-intro{grid-area:intro;max-width:560px;justify-self:start;width:100%}
 .auth-panel-wrap{grid-area:panel;justify-self:center;width:100%;max-width:430px}
-.auth-preview{grid-area:preview;max-width:620px;width:100%;justify-self:start}
+.auth-preview{grid-area:preview;max-width:560px;width:100%;justify-self:start}
+.auth-page-foot{grid-area:foot;justify-self:center;align-self:end}
 
 @media (prefers-reduced-motion:no-preference){
   .auth-intro,.auth-card,.auth-preview{animation:auth-in .55s ease-out both}
@@ -126,30 +131,30 @@
 /* ── Authentication panel ──────────────────────────────────── */
 .auth-card{
   background:var(--auth-surface);
-  border:1px solid rgba(255,255,255,.07);
-  border-radius:16px;
-  padding:36px;
-  box-shadow:0 24px 60px rgba(0,0,0,.22);
+  border:1px solid var(--auth-border);
+  border-radius:18px;
+  padding:38px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 24px 48px -24px rgba(0,0,0,.55);
 }
 .auth-card h2{
-  font:700 28px/1.2 var(--auth-display);letter-spacing:-.015em;
+  font:700 28px/1.15 var(--auth-display);letter-spacing:-.015em;
   text-wrap:balance;
 }
 .auth-card-lede{
-  margin-top:.6rem;font-size:15px;line-height:1.65;color:var(--auth-text-2);
+  margin-top:.55rem;font-size:15px;line-height:1.6;color:var(--auth-text-2);
   text-wrap:pretty;
 }
-.auth-card form{margin-top:1.5rem;margin-bottom:1.35rem}
-/* Social-provider forms stack after the divider without the main form's gap. */
+/* The element after a form owns the gap below it (divider, social buttons
+   or the switch line), so forms themselves carry no bottom margin. */
+.auth-card form{margin-top:1.75rem}
 .auth-card form ~ form{margin-top:0}
-.auth-card form:has(~ form[data-auth-form]){margin-bottom:.6rem}
-.auth-group{margin-bottom:1.1rem}
+.auth-group{margin-bottom:1.2rem}
 .auth-group label{
-  display:block;margin-bottom:.45rem;
+  display:block;margin-bottom:.5rem;
   font-size:14px;font-weight:600;line-height:1.4;color:var(--auth-text);
 }
 .auth-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
-.auth-label-row label{margin-bottom:.45rem}
+.auth-label-row label{margin-bottom:.5rem}
 .auth-forgot{
   flex:none;font-size:13px;font-weight:600;color:var(--auth-primary);
   text-decoration:none;white-space:nowrap;
@@ -229,7 +234,7 @@
 
 .auth-divider{
   display:flex;align-items:center;gap:.9rem;
-  margin:1.25rem 0 .9rem;
+  margin:1.5rem 0 1rem;
   color:var(--auth-muted);font-size:13px;
 }
 .auth-divider::before,.auth-divider::after{
@@ -248,17 +253,21 @@
 .auth-social-btn:disabled{opacity:.65;cursor:wait}
 .auth-social-icon{width:18px;height:18px;flex:none}
 
-/* Switch line + footer */
+/* Switch line (inside the card, tied to the form) + page footer */
 .auth-switch{
-  margin-top:0;text-align:center;
+  margin-top:1.4rem;text-align:center;
   font-size:14px;line-height:1.6;color:var(--auth-text-2);
 }
-.auth-switch a,.auth-foot a{color:var(--auth-primary);font-weight:600;text-decoration:none}
+.auth-switch a{color:var(--auth-primary);font-weight:600;text-decoration:none}
 @media (hover:hover){
-  .auth-switch a:hover,.auth-foot a:hover{color:var(--auth-primary-hover);text-decoration:underline}
+  .auth-switch a:hover{color:var(--auth-primary-hover);text-decoration:underline}
 }
-.auth-foot{
-  margin-top:1rem;text-align:center;font-size:13px;color:var(--auth-muted);
+.auth-page-foot{
+  text-align:center;font-size:13px;line-height:1.5;color:var(--auth-text-2);
+}
+.auth-page-foot a{color:var(--auth-text-2);font-weight:600;text-decoration:none}
+@media (hover:hover){
+  .auth-page-foot a:hover{color:var(--auth-primary-hover);text-decoration:underline}
 }
 
 /* Success states (reset-sent / password-changed) */
@@ -281,7 +290,7 @@
 
 /* ── Product preview (decorative Kanban miniature) ─────────── */
 .auth-preview{
-  perspective:1400px;
+  perspective:1600px;
   pointer-events:none;
   -webkit-user-select:none;user-select:none;
 }
@@ -289,11 +298,12 @@
   border:1px solid rgba(255,255,255,.08);
   border-radius:12px;overflow:hidden;
   background:var(--auth-bg-2);
-  box-shadow:0 40px 80px rgba(245,166,35,.12),0 0 0 1px rgba(255,255,255,.06),0 24px 50px rgba(0,0,0,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 32px 64px -24px rgba(0,0,0,.55);
   font-family:var(--auth-body);
+  text-rendering:optimizeLegibility;
 }
 @media (min-width:901px){
-  .ap-frame{transform:rotateY(-5deg) rotateX(2deg)}
+  .ap-frame{transform:rotateY(-3deg) rotateX(1deg)}
 }
 .ap-chrome{
   display:flex;align-items:center;gap:.9rem;
@@ -308,7 +318,7 @@
   display:inline-flex;align-items:center;gap:.4rem;
   padding:.28rem .7rem;border-radius:999px;
   background:rgba(8,26,44,.85);border:1px solid rgba(255,255,255,.07);
-  color:var(--auth-text-2);font-size:10.5px;letter-spacing:.01em;
+  color:var(--auth-text-2);font-size:11px;letter-spacing:.01em;
   white-space:nowrap;
 }
 .ap-url svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2}
@@ -328,13 +338,13 @@
   display:inline-flex;align-items:center;gap:6px;flex:1;min-width:0;max-width:240px;
   margin:0 auto;padding:.36rem .65rem;
   border:1px solid rgba(255,255,255,.09);border-radius:6px;
-  background:#081A2C;color:var(--auth-muted);font-size:10.5px;white-space:nowrap;overflow:hidden;
+  background:#081A2C;color:var(--auth-muted);font-size:11px;white-space:nowrap;overflow:hidden;
 }
 .ap-search svg{width:11px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .ap-avatar{
   width:24px;height:24px;flex:none;display:grid;place-items:center;
   border-radius:50%;background:var(--auth-primary);color:var(--auth-on-primary);
-  font-size:8.5px;font-weight:700;letter-spacing:.03em;
+  font-size:9px;font-weight:700;letter-spacing:.03em;
 }
 .ap-boardhead{display:flex;align-items:center;gap:.85rem;padding:.8rem .9rem .7rem}
 .ap-tally{
@@ -344,15 +354,15 @@
   box-shadow:inset 0 -3px 0 rgba(10,22,40,.16);line-height:1;
 }
 .ap-tally strong{font-size:20px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ap-tally small{margin-top:3px;font-size:7.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.ap-tally small{margin-top:3px;font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .ap-boardtitle{display:flex;flex-direction:column;min-width:0;flex:1}
-.ap-kicker{font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--auth-muted)}
+.ap-kicker{font-size:8.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--auth-muted)}
 .ap-title{font-size:16px;font-weight:700;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ap-meta{font-size:10px;color:var(--auth-text-2);font-variant-numeric:tabular-nums}
+.ap-meta{font-size:10.5px;color:var(--auth-text-2);font-variant-numeric:tabular-nums}
 .ap-newtask{
   flex:none;padding:.42rem .7rem;border-radius:6px;
   background:var(--auth-primary);color:var(--auth-on-primary);
-  font-size:10.5px;font-weight:700;
+  font-size:11px;font-weight:700;
 }
 .ap-board{
   display:flex;gap:10px;padding:.2rem .9rem .95rem;
@@ -373,7 +383,7 @@
 .ap-count{
   padding:1px 6px;border-radius:4px;
   border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
-  color:var(--auth-text-2);font-size:9.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  color:var(--auth-text-2);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;
 }
 .ap-col-progress{height:3px;margin:.45rem 0 .6rem;border-radius:2px;background:rgba(255,255,255,.09);overflow:hidden}
 .ap-col-progress i{display:block;height:100%;background:var(--auth-primary);border-radius:2px}
@@ -399,7 +409,7 @@
 .ap-check.is-checked{background:var(--auth-primary);border-color:var(--auth-primary)}
 .ap-card-main{display:flex;flex-direction:column;min-width:0;flex:1}
 .ap-card-title{
-  font-size:11px;font-weight:600;line-height:1.3;color:#0C2A3A;
+  font-size:11.5px;font-weight:600;line-height:1.35;color:#0C2A3A;
   overflow-wrap:anywhere;
 }
 .ap-card.is-done .ap-card-title{color:#506A78;text-decoration:line-through;text-decoration-color:rgba(12,42,58,.45)}
@@ -408,12 +418,12 @@
   display:inline-flex;align-items:center;
   padding:1.5px 5px;border-radius:3px;
   background:rgba(12,42,58,.06);color:#506A78;
-  font-size:8.5px;font-weight:600;line-height:1.4;white-space:nowrap;
+  font-size:9px;font-weight:600;line-height:1.4;white-space:nowrap;
 }
 .ap-tag.due.today{background:rgba(245,184,20,.22);color:#755500}
-.ap-tag.p1{background:rgba(225,75,79,.13);color:#B4232A;text-transform:uppercase;font-size:7.5px;font-weight:700;letter-spacing:.06em}
-.ap-tag.p2{background:rgba(245,184,20,.18);color:#755500;text-transform:uppercase;font-size:7.5px;font-weight:700;letter-spacing:.06em}
-.ap-tag.p3{background:rgba(12,42,58,.07);color:#506A78;text-transform:uppercase;font-size:7.5px;font-weight:700;letter-spacing:.06em}
+.ap-tag.p1{background:rgba(225,75,79,.13);color:#B4232A;text-transform:uppercase;font-size:8px;font-weight:700;letter-spacing:.06em}
+.ap-tag.p2{background:rgba(245,184,20,.18);color:#755500;text-transform:uppercase;font-size:8px;font-weight:700;letter-spacing:.06em}
+.ap-tag.p3{background:rgba(12,42,58,.07);color:#506A78;text-transform:uppercase;font-size:8px;font-weight:700;letter-spacing:.06em}
 .ap-sub{height:3px;margin-top:6px;border-radius:2px;background:rgba(12,42,58,.12);overflow:hidden}
 .ap-sub i{display:block;height:100%;background:#E4A600}
 
@@ -421,8 +431,8 @@
 @media (max-width:1100px){
   .auth-layout{column-gap:2rem;padding-inline:2rem}
   .auth-headline{font-size:clamp(1.9rem,3.4vw,2.4rem)}
-  .ap-title{font-size:14px}
-  .ap-card-title{font-size:10.5px}
+  .ap-title{font-size:15px}
+  .ap-card-title{font-size:11px}
 }
 
 /* ── Mobile: single column, form before preview ────────────── */
@@ -430,7 +440,8 @@
   .auth-shell{overflow-y:auto}
   .auth-layout{
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"intro" "panel" "preview";
+    grid-template-areas:"intro" "panel" "preview" "foot";
+    grid-template-rows:auto auto auto auto;
     align-content:start;
     row-gap:1.6rem;
     padding:calc(1.6rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right)) calc(2.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
@@ -460,10 +471,10 @@
 }
 
 /* Short desktop viewports (e.g. 1280×720): tighten, never clip the form. */
-@media (min-width:901px) and (max-height:760px){
-  .auth-layout{padding-top:1.75rem;padding-bottom:1.75rem;row-gap:1.5rem}
+@media (min-width:901px) and (max-height:840px){
+  .auth-layout{padding-top:1.75rem;padding-bottom:1.75rem;row-gap:1.25rem;grid-template-areas:"intro panel" "preview panel" "foot foot";grid-template-rows:auto auto auto}
   .auth-headline{margin-top:1.5rem}
-  .auth-card{padding:28px 32px}
-  .auth-group{margin-bottom:.9rem}
+  .auth-card{padding:26px 32px}
+  .auth-group{margin-bottom:.8rem}
   .auth-card form{margin-top:1.15rem}
 }
