@@ -65,7 +65,7 @@ export async function exportBoard(board: Board): Promise<void> {
       return;
     }
     const payload = {
-      version: 1,
+      version: 2,
       application: data.application || "Astute Todo-List",
       exported_at: new Date().toISOString(),
       boards: [found],
@@ -81,12 +81,13 @@ export async function exportBoard(board: Board): Promise<void> {
 export async function importPayload(payload: unknown): Promise<void> {
   const result = await api.importData(payload);
   await refresh();
+  const labels = result.imported_labels ?? 0;
   toast(
     `Imported ${result.imported_lists} ${
       result.imported_lists === 1 ? "list" : "lists"
-    } and ${result.imported_items} ${
+    }, ${result.imported_items} ${
       result.imported_items === 1 ? "card" : "cards"
-    }`
+    }${labels ? ` and ${labels} ${labels === 1 ? "label" : "labels"}` : ""}`
   );
 }
 

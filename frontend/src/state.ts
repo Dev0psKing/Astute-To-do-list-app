@@ -1,12 +1,23 @@
-import { Board, BoardSummary, FilterMode, PresenceUser, SortMode } from "./types";
+import {
+  Board,
+  BoardSummary,
+  FilterMode,
+  PresenceUser,
+  SortMode,
+  Workspace,
+} from "./types";
 
 export interface AppState {
   boards: BoardSummary[];
+  workspaces: Workspace[];
   board: Board | null;
   activeBoardId: string | null;
   filter: FilterMode;
   sort: SortMode;
   query: string;
+  labelFilter: string | null;
+  assignedToMe: boolean;
+  selfId: number | null;
   quickAddListId: string | null;
   newListOpen: boolean;
   openCardId: string | null;
@@ -17,11 +28,15 @@ export interface AppState {
 
 export const state: AppState = {
   boards: [],
+  workspaces: [],
   board: null,
   activeBoardId: null,
   filter: "all",
   sort: "manual",
   query: "",
+  labelFilter: null,
+  assignedToMe: false,
+  selfId: null,
   quickAddListId: null,
   newListOpen: false,
   openCardId: null,

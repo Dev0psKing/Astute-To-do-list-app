@@ -10,11 +10,14 @@ import {
   toast,
 } from "./dom";
 import { closeDrawer, initDrawer, renderDrawer } from "./drawer";
+import { initFeatures, openWorkspaceModal } from "./features";
 import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palette";
 import { initModals } from "./modals";
 import { closeSearch, initSearch } from "./search";
 import { applyThemeIcon, initStats, initTheme, renderSidebar } from "./sidebar";
+import { state } from "./state";
 import { initTransfer } from "./transfer";
+import { BoardVisibility } from "./types";
 
 const ALL_RENDER_SCOPES: RenderScope[] = ["sidebar", "board", "drawer", "theme", "presence"];
 
@@ -39,14 +42,19 @@ function closeSidebar(): void {
 }
 
 function initBoardsSidebar(): void {
-  const navigate = (event: Event): void => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-board-id]");
+  $("#workspace-nav")?.addEventListener("click", (event) => {
+    const target = event.target as HTMLElement;
+    const manage = target.closest<HTMLButtonElement>("[data-workspace-manage]");
+    if (manage?.dataset.workspaceManage) {
+      closeSidebar();
+      void openWorkspaceModal(manage.dataset.workspaceManage);
+      return;
+    }
+    const button = target.closest<HTMLButtonElement>("[data-board-id]");
     if (!button?.dataset.boardId) return;
     closeSidebar();
     void selectBoard(button.dataset.boardId);
-  };
-  $("#board-nav")?.addEventListener("click", navigate);
-  $("#shared-nav")?.addEventListener("click", navigate);
+  });
 
   $("#mobile-menu-btn")?.addEventListener("click", () => {
     if ($("#sidebar")?.classList.contains("open")) {
@@ -64,13 +72,21 @@ function initBoardsSidebar(): void {
   const wrap = $("#new-board-wrap");
   const input = $("#new-board-input") as HTMLInputElement | null;
   const form = $("#new-board-form") as HTMLFormElement | null;
+  const newBoardBtn = $("#new-board-btn");
+  const workspaceSelect = $("#new-board-workspace") as HTMLSelectElement | null;
+  const visibilitySelect = $("#new-board-visibility") as HTMLSelectElement | null;
 
-  $("#new-board-btn")?.addEventListener("click", () => {
-    wrap?.classList.remove("hidden");
-    window.requestAnimationFrame(() => input?.focus());
+  const setBoardFormOpen = (open: boolean): void => {
+    wrap?.classList.toggle("hidden", !open);
+    newBoardBtn?.setAttribute("aria-expanded", String(open));
+    if (open) window.requestAnimationFrame(() => input?.focus());
+  };
+
+  newBoardBtn?.addEventListener("click", () => {
+    setBoardFormOpen(wrap?.classList.contains("hidden") ?? true);
   });
   $("#cancel-board")?.addEventListener("click", () => {
-    wrap?.classList.add("hidden");
+    setBoardFormOpen(false);
     form?.reset();
   });
 
@@ -83,11 +99,18 @@ function initBoardsSidebar(): void {
     }
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submit) submit.disabled = true;
+    const visibility =
+      visibilitySelect?.value === "workspace"
+        ? ("workspace" as BoardVisibility)
+        : ("private" as BoardVisibility);
     api
-      .createBoard(name)
+      .createBoard(name, {
+        workspace: workspaceSelect?.value || undefined,
+        visibility,
+      })
       .then(async ({ board }) => {
         form.reset();
-        wrap?.classList.add("hidden");
+        setBoardFormOpen(false);
         closeSidebar();
         await refresh();
         await selectBoard(board.id);
@@ -143,6 +166,11 @@ function initOutsideClicks(): void {
 function init(): void {
   onRender(renderAll);
 
+  const app = $("#app");
+  const rawUserId = app?.dataset.userId;
+  const userId = rawUserId ? Number(rawUserId) : NaN;
+  state.selfId = Number.isFinite(userId) ? userId : null;
+
   initTheme();
   initStats();
   initToast();
@@ -150,6 +178,7 @@ function init(): void {
   initModals();
   initDrawer();
   initBoardView();
+  initFeatures();
   initSearch();
   initPalette();
   initTransfer();

@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import community_views, views
 
 urlpatterns = [
     # Main app shell (redirects to /accounts/login/ if signed out)
@@ -39,6 +39,36 @@ urlpatterns = [
         "api/invitations/<uuid:invitation_id>/",
         views.invitation_revoke,
         name="api_invitation_revoke",
+    ),
+
+    # Workspace endpoints
+    path("api/workspaces/", community_views.workspace_list_create, name="api_workspaces"),
+    path(
+        "api/workspaces/<uuid:workspace_id>/",
+        community_views.workspace_detail,
+        name="api_workspace_detail",
+    ),
+    path(
+        "api/workspaces/<uuid:workspace_id>/members/",
+        community_views.workspace_members,
+        name="api_workspace_members",
+    ),
+    path(
+        "api/workspaces/<uuid:workspace_id>/members/<int:user_id>/",
+        community_views.workspace_member_detail,
+        name="api_workspace_member_detail",
+    ),
+
+    # Label endpoints
+    path(
+        "api/boards/<uuid:board_id>/labels/",
+        community_views.board_labels,
+        name="api_board_labels",
+    ),
+    path(
+        "api/labels/<uuid:label_id>/",
+        community_views.label_detail,
+        name="api_label_detail",
     ),
 
     # Board endpoints

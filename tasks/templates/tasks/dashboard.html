@@ -5,10 +5,11 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}" />
 {% endblock %}
 
 {% block content %}
-<div class="app" id="app">
+<div class="app" id="app" data-user-id="{{ request.user.id }}">
   <header class="topbar">
     <div class="topbar-left">
       <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards">
@@ -35,7 +36,7 @@
       <button class="icon-btn" id="mobile-search-btn" type="button" aria-label="Search cards" aria-controls="search-wrap" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
       </button>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode">{% include "_theme_swatch.html" %}</button>
       <details class="menu user-menu">
         <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
         <div class="menu-panel user-panel">
@@ -77,7 +78,7 @@
       <section class="side-section">
         <div class="side-head">
           <h2>Boards</h2>
-          <button class="icon-btn small" id="new-board-btn" type="button" aria-label="Create board">
+          <button class="icon-btn small" id="new-board-btn" type="button" aria-label="Create board" aria-expanded="false" aria-controls="new-board-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           </button>
         </div>
@@ -86,6 +87,13 @@
           <form id="new-board-form">
             <label class="sr-only" for="new-board-input">Board name</label>
             <input id="new-board-input" maxlength="150" placeholder="Board name" required />
+            <label class="sr-only" for="new-board-workspace">Workspace</label>
+            <select id="new-board-workspace" class="inline-select"></select>
+            <label class="sr-only" for="new-board-visibility">Board visibility</label>
+            <select id="new-board-visibility" class="inline-select">
+              <option value="private" selected>Private board</option>
+              <option value="workspace">Share with workspace</option>
+            </select>
             <div class="form-actions">
               <button type="submit" class="btn btn-primary btn-sm">Create</button>
               <button type="button" class="btn-text" id="cancel-board">Cancel</button>
@@ -93,12 +101,25 @@
           </form>
         </div>
 
-        <nav id="board-nav" class="board-nav" aria-label="Boards you own"></nav>
-      </section>
+        <div class="side-head workspace-heading">
+          <h2>Workspaces</h2>
+          <button class="icon-btn small" id="new-workspace-btn" type="button" aria-label="Create workspace" aria-expanded="false" aria-controls="new-workspace-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        </div>
 
-      <section class="side-section" id="shared-section">
-        <div class="side-head"><h2>Shared with me</h2></div>
-        <nav id="shared-nav" class="board-nav" aria-label="Boards shared with you"></nav>
+        <div class="inline-form hidden" id="new-workspace-wrap">
+          <form id="new-workspace-form">
+            <label class="sr-only" for="new-workspace-input">Workspace name</label>
+            <input id="new-workspace-input" maxlength="150" placeholder="Workspace name" required />
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Create</button>
+              <button type="button" class="btn-text" id="cancel-workspace">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <nav id="workspace-nav" class="workspace-nav" aria-label="Workspaces and boards"></nav>
       </section>
 
       <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
@@ -119,9 +140,16 @@
           </div>
 
           <div class="board-title-block">
-            <div class="board-kicker">Board <span class="guest-pill hidden" id="guest-pill">Guest</span></div>
+            <div class="board-kicker">
+              <span id="board-workspace-name"></span>
+              <span class="visibility-pill hidden" id="board-visibility-pill"></span>
+              <span class="guest-pill hidden" id="guest-pill">Guest</span>
+            </div>
             <h1 id="board-title" tabindex="0">Boards</h1>
-            <p id="board-meta">Loading…</p>
+            <div class="board-context">
+              <p id="board-meta">Loading…</p>
+              <div class="board-presence" id="board-presence" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+            </div>
           </div>
 
           <div class="board-actions">
@@ -135,6 +163,8 @@
               </summary>
               <div class="menu-panel">
                 <button type="button" data-board-action="rename">Rename board</button>
+                <button type="button" data-board-action="visibility" id="board-visibility-action">Share with workspace</button>
+                <button type="button" data-board-action="labels" id="board-labels-action">Manage labels</button>
                 <button type="button" data-board-action="people">People</button>
                 <button type="button" data-board-action="activity">Activity</button>
                 <button type="button" data-board-action="export">Export board</button>
@@ -145,16 +175,15 @@
           </div>
         </div>
 
-        <div class="board-presence" id="board-presence" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-
         <div class="board-toolbar">
           <div class="filter-tabs" id="filter-tabs" role="group" aria-label="Filter cards">
             <button type="button" data-filter="all" aria-pressed="true">All <span id="filter-count-all">0</span></button>
             <button type="button" data-filter="open" aria-pressed="false">Open <span id="filter-count-open">0</span></button>
             <button type="button" data-filter="done" aria-pressed="false">Done <span id="filter-count-done">0</span></button>
           </div>
+          <div class="feature-filters hidden" id="board-feature-filters" role="group" aria-label="Label and assignee filters"></div>
           <div class="toolbar-right">
-            <button class="btn-text" id="sort-priority-btn" type="button" aria-pressed="false">Sort: Manual</button>
+            <button class="btn-text" id="sort-priority-btn" type="button">Sort: Manual</button>
             <button class="btn-text" id="activity-btn" type="button">Activity</button>
           </div>
         </div>
@@ -240,6 +269,26 @@
     </button>
   </div>
   <div class="modal-body" id="share-modal-body"></div>
+</div>
+
+<div id="labels-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="labels-modal-title">
+  <div class="modal-head">
+    <h2 id="labels-modal-title">Manage labels</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="labels-modal-body"></div>
+</div>
+
+<div id="workspace-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="workspace-modal-title">
+  <div class="modal-head">
+    <h2 id="workspace-modal-title">Manage workspace</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="workspace-modal-body"></div>
 </div>
 
 <div id="activity-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">

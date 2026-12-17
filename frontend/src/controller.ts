@@ -6,7 +6,7 @@ import {
   saveActiveBoard,
   state,
 } from "./state";
-import { Board, BoardSummary, Priority, TodoItem, TodoList } from "./types";
+import { Board, BoardSummary, Priority, TodoItem, TodoList, Workspace } from "./types";
 
 export type RenderScope = "sidebar" | "board" | "drawer" | "theme" | "presence";
 const ALL_SCOPES: RenderScope[] = ["sidebar", "board", "drawer", "theme", "presence"];
@@ -29,6 +29,25 @@ export async function loadBoards(): Promise<BoardSummary[]> {
   return boards;
 }
 
+export async function loadWorkspaces(): Promise<Workspace[]> {
+  try {
+    const { workspaces } = await api.getWorkspaces();
+    state.workspaces = Array.isArray(workspaces) ? workspaces : [];
+  } catch {
+    state.workspaces = [];
+  }
+  return state.workspaces;
+}
+
+function resetBoardViewFilters(resetQuery = true): void {
+  state.labelFilter = null;
+  state.assignedToMe = false;
+  if (!resetQuery) return;
+  state.query = "";
+  const input = document.getElementById("search-input") as HTMLInputElement | null;
+  if (input) input.value = "";
+}
+
 async function fetchBoard(id: string): Promise<Board> {
   const { board } = await api.getBoard(id);
   return board;
@@ -43,10 +62,8 @@ export async function selectBoard(id: string, notify = true): Promise<void> {
     state.openCardId = null;
     state.quickAddListId = null;
     state.newListOpen = false;
-    state.query = "";
+    resetBoardViewFilters();
     state.presence = [];
-    const input = document.getElementById("search-input") as HTMLInputElement | null;
-    if (input) input.value = "";
     saveActiveBoard(board.id);
     if (notify) requestRender();
     startSync();
@@ -59,7 +76,7 @@ export async function refresh(): Promise<void> {
   discardPendingRemote();
   const previousBoardId = state.board?.id ?? null;
   try {
-    const boards = await loadBoards();
+    const [boards] = await Promise.all([loadBoards(), loadWorkspaces()]);
     let id = state.activeBoardId;
     if (!id || !boards.some((board) => board.id === id)) {
       id = boards[0]?.id ?? null;
@@ -70,7 +87,10 @@ export async function refresh(): Promise<void> {
         const board = await fetchBoard(id);
         state.board = board;
         state.activeBoardId = board.id;
-        if (board.id !== previousBoardId) state.presence = [];
+        if (board.id !== previousBoardId) {
+          state.presence = [];
+          resetBoardViewFilters();
+        }
         saveActiveBoard(board.id);
       } catch (boardError) {
         const fallback = boards.find((board) => board.id !== id);
@@ -78,7 +98,10 @@ export async function refresh(): Promise<void> {
           const board = await fetchBoard(fallback.id);
           state.board = board;
           state.activeBoardId = board.id;
-          if (board.id !== previousBoardId) state.presence = [];
+          if (board.id !== previousBoardId) {
+            state.presence = [];
+            resetBoardViewFilters();
+          }
           saveActiveBoard(board.id);
         } else {
           throw boardError;
@@ -88,6 +111,7 @@ export async function refresh(): Promise<void> {
       state.board = null;
       state.activeBoardId = null;
       state.presence = [];
+      resetBoardViewFilters();
       saveActiveBoard(null);
     }
   } catch (error) {
@@ -116,7 +140,7 @@ function clearBoardQuery(): void {
 
 export async function bootstrap(): Promise<void> {
   try {
-    const boards = await loadBoards();
+    const [boards] = await Promise.all([loadBoards(), loadWorkspaces()]);
     const requested = requestedBoardId();
     const remembered = requested || state.activeBoardId || savedActiveBoard();
     let id =
@@ -128,6 +152,7 @@ export async function bootstrap(): Promise<void> {
       const { board } = await api.createBoard("My board");
       state.boards = [board];
       id = board.id;
+      await loadWorkspaces();
     }
 
     const board = await fetchBoard(id);
@@ -422,6 +447,7 @@ async function runSyncTick(token: number): Promise<void> {
     }
 
     state.presence = resp.presence;
+    if (typeof resp.self_id === "number") state.selfId = resp.self_id;
     requestRender("presence");
     state.boards = resp.boards;
     requestRender("sidebar");
@@ -498,9 +524,7 @@ async function handleLostBoardAccess(lostBoardId: string): Promise<void> {
       state.openCardId = null;
       state.quickAddListId = null;
       state.newListOpen = false;
-      state.query = "";
-      const input = document.getElementById("search-input") as HTMLInputElement | null;
-      if (input) input.value = "";
+      resetBoardViewFilters();
       state.presence = [];
       saveActiveBoard(nextBoard.id);
       requestRender();
@@ -511,7 +535,7 @@ async function handleLostBoardAccess(lostBoardId: string): Promise<void> {
       state.openCardId = null;
       state.quickAddListId = null;
       state.newListOpen = false;
-      state.query = "";
+      resetBoardViewFilters();
       state.presence = [];
       state.loading = false;
       saveActiveBoard(null);
@@ -598,6 +622,8 @@ function copyItemFields(target: TodoItem, server: TodoItem): void {
   target.recurrence_label = server.recurrence_label;
   target.completed_at = server.completed_at;
   target.parent_id = server.parent_id;
+  target.labels = (server.labels ?? []).map((label) => ({ ...label }));
+  target.assignees = (server.assignees ?? []).map((assignee) => ({ ...assignee }));
 }
 
 function mergeSubtasks(target: TodoItem, incoming: TodoItem[]): void {

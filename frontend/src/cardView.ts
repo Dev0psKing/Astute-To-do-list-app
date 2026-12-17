@@ -1,3 +1,4 @@
+import { cardAriaMeta, cardMetaHTML } from "./chips";
 import { ICONS, dueInfo, esc, recurrenceShort } from "./dom";
 import { TodoItem } from "./types";
 
@@ -65,6 +66,7 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
     item.recurrence !== "none" ? `Repeats ${RECURRENCE_LABEL[item.recurrence]}.` : "",
     total ? `${doneSubtasks} of ${total} subtasks done.` : "",
     hasNotes ? "Has notes." : "",
+    cardAriaMeta(item),
   ]
     .filter(Boolean)
     .join(" ");
@@ -83,6 +85,6 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
           ${ICONS.check}
         </button>
       </div>
-      <div class="card-meta">${tags.join("")}</div>
+      <div class="card-meta">${tags.join("")}${cardMetaHTML(item)}</div>
     </article>`;
 }

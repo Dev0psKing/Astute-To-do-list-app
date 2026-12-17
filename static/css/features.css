@@ -1,0 +1,330 @@
+/* Gate 1 community features: workspaces, labels, assignees, filters.
+   Loaded after board.css so it can reuse the existing tokens and controls. */
+
+/* ── Sidebar: workspace groups + create forms ─────────────────────────── */
+.workspace-nav{display:flex;flex-direction:column;gap:10px;min-width:0}
+.workspace-group{display:flex;flex-direction:column;gap:2px;min-width:0}
+.workspace-head{
+  display:flex;align-items:center;gap:6px;
+  padding:2px 6px;min-width:0;
+}
+.workspace-name{
+  flex:1;min-width:0;margin:0;
+  font:600 .64rem/1.5 var(--body);
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.workspace-count{
+  flex:none;
+  padding:1px 5px;border:1px solid var(--line);border-radius:2px;
+  color:var(--faint);
+  font:600 .6rem/1.4 var(--body);font-variant-numeric:tabular-nums;
+}
+.workspace-manage{
+  flex:none;
+  padding:2px 3px;
+  color:var(--yellow);
+  font-size:.66rem;font-weight:600;
+}
+html.light .workspace-manage{color:#7a5900}
+@media (hover:hover){
+  .workspace-manage:hover{color:var(--yellow-hi);text-decoration:underline;text-underline-offset:3px}
+  html.light .workspace-manage:hover{color:#5f4500}
+}
+.workspace-empty{
+  margin:0;padding:4px 10px 2px;
+  color:var(--faint);font-size:.74rem;line-height:1.45;
+}
+.workspace-heading{margin-top:6px}
+
+.inline-form form{display:flex;flex-direction:column;gap:6px;margin:0}
+.inline-form .form-actions{margin-top:0}
+.inline-select{
+  width:100%;height:34px;padding:0 26px 0 8px;
+  appearance:none;
+  background-color:var(--well);color:var(--text);
+  border:1px solid var(--edge);border-radius:2px;
+  font-size:.82rem;outline:0;
+  background-image:
+    linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+    linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 14px,calc(100% - 9px) 14px;
+  background-size:4px 4px,4px 4px;
+  background-repeat:no-repeat;
+  transition:border-color .15s ease-out,box-shadow .15s ease-out;
+}
+.inline-select:focus{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow)}
+
+/* ── Board header: workspace + visibility kicker ──────────────────────── */
+#board-workspace-name{
+  min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.visibility-pill{
+  flex:none;
+  padding:2px 5px;border:1px solid var(--line);border-radius:2px;
+  color:var(--muted);
+  font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+}
+.visibility-pill[data-visibility="workspace"]{
+  border-color:var(--edge);background:var(--panel);color:var(--text);
+}
+
+/* ── Toolbar: label + assignee filters ────────────────────────────────── */
+.feature-filters{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  gap:6px;min-width:0;
+}
+.feature-filters .feature-filter-select{
+  width:auto;max-width:176px;min-width:0;height:30px;
+  padding:0 26px 0 10px;
+  appearance:none;
+  background-color:var(--well);color:var(--text);
+  border:1px solid var(--line);border-radius:999px;
+  font-size:.74rem;font-weight:500;outline:0;
+  background-image:
+    linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+    linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 13px) 12px,calc(100% - 9px) 12px;
+  background-size:4px 4px,4px 4px;
+  background-repeat:no-repeat;
+  transition:border-color .15s ease-out,box-shadow .15s ease-out;
+}
+.feature-filters .feature-filter-select:focus{
+  border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow);
+}
+.feature-filters .feature-filter-btn{
+  min-height:30px;padding:0 11px;
+  border:1px solid var(--line);border-radius:999px;
+  background:var(--well);color:var(--muted);
+  font-size:.72rem;font-weight:600;
+}
+@media (hover:hover){
+  .feature-filters .feature-filter-btn:hover{
+    color:var(--text);background:var(--panel);border-color:var(--edge);
+  }
+}
+.feature-filters .feature-filter-btn[aria-pressed="true"]{
+  background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow);
+  font-weight:700;
+}
+@media (hover:hover){
+  .feature-filters .feature-filter-btn[aria-pressed="true"]:hover{
+    background:var(--yellow-hi);border-color:var(--yellow-hi);color:var(--on-yellow);
+  }
+}
+
+/* ── Cards: label pills + assignee avatars ────────────────────────────── */
+.card-labels{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+.card-label{
+  display:inline-block;max-width:132px;
+  padding:2px 7px;border-radius:999px;
+  font:600 .62rem/1.5 var(--body);letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .1);
+}
+.card-assignees{display:inline-flex;align-items:center;flex:none;padding-left:2px}
+.card-assignee{
+  width:20px;height:20px;flex:none;margin-left:-5px;
+  font-size:.5rem;border-width:1.5px;border-color:var(--card);
+  box-shadow:none;
+}
+.card-assignee:first-child{margin-left:0}
+.card.done .card-assignee{opacity:.78}
+
+/* ── Drawer: label + assignee pickers ─────────────────────────────────── */
+.drawer-picker{gap:6px}
+.picker-list{
+  list-style:none;margin:0;padding:4px;
+  display:flex;flex-direction:column;gap:2px;
+  max-height:184px;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--well);border:1px solid var(--line);border-radius:3px;
+}
+.picker-row{min-width:0}
+.picker-check{
+  display:flex;align-items:center;gap:8px;
+  width:100%;min-height:32px;padding:4px 6px;border-radius:2px;
+  color:var(--text);font-size:.78rem;line-height:1.3;
+}
+.picker-check input{flex:none}
+@media (hover:hover){.picker-check:hover{background:var(--panel)}}
+.picker-check:has(input:checked){background:var(--well-2);color:var(--text)}
+.picker-check:has(input:disabled){cursor:default;color:var(--muted)}
+@media (hover:hover){
+  .picker-check:has(input:disabled):hover{background:var(--panel)}
+}
+.label-pill{
+  display:inline-block;max-width:100%;
+  padding:3px 8px;border-radius:999px;
+  font:600 .72rem/1.45 var(--body);letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .1);
+}
+.picker-avatar{
+  width:22px;height:22px;flex:none;
+  font-size:.55rem;border-width:1.5px;border-color:var(--well);
+  box-shadow:none;
+}
+.picker-name{
+  flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.picker-role{
+  flex:none;
+  color:var(--faint);
+  font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+}
+.picker-empty{margin:0;padding:10px;color:var(--faint);font-size:.76rem;line-height:1.45}
+
+/* ── Modal error text ─────────────────────────────────────────────────── */
+.modal-body > .form-error{
+  margin:8px 0 0;padding:8px 10px;
+  border:1px solid rgb(217 54 58 / .35);border-radius:3px;
+  background:rgb(217 54 58 / .1);
+  line-height:1.45;
+}
+
+/* ── Label manager modal ──────────────────────────────────────────────── */
+.label-add-form{display:flex;flex-direction:column;gap:5px;margin-top:14px}
+.label-add-row{display:flex;align-items:center;gap:6px;min-width:0}
+.label-add-row .field-control{flex:1;min-width:0}
+.label-color-input{
+  flex:none;width:36px;height:36px;padding:2px;
+  background:var(--well);
+  border:1px solid var(--edge);border-radius:2px;
+  cursor:pointer;
+}
+.label-color-input::-webkit-color-swatch-wrapper{padding:0}
+.label-color-input::-webkit-color-swatch{border:0;border-radius:1px}
+.label-color-input::-moz-color-swatch{border:0;border-radius:1px}
+.label-color-input:focus-visible{border-color:var(--yellow)}
+
+.label-manager-list{
+  display:flex;flex-direction:column;
+  margin-top:8px;border-top:1px solid var(--line);
+}
+.label-manager-list .modal-note{padding:10px 0}
+.label-edit-row{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 0;min-width:0;
+  border-bottom:1px solid var(--line);
+}
+.label-edit-row .label-color-input{width:34px;height:34px}
+.label-edit-row .label-name-input{flex:1;min-width:0;height:34px}
+.label-edit-row .btn-sm{flex:none;height:34px}
+.label-edit-row .label-delete-btn{
+  flex:none;justify-content:center;
+  min-height:34px;padding:0 6px;
+}
+
+/* ── Workspace modal ──────────────────────────────────────────────────── */
+.workspace-rename-form{display:flex;flex-direction:column;gap:5px;margin-top:14px}
+.workspace-rename-row{display:flex;align-items:center;gap:6px;min-width:0}
+.workspace-rename-row .field-control{flex:1;min-width:0;height:36px}
+.workspace-rename-row .btn{flex:none;height:36px}
+.workspace-name-readonly{
+  margin:0;color:var(--text);font-size:.84rem;font-weight:600;
+  overflow-wrap:anywhere;
+}
+.workspace-member-form{margin-top:12px}
+.workspace-danger-zone{
+  margin-top:22px;padding:12px 14px;
+  border:1px solid rgb(217 54 58 / .32);border-radius:3px;
+  background:rgb(217 54 58 / .08);
+}
+.workspace-danger-zone .modal-subhead{margin-top:0}
+.workspace-danger-zone .btn-danger{margin-top:10px}
+
+/* ── Tablet sidebar drawer (<920px) ───────────────────────────────────── */
+@media (max-width:920px){
+  .workspace-nav{gap:14px}
+  .workspace-head{min-height:34px;padding:0 4px;gap:8px}
+  .workspace-name{font-size:.68rem;letter-spacing:.11em}
+  .workspace-count{padding:2px 7px;border-radius:999px}
+  .workspace-manage{
+    display:inline-flex;align-items:center;
+    min-height:44px;padding:0 8px;font-size:.76rem;
+  }
+  .workspace-empty{padding:8px 10px;font-size:.82rem}
+  .inline-select{
+    height:44px;padding:0 32px 0 10px;
+    border-radius:10px;border-color:var(--line);
+    background-color:var(--panel);font-size:16px;
+    background-position:calc(100% - 17px) 19px,calc(100% - 13px) 19px;
+  }
+}
+
+/* ── Phones + touch targets ───────────────────────────────────────────── */
+@media (max-width:760px){
+  .board-toolbar{flex-wrap:wrap;row-gap:8px}
+  .feature-filters{
+    order:3;flex:1 0 100%;
+    justify-content:flex-start;gap:8px;
+  }
+  .feature-filters .feature-filter-select{
+    flex:1 1 auto;max-width:none;height:44px;
+    padding:0 32px 0 12px;font-size:16px;
+    background-position:calc(100% - 17px) 19px,calc(100% - 13px) 19px;
+  }
+  .feature-filters .feature-filter-btn{
+    flex:none;min-height:44px;padding:0 14px;font-size:.8rem;
+  }
+
+  .card-label{padding:3px 8px;font-size:.68rem}
+  .card-assignee{width:22px;height:22px;font-size:.54rem}
+
+  .picker-list{border-radius:12px;padding:4px;max-height:224px}
+  .picker-check{min-height:44px;padding:4px 8px;font-size:.86rem}
+  .picker-avatar{width:24px;height:24px;font-size:.58rem}
+  .label-pill{padding:4px 10px;font-size:.78rem}
+
+  .label-add-form{gap:8px;margin-top:12px}
+  .label-add-row{gap:8px;flex-wrap:wrap}
+  .label-add-row .btn{flex:1 0 100%}
+  .label-color-input{width:44px;height:48px}
+  .label-manager-list{margin-top:6px}
+  .label-edit-row{flex-wrap:wrap;gap:8px;padding:10px 0}
+  .label-edit-row .label-color-input{width:44px;height:48px}
+  .label-edit-row .label-name-input{flex:1 1 120px;height:48px}
+  .label-edit-row .btn-sm{flex:1 1 auto;height:44px;min-height:44px}
+  .label-edit-row .label-delete-btn{
+    flex:none;width:44px;min-height:44px;padding:0;
+  }
+
+  .workspace-rename-form{gap:8px;margin-top:12px}
+  .workspace-rename-row{gap:8px}
+  .workspace-rename-row .field-control{height:48px}
+  .workspace-rename-row .btn{height:48px;min-height:48px}
+  .workspace-member-form{margin-top:12px}
+  .workspace-danger-zone{margin-top:18px;padding:12px;border-radius:12px}
+  .workspace-danger-zone .btn-danger{width:100%;min-height:48px;margin-top:12px}
+}
+
+@media (pointer:coarse){
+  .workspace-manage{
+    display:inline-flex;align-items:center;
+    min-height:44px;padding:0 8px;
+  }
+  .inline-select{
+    height:44px;padding:0 32px 0 10px;font-size:16px;
+    background-position:calc(100% - 17px) 19px,calc(100% - 13px) 19px;
+  }
+  .feature-filters .feature-filter-select{
+    height:44px;font-size:16px;padding-right:30px;
+    background-position:calc(100% - 16px) 19px,calc(100% - 12px) 19px;
+  }
+  .feature-filters .feature-filter-btn{min-height:44px;padding:0 14px}
+  .picker-check{min-height:44px;padding:4px 8px}
+  .label-add-row .label-color-input{height:44px}
+  .label-edit-row .label-color-input{height:44px}
+  .label-edit-row .label-name-input{height:44px}
+  .label-edit-row .btn-sm{height:44px}
+  .label-edit-row .label-delete-btn{min-height:44px}
+  .workspace-rename-row .field-control{height:44px}
+  .workspace-rename-row .btn{height:44px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .inline-select,.feature-filters .feature-filter-select{transition:none}
+}

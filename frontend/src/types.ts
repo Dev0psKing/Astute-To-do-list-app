@@ -2,8 +2,54 @@ export type FilterMode = "all" | "open" | "done";
 export type Priority = 1 | 2 | 3;
 export type Recurrence = "none" | "daily" | "weekly" | "monthly";
 export type SortMode = "manual" | "priority" | "due";
-export type BoardRole = "owner" | "editor" | "viewer" | "guest";
-export type MemberRole = "editor" | "viewer";
+export type BoardRole =
+  | "owner"
+  | "admin"
+  | "editor"
+  | "viewer"
+  | "guest"
+  | "workspace_viewer";
+export type MemberRole = "admin" | "editor" | "viewer";
+export type WorkspaceRole = "owner" | "admin" | "member";
+export type BoardVisibility = "private" | "workspace";
+
+export interface WorkspaceMember {
+  id: number;
+  user_id: number;
+  email: string;
+  name: string;
+  role: WorkspaceRole;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  role: WorkspaceRole | null;
+  is_owner: boolean;
+  boards_count: number;
+  members?: WorkspaceMember[];
+  created_at?: string;
+  archived_at?: string | null;
+}
+
+export interface Label {
+  id: string;
+  name: string;
+  color: string;
+  position: number;
+}
+
+export interface ItemLabel {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface ItemAssignee {
+  id: number;
+  name: string;
+  email: string;
+}
 
 export interface TodoItem {
   id: string;
@@ -20,6 +66,8 @@ export interface TodoItem {
   completed_at: string | null;
   parent_id: string | null;
   subtasks: TodoItem[];
+  labels?: ItemLabel[];
+  assignees?: ItemAssignee[];
 }
 
 export interface SharedUser {
@@ -89,6 +137,9 @@ export interface BoardSummary {
   created_at: string;
   updated_at: string;
   archived_at: string | null;
+  workspace?: { id: string; name: string } | null;
+  visibility?: BoardVisibility;
+  labels?: Label[];
 }
 
 export interface Board extends BoardSummary {
@@ -160,6 +211,8 @@ export interface CreateItemPayload {
   priority?: Priority;
   recurrence?: Recurrence;
   parent_id?: string | null;
+  label_ids?: string[];
+  assignee_ids?: number[];
 }
 
 export interface StatsSummary {

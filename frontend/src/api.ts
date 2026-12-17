@@ -3,7 +3,9 @@ import {
   Board,
   BoardMember,
   BoardSummary,
+  BoardVisibility,
   CreateItemPayload,
+  Label,
   MemberRole,
   Recurrence,
   SearchResult,
@@ -12,6 +14,8 @@ import {
   TodoItem,
   TodoList,
   TrashContents,
+  Workspace,
+  WorkspaceMember,
 } from "./types";
 
 let pendingLocalRequests = 0;
@@ -71,6 +75,24 @@ export interface UpdateItemPayload {
   due_date?: string | null;
   priority?: number;
   recurrence?: Recurrence;
+  label_ids?: string[];
+  assignee_ids?: number[];
+}
+
+export interface CreateBoardOptions {
+  workspace?: string;
+  visibility?: BoardVisibility;
+}
+
+export interface UpdateBoardPayload {
+  name?: string;
+  visibility?: BoardVisibility;
+}
+
+export interface UpdateLabelPayload {
+  name?: string;
+  color?: string;
+  position?: number;
 }
 
 export interface MoveItemResponse {
@@ -86,10 +108,13 @@ export const api = {
     return request(`/api/boards/${archived ? "?archived=1" : ""}`);
   },
 
-  createBoard(name: string): Promise<{ board: Board }> {
+  createBoard(name: string, options: CreateBoardOptions = {}): Promise<{ board: Board }> {
+    const payload: { name: string; workspace?: string; visibility?: BoardVisibility } = { name };
+    if (options.workspace) payload.workspace = options.workspace;
+    if (options.visibility) payload.visibility = options.visibility;
     return request("/api/boards/", {
       method: "POST",
-      body: JSON.stringify({ name }),
+      body: JSON.stringify(payload),
     });
   },
 
@@ -109,6 +134,16 @@ export const api = {
     return request(`/api/boards/${boardId}/`, {
       method: "PATCH",
       body: JSON.stringify({ name }),
+    });
+  },
+
+  updateBoard(
+    boardId: string,
+    payload: UpdateBoardPayload
+  ): Promise<{ board: BoardSummary }> {
+    return request(`/api/boards/${boardId}/`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
     });
   },
 
@@ -158,6 +193,89 @@ export const api = {
 
   getBoardActivity(boardId: string): Promise<{ activity: ActivityEntry[] }> {
     return request(`/api/boards/${boardId}/activity/`);
+  },
+
+  getBoardLabels(boardId: string): Promise<{ labels: Label[] }> {
+    return request(`/api/boards/${boardId}/labels/`);
+  },
+
+  createLabel(boardId: string, name: string, color: string): Promise<{ label: Label }> {
+    return request(`/api/boards/${boardId}/labels/`, {
+      method: "POST",
+      body: JSON.stringify({ name, color }),
+    });
+  },
+
+  updateLabel(labelId: string, payload: UpdateLabelPayload): Promise<{ label: Label }> {
+    return request(`/api/labels/${labelId}/`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteLabel(
+    labelId: string
+  ): Promise<{ deleted: boolean; type: string; id: string }> {
+    return request(`/api/labels/${labelId}/`, { method: "DELETE" });
+  },
+
+  getWorkspaces(): Promise<{ workspaces: Workspace[] }> {
+    return request("/api/workspaces/");
+  },
+
+  getWorkspace(workspaceId: string): Promise<{ workspace: Workspace }> {
+    return request(`/api/workspaces/${workspaceId}/`);
+  },
+
+  createWorkspace(name: string): Promise<{ workspace: Workspace }> {
+    return request("/api/workspaces/", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  renameWorkspace(workspaceId: string, name: string): Promise<{ workspace: Workspace }> {
+    return request(`/api/workspaces/${workspaceId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  archiveWorkspace(
+    workspaceId: string
+  ): Promise<{ archived: boolean; type: string; id: string; name: string }> {
+    return request(`/api/workspaces/${workspaceId}/`, { method: "DELETE" });
+  },
+
+  addWorkspaceMember(
+    workspaceId: string,
+    email: string,
+    role: Exclude<WorkspaceMember["role"], "owner">
+  ): Promise<{ workspace: Workspace }> {
+    return request(`/api/workspaces/${workspaceId}/members/`, {
+      method: "POST",
+      body: JSON.stringify({ email, role }),
+    });
+  },
+
+  updateWorkspaceMember(
+    workspaceId: string,
+    userId: number,
+    role: Exclude<WorkspaceMember["role"], "owner">
+  ): Promise<{ workspace: Workspace }> {
+    return request(`/api/workspaces/${workspaceId}/members/${userId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    });
+  },
+
+  removeWorkspaceMember(
+    workspaceId: string,
+    userId: number
+  ): Promise<{ workspace: Workspace }> {
+    return request(`/api/workspaces/${workspaceId}/members/${userId}/`, {
+      method: "DELETE",
+    });
   },
 
   getLists(query = "", boardId?: string): Promise<{ lists: TodoList[] }> {
@@ -283,7 +401,9 @@ export const api = {
     return request("/api/export/");
   },
 
-  importData(payload: unknown): Promise<{ imported_lists: number; imported_items: number }> {
+  importData(
+    payload: unknown
+  ): Promise<{ imported_lists: number; imported_items: number; imported_labels?: number }> {
     return request("/api/import/", {
       method: "POST",
       body: JSON.stringify(payload),

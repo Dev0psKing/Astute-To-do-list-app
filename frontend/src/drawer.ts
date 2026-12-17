@@ -1,5 +1,6 @@
 import { api } from "./api";
 import { PRIORITY_LABEL, RECURRENCE_LABEL, updateCardElement } from "./cardView";
+import { assigneePickerHTML, labelPickerHTML } from "./chips";
 import {
   applyItemPriority,
   applyItemSnapshot,
@@ -23,6 +24,7 @@ import {
   showError,
   toast,
 } from "./dom";
+import { bindDrawerPickers } from "./features";
 import { state } from "./state";
 import { Priority, Recurrence, TodoItem } from "./types";
 
@@ -367,6 +369,8 @@ export function renderDrawer(): void {
   const notes = item.notes ?? "";
   const hasNotes = notes.trim().length > 0;
   const showNotesSection = editable || hasNotes;
+  const labelIds = (item.labels ?? []).map((label) => label.id);
+  const assigneeIds = (item.assignees ?? []).map((assignee) => assignee.id);
   const notesStatus = notesSync.has(item.id) ? "Saving…" : "";
   if (notesUiItemId !== item.id) {
     notesUiItemId = item.id;
@@ -463,6 +467,16 @@ export function renderDrawer(): void {
             editable ? "Ctrl ← / → on a focused card" : "View only"
           }</span>
         </div>
+
+        <div class="field-group full drawer-picker" id="drawer-label-picker" role="group" aria-labelledby="drawer-label-picker-label">
+          <span class="field-label" id="drawer-label-picker-label">Labels</span>
+          ${labelPickerHTML(board?.labels, labelIds, editable)}
+        </div>
+
+        <div class="field-group full drawer-picker" id="drawer-assignee-picker" role="group" aria-labelledby="drawer-assignee-picker-label">
+          <span class="field-label" id="drawer-assignee-picker-label">Assignees</span>
+          ${assigneePickerHTML(board?.members, assigneeIds, editable)}
+        </div>
       </div>
 
       ${
@@ -539,6 +553,7 @@ export function renderDrawer(): void {
 function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   const content = $("#drawer-content");
   if (!content) return;
+  bindDrawerPickers(itemId, editable);
   let activeListId = listId;
 
   const syncStatusText = (): void => {

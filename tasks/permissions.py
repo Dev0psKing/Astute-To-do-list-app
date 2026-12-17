@@ -1,0 +1,284 @@
+"""Central permission rules for workspaces, boards, lists and items.
+
+Every role question in the API goes through this module so the workspace
+hybrid-access matrix has one source of truth.
+"""
+
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+
+from .models import Board, BoardMember, TodoItem, TodoList, Workspace, WorkspaceMember
+
+ROLE_OWNER = "owner"
+ROLE_ADMIN = BoardMember.ROLE_ADMIN
+ROLE_EDITOR = BoardMember.ROLE_EDITOR
+ROLE_VIEWER = BoardMember.ROLE_VIEWER
+ROLE_GUEST = "guest"
+ROLE_WORKSPACE_VIEWER = "workspace_viewer"
+
+WORKSPACE_ROLE_ADMIN = WorkspaceMember.ROLE_ADMIN
+WORKSPACE_ROLE_MEMBER = WorkspaceMember.ROLE_MEMBER
+
+BOARD_ROLES = {ROLE_OWNER, ROLE_ADMIN, ROLE_EDITOR, ROLE_VIEWER}
+CONTENT_EDITOR_ROLES = {ROLE_OWNER, ROLE_ADMIN, ROLE_EDITOR}
+BOARD_MANAGER_ROLES = {ROLE_OWNER, ROLE_ADMIN}
+
+
+def workspace_visible_board_q(user, prefix=""):
+    """Q matching boards a user may read purely through workspace membership.
+
+    Only ``workspace``-visible boards on a non-archived workspace qualify while
+    the workspace is owned by or shared with the user.
+    """
+    p = prefix
+    return (
+        Q(**{f"{p}visibility": Board.VISIBILITY_WORKSPACE})
+        & Q(**{f"{p}workspace__archived_at__isnull": True})
+        & (
+            Q(**{f"{p}workspace__members__user": user})
+            | Q(**{f"{p}workspace__owner": user})
+        )
+    )
+
+
+def is_workspace_admin(user, workspace_id):
+    """True for the workspace owner or a workspace member with admin role."""
+    if not workspace_id or not getattr(user, "is_authenticated", False):
+        return False
+    workspace = Workspace.objects.filter(pk=workspace_id).only("owner_id").first()
+    if workspace is None:
+        return False
+    if workspace.owner_id == user.id:
+        return True
+    return WorkspaceMember.objects.filter(
+        workspace_id=workspace_id,
+        user=user,
+        role=WORKSPACE_ROLE_ADMIN,
+        workspace__archived_at__isnull=True,
+    ).exists()
+
+
+def workspace_role(user, workspace):
+    """Returns owner/admin/member for a workspace, or None for outsiders."""
+    if not getattr(user, "is_authenticated", False):
+        return None
+    if workspace.owner_id == user.id:
+        return ROLE_OWNER
+    membership = WorkspaceMember.objects.filter(
+        workspace=workspace, user=user
+    ).only("role").first()
+    return membership.role if membership else None
+
+
+def can_manage_workspace(user, workspace):
+    """Workspace owner or workspace admin may edit members and settings."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if workspace.owner_id == user.id:
+        return True
+    return WorkspaceMember.objects.filter(
+        workspace=workspace, user=user, role=WORKSPACE_ROLE_ADMIN
+    ).exists()
+
+
+def resolve_board_role(user, board):
+    """Resolves a user's strongest role on a board.
+
+    Owner > board member (admin/editor/viewer) > list-share guest >
+    workspace viewer. Workspace membership only grants view access on
+    workspace-visible boards.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return None
+    if board.owner_id == user.id:
+        return ROLE_OWNER
+    membership = board.members.filter(user=user).only("role").first()
+    if membership:
+        return membership.role
+    if board.lists.filter(shares__user=user).exists():
+        return ROLE_GUEST
+    if (
+        board.visibility == Board.VISIBILITY_WORKSPACE
+        and board.workspace_id
+        and board.archived_at is None
+        and board.workspace is not None
+        and board.workspace.archived_at is None
+        and (
+            board.workspace.owner_id == user.id
+            or WorkspaceMember.objects.filter(
+                workspace_id=board.workspace_id, user=user
+            ).exists()
+        )
+    ):
+        return ROLE_WORKSPACE_VIEWER
+    return None
+
+
+def board_roles_map(user, board_ids):
+    """Resolves roles for many boards in a handful of queries."""
+    board_ids = list(board_ids)
+    if not board_ids:
+        return {}
+    roles = {
+        board_id: ROLE_OWNER
+        for board_id in Board.objects.filter(
+            id__in=board_ids, owner=user
+        ).values_list("id", flat=True)
+    }
+    for board_id, role in BoardMember.objects.filter(
+        user=user, board_id__in=board_ids
+    ).values_list("board_id", "role"):
+        if board_id not in roles:
+            roles[board_id] = role
+    for board_id in TodoList.objects.filter(
+        board_id__in=board_ids, shares__user=user
+    ).values_list("board_id", flat=True):
+        if board_id not in roles:
+            roles[board_id] = ROLE_GUEST
+    workspace_board_ids = Board.objects.filter(
+        workspace_visible_board_q(user),
+        id__in=[board_id for board_id in board_ids if board_id not in roles],
+    ).values_list("id", flat=True)
+    for board_id in workspace_board_ids:
+        roles.setdefault(board_id, ROLE_WORKSPACE_VIEWER)
+    return roles
+
+
+def can_manage_board(user, board, role=None):
+    """Board settings: board owner, board admin, or workspace admin/owner."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if board.owner_id == user.id:
+        return True
+    if role is None:
+        membership = BoardMember.objects.filter(
+            board=board, user=user
+        ).only("role").first()
+        role = membership.role if membership else None
+    if role == ROLE_ADMIN:
+        return True
+    return is_workspace_admin(user, board.workspace_id)
+
+
+def can_manage_board_lists(user, board, role=None):
+    """Board structure (lists/shares): board owner or board admin only.
+
+    A workspace admin who is not a board member must not gain content rights
+    merely through workspace management.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if board.owner_id == user.id:
+        return True
+    if role is None:
+        membership = BoardMember.objects.filter(
+            board=board, user=user
+        ).only("role").first()
+        role = membership.role if membership else None
+    return role == ROLE_ADMIN
+
+
+def can_manage_board_labels(user, board, role=None):
+    """Labels are managed by the board owner or a board admin."""
+    return can_manage_board_lists(user, board, role)
+
+
+def can_edit_board_content(user, board, role=None):
+    """Board owners, board admins and editors can change content.
+
+    Workspace viewers (including workspace admins who are not board members)
+    cannot edit board content.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if role is None:
+        role = resolve_board_role(user, board)
+    return role in CONTENT_EDITOR_ROLES
+
+
+# Short alias kept for callers that prefer the noun form.
+board_role = resolve_board_role
+
+
+def can_edit_list(user, todo_list, board_role=None):
+    """Board owners/editors/admins and list guests can change cards."""
+    if todo_list.board.owner_id == user.id:
+        return True
+    if todo_list.shares.filter(user=user).exists():
+        return True
+    if board_role is None:
+        board_role = resolve_board_role(user, todo_list.board)
+    return board_role in CONTENT_EDITOR_ROLES
+
+
+def can_be_assigned(user, board):
+    """Assignees need a real board role; workspace viewers are excluded."""
+    return resolve_board_role(user, board) not in (None, ROLE_WORKSPACE_VIEWER)
+
+
+def accessible_board_queryset(user, owner_only=False, include_archived=False):
+    queryset = Board.objects.select_related("owner", "workspace")
+    if owner_only:
+        queryset = queryset.filter(owner=user)
+    else:
+        queryset = queryset.filter(
+            Q(owner=user)
+            | Q(members__user=user)
+            | Q(lists__shares__user=user)
+            | workspace_visible_board_q(user)
+        ).distinct()
+    if not include_archived:
+        queryset = queryset.filter(archived_at__isnull=True)
+    return queryset
+
+
+def get_accessible_board(user, board_id, owner_only=False, include_archived=False):
+    return get_object_or_404(
+        accessible_board_queryset(
+            user, owner_only=owner_only, include_archived=include_archived
+        ),
+        id=board_id,
+    )
+
+
+def accessible_list_queryset(user, owner_only=False, include_deleted=False):
+    queryset = TodoList.objects.select_related("board", "owner", "board__workspace")
+    if owner_only:
+        queryset = queryset.filter(owner=user)
+    else:
+        queryset = queryset.filter(
+            Q(owner=user)
+            | Q(board__owner=user)
+            | Q(shares__user=user)
+            | Q(board__members__user=user)
+            | workspace_visible_board_q(user, "board__")
+        ).distinct()
+    if not include_deleted:
+        queryset = queryset.filter(
+            deleted_at__isnull=True, board__archived_at__isnull=True
+        )
+    return queryset
+
+
+def get_accessible_list(user, list_id, owner_only=False, include_deleted=False):
+    return get_object_or_404(
+        accessible_list_queryset(
+            user, owner_only=owner_only, include_deleted=include_deleted
+        ),
+        id=list_id,
+    )
+
+
+def get_accessible_item(user, item_id, include_deleted=False):
+    queryset = TodoItem.objects.filter(
+        Q(todo_list__owner=user)
+        | Q(todo_list__board__owner=user)
+        | Q(todo_list__shares__user=user)
+        | Q(todo_list__board__members__user=user)
+        | workspace_visible_board_q(user, "todo_list__board__"),
+        todo_list__deleted_at__isnull=True,
+        todo_list__board__archived_at__isnull=True,
+    ).select_related("todo_list", "todo_list__board", "todo_list__board__workspace").distinct()
+    if not include_deleted:
+        queryset = queryset.filter(deleted_at__isnull=True)
+    return get_object_or_404(queryset, id=item_id)

@@ -1,7 +1,8 @@
-import { ICONS, $, esc } from "./dom";
+import { $, esc } from "./dom";
+import { canManageWorkspace } from "./chips";
 import { api } from "./api";
 import { state } from "./state";
-import { BoardSummary } from "./types";
+import { BoardSummary, Workspace } from "./types";
 
 function boardItemHTML(board: BoardSummary): string {
   const guest = board.role === "guest";
@@ -19,38 +20,153 @@ function boardItemHTML(board: BoardSummary): string {
     </button>`;
 }
 
-let lastOwnedHTML: string | null = null;
-let lastSharedHTML: string | null = null;
+interface WorkspaceGroup {
+  key: string;
+  workspace: Workspace | null;
+  name: string;
+  boards: BoardSummary[];
+}
+
+function buildWorkspaceGroups(): WorkspaceGroup[] {
+  const workspaces = state.workspaces;
+  const knownIds = new Set(workspaces.map((workspace) => workspace.id));
+  const groups: WorkspaceGroup[] = workspaces.map((workspace) => ({
+    key: `workspace:${workspace.id}`,
+    workspace,
+    name: workspace.name,
+    boards: state.boards.filter((board) => board.workspace?.id === workspace.id),
+  }));
+
+  // Boards with no workspace (legacy / private) stay reachable in their own
+  // group, and unknown workspace references get a read-only fallback group.
+  const personal: BoardSummary[] = [];
+  const unknown = new Map<string, { name: string; boards: BoardSummary[] }>();
+  for (const board of state.boards) {
+    const workspace = board.workspace;
+    if (!workspace?.id) {
+      personal.push(board);
+      continue;
+    }
+    if (knownIds.has(workspace.id)) continue;
+    const existing = unknown.get(workspace.id);
+    if (existing) existing.boards.push(board);
+    else unknown.set(workspace.id, { name: workspace.name || "Shared", boards: [board] });
+  }
+
+  if (personal.length) {
+    groups.push({
+      key: "personal",
+      workspace: null,
+      name: "Personal boards",
+      boards: personal,
+    });
+  }
+  for (const [id, entry] of unknown) {
+    groups.push({
+      key: `unknown:${id}`,
+      workspace: null,
+      name: entry.name,
+      boards: entry.boards,
+    });
+  }
+  return groups;
+}
+
+function groupHTML(group: WorkspaceGroup): string {
+  const workspace = group.workspace;
+  const canManage = workspace ? canManageWorkspace(workspace) : false;
+  const count = group.boards.length;
+  const countLabel = `${count} ${count === 1 ? "board" : "boards"}`;
+  const manageButton =
+    workspace && canManage
+      ? `<button class="btn-text workspace-manage" type="button" data-workspace-manage="${esc(
+          workspace.id
+        )}" aria-label="Manage ${esc(workspace.name)} workspace">Manage</button>`
+      : "";
+  const boardList = group.boards.length
+    ? group.boards.map(boardItemHTML).join("")
+    : `<p class="workspace-empty">${
+        workspace ? "No boards yet." : "No boards."
+      }</p>`;
+
+  return `
+    <div class="workspace-group" data-workspace-group="${esc(group.key)}">
+      <div class="workspace-head">
+        <h2 class="workspace-name" title="${esc(group.name)}">${esc(group.name)}</h2>
+        <span class="workspace-count" title="${countLabel}" aria-label="${countLabel}">${count}</span>
+        ${manageButton}
+      </div>
+      <nav class="board-nav" aria-label="${esc(group.name)} boards">${boardList}</nav>
+    </div>`;
+}
+
+let lastWorkspaceNavHTML: string | null = null;
+let lastWorkspaceOptionsSignature: string | null = null;
+
+function renderWorkspaceSelect(): void {
+  const select = document.querySelector<HTMLSelectElement>("#new-board-workspace");
+  if (!select) return;
+  const workspaces = state.workspaces;
+  const signature = workspaces.length
+    ? workspaces.map((workspace) => `${workspace.id}\u0001${workspace.name}`).join("\u0002")
+    : "empty";
+  const previous = select.value;
+  if (signature !== lastWorkspaceOptionsSignature) {
+    select.innerHTML = workspaces.length
+      ? workspaces
+          .map(
+            (workspace) =>
+              `<option value="${esc(workspace.id)}">${esc(workspace.name)}</option>`
+          )
+          .join("")
+      : `<option value="">My workspace</option>`;
+    lastWorkspaceOptionsSignature = signature;
+    if (previous && workspaces.some((workspace) => workspace.id === previous)) {
+      select.value = previous;
+    }
+  }
+  const options = Array.from(select.options);
+  if (select.value && !options.some((option) => option.value === select.value)) {
+    select.value = options[0]?.value ?? "";
+  }
+}
 
 export function renderSidebar(): void {
-  const ownedNav = $("#board-nav");
-  const sharedNav = $("#shared-nav");
-  const sharedSection = $("#shared-section");
-  if (!ownedNav || !sharedNav || !sharedSection) return;
+  renderWorkspaceSelect();
+  const nav = $("#workspace-nav");
+  if (!nav) return;
 
-  const owned = state.boards.filter((board) => board.is_board_owner);
-  const shared = state.boards.filter((board) => !board.is_board_owner);
-
-  const ownedHTML = owned.length
-    ? owned.map(boardItemHTML).join("")
+  const groups = buildWorkspaceGroups();
+  const html = groups.length
+    ? groups.map(groupHTML).join("")
     : `<p class="side-empty">No boards yet. Create one with the + button.</p>`;
-  const sharedHTML = shared.map(boardItemHTML).join("");
-  if (ownedHTML !== lastOwnedHTML) {
-    ownedNav.innerHTML = ownedHTML;
-    lastOwnedHTML = ownedHTML;
+  if (html === lastWorkspaceNavHTML) return;
+
+  const active = document.activeElement as HTMLElement | null;
+  const focusedInNav = active && nav.contains(active) ? active : null;
+  const focusBoardId = focusedInNav?.dataset.boardId;
+  const focusManageId = focusedInNav?.dataset.workspaceManage;
+
+  nav.innerHTML = html;
+  lastWorkspaceNavHTML = html;
+
+  if (focusBoardId) {
+    nav
+      .querySelector<HTMLElement>(`[data-board-id="${CSS.escape(focusBoardId)}"]`)
+      ?.focus();
+  } else if (focusManageId) {
+    nav
+      .querySelector<HTMLElement>(
+        `[data-workspace-manage="${CSS.escape(focusManageId)}"]`
+      )
+      ?.focus();
   }
-  if (sharedHTML !== lastSharedHTML) {
-    sharedNav.innerHTML = sharedHTML;
-    lastSharedHTML = sharedHTML;
-  }
-  sharedSection.classList.toggle("hidden", shared.length === 0);
 }
 
 export function applyThemeIcon(): void {
   const button = $("#theme-toggle");
   if (!button) return;
   const light = document.documentElement.classList.contains("light");
-  button.innerHTML = light ? ICONS.moon : ICONS.sun;
   button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
   button.title = light ? "Switch to dark mode" : "Switch to light mode";
   const meta = document.querySelector('meta[name="theme-color"]');

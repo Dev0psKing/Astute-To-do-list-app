@@ -479,7 +479,7 @@ class TodoAppTests(TestCase):
         self.make_item(list_id, "Board task")
 
         payload = self.client_a.get(reverse("api_export")).json()
-        self.assertEqual(payload["version"], 1)
+        self.assertEqual(payload["version"], 2)
         self.assertEqual(len(payload["boards"]), 1)
         self.assertEqual(payload["boards"][0]["name"], "Client ops")
         self.assertEqual(

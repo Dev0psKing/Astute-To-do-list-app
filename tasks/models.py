@@ -14,11 +14,11 @@ def invitation_token():
     return secrets.token_urlsafe(32)
 
 
-class Board(models.Model):
-    """A Trello-style board: the permission boundary above lists.
+class Workspace(models.Model):
+    """A loose grouping above boards, owned by one user.
 
-    Boards are soft-archived rather than deleted so a mistaken archive can be
-    undone. Lists always belong to exactly one board.
+    Membership grants read access to workspace-visible boards; editing always
+    requires board membership or a direct list share.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -26,14 +26,10 @@ class Board(models.Model):
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="owned_boards",
+        related_name="owned_workspaces",
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
     archived_at = models.DateTimeField(null=True, blank=True)
-    # Bumped on every collaboration-visible mutation so clients can poll for
-    # changes cheaply with GET /api/boards/<id>/sync/?rev=<revision>.
-    revision = models.PositiveBigIntegerField(default=0)
 
     class Meta:
         ordering = ["created_at"]
@@ -49,12 +45,98 @@ class Board(models.Model):
         return self.archived_at is not None
 
 
-class BoardMember(models.Model):
-    """Editor/viewer membership on a board. Owners are represented by Board.owner."""
+class WorkspaceMember(models.Model):
+    ROLE_ADMIN = "admin"
+    ROLE_MEMBER = "member"
+    ROLE_CHOICES = [
+        (ROLE_ADMIN, "Admin"),
+        (ROLE_MEMBER, "Member"),
+    ]
 
+    workspace = models.ForeignKey(
+        Workspace,
+        on_delete=models.CASCADE,
+        related_name="members",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="workspace_memberships",
+    )
+    role = models.CharField(
+        max_length=10, choices=ROLE_CHOICES, default=ROLE_MEMBER
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("workspace", "user")
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.user.email} ({self.role}) in {self.workspace.name}"
+
+
+class Board(models.Model):
+    """A Trello-style board: the permission boundary above lists.
+
+    Boards are soft-archived rather than deleted so a mistaken archive can be
+    undone. Lists always belong to exactly one board.
+    """
+
+    VISIBILITY_PRIVATE = "private"
+    VISIBILITY_WORKSPACE = "workspace"
+    VISIBILITY_CHOICES = [
+        (VISIBILITY_PRIVATE, "Private"),
+        (VISIBILITY_WORKSPACE, "Workspace"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=150)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="owned_boards",
+    )
+    workspace = models.ForeignKey(
+        Workspace,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="boards",
+    )
+    visibility = models.CharField(
+        max_length=10, choices=VISIBILITY_CHOICES, default=VISIBILITY_PRIVATE
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    # Bumped on every collaboration-visible mutation so clients can poll for
+    # changes cheaply with GET /api/boards/<id>/sync/?rev=<revision>.
+    revision = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["owner", "archived_at"]),
+            models.Index(fields=["workspace", "visibility", "archived_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.owner.email})"
+
+    @property
+    def is_archived(self):
+        return self.archived_at is not None
+
+
+class BoardMember(models.Model):
+    """Editor/viewer/admin membership on a board. Owners are Board.owner."""
+
+    ROLE_ADMIN = "admin"
     ROLE_EDITOR = "editor"
     ROLE_VIEWER = "viewer"
     ROLE_CHOICES = [
+        (ROLE_ADMIN, "Admin"),
         (ROLE_EDITOR, "Editor"),
         (ROLE_VIEWER, "Viewer"),
     ]
@@ -314,6 +396,84 @@ class TodoItem(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class Label(models.Model):
+    """A board-wide colored label. Boards have no cap on labels."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="labels",
+    )
+    name = models.CharField(max_length=50)
+    color = models.CharField(max_length=7)
+    position = models.PositiveIntegerField(default=0)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="created_labels",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [
+            models.Index(fields=["board", "name"]),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.color}) on {self.board.name}"
+
+
+class CardLabel(models.Model):
+    item = models.ForeignKey(
+        TodoItem,
+        on_delete=models.CASCADE,
+        related_name="label_links",
+    )
+    label = models.ForeignKey(
+        Label,
+        on_delete=models.CASCADE,
+        related_name="card_links",
+    )
+
+    class Meta:
+        unique_together = ("item", "label")
+
+    def __str__(self):
+        return f"{self.label.name} on {self.item.text}"
+
+
+class CardAssignee(models.Model):
+    item = models.ForeignKey(
+        TodoItem,
+        on_delete=models.CASCADE,
+        related_name="assignee_links",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="assigned_items",
+    )
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assignments_made",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("item", "user")
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.user.email} assigned to {self.item.text}"
 
 
 class ActivityLog(models.Model):

@@ -1,7 +1,9 @@
 import Sortable from "sortablejs";
 import { api } from "./api";
 import { cardHTML } from "./cardView";
+import { canManageBoardLabels, canManageBoardLists } from "./chips";
 import { findList, refresh, requestRender } from "./controller";
+import { itemMatchesFeatureFilters, openLabelManager, renderBoardFeatureFilters, setBoardVisibility } from "./features";
 import {
   $,
   $$,
@@ -21,7 +23,7 @@ import { openCard } from "./drawer";
 import { openBoardActivity, openCardModal, openNewCardForCurrentList, openShareModal } from "./modals";
 import { state } from "./state";
 import { exportBoard } from "./transfer";
-import { Board, FilterMode, Priority, SortMode, TodoItem, TodoList } from "./types";
+import { Board, BoardVisibility, FilterMode, Priority, SortMode, TodoItem, TodoList } from "./types";
 
 let sortables: Sortable[] = [];
 let boardRenameInput: HTMLInputElement | null = null;
@@ -52,7 +54,10 @@ function matchesFilter(item: TodoItem): boolean {
 function displayedCards(list: TodoList): TodoItem[] {
   const query = state.query.trim();
   let cards = list.items.filter(
-    (item) => matchesFilter(item) && matchesQuery(item, query)
+    (item) =>
+      matchesFilter(item) &&
+      itemMatchesFeatureFilters(item) &&
+      matchesQuery(item, query)
   );
   if (state.sort === "priority") {
     cards = cards.slice().sort((a, b) => {
@@ -82,6 +87,10 @@ function renderHeader(board: Board | null): void {
   const addList = $("#add-list-btn");
   const menu = $("#board-menu");
   const sortButton = $("#sort-priority-btn");
+  const workspaceName = $("#board-workspace-name");
+  const visibilityPill = $("#board-visibility-pill");
+  const visibilityAction = $("#board-visibility-action");
+  const labelsAction = $("#board-labels-action");
 
   if (!board) {
     if (openCount) openCount.textContent = "0";
@@ -93,28 +102,52 @@ function renderHeader(board: Board | null): void {
     newCard?.classList.add("hidden");
     addList?.classList.add("hidden");
     menu?.classList.add("hidden");
+    if (workspaceName) workspaceName.textContent = "";
+    visibilityPill?.classList.add("hidden");
+    visibilityAction?.classList.add("hidden");
+    labelsAction?.classList.add("hidden");
     ["all", "open", "done"].forEach((filter) => {
       const el = document.getElementById(`filter-count-${filter}`);
       if (el) el.textContent = "0";
     });
+    renderBoardFeatureFilters();
     document.title = "Boards · Astute";
     return;
   }
+
+  renderBoardFeatureFilters();
 
   const cards = allCards(board);
   const open = board.open_count;
   const done = cards.filter((item) => item.is_done).length;
   const query = state.query.trim();
-  const base = cards.filter((item) => matchesQuery(item, query));
+  const base = cards.filter(
+    (item) => matchesQuery(item, query) && itemMatchesFeatureFilters(item)
+  );
 
   if (openCount) openCount.textContent = String(open);
   if (title) title.textContent = board.name;
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
+  if (workspaceName) workspaceName.textContent = board.workspace?.name || "Personal";
+  if (visibilityPill) {
+    const shared = board.visibility === "workspace";
+    visibilityPill.textContent = shared ? "Workspace" : "Private";
+    visibilityPill.dataset.visibility = shared ? "workspace" : "private";
+    visibilityPill.classList.remove("hidden");
+  }
+  if (visibilityAction) {
+    const shared = board.visibility === "workspace";
+    visibilityAction.textContent = shared ? "Make board private" : "Share with workspace";
+    visibilityAction.classList.toggle("hidden", !board.can_manage);
+  }
+  labelsAction?.classList.toggle("hidden", !canManageBoardLabels(board));
 
   if (meta) {
-    const matchNote = query
-      ? ` · ${base.length} ${base.length === 1 ? "match" : "matches"}`
-      : "";
+    const hasFilters = Boolean(state.labelFilter || state.assignedToMe);
+    const matchNote =
+      query || hasFilters
+        ? ` · ${base.length} ${base.length === 1 ? "match" : "matches"}`
+        : "";
     if (board.role === "guest") {
       const names = board.lists.map((list) => list.title).join(", ");
       meta.textContent = `Guest access · ${names || "one list"} · ${open} open${matchNote}`;
@@ -162,7 +195,7 @@ function renderHeader(board: Board | null): void {
         : "Share this board or a single list";
   }
   newCard?.classList.toggle("hidden", !board.lists.some((list) => list.can_edit));
-  addList?.classList.toggle("hidden", !board.can_manage);
+  addList?.classList.toggle("hidden", !canManageBoardLists(board));
   menu?.classList.toggle("hidden", !board.can_manage);
 
   const counts: Record<FilterMode, number> = {
@@ -184,12 +217,16 @@ function renderHeader(board: Board | null): void {
       priority: "Priority",
       due: "Due date",
     };
-    sortButton.textContent = `Sort: ${labels[state.sort]}`;
+    const label = labels[state.sort];
+    sortButton.innerHTML =
+      `<svg class="sort-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3" /></svg>` +
+      `<span class="sort-prefix">Sort:</span><span class="sort-value">${label}</span>`;
+    sortButton.setAttribute("aria-label", `Sort: ${label}`);
     sortButton.title =
       state.sort === "manual"
         ? "Cards can be dragged"
         : "Switch back to Manual to drag cards";
-    sortButton.setAttribute("aria-pressed", String(state.sort === "priority"));
+    sortButton.classList.toggle("is-active", state.sort !== "manual");
   }
 
   document.title = `${board.name} · Astute`;
@@ -200,7 +237,8 @@ export function renderPresence(): void {
   if (!el) return;
   const board = state.board;
   const people = state.presence ?? [];
-  if (!board || !people.length) {
+  const hasOthers = people.some((person) => !person.is_self);
+  if (!board || !people.length || !hasOthers) {
     el.hidden = true;
     el.innerHTML = "";
     el.classList.remove("is-multi");
@@ -232,8 +270,8 @@ export function renderPresence(): void {
     (extra > 0
       ? `<span class="avatar avatar-more presence-avatar" aria-hidden="true">+${extra}</span>`
       : "");
-  const markup = `<span class="presence-stack" aria-hidden="true">${avatars}</span><span class="presence-text">${esc(
-    summary
+  const markup = `<span class="presence-stack" aria-hidden="true">${avatars}</span><span class="presence-text" aria-hidden="true">${esc(
+    `${count} viewing`
   )}</span>`;
 
   if (el.dataset.presenceHtml !== markup) {
@@ -252,6 +290,7 @@ export function renderPresence(): void {
 
 function emptyMessage(): string {
   if (state.query.trim()) return `No cards match “${esc(state.query.trim())}”`;
+  if (state.labelFilter || state.assignedToMe) return "No cards match these filters.";
   if (state.filter === "done") return "Nothing done here yet.";
   if (state.filter === "open") return "No open cards. Nice.";
   return "No cards yet. Add the first one below.";
@@ -279,7 +318,7 @@ function columnHTML(list: TodoList, index: number): string {
   const pct = total ? Math.round((done / total) * 100) : 0;
   const open = list.items.filter((item) => !item.is_done).length;
 
-  const menu = !list.can_manage
+  const menu = !canManageBoardLists(state.board)
     ? ""
     : `<details class="menu column-menu">
         <summary aria-label="Actions for ${esc(list.title)}">${ICONS.dots}</summary>
@@ -381,6 +420,9 @@ function updateTouchHint(): void {
   } else if (state.sort !== "manual") {
     copy =
       "Switch sort to <strong>Manual</strong> to drag, or tap a card and use <strong>Move to list</strong>.";
+  } else if (state.labelFilter || state.assignedToMe) {
+    copy =
+      "Clear the label or assignee filters to drag, or tap a card and use <strong>Move to list</strong>.";
   } else if (state.filter !== "all") {
     copy =
       "Show <strong>All</strong> cards to drag, or tap a card and use <strong>Move to list</strong>.";
@@ -412,6 +454,8 @@ function updateHint(): void {
         0
       );
       parts.push(`${matches} ${matches === 1 ? "match" : "matches"} for “${query}”`);
+    } else if (state.labelFilter || state.assignedToMe) {
+      parts.push("Clear the label or assignee filters to drag cards");
     } else if (state.sort !== "manual") {
       parts.push("Switch to Manual sort to drag cards");
     } else if (state.filter !== "all") {
@@ -443,7 +487,7 @@ export function renderBoard(): void {
 
   root.innerHTML =
     board.lists.map((list, index) => columnHTML(list, index)).join("") +
-    (board.can_manage ? newListHTML() : "");
+    (canManageBoardLists(board) ? newListHTML() : "");
 
   setupSortables();
   updateHint();
@@ -481,7 +525,11 @@ function setupSortables(): void {
   if (!root || !state.board) return;
 
   const disabled =
-    state.sort !== "manual" || state.filter !== "all" || !!state.query.trim();
+    state.sort !== "manual" ||
+    state.filter !== "all" ||
+    !!state.query.trim() ||
+    Boolean(state.labelFilter) ||
+    state.assignedToMe;
   root.classList.toggle("no-drag", disabled);
 
   $$<HTMLElement>(".cards[data-cards-for]", root).forEach((element) => {
@@ -985,6 +1033,7 @@ export function initBoardView(): void {
 
   $("#new-card-btn")?.addEventListener("click", openNewCardForCurrentList);
   $("#add-list-btn")?.addEventListener("click", () => {
+    if (!state.board || !canManageBoardLists(state.board)) return;
     state.newListOpen = true;
     requestRender();
   });
@@ -1010,6 +1059,12 @@ export function initBoardView(): void {
     if (action === "people") openShareModal();
     if (action === "activity") void openBoardActivity();
     if (action === "export" && state.board) void exportBoard(state.board);
+    if (action === "visibility") {
+      const next: BoardVisibility =
+        state.board?.visibility === "workspace" ? "private" : "workspace";
+      void setBoardVisibility(next);
+    }
+    if (action === "labels") openLabelManager();
     if (action === "archive") void archiveBoard();
   });
 
