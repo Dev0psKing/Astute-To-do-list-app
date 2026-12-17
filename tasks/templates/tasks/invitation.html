@@ -8,6 +8,8 @@
   {% if is_pending %}
     {% if is_board_invite %}
       <strong>{{ inviter_name }}</strong> invited you to join the board <strong>{{ invitation.board.name }}</strong> as {{ invitation.role }}.
+    {% elif is_workspace_invite %}
+      <strong>{{ inviter_name }}</strong> invited you to join the workspace <strong>{{ invitation.workspace.name }}</strong>.
     {% else %}
       <strong>{{ inviter_name }}</strong> invited you to edit the list <strong>{{ invitation.todo_list.title }}</strong> on the board <strong>{{ invitation.board.name }}</strong>.
     {% endif %}
@@ -60,7 +62,7 @@
 {% elif is_accepted %}
   {% if email_matches %}
     <div class="form-actions">
-      <a class="btn btn-primary" href="{{ board_url }}">Open board</a>
+      <a class="btn btn-primary" href="{{ board_url }}">{% if is_workspace_invite %}Open workspace{% else %}Open board{% endif %}</a>
     </div>
   {% else %}
     <div class="form-actions">

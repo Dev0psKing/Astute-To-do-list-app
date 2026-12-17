@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { PRIORITY_LABEL, RECURRENCE_LABEL, updateCardElement } from "./cardView";
 import { assigneePickerHTML, labelPickerHTML } from "./chips";
+import { mountComments } from "./comments";
 import {
   applyItemPriority,
   applyItemSnapshot,
@@ -25,6 +26,7 @@ import {
   toast,
 } from "./dom";
 import { bindDrawerPickers } from "./features";
+import { featureOn } from "./flags";
 import { state } from "./state";
 import { Priority, Recurrence, TodoItem } from "./types";
 
@@ -528,6 +530,19 @@ export function renderDrawer(): void {
         }
       </div>
 
+      ${
+        featureOn("comments")
+          ? `<section class="drawer-section comments-section" id="comments-section" aria-labelledby="comments-label">
+               <div class="drawer-section-head">
+                 <h2 id="comments-label">Comments</h2>
+                 <span class="comments-count" id="comments-count"></span>
+               </div>
+               <ul class="comments-list" id="comments-list" aria-live="polite"></ul>
+               <div class="comments-composer" id="comments-composer-slot"></div>
+             </section>`
+          : ""
+      }
+
       <div class="drawer-foot">
         ${
           editable
@@ -543,6 +558,7 @@ export function renderDrawer(): void {
   if (nextScroll && scrollTop) nextScroll.scrollTop = scrollTop;
 
   bindDrawer(item.id, list.id, editable);
+  if (featureOn("comments")) mountComments(item.id);
 
   if (focusSubtaskInput) {
     focusSubtaskInput = false;

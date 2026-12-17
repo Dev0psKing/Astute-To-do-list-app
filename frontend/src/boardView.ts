@@ -1,9 +1,14 @@
 import Sortable from "sortablejs";
 import { api } from "./api";
+import { openBoardAudit } from "./audit";
 import { cardHTML } from "./cardView";
 import { canManageBoardLabels, canManageBoardLists } from "./chips";
 import { findList, refresh, requestRender } from "./controller";
 import { itemMatchesFeatureFilters, openLabelManager, renderBoardFeatureFilters, setBoardVisibility } from "./features";
+import { openGuestLinksModal } from "./guestLinks";
+import { featureOn } from "./flags";
+import { openTransferModal } from "./ownership";
+import { openTemplatesModal } from "./templates";
 import {
   $,
   $$,
@@ -91,6 +96,10 @@ function renderHeader(board: Board | null): void {
   const visibilityPill = $("#board-visibility-pill");
   const visibilityAction = $("#board-visibility-action");
   const labelsAction = $("#board-labels-action");
+  const templatesAction = $("#board-templates-action");
+  const guestLinksAction = $("#board-guest-links-action");
+  const auditAction = $("#board-audit-action");
+  const transferAction = $("#board-transfer-action");
 
   if (!board) {
     if (openCount) openCount.textContent = "0";
@@ -106,6 +115,10 @@ function renderHeader(board: Board | null): void {
     visibilityPill?.classList.add("hidden");
     visibilityAction?.classList.add("hidden");
     labelsAction?.classList.add("hidden");
+    templatesAction?.classList.add("hidden");
+    guestLinksAction?.classList.add("hidden");
+    auditAction?.classList.add("hidden");
+    transferAction?.classList.add("hidden");
     ["all", "open", "done"].forEach((filter) => {
       const el = document.getElementById(`filter-count-${filter}`);
       if (el) el.textContent = "0";
@@ -141,6 +154,22 @@ function renderHeader(board: Board | null): void {
     visibilityAction.classList.toggle("hidden", !board.can_manage);
   }
   labelsAction?.classList.toggle("hidden", !canManageBoardLabels(board));
+  templatesAction?.classList.toggle("hidden", !featureOn("templates"));
+  guestLinksAction?.classList.toggle(
+    "hidden",
+    !(featureOn("guest_links") && canManageBoardLists(board))
+  );
+  auditAction?.classList.toggle(
+    "hidden",
+    !(featureOn("audit") && board.can_manage)
+  );
+  transferAction?.classList.toggle(
+    "hidden",
+    !(
+      featureOn("transfer") &&
+      (board.is_board_owner || board.is_owner || board.role === "owner")
+    )
+  );
 
   if (meta) {
     const hasFilters = Boolean(state.labelFilter || state.assignedToMe);
@@ -1065,6 +1094,10 @@ export function initBoardView(): void {
       void setBoardVisibility(next);
     }
     if (action === "labels") openLabelManager();
+    if (action === "templates") openTemplatesModal();
+    if (action === "guest-links") openGuestLinksModal();
+    if (action === "audit") openBoardAudit();
+    if (action === "transfer") openTransferModal();
     if (action === "archive") void archiveBoard();
   });
 

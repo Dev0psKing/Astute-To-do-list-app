@@ -705,11 +705,12 @@ export function initModals(): void {
   $("#close-activity-btn")?.addEventListener("click", () => closeModal("activity-modal"));
   $("#close-trash-btn")?.addEventListener("click", () => closeModal("trash-modal"));
 
-  $$<HTMLElement>("[data-close-modal]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const modal = button.closest<HTMLElement>(".modal");
-      if (modal) closeModal(modal);
-    });
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLElement>("[data-close-modal]");
+    if (!button) return;
+    const modal = button.closest<HTMLElement>(".modal");
+    if (modal) closeModal(modal);
   });
 
   initCardComposer();

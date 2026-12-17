@@ -14,6 +14,11 @@ def invitation_token():
     return secrets.token_urlsafe(32)
 
 
+def guest_link_token():
+    """An unguessable, URL-safe token for a password-less guest link."""
+    return secrets.token_urlsafe(24)
+
+
 class Workspace(models.Model):
     """A loose grouping above boards, owned by one user.
 
@@ -246,15 +251,26 @@ class Invitation(models.Model):
 
     KIND_BOARD = "board"
     KIND_LIST = "list"
+    KIND_WORKSPACE = "workspace"
     KIND_CHOICES = [
         (KIND_BOARD, "Board"),
         (KIND_LIST, "List"),
+        (KIND_WORKSPACE, "Workspace"),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email = models.EmailField(db_index=True)
     board = models.ForeignKey(
         Board,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="invitations",
+    )
+    workspace = models.ForeignKey(
+        Workspace,
+        null=True,
+        blank=True,
         on_delete=models.CASCADE,
         related_name="invitations",
     )
@@ -299,10 +315,22 @@ class Invitation(models.Model):
                 condition=models.Q(kind="list", accepted_at__isnull=True),
                 name="uniq_pending_list_invitation",
             ),
+            models.UniqueConstraint(
+                fields=["workspace", "email"],
+                condition=models.Q(kind="workspace", accepted_at__isnull=True),
+                name="uniq_pending_workspace_invitation",
+            ),
         ]
 
     def __str__(self):
-        target = self.todo_list.title if self.todo_list_id else self.board.name
+        if self.todo_list_id:
+            target = self.todo_list.title
+        elif self.board_id:
+            target = self.board.name
+        elif self.workspace_id:
+            target = self.workspace.name
+        else:
+            target = "unknown target"
         return f"Invite for {self.email} to {target}"
 
     @property
@@ -520,6 +548,9 @@ class NotificationPreference(models.Model):
     )
     deadline_reminders = models.BooleanField(default=True)
     login_alerts = models.BooleanField(default=True)
+    comment_emails = models.BooleanField(default=True)
+    assignment_emails = models.BooleanField(default=True)
+    mention_emails = models.BooleanField(default=True)
     reminder_lead_days = models.PositiveSmallIntegerField(
         default=1,
         validators=[MinValueValidator(0), MaxValueValidator(14)],
@@ -607,3 +638,236 @@ class FeedbackReport(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()} from {self.email}: {self.subject[:50]}"
+
+
+class Comment(models.Model):
+    """A threaded comment on a card. Soft-deleted to preserve moderation trails."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    item = models.ForeignKey(
+        TodoItem,
+        on_delete=models.CASCADE,
+        related_name="comments",
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="comments",
+    )
+    author_email = models.EmailField(blank=True)
+    author_name = models.CharField(max_length=150, blank=True)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    edited_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(fields=["item", "deleted_at", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"Comment by {self.author_email or self.author_name or 'guest'} on {self.item_id}"
+
+
+class Notification(models.Model):
+    """An in-app notification for a single recipient."""
+
+    KIND_COMMENT = "comment"
+    KIND_MENTION = "mention"
+    KIND_ASSIGNMENT = "assignment"
+    KIND_TRANSFER = "transfer"
+    KIND_CHOICES = [
+        (KIND_COMMENT, "Comment"),
+        (KIND_MENTION, "Mention"),
+        (KIND_ASSIGNMENT, "Assignment"),
+        (KIND_TRANSFER, "Ownership transfer"),
+    ]
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="triggered_notifications",
+    )
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES)
+    board = models.ForeignKey(
+        Board, null=True, blank=True, on_delete=models.SET_NULL, related_name="notifications"
+    )
+    todo_list = models.ForeignKey(
+        TodoList, null=True, blank=True, on_delete=models.SET_NULL, related_name="notifications"
+    )
+    item = models.ForeignKey(
+        TodoItem, null=True, blank=True, on_delete=models.SET_NULL, related_name="notifications"
+    )
+    comment = models.ForeignKey(
+        Comment, null=True, blank=True, on_delete=models.SET_NULL, related_name="notifications"
+    )
+    message = models.CharField(max_length=255)
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["recipient", "read_at", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.kind} for {self.recipient}: {self.message[:50]}"
+
+
+class AuditEvent(models.Model):
+    """Workspace/board audit trail. Detail is a structured JSON payload."""
+
+    workspace = models.ForeignKey(
+        Workspace,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    board = models.ForeignKey(
+        Board,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_events",
+    )
+    action = models.CharField(max_length=60)
+    target_type = models.CharField(max_length=40, blank=True)
+    target_id = models.CharField(max_length=64, blank=True)
+    detail = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["workspace", "-created_at"]),
+            models.Index(fields=["board", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"{self.action} ({self.target_type}:{self.target_id})"
+
+
+class BoardTemplate(models.Model):
+    """A reusable board blueprint, either built-in or saved by a workspace."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey(
+        Workspace,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="templates",
+    )
+    name = models.CharField(max_length=150)
+    description = models.CharField(max_length=300, blank=True)
+    structure = models.JSONField(default=dict, blank=True)
+    is_system = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="created_templates",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_system", "name", "created_at"]
+        indexes = [
+            models.Index(fields=["workspace", "is_system"]),
+        ]
+
+    def __str__(self):
+        return f"Template: {self.name}"
+
+
+class UserPreference(models.Model):
+    """Resilience and localization settings, kept separate from email prefs."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="preference",
+    )
+    data_saver = models.BooleanField(default=False)
+    shared_device = models.BooleanField(default=False)
+    language = models.CharField(max_length=8, default="en")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Preferences for {self.user}"
+
+
+class GuestLink(models.Model):
+    """An email-less, tokenized link to view or edit a board or one list."""
+
+    ROLE_VIEWER = "viewer"
+    ROLE_EDITOR = "editor"
+    ROLE_CHOICES = [
+        (ROLE_VIEWER, "Viewer"),
+        (ROLE_EDITOR, "Editor"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    token = models.CharField(max_length=64, unique=True, default=guest_link_token)
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="guest_links",
+    )
+    todo_list = models.ForeignKey(
+        TodoList,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="guest_links",
+    )
+    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default=ROLE_VIEWER)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    password_hash = models.CharField(max_length=128, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="created_guest_links",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["board", "revoked_at"]),
+        ]
+
+    def __str__(self):
+        return f"Guest link ({self.role}) for {self.board.name}"
+
+    @property
+    def is_expired(self):
+        return self.expires_at is not None and self.expires_at <= timezone.now()
+
+    @property
+    def is_active(self):
+        return self.revoked_at is None and not self.is_expired

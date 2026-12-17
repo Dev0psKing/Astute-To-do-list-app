@@ -27,6 +27,9 @@ from django.views.decorators.http import require_http_methods
 from . import permissions
 from .accounts import user_display_name
 from .analytics import build_analytics, is_app_owner
+from .audit import record_audit
+from .events import notify_assignment
+from .features import feature_flags
 from .community_views import (
     DEFAULT_IMPORTED_WORKSPACE,
     LABEL_COLOR_RE,
@@ -430,6 +433,7 @@ def _sync_item_assignees(item, users, assigned_by):
             CardAssignee.objects.get_or_create(
                 item=item, user=user, defaults={"assigned_by": assigned_by}
             )
+            notify_assignment(item, user, assigned_by)
     return True
 
 
@@ -465,13 +469,22 @@ def _pending_list_invites(todo_list):
     )
 
 
-def _create_or_refresh_invitation(*, board, todo_list, email, role, invited_by):
+def _create_or_refresh_invitation(
+    *, todo_list=None, email, role, invited_by, board=None, workspace=None
+):
     """Creates a pending invitation, or refreshes one already waiting on the same target."""
-    kind = Invitation.KIND_LIST if todo_list is not None else Invitation.KIND_BOARD
+    if workspace is not None and todo_list is None and board is None:
+        kind = Invitation.KIND_WORKSPACE
+    else:
+        kind = Invitation.KIND_LIST if todo_list is not None else Invitation.KIND_BOARD
     expires_at = timezone.now() + timedelta(days=settings.INVITATION_EXPIRY_DAYS)
-    filters = {"board": board, "email": email, "kind": kind}
-    if todo_list is not None:
-        filters["todo_list"] = todo_list
+    filters = {"email": email, "kind": kind}
+    if kind == Invitation.KIND_WORKSPACE:
+        filters["workspace"] = workspace
+    else:
+        filters["board"] = board
+        if todo_list is not None:
+            filters["todo_list"] = todo_list
     invitation = (
         Invitation.objects.filter(accepted_at__isnull=True, **filters)
         .order_by("-created_at")
@@ -480,6 +493,7 @@ def _create_or_refresh_invitation(*, board, todo_list, email, role, invited_by):
     if invitation is None:
         invitation = Invitation(
             board=board,
+            workspace=workspace,
             todo_list=todo_list,
             email=email,
             kind=kind,
@@ -500,7 +514,18 @@ def _create_or_refresh_invitation(*, board, todo_list, email, role, invited_by):
 def _accept_invitation(invitation, user):
     """Turns a pending invitation into real membership or list access."""
     with transaction.atomic():
-        if invitation.kind == Invitation.KIND_BOARD:
+        if invitation.kind == Invitation.KIND_WORKSPACE:
+            role = (
+                WorkspaceMember.ROLE_ADMIN
+                if invitation.role == BoardMember.ROLE_ADMIN
+                else WorkspaceMember.ROLE_MEMBER
+            )
+            WorkspaceMember.objects.get_or_create(
+                workspace=invitation.workspace,
+                user=user,
+                defaults={"role": role},
+            )
+        elif invitation.kind == Invitation.KIND_BOARD:
             BoardMember.objects.get_or_create(
                 board=invitation.board,
                 user=user,
@@ -517,7 +542,8 @@ def _accept_invitation(invitation, user):
                     "list.share",
                     "joined the list via email invitation",
                 )
-        _bump_board_revision(invitation.board)
+        if invitation.board_id:
+            _bump_board_revision(invitation.board)
         invitation.accepted_at = timezone.now()
         invitation.accepted_by = user
         invitation.save(update_fields=["accepted_at", "accepted_by"])
@@ -678,7 +704,10 @@ def dashboard(request):
     return render(
         request,
         "tasks/dashboard.html",
-        {"show_owner_insights": is_app_owner(request.user)},
+        {
+            "show_owner_insights": is_app_owner(request.user),
+            "features": feature_flags(),
+        },
     )
 
 
@@ -955,6 +984,14 @@ def board_create_or_get(request):
                 "list.create",
                 f'created the list "{title}"',
             )
+    record_audit(
+        "board.create",
+        actor=request.user,
+        board=board,
+        target_type="board",
+        target_id=str(board.id),
+        detail={"name": board.name, "visibility": visibility},
+    )
     return JsonResponse(
         {"board": _serialize_board(board, request.user, ROLE_OWNER, include_lists=True)},
         status=201,
@@ -987,6 +1024,13 @@ def board_detail(request, board_id):
             board.archived_at = timezone.now()
             board.save(update_fields=["archived_at", "updated_at"])
             _bump_board_revision(board)
+            record_audit(
+                "board.archive",
+                actor=request.user,
+                board=board,
+                target_type="board",
+                target_id=str(board.id),
+            )
         return JsonResponse(
             {
                 "archived": True,
@@ -1025,6 +1069,14 @@ def board_detail(request, board_id):
     update_fields.append("updated_at")
     board.save(update_fields=update_fields)
     _bump_board_revision(board)
+    record_audit(
+        "board.update",
+        actor=request.user,
+        board=board,
+        target_type="board",
+        target_id=str(board.id),
+        detail={"name": board.name, "visibility": board.visibility},
+    )
     return JsonResponse(
         {"board": _serialize_board(board, request.user, role)}
     )
@@ -1046,6 +1098,13 @@ def board_restore(request, board_id):
         board.archived_at = None
         board.save(update_fields=["archived_at", "updated_at"])
         _bump_board_revision(board)
+        record_audit(
+            "board.restore",
+            actor=request.user,
+            board=board,
+            target_type="board",
+            target_id=str(board.id),
+        )
     return JsonResponse(
         {
             "board": _serialize_board(
@@ -1107,6 +1166,14 @@ def board_member_create(request, board_id):
             membership.role = member_role
             membership.save(update_fields=["role"])
     _bump_board_revision(board)
+    record_audit(
+        "board.member.add",
+        actor=request.user,
+        board=board,
+        target_type="user",
+        target_id=str(target_user.id) if target_user else email,
+        detail={"email": email, "role": member_role},
+    )
     return JsonResponse(
         {
             "board": _serialize_board(board, request.user, caller_role),
@@ -1133,9 +1200,18 @@ def board_member_detail(request, board_id, user_id):
     )
 
     if request.method == "DELETE":
+        member_email = membership.user.email
         membership.delete()
         BoardPresence.objects.filter(board=board, user_id=user_id).delete()
         _bump_board_revision(board)
+        record_audit(
+            "board.member.remove",
+            actor=request.user,
+            board=board,
+            target_type="user",
+            target_id=str(user_id),
+            detail={"email": member_email},
+        )
         return JsonResponse(
             {"board": _serialize_board(board, request.user, caller_role)}
         )
@@ -1152,6 +1228,14 @@ def board_member_detail(request, board_id, user_id):
         membership.role = role
         membership.save(update_fields=["role"])
         _bump_board_revision(board)
+        record_audit(
+            "board.member.role",
+            actor=request.user,
+            board=board,
+            target_type="user",
+            target_id=str(user_id),
+            detail={"email": membership.user.email, "role": role},
+        )
     return JsonResponse(
         {"board": _serialize_board(board, request.user, caller_role)}
     )
@@ -1487,24 +1571,28 @@ def list_unshare(request, list_id, user_id):
 def invitation_revoke(request, invitation_id):
     """Cancels a pending email invitation before it is accepted."""
     invitation = get_object_or_404(
-        Invitation.objects.select_related("board"),
+        Invitation.objects.select_related("board", "workspace"),
         id=invitation_id,
         accepted_at__isnull=True,
     )
     # The invitation lookup above already reveals that the invitation exists;
     # keep the established 403 response for signed-in non-managers instead of
     # hiding it as a 404.
-    board = invitation.board
-    if invitation.todo_list_id:
-        allowed = _can_manage_board_lists(request.user, board)
+    if invitation.kind == Invitation.KIND_WORKSPACE:
+        allowed = permissions.can_manage_workspace(request.user, invitation.workspace)
     else:
-        allowed = _can_manage_board(request.user, board)
+        board = invitation.board
+        if invitation.todo_list_id:
+            allowed = _can_manage_board_lists(request.user, board)
+        else:
+            allowed = _can_manage_board(request.user, board)
     if not allowed:
         return _board_owner_only_response(
-            "Only the board owner or an admin can revoke invitations."
+            "Only the owner or an admin can revoke invitations."
         )
     invitation.delete()
-    _bump_board_revision(board)
+    if invitation.board_id:
+        _bump_board_revision(invitation.board)
     return JsonResponse({"revoked": True})
 
 
@@ -1512,7 +1600,7 @@ def invitation_revoke(request, invitation_id):
 def invitation_detail(request, token):
     """Landing page for an emailed invite; accepts it for the matching account."""
     invitation = get_object_or_404(
-        Invitation.objects.select_related("board", "todo_list", "invited_by"),
+        Invitation.objects.select_related("board", "workspace", "todo_list", "invited_by"),
         token=token,
     )
     user = request.user
@@ -1521,7 +1609,12 @@ def invitation_detail(request, token):
     )
     is_accepted = invitation.accepted_at is not None
     is_expired = not is_accepted and invitation.expires_at <= timezone.now()
-    is_unavailable = invitation.board.archived_at is not None or (
+    target_archived = False
+    if invitation.board_id:
+        target_archived = invitation.board.archived_at is not None
+    elif invitation.workspace_id:
+        target_archived = invitation.workspace.archived_at is not None
+    is_unavailable = target_archived or (
         invitation.todo_list_id is not None
         and invitation.todo_list.deleted_at is not None
     )
@@ -1546,12 +1639,19 @@ def invitation_detail(request, token):
                     request,
                     f"Invitation accepted. You joined {invitation.board.name}.",
                 )
+            elif invitation.kind == Invitation.KIND_WORKSPACE:
+                messages.success(
+                    request,
+                    f"Invitation accepted. You joined {invitation.workspace.name}.",
+                )
             else:
                 messages.success(
                     request,
                     f"Invitation accepted. You can now edit {invitation.todo_list.title}.",
                 )
-            return redirect(f"{reverse('dashboard')}?board={invitation.board_id}")
+            if invitation.board_id:
+                return redirect(f"{reverse('dashboard')}?board={invitation.board_id}")
+            return redirect(reverse("dashboard"))
         return redirect(request.path)
 
     next_url = request.get_full_path()
@@ -1566,9 +1666,14 @@ def invitation_detail(request, token):
         "is_unavailable": is_unavailable,
         "email_matches": email_matches,
         "is_board_invite": invitation.kind == Invitation.KIND_BOARD,
+        "is_workspace_invite": invitation.kind == Invitation.KIND_WORKSPACE,
         "signup_url": f"{reverse('account_signup')}?{signup_query}",
         "login_url": f"{reverse('account_login')}?{login_query}",
-        "board_url": f"{reverse('dashboard')}?board={invitation.board_id}",
+        "board_url": (
+            f"{reverse('dashboard')}?board={invitation.board_id}"
+            if invitation.board_id
+            else reverse("dashboard")
+        ),
         "expires_on": timezone.localtime(invitation.expires_at).strftime(
             "%d %b %Y"
         ),
@@ -1685,7 +1790,17 @@ def item_create(request, list_id):
     else:
         detail = f'added "{item.text}"'
     _log(todo_list, request.user, "item.create", detail)
+    for assignee in assignees:
+        notify_assignment(item, assignee, request.user)
     _bump_board_revision(todo_list.board)
+    record_audit(
+        "item.create",
+        actor=request.user,
+        board=todo_list.board,
+        target_type="item",
+        target_id=str(item.id),
+        detail={"list_id": str(todo_list.id), "text": item.text},
+    )
     return JsonResponse(
         {
             "item": _serialize_item(item),
@@ -1711,6 +1826,14 @@ def item_update_delete(request, item_id):
         item.subtasks.filter(deleted_at__isnull=True).update(deleted_at=now)
         _log(todo_list, request.user, "item.delete", f'deleted "{item.text}"')
         _bump_board_revision(todo_list.board)
+        record_audit(
+            "item.delete",
+            actor=request.user,
+            board=todo_list.board,
+            target_type="item",
+            target_id=str(item.id),
+            detail={"list_id": str(todo_list.id)},
+        )
         return JsonResponse(
             {
                 "deleted": True,
@@ -1840,6 +1963,15 @@ def item_update_delete(request, item_id):
     if changes:
         _log(todo_list, request.user, "item.update", "; ".join(changes))
 
+    if changes:
+        record_audit(
+            "item.update",
+            actor=request.user,
+            board=todo_list.board,
+            target_type="item",
+            target_id=str(item.id),
+            detail={"list_id": str(todo_list.id), "changes": changes},
+        )
     _bump_board_revision(todo_list.board)
     item = (
         TodoItem.objects.prefetch_related(

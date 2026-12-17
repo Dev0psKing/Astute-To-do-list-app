@@ -1,0 +1,491 @@
+// ---------------------------------------------------------------------------
+// Offline snapshot cache + write queue.
+//
+// This module intentionally avoids importing api.ts/controller.ts so both can
+// depend on it without creating an import cycle. Network calls here use raw
+// fetch with the same CSRF/credentials conventions as api.ts.
+// ---------------------------------------------------------------------------
+
+import { $, esc } from "./dom";
+import { featureOn } from "./flags";
+import { state } from "./state";
+import {
+  Board,
+  BoardSummary,
+  Priority,
+  Recurrence,
+  TodoItem,
+  TodoList,
+  Workspace,
+} from "./types";
+
+const CACHE_KEY = "astute-offline-cache-v1";
+const QUEUE_KEY = "astute-offline-queue-v1";
+const SHARED_DEVICE_KEY = "astute-shared-device";
+const MAX_CACHED_BOARDS = 5;
+const MAX_QUEUE_ENTRIES = 100;
+
+const SUPPORTED_UPDATE_KEYS = new Set([
+  "is_done",
+  "text",
+  "notes",
+  "due_date",
+  "priority",
+  "recurrence",
+]);
+
+const PRIORITY_LABEL: Record<Priority, string> = {
+  1: "High",
+  2: "Medium",
+  3: "Low",
+};
+
+const RECURRENCE_LABEL: Record<Recurrence, string> = {
+  none: "Never",
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+};
+
+export interface OfflineUpdatePayload {
+  text?: string;
+  notes?: string;
+  is_done?: boolean;
+  due_date?: string | null;
+  priority?: number;
+  recurrence?: Recurrence;
+  label_ids?: string[];
+  assignee_ids?: number[];
+}
+
+interface OfflineCache {
+  userId: number | null;
+  boards: BoardSummary[];
+  workspaces: Workspace[];
+  activeBoardId: string | null;
+  boardsById: Record<string, Board>;
+  savedAt: string;
+}
+
+interface OfflineQueueEntry {
+  itemId: string;
+  payload: Record<string, unknown>;
+  queuedAt: string;
+}
+
+let flushing = false;
+
+function storageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function storageSet(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage can be unavailable (private mode / quota); offline mode degrades.
+  }
+}
+
+function storageRemove(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore unavailable storage.
+  }
+}
+
+function currentUserId(): number | null {
+  if (state.selfId !== null) return state.selfId;
+  const raw = $("#app")?.dataset.userId;
+  const parsed = raw ? Number(raw) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function isSharedDevice(): boolean {
+  return storageGet(SHARED_DEVICE_KEY) === "1";
+}
+
+export function offlineStorageEnabled(): boolean {
+  return featureOn("offline") && !isSharedDevice();
+}
+
+export function isNetworkOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+function readCache(): OfflineCache | null {
+  const raw = storageGet(CACHE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<OfflineCache>;
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      userId: typeof parsed.userId === "number" ? parsed.userId : null,
+      boards: Array.isArray(parsed.boards) ? (parsed.boards as BoardSummary[]) : [],
+      workspaces: Array.isArray(parsed.workspaces)
+        ? (parsed.workspaces as Workspace[])
+        : [],
+      activeBoardId:
+        typeof parsed.activeBoardId === "string" ? parsed.activeBoardId : null,
+      boardsById:
+        parsed.boardsById && typeof parsed.boardsById === "object"
+          ? (parsed.boardsById as Record<string, Board>)
+          : {},
+      savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function readQueue(): OfflineQueueEntry[] {
+  const raw = storageGet(QUEUE_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is OfflineQueueEntry =>
+        Boolean(entry) &&
+        typeof entry.itemId === "string" &&
+        typeof entry.payload === "object" &&
+        entry.payload !== null
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(queue: OfflineQueueEntry[]): void {
+  if (!queue.length) {
+    storageRemove(QUEUE_KEY);
+    return;
+  }
+  storageSet(QUEUE_KEY, JSON.stringify(queue));
+}
+
+function sameUserCache(cache: OfflineCache | null): OfflineCache | null {
+  if (!cache) return null;
+  const userId = currentUserId();
+  if (userId !== null && cache.userId !== null && cache.userId !== userId) {
+    return null;
+  }
+  return cache;
+}
+
+export function persistOfflineState(): void {
+  if (!offlineStorageEnabled()) return;
+  const existing = sameUserCache(readCache());
+  const board = state.board;
+  const boards = state.boards.length ? state.boards : existing?.boards ?? [];
+  const workspaces = state.workspaces.length
+    ? state.workspaces
+    : existing?.workspaces ?? [];
+  const activeBoardId = state.activeBoardId ?? existing?.activeBoardId ?? null;
+
+  const boardsById: Record<string, Board> = {};
+  let kept = 0;
+  if (board && board.id) {
+    boardsById[board.id] = board;
+    kept += 1;
+  }
+  for (const [id, cached] of Object.entries(existing?.boardsById ?? {})) {
+    if (kept >= MAX_CACHED_BOARDS) break;
+    if (boardsById[id]) continue;
+    boardsById[id] = cached;
+    kept += 1;
+  }
+
+  const cache: OfflineCache = {
+    userId: currentUserId(),
+    boards,
+    workspaces,
+    activeBoardId,
+    boardsById,
+    savedAt: new Date().toISOString(),
+  };
+  storageSet(CACHE_KEY, JSON.stringify(cache));
+}
+
+export function cachedBoards(): BoardSummary[] | null {
+  if (!offlineStorageEnabled()) return null;
+  const cache = sameUserCache(readCache());
+  return cache?.boards?.length ? cache.boards : null;
+}
+
+export function cachedWorkspaces(): Workspace[] | null {
+  if (!offlineStorageEnabled()) return null;
+  const cache = sameUserCache(readCache());
+  return cache?.workspaces ?? null;
+}
+
+export function cachedBoard(boardId: string): Board | null {
+  if (!offlineStorageEnabled()) return null;
+  const cache = sameUserCache(readCache());
+  const board = cache?.boardsById?.[boardId];
+  return board ?? null;
+}
+
+export function cachedActiveBoardId(): string | null {
+  if (!offlineStorageEnabled()) return null;
+  const cache = sameUserCache(readCache());
+  return cache?.activeBoardId ?? null;
+}
+
+export function clearOfflineData(): void {
+  storageRemove(CACHE_KEY);
+  storageRemove(QUEUE_KEY);
+  updateOfflineBanner();
+}
+
+export function setSharedDevicePreference(enabled: boolean): void {
+  if (enabled) {
+    storageSet(SHARED_DEVICE_KEY, "1");
+    clearOfflineData();
+  } else {
+    storageRemove(SHARED_DEVICE_KEY);
+    updateOfflineBanner();
+  }
+}
+
+function queueKey(id: string): string {
+  return id;
+}
+
+function isoToday(): string {
+  const now = new Date();
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+interface LocatedItem {
+  list: TodoList;
+  item: TodoItem;
+  parent: TodoItem | null;
+}
+
+function locate(itemId: string): LocatedItem | null {
+  for (const list of state.board?.lists ?? []) {
+    for (const item of list.items) {
+      if (item.id === itemId) return { list, item, parent: null };
+      for (const subtask of item.subtasks) {
+        if (subtask.id === itemId) return { list, item: subtask, parent: item };
+      }
+    }
+  }
+  return null;
+}
+
+function recomputeCounts(): boolean {
+  const board = state.board;
+  if (!board) return false;
+  let boardOpen = 0;
+  for (const list of board.lists) {
+    let listOpen = 0;
+    for (const item of list.items) {
+      if (!item.is_done) {
+        boardOpen += 1;
+        listOpen += 1;
+      }
+      for (const subtask of item.subtasks) {
+        if (!subtask.is_done) listOpen += 1;
+      }
+    }
+    list.open_count = listOpen;
+  }
+  board.open_count = boardOpen;
+  const summary = state.boards.find((entry) => entry.id === board.id);
+  if (summary) summary.open_count = boardOpen;
+  return true;
+}
+
+function applyLocalPayload(item: TodoItem, payload: Record<string, unknown>): void {
+  if (typeof payload.text === "string") {
+    item.text = payload.text.trim().slice(0, 500);
+  }
+  if (typeof payload.notes === "string") {
+    item.notes = payload.notes.slice(0, 10000);
+  }
+  if (typeof payload.is_done === "boolean") {
+    item.is_done = payload.is_done;
+    item.completed_at = payload.is_done ? new Date().toISOString() : null;
+  }
+  if (typeof payload.priority === "number") {
+    const priority = payload.priority as Priority;
+    if (priority === 1 || priority === 2 || priority === 3) {
+      item.priority = priority;
+      item.priority_label = PRIORITY_LABEL[priority];
+    }
+  }
+  if (typeof payload.recurrence === "string") {
+    const recurrence = payload.recurrence as Recurrence;
+    if (recurrence in RECURRENCE_LABEL) {
+      item.recurrence = recurrence;
+      item.recurrence_label = RECURRENCE_LABEL[recurrence];
+    }
+  }
+  if ("due_date" in payload) {
+    const due =
+      typeof payload.due_date === "string" && payload.due_date
+        ? payload.due_date.slice(0, 10)
+        : null;
+    item.due_date = due;
+  }
+  item.is_overdue = Boolean(
+    item.due_date && !item.is_done && item.due_date < isoToday()
+  );
+}
+
+export function enqueueOfflineItemUpdate(
+  itemId: string,
+  payload: OfflineUpdatePayload
+): { item: TodoItem; open_count: number } | null {
+  if (!offlineStorageEnabled()) return null;
+  const keys = Object.keys(payload).filter(
+    (key) => (payload as Record<string, unknown>)[key] !== undefined
+  );
+  if (!keys.length) return null;
+  if (keys.some((key) => !SUPPORTED_UPDATE_KEYS.has(key))) return null;
+
+  const located = locate(itemId);
+  if (!located) return null;
+
+  const clean: Record<string, unknown> = {};
+  for (const key of keys) clean[key] = (payload as Record<string, unknown>)[key];
+
+  applyLocalPayload(located.item, clean);
+
+  const queue = readQueue();
+  const existingIndex = queue.findIndex((entry) => entry.itemId === itemId);
+  if (existingIndex !== -1) {
+    const existing = queue[existingIndex];
+    queue.splice(existingIndex, 1);
+    queue.push({
+      itemId,
+      payload: { ...existing.payload, ...clean },
+      queuedAt: new Date().toISOString(),
+    });
+  } else {
+    queue.push({ itemId, payload: clean, queuedAt: new Date().toISOString() });
+  }
+  while (queue.length > MAX_QUEUE_ENTRIES) queue.shift();
+  writeQueue(queue);
+
+  recomputeCounts();
+  persistOfflineState();
+  updateOfflineBanner();
+
+  return {
+    item: { ...located.item, subtasks: located.item.subtasks.map((sub) => ({ ...sub })) },
+    open_count: located.list.open_count,
+  };
+}
+
+export function pendingOfflineUpdates(): number {
+  return readQueue().length;
+}
+
+function getCsrfToken(): string {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
+  return meta ? meta.content : "";
+}
+
+function removeQueueItem(itemId: string): void {
+  const queue = readQueue().filter((entry) => entry.itemId !== itemId);
+  writeQueue(queue);
+}
+
+export async function flushOfflineQueue(): Promise<number> {
+  if (flushing || !offlineStorageEnabled() || isNetworkOffline()) return 0;
+  if (!readQueue().length) {
+    updateOfflineBanner();
+    return 0;
+  }
+  flushing = true;
+  let flushed = 0;
+  try {
+    for (;;) {
+      const queue = readQueue();
+      const entry = queue[0];
+      if (!entry) break;
+      if (isNetworkOffline()) break;
+      let response: Response;
+      try {
+        response = await fetch(`/api/items/${encodeURIComponent(entry.itemId)}/`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+          },
+          credentials: "same-origin",
+          body: JSON.stringify(entry.payload),
+        });
+      } catch {
+        break;
+      }
+      if (response.ok) {
+        removeQueueItem(entry.itemId);
+        flushed += 1;
+        continue;
+      }
+      if ([400, 403, 404, 409, 410, 422].includes(response.status)) {
+        removeQueueItem(entry.itemId);
+        continue;
+      }
+      break;
+    }
+  } finally {
+    flushing = false;
+  }
+  updateOfflineBanner();
+  if (flushed > 0) {
+    window.dispatchEvent(
+      new CustomEvent("astute:offline-flushed", { detail: { count: flushed } })
+    );
+  }
+  return flushed;
+}
+
+export function updateOfflineBanner(): void {
+  const banner = $("#offline-banner");
+  if (!banner) return;
+  if (!featureOn("offline")) {
+    banner.setAttribute("hidden", "");
+    return;
+  }
+  const pending = pendingOfflineUpdates();
+  const offline = isNetworkOffline();
+  if (!offline && pending === 0) {
+    banner.setAttribute("hidden", "");
+    banner.classList.remove("is-offline", "is-pending");
+    return;
+  }
+  banner.removeAttribute("hidden");
+  banner.classList.toggle("is-offline", offline);
+  banner.classList.toggle("is-pending", !offline && pending > 0);
+  const text = banner.querySelector<HTMLElement>("[data-offline-banner-text]");
+  if (text) {
+    if (offline) {
+      text.innerHTML = pending
+        ? `You're offline. ${esc(pending)} ${pending === 1 ? "change is" : "changes are"} saved on this device and will sync when you reconnect.`
+        : "You're offline. Boards stay available from this device and changes save locally.";
+    } else {
+      text.textContent = `Syncing ${pending} saved ${pending === 1 ? "change" : "changes"}…`;
+    }
+  }
+}
+
+export function initOffline(): void {
+  updateOfflineBanner();
+  window.addEventListener("online", () => {
+    updateOfflineBanner();
+    void flushOfflineQueue();
+  });
+  window.addEventListener("offline", updateOfflineBanner);
+  if (!isNetworkOffline()) void flushOfflineQueue();
+}

@@ -1,6 +1,6 @@
-{% autoescape off %}{{ inviter_name }} invited you to {% if is_board_invite %}join the board "{{ board_name }}" as {{ role }} on {{ site_name }}.{% else %}edit the list "{{ list_title }}" on the board "{{ board_name }}" on {{ site_name }}.{% endif %}
+{% autoescape off %}{{ inviter_name }} invited you to {% if is_workspace_invite %}join the workspace "{{ board_name }}"{% elif is_board_invite %}join the board "{{ board_name }}" as {{ role }}{% else %}edit the list "{{ list_title }}" on the board "{{ board_name }}"{% endif %} on {{ site_name }}.
 
-{% if is_board_invite %}As a board {{ role }}, you will be able to see and work on the board's lists and cards.{% else %}You will be able to add and edit cards on that list without seeing the rest of the board.{% endif %}
+{% if is_workspace_invite %}You will be able to view workspace-visible boards.{% elif is_board_invite %}As a board {{ role }}, you will be able to see and work on the board's lists and cards.{% else %}You will be able to add and edit cards on that list without seeing the rest of the board.{% endif %}
 
 Accept the invitation: {{ invitation_url }}
 

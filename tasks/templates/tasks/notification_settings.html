@@ -43,6 +43,27 @@
               <span class="field-hint">An email when your account is used from a browser we have not seen before.</span>
             </span>
           </label>
+          <label class="choice" for="{{ form.comment_emails.id_for_label }}">
+            {{ form.comment_emails }}
+            <span class="pref-copy">
+              <span class="choice-title">Card comments</span>
+              <span class="field-hint">An email when someone comments on a card assigned to you.</span>
+            </span>
+          </label>
+          <label class="choice" for="{{ form.mention_emails.id_for_label }}">
+            {{ form.mention_emails }}
+            <span class="pref-copy">
+              <span class="choice-title">Mentions</span>
+              <span class="field-hint">An email when someone @mentions you in a comment.</span>
+            </span>
+          </label>
+          <label class="choice" for="{{ form.assignment_emails.id_for_label }}">
+            {{ form.assignment_emails }}
+            <span class="pref-copy">
+              <span class="choice-title">Assignments</span>
+              <span class="field-hint">An email when someone assigns you to a card.</span>
+            </span>
+          </label>
         </fieldset>
       </div>
       <div class="panel-foot">

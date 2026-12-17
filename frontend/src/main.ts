@@ -11,7 +11,15 @@ import {
 } from "./dom";
 import { closeDrawer, initDrawer, renderDrawer } from "./drawer";
 import { initFeatures, openWorkspaceModal } from "./features";
+import { initFlags } from "./flags";
+import { initCalendar } from "./calendar";
+import { initTemplates } from "./templates";
+import { initGuestLinks } from "./guestLinks";
+import { initOwnership } from "./ownership";
+import { closeNotificationsPanel, initNotifications } from "./notifications";
+import { initOffline, persistOfflineState, updateOfflineBanner } from "./offline";
 import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palette";
+import { initPreferences, loadPreferencesBeforeBootstrap } from "./preferences";
 import { initModals } from "./modals";
 import { closeSearch, initSearch } from "./search";
 import { applyThemeIcon, initStats, initTheme, renderSidebar } from "./sidebar";
@@ -137,6 +145,10 @@ function initGlobalKeys(): void {
       closePalette();
       return;
     }
+    if ($("#notifications-panel")?.classList.contains("open")) {
+      closeNotificationsPanel();
+      return;
+    }
     if ($("#card-drawer")?.classList.contains("open")) {
       closeDrawer();
       return;
@@ -163,14 +175,18 @@ function initOutsideClicks(): void {
   });
 }
 
-function init(): void {
-  onRender(renderAll);
+async function init(): Promise<void> {
+  onRender((scopes) => {
+    renderAll(scopes);
+    persistOfflineState();
+  });
 
   const app = $("#app");
   const rawUserId = app?.dataset.userId;
   const userId = rawUserId ? Number(rawUserId) : NaN;
   state.selfId = Number.isFinite(userId) ? userId : null;
 
+  initFlags();
   initTheme();
   initStats();
   initToast();
@@ -182,16 +198,33 @@ function init(): void {
   initSearch();
   initPalette();
   initTransfer();
+  initPreferences();
+  initTemplates();
+  initCalendar();
+  initGuestLinks();
+  initOwnership();
+  initNotifications();
+  initOffline();
   initBoardsSidebar();
   initGlobalKeys();
   initOutsideClicks();
 
+  window.addEventListener("astute:offline-flushed", (event) => {
+    const count = (event as CustomEvent<{ count?: number }>).detail?.count ?? 0;
+    updateOfflineBanner();
+    if (count > 0) {
+      toast(`${count} ${count === 1 ? "change" : "changes"} synced`);
+    }
+    void refresh();
+  });
+
+  await loadPreferencesBeforeBootstrap();
   startSync();
   void bootstrap();
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init, { once: true });
+  document.addEventListener("DOMContentLoaded", () => void init(), { once: true });
 } else {
-  init();
+  void init();
 }

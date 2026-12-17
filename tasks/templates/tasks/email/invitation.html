@@ -14,11 +14,13 @@
     <div style="background:#fbfdfe;border-radius:8px;padding:28px 24px;">
       <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5d7482;">Collaboration invite</p>
       <h1 style="margin:0 0 14px;font-size:24px;line-height:1.2;letter-spacing:-.03em;color:#012a40;">
-        {% if is_board_invite %}Join {{ board_name }}{% else %}Edit {{ list_title }}{% endif %}
+        {% if is_workspace_invite %}Join {{ board_name }}{% elif is_board_invite %}Join {{ board_name }}{% else %}Edit {{ list_title }}{% endif %}
       </h1>
       <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#37505d;">
         <strong>{{ inviter_name }}</strong> invited you to
-        {% if is_board_invite %}
+        {% if is_workspace_invite %}
+          join the workspace <strong>{{ board_name }}</strong>.
+        {% elif is_board_invite %}
           join the board <strong>{{ board_name }}</strong> as <strong>{{ role }}</strong>.
         {% else %}
           edit the list <strong>{{ list_title }}</strong> on the board <strong>{{ board_name }}</strong>.

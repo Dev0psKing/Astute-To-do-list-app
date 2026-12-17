@@ -18,14 +18,15 @@ if not exist "%PY%" (
   exit /b 1
 )
 
-if not exist "static\js\app.js" (
-  echo [dev] Frontend bundle missing, building it now...
+if "%~1"=="" (
   call npm run build
   if errorlevel 1 exit /b 1
-)
-
-if "%~1"=="" (
   "%PY%" manage.py runserver
 ) else (
+  if not exist "static\js\app.js" (
+    echo [dev] Frontend bundle missing, building it now...
+    call npm run build
+    if errorlevel 1 exit /b 1
+  )
   "%PY%" manage.py %*
 )

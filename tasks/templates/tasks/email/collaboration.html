@@ -1,0 +1,20 @@
+{% load i18n %}<!doctype html>
+<html lang="en">
+  <body style="font-family: system-ui, sans-serif; color: #1c1c1c; line-height: 1.5;">
+    <p>{% blocktrans with name=greeting_name %}Hello{{ name }},{% endblocktrans %}</p>
+    <p><strong>{{ actor_name }}</strong> {% trans "updated a card you follow." %}</p>
+    <p>
+      <strong>{{ item_text }}</strong><br />
+      {{ board_name }} · {{ list_title }}
+    </p>
+    {% if comment_body %}
+      <blockquote style="border-left: 3px solid #f2b50d; margin: 0; padding-left: 12px;">{{ comment_body }}</blockquote>
+    {% endif %}
+    <p><a href="{{ item_url }}">{% trans "Open the card" %}</a></p>
+    <hr />
+    <p style="font-size: 12px; color: #666;">
+      <a href="{{ settings_url }}">{% trans "Notification settings" %}</a> ·
+      <a href="{{ unsubscribe_url }}">{% trans "Unsubscribe from these emails" %}</a>
+    </p>
+  </body>
+</html>

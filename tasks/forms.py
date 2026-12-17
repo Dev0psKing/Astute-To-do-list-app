@@ -38,6 +38,9 @@ class NotificationPreferenceForm(forms.ModelForm):
         fields = [
             "deadline_reminders",
             "login_alerts",
+            "comment_emails",
+            "assignment_emails",
+            "mention_emails",
             "reminder_lead_days",
             "timezone",
         ]

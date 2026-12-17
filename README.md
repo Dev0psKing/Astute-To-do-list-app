@@ -789,7 +789,7 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 
 - `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: portrait-primary`, theme and background color `#012a40`, and two SVG icons: `icons/icon.svg` (`any`) and `icons/icon-maskable.svg` (`maskable`).
 - `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
-- The cache name is `todo-shell-v9`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
+- The cache name is `todo-shell-v11`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
 - The worker only handles same-origin `GET` requests. It skips `/api/export*`, everything under `/accounts/` and `/sw.js`, so downloads, authentication pages and the worker itself are never cached.
 
 **Caching strategies**
@@ -797,7 +797,7 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 | Request type | Strategy | Offline behavior |
 | --- | --- | --- |
 | Page navigations | Network first | Falls back to the precached `/static/offline.html` page |
-| `/static/*` assets | Cache first | Cache hits answer immediately; a miss fetches and stores the response. Cache hits are not refreshed in the background |
+| `/static/*` assets | Network first | Fresh copies are fetched and cached online so new builds appear immediately; the cached copy answers when offline |
 | `/api/*` GET reads | Network first | Successful responses are cached; if the network fails, the last cached response answers |
 | Non-GET requests | Not intercepted | Require a connection; there is no offline mutation queue |
 
@@ -807,7 +807,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), load it once so the worker installs, then use your browser's install or `Add to home screen` action.
 2. Go offline and reload: page navigations show the styled offline page with `Try again`. Reconnect and click `Try again` to load the app again.
-3. In DevTools you can inspect the `todo-shell-v9` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
+3. In DevTools you can inspect the `todo-shell-v11` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
 
 ---
 
@@ -1383,7 +1383,7 @@ Astute-To-do-list-app/
 │   ├── css/                        # theme.css, board.css, settings.css, docs.css, app.css
 │   ├── icons/                      # icon.svg and icon-maskable.svg
 │   ├── js/
-│   │   ├── sw.js                   # Service worker (todo-shell-v9)
+│   │   ├── sw.js                   # Service worker (todo-shell-v11)
 │   │   └── app.js                  # Generated esbuild bundle, gitignored
 │   └── offline.html                # Precached offline fallback page
 ├── templates/                      # base.html, settings shell, auth/MFA/social templates
@@ -1506,7 +1506,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - When `DEBUG=False`, the app enforces HTTPS redirects, secure session and CSRF cookies, recognizes `X-Forwarded-Proto` from a TLS-terminating proxy and sends HSTS headers for one year with subdomains and preload.
 - Login POSTs are throttled by `LoginRateLimitMiddleware` per client IP, with allauth's layered limits beneath it. On Vercel the counter uses the database cache table so multiple function instances share it.
 - The cron endpoint fails closed: an unset `CRON_SECRET` or a mismatched Authorization header returns `401 {"error":"Not found."}` without running the command.
-- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v9` for offline read fallback; page navigations such as `/` and `/docs/` are network-first with the offline page as fallback. Clear site data when using a shared browser profile.
+- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v11` for offline read fallback; static assets and page navigations such as `/` and `/docs/` are network-first, falling back to the cache or offline page when offline. Clear site data when using a shared browser profile.
 - `/health` is public and only reports a database ping. `/admin/` is the standard Django admin protected by staff authentication.
 
 ### Operational hygiene
@@ -1525,7 +1525,8 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
 | Local app redirects to HTTPS or cookies do not stick | `DEBUG` is not the literal string `True` | Set `DEBUG=True` in `.env`, restart the server, and use `http://127.0.0.1:8000/` |
-| UI has no styles or `static/js/app.js` returns 404 | Frontend bundle was not built, or `DEBUG=False` has no collected static files | Run `npm ci && npm run build`; with `DEBUG=False` run `python manage.py collectstatic --noinput`; `dev.cmd` auto-builds a missing bundle |
+| New Gate 2-5 controls or features are missing in local dev | The server is running with `DEBUG=False`/a `FEATURE_*=False` override, an old `app.js` bundle, or an earlier service-worker cache | Confirm `DEBUG=True` in `.env` and no `FEATURE_*` override, restart the server and run `npm run build` (or start with `dev.cmd`, which rebuilds first), then hard-reload or unregister the worker and clear site data once so the cache refresh is picked up |
+| UI has no styles or `static/js/app.js` returns 404 | Frontend bundle was not built, or `DEBUG=False` has no collected static files | Run `npm ci && npm run build`; with `DEBUG=False` run `python manage.py collectstatic --noinput`; `dev.cmd` rebuilds the bundle when starting the dev server |
 | Login page shows `429` | The custom login throttle or an allauth rate limit was reached | Wait `LOGIN_RATE_WINDOW` seconds (default 300) or review `LOGIN_RATE_LIMIT`; ensure `django_cache` exists with `python manage.py createcachetable` when using the database cache |
 | Password reset or reminder email does not arrive | Default console backend, missing provider variables, or unverified sender/domain | Set `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` or the SMTP `EMAIL_*` variables; verify the sender/domain with the provider and run `python manage.py send_test_email you@example.com`; preview digests with `python manage.py send_due_reminders --dry-run` |
 | Collaboration invitation email does not arrive | Recipient not found in the mailbox, console backend or unconfigured provider, or the invite was revoked or expired | Check the pending/expired row in the Share dialog (a failed send still keeps `pending_invite: true`) and re-invite the address to resend and refresh the link; configure a provider and verify `DEFAULT_FROM_EMAIL`; check spam |

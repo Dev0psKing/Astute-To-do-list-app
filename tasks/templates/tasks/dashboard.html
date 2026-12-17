@@ -5,11 +5,21 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}" />
-<link rel="stylesheet" href="{% static 'css/features.css' %}" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}?v=gate5" />
 {% endblock %}
 
 {% block content %}
-<div class="app" id="app" data-user-id="{{ request.user.id }}">
+<div class="app" id="app" data-user-id="{{ request.user.id }}"
+     data-feature-comments="{{ features.comments|yesno:'1,0' }}"
+     data-feature-notifications="{{ features.notifications|yesno:'1,0' }}"
+     data-feature-audit="{{ features.audit|yesno:'1,0' }}"
+     data-feature-templates="{{ features.templates|yesno:'1,0' }}"
+     data-feature-calendar="{{ features.calendar|yesno:'1,0' }}"
+     data-feature-transfer="{{ features.transfer|yesno:'1,0' }}"
+     data-feature-guest_links="{{ features.guest_links|yesno:'1,0' }}"
+     data-feature-offline="{{ features.offline|yesno:'1,0' }}"
+     data-feature-low_data="{{ features.low_data|yesno:'1,0' }}"
+     data-feature-i18n="{{ features.i18n|yesno:'1,0' }}">
   <header class="topbar">
     <div class="topbar-left">
       <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards">
@@ -36,6 +46,21 @@
       <button class="icon-btn" id="mobile-search-btn" type="button" aria-label="Search cards" aria-controls="search-wrap" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
       </button>
+      {% if features.notifications %}
+      <div class="notifications-wrap">
+        <button class="icon-btn" id="notifications-btn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifications-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
+          <span class="notification-badge hidden" id="notifications-badge">0</span>
+        </button>
+        <div class="notifications-panel hidden" id="notifications-panel" role="dialog" aria-label="Notifications" aria-hidden="true">
+          <div class="notifications-head">
+            <h2>Notifications</h2>
+            <button type="button" class="btn-text" id="notifications-mark-all">Mark all read</button>
+          </div>
+          <div class="notifications-list" id="notifications-list" role="list"></div>
+        </div>
+      </div>
+      {% endif %}
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode">{% include "_theme_swatch.html" %}</button>
       <details class="menu user-menu">
         <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
@@ -45,6 +70,7 @@
             <span>{{ request.user.email }}</span>
           </div>
           {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
+          {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">Preferences</button>{% endif %}
           <a href="{% url 'profile_settings' %}">Profile</a>
           <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
           <a href="{% url 'report_bug' %}">Report a bug</a>
@@ -59,6 +85,13 @@
       </details>
     </div>
   </header>
+
+  {% if features.offline %}
+  <div class="offline-banner" id="offline-banner" role="status" aria-live="polite" hidden>
+    <span class="offline-banner-dot" aria-hidden="true"></span>
+    <span data-offline-banner-text></span>
+  </div>
+  {% endif %}
 
   <div class="shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -168,6 +201,10 @@
                 <button type="button" data-board-action="people">People</button>
                 <button type="button" data-board-action="activity">Activity</button>
                 <button type="button" data-board-action="export">Export board</button>
+                {% if features.templates %}<button type="button" data-board-action="templates" id="board-templates-action">Templates</button>{% endif %}
+                {% if features.guest_links %}<button type="button" data-board-action="guest-links" id="board-guest-links-action">Guest links</button>{% endif %}
+                {% if features.audit %}<button type="button" data-board-action="audit" id="board-audit-action">Audit log</button>{% endif %}
+                {% if features.transfer %}<button type="button" data-board-action="transfer" id="board-transfer-action">Transfer ownership</button>{% endif %}
                 <div class="sep"></div>
                 <button type="button" data-board-action="archive" class="danger">Archive board</button>
               </div>
@@ -183,6 +220,7 @@
           </div>
           <div class="feature-filters hidden" id="board-feature-filters" role="group" aria-label="Label and assignee filters"></div>
           <div class="toolbar-right">
+            {% if features.calendar %}<button class="btn-text" id="calendar-btn" type="button">Calendar</button>{% endif %}
             <button class="btn-text" id="sort-priority-btn" type="button">Sort: Manual</button>
             <button class="btn-text" id="activity-btn" type="button">Activity</button>
           </div>
@@ -344,6 +382,78 @@
   <div class="palette-foot">↑ ↓ navigate · Enter run · Esc close</div>
 </div>
 
+{% if features.templates %}
+<div id="templates-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="templates-modal-title">
+  <div class="modal-head">
+    <h2 id="templates-modal-title">Templates</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="templates-modal-body"></div>
+</div>
+{% endif %}
+
+{% if features.calendar %}
+<div id="calendar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="calendar-modal-title">
+  <div class="modal-head">
+    <h2 id="calendar-modal-title">Calendar</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="calendar-modal-body"></div>
+</div>
+{% endif %}
+
+{% if features.guest_links %}
+<div id="guest-links-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="guest-links-modal-title">
+  <div class="modal-head">
+    <h2 id="guest-links-modal-title">Guest links</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="guest-links-modal-body"></div>
+</div>
+{% endif %}
+
+{% if features.transfer %}
+<div id="transfer-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="transfer-modal-title">
+  <div class="modal-head">
+    <h2 id="transfer-modal-title">Transfer ownership</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="transfer-modal-body"></div>
+</div>
+{% endif %}
+
+{% if features.audit %}
+<div id="audit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="audit-modal-title">
+  <div class="modal-head">
+    <h2 id="audit-modal-title">Audit log</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="audit-modal-body"></div>
+</div>
+{% endif %}
+
+{% if features.low_data or features.i18n or features.offline %}
+<div id="preferences-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="preferences-modal-title">
+  <div class="modal-head">
+    <h2 id="preferences-modal-title">Preferences</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="preferences-modal-body"></div>
+</div>
+{% endif %}
+
 <div id="toast" class="toast" role="status" aria-live="polite">
   <span id="toast-message"></span>
   <button id="toast-action" class="toast-action hidden" type="button">Undo</button>
@@ -358,5 +468,5 @@
     });
   }
 </script>
-<script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/app.js' %}?v=gate5"></script>
 {% endblock %}

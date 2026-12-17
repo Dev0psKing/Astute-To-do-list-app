@@ -1,4 +1,4 @@
-# Astute Community Suite — Build Plan
+# Astute Community Suite - Build Plan
 
 ## Mission
 
@@ -26,8 +26,10 @@ The deadline slice is **Gate 0 + Gate 1**:
 - Export/import v2
 - Permission tests, API tests, and manual QA
 
-Gates 2–5 are documented below and must not be merged half-finished. Every later
-feature ships behind a flag and on top of the Gate 0 seams.
+Gates 2-5 are implemented on `feature/community-suite` on top of the Gate 0
+seams and ship behind feature flags. Each flag defaults **off in production**
+and **on in DEBUG and the test runner**. See [Feature flags and rollout](#feature-flags-and-rollout)
+for enabling, disabling and rollback.
 
 ## Architecture rules (non-negotiable)
 
@@ -54,11 +56,18 @@ feature ships behind a flag and on top of the Gate 0 seams.
 - `Label`: UUID, board, name, hex color, position, created_by, created_at.
 - `CardLabel`: item, label, unique together.
 - `CardAssignee`: item, user, assigned_by, created_at, unique together.
-- `Comment` (Gate 2): UUID, item, author, body, created_at, edited_at, deleted_at.
-- `Notification` (Gate 2): recipient, actor, kind, board/list/item/comment refs, read_at.
-- `AuditEvent` (Gate 2): workspace, board, actor, action, target, detail.
-- `BoardTemplate` (Gate 3): workspace, name, structure JSON, is_system.
-- `GuestLink` (Gate 4): token, board/list, role, expiry, password hash, revoked_at.
+- `Comment` (Gate 2): UUID, item, author, author email/name snapshot, body,
+  created_at, edited_at, deleted_at.
+- `Notification` (Gate 2): recipient, actor, kind, board/list/item/comment refs,
+  message, read_at, created_at.
+- `AuditEvent` (Gate 2): workspace, board, actor, action, target_type, target_id,
+  detail JSON, created_at; indexed by workspace/board and recency.
+- `BoardTemplate` (Gate 3): workspace, name, description, structure JSON,
+  is_system, created_by, created_at; indexed by workspace/is_system.
+- `GuestLink` (Gate 4): token, board, optional list, role (`viewer`/`editor`),
+  expiry, password hash, created_by, revoked_at, created_at.
+- `UserPreference` (Gate 4): user one-to-one, `data_saver` boolean,
+  `shared_device` boolean, `language` (default `en`), updated_at.
 
 ### Changed models
 
@@ -66,8 +75,11 @@ feature ships behind a flag and on top of the Gate 0 seams.
   (`private`/`workspace`).
 - `BoardMember`: add `admin` role (co-owner). Owner remains `Board.owner`.
 - `Invitation`: board becomes nullable, add workspace FK, add `workspace` kind (Gate 2).
-- `NotificationPreference`: add comment/assignment/mention toggles (Gate 2).
-- `User` preference: data saver, language, shared-device mode (Gate 4).
+- `NotificationPreference`: add `assignment_emails`, `comment_emails` and
+  `mention_emails` toggles (Gate 2).
+- Gate 2-5 schema lands in additive migration
+  `tasks/migrations/0011_community_suite_gates_2_5.py`, which depends on
+  `0010_backfill_workspaces` and contains no data migration.
 
 ### Backfill
 
@@ -92,17 +104,34 @@ changes for existing members or guests.
 Access rule: workspace membership grants **view** access to `workspace`-visible
 boards only. Editing always requires board membership or a list share.
 
+### Gate 2-5 permission helpers (`tasks/permissions.py`)
+
+- `can_manage_board`: board owner, board admin, or workspace owner/admin.
+- `can_manage_board_lists` / `can_manage_board_labels` / `can_manage_guest_links`:
+  board owner or board admin only (a workspace admin without a board role does
+  not gain content rights).
+- `can_comment_on_item`: board members (owner/admin/editor/viewer) and list
+  guests on their shared list. Workspace-only viewers cannot comment.
+- `can_edit_comment`: live comment author only.
+- `can_delete_comment`: live comment author or board owner/admin (moderation).
+- `can_view_board_audit`: board owner, board admin, or workspace owner/admin.
+- `can_view_workspace_audit`: workspace owner or workspace admin.
+- `can_transfer_board`: current `Board.owner` only.
+- `can_manage_template`: system templates are always read-only; workspace
+  templates require workspace owner/admin; personal templates require creator.
+- `can_be_assigned`: excludes workspace-only viewers.
+
 ## API contracts (Gate 1)
 
 All new endpoints require authentication unless noted.
 
 ### Workspaces
 
-- `GET /api/workspaces/` → `{ workspaces: [{ id, name, role, is_owner, boards_count }] }`
-- `POST /api/workspaces/` `{ name }` → `{ workspace }`
-- `PATCH /api/workspaces/<uuid>/` `{ name }` → `{ workspace }`
-- `DELETE /api/workspaces/<uuid>/` → archive (owner/admin only)
-- `POST /api/workspaces/<uuid>/members/` `{ email, role }` → `{ member }`
+- `GET /api/workspaces/` -> `{ workspaces: [{ id, name, role, is_owner, boards_count }] }`
+- `POST /api/workspaces/` `{ name }` -> `{ workspace }`
+- `PATCH /api/workspaces/<uuid>/` `{ name }` -> `{ workspace }`
+- `DELETE /api/workspaces/<uuid>/` -> archive (owner/admin only)
+- `POST /api/workspaces/<uuid>/members/` `{ email, role }` -> `{ member }`
 - `PATCH /api/workspaces/<uuid>/members/<int:user_id>/` `{ role }`
 - `DELETE /api/workspaces/<uuid>/members/<int:user_id>/`
 
@@ -122,10 +151,10 @@ Existing board payload adds:
 
 ### Labels
 
-- `GET /api/boards/<uuid>/labels/` → `{ labels: [...] }`
-- `POST /api/boards/<uuid>/labels/` `{ name, color }` → `{ label }`
-- `PATCH /api/labels/<uuid>/` `{ name?, color?, position? }` → `{ label }`
-- `DELETE /api/labels/<uuid>/` → deletes label and card links
+- `GET /api/boards/<uuid>/labels/` -> `{ labels: [...] }`
+- `POST /api/boards/<uuid>/labels/` `{ name, color }` -> `{ label }`
+- `PATCH /api/labels/<uuid>/` `{ name?, color?, position? }` -> `{ label }`
+- `DELETE /api/labels/<uuid>/` -> deletes label and card links
 
 ### Items
 
@@ -147,33 +176,207 @@ Export `version: 2` adds workspace name/visibility, labels, card labels, and
 assignee emails. Import accepts v1 and v2. A v1 file is imported into a default
 "Imported" workspace. No data loss for existing fields.
 
+## API contracts (Gates 2-5)
+
+All endpoints below return `404 {"error": "Not found."}` while their feature flag
+is off. Endpoints marked public do not require authentication.
+
+### Gate 2 - Communication
+
+**Comments** (`FEATURE_COMMENTS`):
+
+- `GET /api/items/<uuid>/comments/` -> `{ comments: [{ id, item_id, author,
+  author_name, author_email, body, created_at, edited_at, deleted_at,
+  is_deleted, can_edit, can_delete }], can_comment }`.
+- `POST /api/items/<uuid>/comments/` `{ body }` -> `201 { comment }`. Body is
+  trimmed, required and capped at 4000 characters. Rate/role failures return
+  `403`.
+- `PATCH /api/comments/<uuid>/` `{ body }` -> `{ comment }` (author only; sets
+  `edited_at`).
+- `DELETE /api/comments/<uuid>/` -> `{ deleted: true, type: "comment", id }`
+  (soft delete; author or board owner/admin).
+- Mentions use `@email` or `@Display Name` for users with access to the card's
+  board/list. Mentioned users and card assignees receive notifications (respecting
+  `mention_emails`, `comment_emails` and `assignment_emails` preferences).
+- Deleted comments are excluded from reads. Comment actions write
+  `comment.create`, `comment.update` and `comment.delete` audit events and bump
+  the board revision.
+
+**Notifications** (`FEATURE_NOTIFICATIONS`):
+
+- `GET /api/notifications/?unread=1&limit=50` -> `{ notifications: [{ id, kind,
+  message, read_at, is_read, created_at, actor, board_id, list_id, item_id,
+  comment_id }], unread_count }`. `unread=1` filters unread rows; `limit` is
+  clamped to `1..100`.
+- `POST /api/notifications/<int:id>/read/` -> `{ notification, unread_count }`.
+- `POST /api/notifications/read-all/` -> `{ updated, unread_count: 0 }`.
+
+**Audit** (`FEATURE_AUDIT`):
+
+- `GET /api/boards/<uuid>/audit/` -> `{ events }` newest-first, capped at 200.
+- `GET /api/workspaces/<uuid>/audit/` -> `{ events }` newest-first, capped at 200.
+- Event shape: `{ id, action, actor, workspace_id, board: { id, name } | null,
+  target_type, target_id, detail, created_at }`.
+- Audit hooks cover workspace/board/list/item/label/comment/guest-link/template
+  actions, invitation lifecycle, and ownership transfer. The feed is an
+  operational trail, not a tamper-evident compliance log.
+
+### Gate 3 - Planning and reuse
+
+**Templates** (`FEATURE_TEMPLATES`):
+
+- `GET /api/templates/[?workspace=<uuid>]` -> `{ templates: [{ id, name,
+  description, structure, is_system, workspace, created_at, can_delete }] }`.
+  Any authenticated user can list system templates plus templates they own or
+  that belong to workspaces they can access. The three built-ins (`Simple
+  project`, `Weekly team check-in`, `Community event planning`) are seeded
+  lazily and are read-only. `structure` is `{ labels: [{ name, color }], lists:
+  [{ title, items: [{ text, notes, priority, recurrence, due_offset_days,
+  labels }] }] }`.
+- `POST /api/templates/` accepts either `{ name, description?, board_id }` to
+  snapshot a board (requires board owner/admin) or
+  `{ name, description?, structure, workspace? }` to store a template. Passing a
+  workspace requires workspace owner/admin; otherwise the template is personal.
+  Returns `201 { template }`.
+- `POST /api/templates/<uuid>/apply/`:
+  - `{ board_id }` appends labels/lists/cards to an existing board (board
+    owner/admin only) -> `200 { template, board, created: false, applied: {
+    labels_created, lists_created, items_created } }`.
+  - `{ name?, workspace?, visibility? }` creates a new private or
+    workspace-visible board owned by the caller -> `201` with the same keys and
+    `created: true`.
+- `DELETE /api/templates/<uuid>/` -> `{ deleted: true, type: "template", id }`.
+  Built-ins return `403`; personal templates are deletable by their creator and
+  workspace templates by a workspace owner/admin.
+- Limits: up to 100 labels and 100 lists per template, 500 cards per list,
+  due offsets within `-365..3650` days. Template actions write `template.create`,
+  `template.apply` and `template.delete` audit events.
+
+**Calendar / agenda** (`FEATURE_CALENDAR`):
+
+- `GET /api/calendar/?start=YYYY-MM-DD&end=YYYY-MM-DD` -> `{ start, end, items:
+  [{ id, text, is_done, is_overdue, due_date, priority, priority_label, board:
+  { id, name }, list: { id, title }, labels: [{ id, name, color }] }] }`.
+- Defaults are today through today + 30 days. Ranges are inclusive, must have
+  `end >= start`, and are capped at 366 days (`400` otherwise).
+- Only due-dated, non-deleted cards on active lists/boards the caller can access
+  are returned; done and overdue cards are included and flagged.
+
+**Ownership transfer** (`FEATURE_TRANSFER`):
+
+- `POST /api/boards/<uuid>/transfer/` `{ email }` (current board owner only).
+  Unknown accounts return `404`; empty email, self-transfer or a non-owner caller
+  return `400`/`403`.
+- An atomic transaction sets the target as `Board.owner`, removes the target's
+  old `BoardMember` row, makes the previous owner a board `BoardMember` admin,
+  bumps the board revision, records `board.transfer` audit, and notifies the new
+  owner.
+- Response: `{ transferred: true, board, new_owner: { id, name, email } }`.
+  The returned board payload reflects the previous owner's new admin role.
+
+### Gate 4 - Resilience and access
+
+**Preferences** (`FEATURE_LOW_DATA`, `FEATURE_I18N` or `FEATURE_OFFLINE`; available
+when any one is on):
+
+- `GET /api/me/preferences/` -> `{ preferences: { data_saver, shared_device,
+  language, languages: [{ code, name }] } }`.
+- `PATCH /api/me/preferences/` accepts any non-empty subset of `data_saver`
+  (bool), `shared_device` (bool) and `language` (`en`, `fr`, `es`, `pt`, `sw`).
+  Invalid types/codes or an empty payload return `400`.
+- `UserLanguageMiddleware` activates the saved language for authenticated
+  requests; `templates/base.html` renders `<html lang="...">`. `LANGUAGES` and
+  `LOCALE_PATHS = [BASE_DIR / "locale"]` are configured; translation catalogs are
+  not yet shipped.
+
+**Guest links** (`FEATURE_GUEST_LINKS`):
+
+- `GET /api/boards/<uuid>/guest-links/` -> `{ guest_links: [{ id, token, url,
+  board_id, list, role, expires_at, has_password, revoked_at, created_at,
+  is_expired, is_active }] }` (board owner/admin only).
+- `POST /api/boards/<uuid>/guest-links/` accepts `{ role: "viewer"|"editor",
+  list_id?, expires_at? | expires_in_days? (1..3650), password? }` -> `201
+  { guest_link }`. `editor` links must target a single list; optional passwords
+  are hashed and capped at 128 characters.
+- `DELETE /api/guest-links/<uuid>/` -> `{ revoked: true, type: "guest_link", id }`
+  (sets `revoked_at`, idempotent; board owner/admin only).
+- Public guest surface:
+  - `GET/POST /guest/<token>/` renders the guest page; POST unlocks a
+    password-protected link (session key, cache-backed rate limit using
+    `GUEST_LINK_RATE_LIMIT` and `GUEST_LINK_RATE_WINDOW`).
+  - `GET /api/guest/<token>/` returns the board/lists/cards allowed by the link.
+  - `POST /api/guest/<token>/items/`, `PATCH/DELETE
+    /api/guest/<token>/items/<uuid>/` and `GET/POST
+    /api/guest/<token>/items/<uuid>/comments/` implement editor writes and
+    comments within the link's scope (editor links require a list target).
+- Revoked, expired, archived-board or missing links return `404`/`410` responses.
+  Guest link creation/revocation writes `guest_link.create` / `guest_link.revoke`
+  audit events.
+
 ## Frontend architecture
 
-- `frontend/src/core/` — state, api, types, render bus, dom.
-- `frontend/src/features/workspaces/` — sidebar groups, workspace modal.
-- `frontend/src/features/labels/` — manager, picker, card chips, filter.
-- `frontend/src/features/assignees/` — picker, avatars, filter.
-- `frontend/src/features/comments/` — Gate 2.
-- `frontend/src/features/notifications/` — Gate 2.
-- `frontend/src/features/templates/` — Gate 3.
-- `frontend/src/features/calendar/` — Gate 3.
-- `frontend/src/features/offline/` — Gate 4.
-- `frontend/src/features/i18n/` — Gate 4.
+The shipped bundle is a single dependency-free esbuild module graph in
+`frontend/src/`, bundled into `static/js/app.js` (plus a small standalone
+`static/js/guest.js` for the public guest page). TypeScript is strict; no
+packages were added beyond esbuild, sortablejs and TypeScript.
 
-Shared files get fixed slot calls only:
+- Core existing modules: `state.ts`, `api.ts`, `types.ts`, `controller.ts`,
+  `dom.ts`, `boardView.ts`, `drawer.ts`, `modals.ts`, `sidebar.ts`, `features.ts`.
+- Gate 2-5 feature modules:
+  - `flags.ts` - reads the ten `data-feature-*` attributes from `#app` and the
+    per-device low-data switch (`localStorage` key `astute-low-data`).
+  - `comments.ts` - drawer comments list, composer with preserved drafts, edit,
+    delete, mention rendering and soft-delete refresh.
+  - `notifications.ts` - topbar bell, unread badge, panel, mark-one/mark-all read,
+    low-data/offline polling suppression.
+  - `audit.ts` - board and workspace audit modals.
+  - `templates.ts` - templates modal (browse, save board, apply to board, use as
+    new board, delete).
+  - `calendar.ts` - calendar/agenda modal with date-range filtering and open-card
+    navigation.
+  - `guestLinks.ts` - guest link create/copy/revoke modal.
+  - `ownership.ts` - owner-only transfer modal.
+  - `preferences.ts` - preferences modal (data saver, shared device, language).
+  - `offline.ts` - offline snapshot cache, bounded/coalesced write queue, online
+    replay and offline banner.
+- Shared-file seams:
+  - `main.ts` initializes flags first, awaits saved preferences before
+    bootstrap/sync, persists offline state on render, and handles
+    `astute:offline-flushed`.
+  - `drawer.ts` mounts the comments section only when `data-feature-comments="1"`.
+  - `boardView.ts` shows board-menu template/guest-link/audit/transfer actions
+    according to feature flags and role.
+  - `modals.ts` uses one delegated `[data-close-modal]` listener so dynamically
+    rendered dialogs close correctly.
+  - `sidebar.ts` hides stats polling under low-data mode or offline.
+- Dashboard markup exposes all ten flags as `data-feature-<key>="1|0"` on `#app`
+  and gates controls/modals server-side with `{% if features.X %}`. Every new
+  modal has a labelled close control and keyboard/focus handling through
+  `dom.ts`.
+- All Gate 2-5 CSS lives at the end of `static/css/features.css`; `board.css` is
+  unchanged for these gates. Mobile overrides include bottom-sheet-style panels,
+  44px touch targets, `prefers-reduced-motion` support and coarse-pointer sizing.
 
-- `cardView.ts` → `renderCardMeta(item)` for label/assignee chips.
-- `drawer.ts` → `renderLabelsField(item)`, `renderAssigneesField(item)`.
-- `sidebar.ts` → `renderWorkspaceGroups(boards)`.
-- `boardView.ts` → `renderToolbarExtras()`, `renderBoardFilters()`.
-- `main.ts` → `initFeatures()`.
-- `types.ts` / `api.ts` → foundation-owned contracts.
+### Offline and low-data behavior
 
-New styles go in `static/css/features.css`, not the 86 KB `board.css`.
+- Cache key `astute-offline-cache-v1` stores boards, workspaces and up to five
+  recent full boards, keyed by user id; active board stays in
+  `astute-active-board`.
+- Queue key `astute-offline-queue-v1` holds at most 100 coalesced PATCH payloads
+  keyed by `itemId`. Supported offline updates: `is_done`, `text`, `notes`,
+  `due_date`, `priority`, `recurrence`.
+- Both are disabled and cleared when shared-device mode is on
+  (`astute-shared-device = "1"`), and disabled entirely when `FEATURE_OFFLINE` is
+  off. Online replay sends sequential PATCH requests with the CSRF meta token,
+  drops permanent `400/403/404/409/410/422` failures, and emits
+  `astute:offline-flushed` for the success toast and refresh.
+- Low-data mode stretches board sync from 4s to 15s and skips stats/notification
+  polling. It can be toggled from Preferences (saved server-side as
+  `data_saver`) and is mirrored to `localStorage`.
 
 ## Gates
 
-### Gate 0 — Foundation
+### Gate 0 - Foundation (complete)
 
 - Schema + backfill migration.
 - `tasks/permissions.py`, `tasks/payloads.py`.
@@ -182,7 +385,7 @@ New styles go in `static/css/features.css`, not the 86 KB `board.css`.
 - Feature flags and test scaffolding.
 - Existing 92 tests green, type check, migration check.
 
-### Gate 1 — Core collaboration (deadline slice)
+### Gate 1 - Core collaboration (deadline slice, complete)
 
 - Workspaces hybrid.
 - Unlimited labels.
@@ -191,31 +394,120 @@ New styles go in `static/css/features.css`, not the 86 KB `board.css`.
 - Export/import v2.
 - Permission matrix tests and E2E for the three features.
 
-### Gate 2 — Communication
+### Gate 2 - Communication (implemented behind flags)
 
-- Comments + @mentions.
-- In-app notifications + email toggles.
-- Audit feed.
+- Comments + @mentions: model, REST endpoints, soft delete, edit history,
+  mention matching, drawer UI with draft preservation, audit hooks.
+- In-app notifications: bell/badge/panel, unread filter, mark read/all,
+  notification preferences (`assignment_emails`, `comment_emails`,
+  `mention_emails`), email notifications for assignment/mention/comment events.
+- Audit feed: `AuditEvent`, board and workspace audit endpoints/modals, hooks
+  across workspace/board/list/item/label/comment/guest-link/template/invite
+  actions.
+- Flagged by `FEATURE_COMMENTS`, `FEATURE_NOTIFICATIONS`, `FEATURE_AUDIT`.
 
-### Gate 3 — Planning and reuse
+### Gate 3 - Planning and reuse (implemented behind flags)
 
-- Board/workspace templates.
-- Calendar/agenda view.
-- Ownership transfer and co-owners.
+- Board/workspace templates: lazy system seeds, snapshot a board, validated
+  structure creation, apply to an existing board or create a new board, delete
+  owned templates, templates modal and workspace modal entry.
+- Calendar/agenda: due-date range endpoint with validation, calendar modal with
+  date filters, open-card navigation and done/overdue styling.
+- Ownership transfer: owner-only transfer flow, former owner becomes board admin,
+  atomic revision/handoff, audit and notification.
+- Flagged by `FEATURE_TEMPLATES`, `FEATURE_CALENDAR`, `FEATURE_TRANSFER`.
 
-### Gate 4 — Resilience and access
+### Gate 4 - Resilience and access (implemented behind flags)
 
-- Low-data mode.
-- Offline reads.
-- Limited offline writes.
-- Guest links (email-less access).
-- Localization infrastructure.
+- Low-data mode: server preference + localStorage mirror, slower board sync,
+  stats/notification polling paused, lower-bandwidth UI behavior.
+- Offline reads/writes: per-user localStorage cache and bounded write queue,
+  online replay with conflict/drop handling, offline banner, shared-device
+  clearing.
+- Guest links: email-less viewer/editor links with optional list scope,
+  expiry, password unlock + throttling, public guest page and scoped guest APIs.
+- Localization infrastructure: supported language preference (`en`, `fr`, `es`,
+  `pt`, `sw`), `UserLanguageMiddleware`, localized `<html lang>`, `LOCALE_PATHS`
+  ready for catalogs.
+- Flagged by `FEATURE_LOW_DATA`, `FEATURE_OFFLINE`, `FEATURE_GUEST_LINKS`,
+  `FEATURE_I18N`; `/api/me/preferences/` is available when any of the three
+  resilience flags is on.
 
-### Gate 5 — Hardening
+### Gate 5 - Hardening and docs (implemented; rollout pending)
 
-- Security review, query budgets, accessibility, mobile QA.
-- Docs, permissions matrix, API contracts, migration/rollback guide.
-- Enable flags in staging, then production.
+- Permission matrix tests and API tests in `tasks/tests_gates.py`; existing
+  regression suite remains green.
+- Security checks: owner/admin role checks centralized in `permissions.py`,
+  guest link tokens and password hashing, rate limiting, feature-flag 404s,
+  input validation/caps, soft deletes for comments, escaped UI rendering.
+- Accessibility and mobile: labelled icons, dialog `aria-modal`/labelledby,
+  focus restore/trap through `dom.ts`, `aria-live` errors/statuses, keyboard
+  paths, reduced-motion and ≤760px/coarse-pointer CSS overrides.
+- Docs: this file documents API contracts, permissions, flags, offline behavior
+  and rollback.
+- Rollout: enable flags in staging, verify, then production. Production defaults
+  remain off until that step is completed.
+
+## Feature flags and rollout
+
+| Setting | Short key / UI attr | Off behavior |
+|---|---|---|
+| `FEATURE_COMMENTS` | `comments` | Comment endpoints `404`; drawer comments section and comment audit hooks inactive |
+| `FEATURE_NOTIFICATIONS` | `notifications` | Notification endpoints `404`; bell/panel not rendered |
+| `FEATURE_AUDIT` | `audit` | Audit endpoints `404`; audit menu buttons/modals not rendered |
+| `FEATURE_TEMPLATES` | `templates` | Template endpoints `404`; templates modal/menu/workspace button hidden |
+| `FEATURE_CALENDAR` | `calendar` | Calendar endpoint `404`; calendar button/modal hidden |
+| `FEATURE_TRANSFER` | `transfer` | Transfer endpoint `404`; transfer menu/modal hidden |
+| `FEATURE_GUEST_LINKS` | `guest_links` | Guest-link management + public guest routes `404`; guest link menu/modal hidden |
+| `FEATURE_OFFLINE` | `offline` | Offline cache/queue/replay and offline banner disabled |
+| `FEATURE_LOW_DATA` | `low_data` | Low-data preference hidden; normal sync/polling remains |
+| `FEATURE_I18N` | `i18n` | Language preference hidden; server/request language defaults remain |
+
+- Configuration is in `config/settings.py`. Each flag is read from an
+  environment variable (`FEATURE_COMMENTS`, `FEATURE_NOTIFICATIONS`, ...) via
+  `_env_bool(..., _flag_default)`, where `_flag_default = DEBUG or "test" in
+  sys.argv`. In production (`DEBUG=False`, no test runner) all ten default to
+  `False` unless explicitly set truthy.
+- `tasks/features.py` maps short keys to settings and exposes
+  `feature_required(setting_name)`. Disabled API views return
+  `404 {"error": "Not found."}`. Dashboard rendering uses `feature_flags()` and
+  always emits all ten `data-feature-*="1|0"` attributes on `#app`; the
+  TypeScript bundle reads them through `flag.ts` (`featureOn`).
+- `FEATURE_OFFLINE`, `FEATURE_LOW_DATA` and `FEATURE_I18N` share the
+  `/api/me/preferences/` gate: the endpoint and Preferences UI are available if
+  **any** one of them is on.
+
+### Rollout
+
+1. Deploy the branch with all flags unset/false in production. Migration `0011`
+   is additive; the app behaves like the Gate 0+1 build, and all Gate 2-5
+   controls are absent while endpoints return `404`.
+2. In staging set only the flags to validate, for example
+   `FEATURE_COMMENTS=True FEATURE_NOTIFICATIONS=True FEATURE_AUDIT=True
+   FEATURE_TEMPLATES=True FEATURE_CALENDAR=True FEATURE_TRANSFER=True
+   FEATURE_GUEST_LINKS=True FEATURE_OFFLINE=True FEATURE_LOW_DATA=True
+   FEATURE_I18N=True`, and run the verification suite plus manual QA.
+3. Enable flags in production incrementally (start with communication and
+   planning, then resilience/guest links once staging is verified).
+
+### Rollback
+
+- **Fast rollback (recommended):** set the affected environment flag(s) to
+  `false` (or remove them) and restart/redeploy. The API returns `404`, the
+  dashboard omits the controls, and `#app` reports `data-feature-*="0"`. No data
+  is deleted; re-enabling restores access to existing comments, templates,
+  notifications, audit events, guest links and preferences.
+- **Frontend-only rollback:** the previous `static/js/app.js` bundle and
+  templates are backward compatible with the additive schema, but keeping the
+  flags off is sufficient and avoids stale markup.
+- **Destructive schema rollback (last resort only):** take a database backup,
+  disable all Gate 2-5 flags, revoke/stop using public guest links, then run
+  `python manage.py migrate tasks 0010_backfill_workspaces`. This reverses
+  migration `0011` and **drops** the Gate 2-5 tables/fields and their data. Do not
+  use this for a normal incident when a flag can be turned off instead.
+- Shared-device mode is a user-controlled privacy action: enabling it clears the
+  browser's offline cache/queue and blocks future local offline persistence; it
+  does not delete server data.
 
 ## Verification
 
@@ -229,14 +521,24 @@ npm run build
 .\.venv\Scripts\python.exe manage.py test
 ```
 
+Gate 2-5 coverage lives in `tasks/tests_gates.py` (comments/mentions,
+notifications, audit, templates, calendar, ownership transfer, preferences/i18n,
+guest links and public guest access, dashboard flag rendering) alongside
+`tasks/tests_community.py` for Gate 0/1 regression coverage.
+
 Postgres parity in CI. Manual QA: workspace creation/membership, private vs
 workspace visibility, label create/assign/filter, assignee assign/filter, export
-and re-import, mobile drawer, keyboard access, and no cross-workspace leaks.
+and re-import, mobile drawer, keyboard access, comment/mention flow, notification
+bell and unread counts, audit modal, template save/apply/new-board flow, calendar
+range/open card, owner transfer and former-owner admin access, guest link
+viewer/editor/password/expiry/revoke, low-data mode, offline banner/cache/replay,
+and no cross-workspace or guest-link scope leaks.
 
 ## Deadline scope statement
 
-The deadline slice is intentionally narrow: **workspaces, labels, assignees,
-filters, export/import v2, tests**. Comments, notifications, templates, calendar,
-transfer, offline, guest links, and localization are documented and scaffolded,
-not shipped half-finished. This is the honest way to meet a few-hour deadline
-without breaking the app.
+The deadline slice was intentionally narrow: **workspaces, labels, assignees,
+filters, export/import v2, tests**. Gates 2-5 have since been implemented on
+`feature/community-suite` behind default-off production flags with additive
+migrations, centralized permissions, API contracts, tests and rollback
+documentation. Production rollout remains an explicit flag-enablement step; any
+flag can be turned off to return to the Gate 0+1 behavior without deleting data.

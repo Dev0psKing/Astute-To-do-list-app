@@ -1,4 +1,5 @@
 import { api, UpdateItemPayload } from "./api";
+import { openWorkspaceAudit } from "./audit";
 import {
   DEFAULT_LABEL_COLOR,
   canManageBoardLabels,
@@ -23,6 +24,7 @@ import {
   showError,
   toast,
 } from "./dom";
+import { featureOn } from "./flags";
 import { state } from "./state";
 import {
   BoardVisibility,
@@ -402,6 +404,16 @@ function renderWorkspaceModal(workspace: Workspace, focusSelector?: string): voi
   if (!body) return;
   const canManage = canManageWorkspace(workspace);
   const members = workspace.members ?? [];
+  const workspaceTools = [
+    featureOn("audit") && canManageWorkspace(workspace)
+      ? `<button class="btn btn-line btn-sm" id="workspace-audit-btn" type="button">View audit log</button>`
+      : "",
+    featureOn("templates")
+      ? `<button class="btn btn-line btn-sm" id="workspace-templates-btn" type="button">Workspace templates</button>`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("");
 
   const identity = canManage
     ? `
@@ -440,6 +452,7 @@ function renderWorkspaceModal(workspace: Workspace, focusSelector?: string): voi
     )}” and who can collaborate inside it.</p>
     <p class="form-error hidden" id="workspace-modal-error" role="alert" aria-live="assertive"></p>
     ${identity}
+    ${workspaceTools ? `<div class="workspace-tools">${workspaceTools}</div>` : ""}
     <h3 class="modal-subhead">Members</h3>
     <div class="member-list">
       ${
@@ -478,6 +491,21 @@ function bindWorkspaceModal(workspace: Workspace): void {
 
   const modalOpen = (): boolean =>
     $("#workspace-modal")?.classList.contains("open") ?? false;
+
+  body
+    .querySelector<HTMLButtonElement>("#workspace-audit-btn")
+    ?.addEventListener("click", () => {
+      openWorkspaceAudit(workspace.id);
+    });
+  body
+    .querySelector<HTMLButtonElement>("#workspace-templates-btn")
+    ?.addEventListener("click", () => {
+      document.dispatchEvent(
+        new CustomEvent("astute:open-templates", {
+          detail: { workspaceId: workspace.id },
+        })
+      );
+    });
 
   const finish = async (
     updated: Workspace,

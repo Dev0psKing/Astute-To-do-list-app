@@ -17,6 +17,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from .audit import record_audit
 from .models import Board, Label, Workspace, WorkspaceMember
 from .permissions import (
     ROLE_OWNER,
@@ -213,6 +214,14 @@ def workspace_list_create(request):
             user=request.user,
             role=WorkspaceMember.ROLE_ADMIN,
         )
+    record_audit(
+        "workspace.create",
+        actor=request.user,
+        workspace=workspace,
+        target_type="workspace",
+        target_id=str(workspace.id),
+        detail={"name": workspace.name},
+    )
     return JsonResponse(
         {"workspace": serialize_workspace(workspace, request.user)}, status=201
     )
@@ -245,6 +254,14 @@ def workspace_detail(request, workspace_id):
                 updated_at=now,
                 revision=F("revision") + 1,
             )
+        record_audit(
+            "workspace.archive",
+            actor=request.user,
+            workspace=workspace,
+            target_type="workspace",
+            target_id=str(workspace.id),
+            detail={"name": workspace.name},
+        )
         return JsonResponse(
             {
                 "archived": True,
@@ -266,8 +283,17 @@ def workspace_detail(request, workspace_id):
     name, error = _validate_workspace_name(data)
     if error:
         return error
+    old_name = workspace.name
     workspace.name = name
     workspace.save(update_fields=["name"])
+    record_audit(
+        "workspace.update",
+        actor=request.user,
+        workspace=workspace,
+        target_type="workspace",
+        target_id=str(workspace.id),
+        detail={"from": old_name, "to": name},
+    )
     return JsonResponse({"workspace": serialize_workspace(workspace, request.user)})
 
 
@@ -305,6 +331,14 @@ def workspace_members(request, workspace_id):
     WorkspaceMember.objects.update_or_create(
         workspace=workspace, user=target, defaults={"role": role}
     )
+    record_audit(
+        "workspace.member.add",
+        actor=request.user,
+        workspace=workspace,
+        target_type="user",
+        target_id=str(target.id),
+        detail={"email": target.email, "role": role},
+    )
     return JsonResponse({"workspace": serialize_workspace(workspace, request.user)})
 
 
@@ -325,7 +359,16 @@ def workspace_member_detail(request, workspace_id, user_id):
         WorkspaceMember, workspace=workspace, user_id=user_id
     )
     if request.method == "DELETE":
+        member_email = membership.user.email
         membership.delete()
+        record_audit(
+            "workspace.member.remove",
+            actor=request.user,
+            workspace=workspace,
+            target_type="user",
+            target_id=str(user_id),
+            detail={"email": member_email},
+        )
         return JsonResponse({"workspace": serialize_workspace(workspace, request.user)})
 
     data, error = json_body(request)
@@ -341,6 +384,14 @@ def workspace_member_detail(request, workspace_id, user_id):
     if membership.role != role:
         membership.role = role
         membership.save(update_fields=["role"])
+        record_audit(
+            "workspace.member.role",
+            actor=request.user,
+            workspace=workspace,
+            target_type="user",
+            target_id=str(user_id),
+            detail={"email": membership.user.email, "role": role},
+        )
     return JsonResponse({"workspace": serialize_workspace(workspace, request.user)})
 
 
@@ -430,6 +481,14 @@ def board_labels(request, board_id):
         created_by=request.user,
     )
     bump_board_revision(board)
+    record_audit(
+        "label.create",
+        actor=request.user,
+        board=board,
+        target_type="label",
+        target_id=str(label.id),
+        detail={"name": label.name, "color": label.color},
+    )
     return JsonResponse(
         {"label": serialize_label(label, include_position=True)}, status=201
     )
@@ -448,8 +507,17 @@ def label_detail(request, label_id):
 
     if request.method == "DELETE":
         deleted_id = str(label.id)
+        label_name = label.name
         label.delete()
         bump_board_revision(board)
+        record_audit(
+            "label.delete",
+            actor=request.user,
+            board=board,
+            target_type="label",
+            target_id=deleted_id,
+            detail={"name": label_name},
+        )
         return JsonResponse(
             {"deleted": True, "type": "label", "id": deleted_id}
         )
@@ -484,6 +552,14 @@ def label_detail(request, label_id):
         label.position = position
     label.save()
     bump_board_revision(board)
+    record_audit(
+        "label.update",
+        actor=request.user,
+        board=board,
+        target_type="label",
+        target_id=str(label.id),
+        detail={"name": label.name, "color": label.color},
+    )
     return JsonResponse(
         {"label": serialize_label(label, include_position=True)}
     )

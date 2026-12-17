@@ -1,5 +1,5 @@
 /* Todo-List service worker: installable PWA + graceful offline reads. */
-const CACHE = "todo-shell-v9";
+const CACHE = "todo-shell-v11";
 const OFFLINE_URL = "/static/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -40,20 +40,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: cache-first, refresh in the background.
+  // Static assets: network-first so new builds appear right away, with the
+  // cached copy as the offline fallback (and a fallback for failed responses).
   if (url.pathname.startsWith("/static/")) {
     event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-      )
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }

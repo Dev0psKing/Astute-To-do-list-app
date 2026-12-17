@@ -1,0 +1,61 @@
+{% extends "settings_gate.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Shared board" %} · Astute{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/board.css' %}" />
+<link rel="stylesheet" href="{% static 'css/settings.css' %}" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}" />
+{% endblock %}
+
+{% block gate_head %}
+<span class="board-kicker">{% trans "Guest access" %}</span>
+{% if error_message and not link %}
+  <h1>{% trans "Link unavailable" %}</h1>
+{% elif locked %}
+  <h1>{% trans "Password required" %}</h1>
+{% else %}
+  <h1>{{ board.name }}</h1>
+{% endif %}
+{% endblock %}
+
+{% block gate_body %}
+{% if error_message and not link %}
+  <div class="notice notice-error" role="alert"><p>{{ error_message }}</p></div>
+{% elif locked %}
+  <p class="settings-lede">
+    {% if todo_list %}
+      {% blocktrans with title=todo_list.title %}Enter the password to open {{ title }}.{% endblocktrans %}
+    {% else %}
+      {% trans "Enter the password to open this shared board." %}
+    {% endif %}
+  </p>
+  {% if error_message %}
+    <div class="notice notice-error" role="alert"><p>{{ error_message }}</p></div>
+  {% endif %}
+  <form class="form-stack" method="post" action="{{ request.path }}">
+    {% csrf_token %}
+    <div class="field-group">
+      <label class="field-label" for="guest-password">{% trans "Password" %}</label>
+      <input class="field-control" id="guest-password" name="password" type="password" autocomplete="off" required />
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{% trans "Open shared board" %}</button>
+    </div>
+  </form>
+{% else %}
+  <p class="field-hint guest-summary">
+    {% if todo_list %}
+      {% blocktrans with title=todo_list.title %}Shared list: {{ title }}{% endblocktrans %}
+    {% else %}
+      {% trans "Shared board" %}
+    {% endif %}
+    {% if role == "editor" %} · {% trans "Can edit" %}{% else %} · {% trans "View only" %}{% endif %}
+  </p>
+  <div id="guest-app" class="guest-app" data-token="{{ token }}" data-role="{{ role }}">
+    <p class="field-hint" role="status">{% trans "Loading shared board…" %}</p>
+  </div>
+  <script src="{% static 'js/guest.js' %}" defer></script>
+{% endif %}
+{% endblock %}

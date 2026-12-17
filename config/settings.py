@@ -58,11 +58,14 @@ MIDDLEWARE = [
     # WhiteNoise serves compressed static JS/CSS directly in production without needing Nginx/S3
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     # Throttles repeated failed password attempts before the auth view runs.
     "tasks.middleware.LoginRateLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Applies the signed-in user's saved language preference.
+    "tasks.middleware.UserLanguageMiddleware",
     # Tracks aggregate presence and issues the stable device cookie used by
     # new-device login alerts. Must run after AuthenticationMiddleware.
     "tasks.middleware.PresenceMiddleware",
@@ -287,8 +290,35 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
+# --- Community Suite feature flags (Gate 2-5) -------------------------------
+# Default ON in DEBUG and during `manage.py test`; OFF in production unless
+# explicitly enabled through the environment.
+_flag_default = DEBUG or "test" in sys.argv
+FEATURE_COMMENTS = _env_bool("FEATURE_COMMENTS", _flag_default)
+FEATURE_NOTIFICATIONS = _env_bool("FEATURE_NOTIFICATIONS", _flag_default)
+FEATURE_AUDIT = _env_bool("FEATURE_AUDIT", _flag_default)
+FEATURE_TEMPLATES = _env_bool("FEATURE_TEMPLATES", _flag_default)
+FEATURE_CALENDAR = _env_bool("FEATURE_CALENDAR", _flag_default)
+FEATURE_TRANSFER = _env_bool("FEATURE_TRANSFER", _flag_default)
+FEATURE_GUEST_LINKS = _env_bool("FEATURE_GUEST_LINKS", _flag_default)
+FEATURE_OFFLINE = _env_bool("FEATURE_OFFLINE", _flag_default)
+FEATURE_LOW_DATA = _env_bool("FEATURE_LOW_DATA", _flag_default)
+FEATURE_I18N = _env_bool("FEATURE_I18N", _flag_default)
+
+# Guest link brute-force throttling (per token + client fingerprint).
+GUEST_LINK_RATE_LIMIT = int(os.getenv("GUEST_LINK_RATE_LIMIT", "8"))
+GUEST_LINK_RATE_WINDOW = int(os.getenv("GUEST_LINK_RATE_WINDOW", "300"))
+
 # Internationalization
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+LANGUAGES = [
+    ("en", "English"),
+    ("fr", "Français"),
+    ("es", "Español"),
+    ("pt", "Português"),
+    ("sw", "Kiswahili"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True

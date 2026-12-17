@@ -1,22 +1,40 @@
 import {
   ActivityEntry,
+  ApplyTemplatePayload,
+  AuditListResponse,
   Board,
   BoardMember,
   BoardSummary,
+  BoardTemplate,
   BoardVisibility,
+  CalendarResponse,
+  CommentEntry,
+  CommentListResponse,
+  CreateGuestLinkPayload,
   CreateItemPayload,
+  CreateTemplatePayload,
+  GuestLinkEntry,
+  GuestLinkListResponse,
   Label,
+  LanguageOption,
   MemberRole,
+  NotificationEntry,
+  NotificationListResponse,
   Recurrence,
   SearchResult,
   StatsSummary,
   SyncResponse,
+  TemplateApplyResult,
   TodoItem,
   TodoList,
   TrashContents,
+  TransferResponse,
+  UpdatePreferencesPayload,
+  UserPreferences,
   Workspace,
   WorkspaceMember,
 } from "./types";
+import { enqueueOfflineItemUpdate } from "./offline";
 
 let pendingLocalRequests = 0;
 
@@ -39,7 +57,7 @@ function getCsrfToken(): string {
   return meta ? meta.content : "";
 }
 
-async function request<T>(
+export async function request<T>(
   url: string,
   options: RequestInit = {},
   trackLocal = true
@@ -358,9 +376,17 @@ export const api = {
     itemId: string,
     payload: UpdateItemPayload
   ): Promise<{ item: TodoItem; open_count: number; next_item?: TodoItem }> {
-    return request(`/api/items/${itemId}/`, {
-      method: "PATCH",
-      body: JSON.stringify(payload),
+    return request<{ item: TodoItem; open_count: number; next_item?: TodoItem }>(
+      `/api/items/${itemId}/`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }
+    ).catch((error: unknown) => {
+      if (error instanceof ApiError) throw error;
+      const fallback = enqueueOfflineItemUpdate(itemId, payload);
+      if (fallback) return fallback;
+      throw error;
     });
   },
 
@@ -412,6 +438,134 @@ export const api = {
 
   getStats(): Promise<StatsSummary> {
     return request("/api/stats/");
+  },
+
+  getItemComments(itemId: string): Promise<CommentListResponse> {
+    return request(`/api/items/${itemId}/comments/`);
+  },
+
+  createComment(itemId: string, body: string): Promise<{ comment: CommentEntry }> {
+    return request(`/api/items/${itemId}/comments/`, {
+      method: "POST",
+      body: JSON.stringify({ body }),
+    });
+  },
+
+  updateComment(commentId: string, body: string): Promise<{ comment: CommentEntry }> {
+    return request(`/api/comments/${commentId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ body }),
+    });
+  },
+
+  deleteComment(
+    commentId: string
+  ): Promise<{ deleted: boolean; type: string; id: string }> {
+    return request(`/api/comments/${commentId}/`, { method: "DELETE" });
+  },
+
+  getNotifications(options: { unread?: boolean; limit?: number } = {}): Promise<NotificationListResponse> {
+    const params = new URLSearchParams();
+    if (options.unread) params.set("unread", "1");
+    if (typeof options.limit === "number") params.set("limit", String(options.limit));
+    const suffix = params.toString() ? `?${params.toString()}` : "";
+    return request(`/api/notifications/${suffix}`);
+  },
+
+  markNotificationRead(
+    id: number
+  ): Promise<{ notification: NotificationEntry; unread_count: number }> {
+    return request(`/api/notifications/${id}/read/`, { method: "POST" });
+  },
+
+  markAllNotificationsRead(): Promise<{ updated: number; unread_count: number }> {
+    return request("/api/notifications/read-all/", { method: "POST" });
+  },
+
+  getBoardAudit(boardId: string): Promise<AuditListResponse> {
+    return request(`/api/boards/${boardId}/audit/`);
+  },
+
+  getWorkspaceAudit(workspaceId: string): Promise<AuditListResponse> {
+    return request(`/api/workspaces/${workspaceId}/audit/`);
+  },
+
+  getTemplates(workspace?: string): Promise<{ templates: BoardTemplate[] }> {
+    const suffix = workspace
+      ? `?workspace=${encodeURIComponent(workspace)}`
+      : "";
+    return request(`/api/templates/${suffix}`);
+  },
+
+  createTemplate(payload: CreateTemplatePayload): Promise<{ template: BoardTemplate }> {
+    return request("/api/templates/", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteTemplate(
+    id: string
+  ): Promise<{ deleted: boolean; type: string; id: string }> {
+    return request(`/api/templates/${id}/`, { method: "DELETE" });
+  },
+
+  applyTemplate(
+    id: string,
+    payload: ApplyTemplatePayload
+  ): Promise<TemplateApplyResult> {
+    return request(`/api/templates/${id}/apply/`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getCalendar(start?: string, end?: string): Promise<CalendarResponse> {
+    const params = new URLSearchParams();
+    if (start) params.set("start", start);
+    if (end) params.set("end", end);
+    const suffix = params.toString() ? `?${params.toString()}` : "";
+    return request(`/api/calendar/${suffix}`);
+  },
+
+  transferBoard(boardId: string, email: string): Promise<TransferResponse> {
+    return request(`/api/boards/${boardId}/transfer/`, {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  getPreferences(): Promise<{ preferences: UserPreferences }> {
+    return request("/api/me/preferences/");
+  },
+
+  updatePreferences(
+    payload: UpdatePreferencesPayload
+  ): Promise<{ preferences: UserPreferences }> {
+    return request("/api/me/preferences/", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getGuestLinks(boardId: string): Promise<GuestLinkListResponse> {
+    return request(`/api/boards/${boardId}/guest-links/`);
+  },
+
+  createGuestLink(
+    boardId: string,
+    payload: CreateGuestLinkPayload
+  ): Promise<{ guest_link: GuestLinkEntry }> {
+    return request(`/api/boards/${boardId}/guest-links/`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  revokeGuestLink(
+    id: string
+  ): Promise<{ revoked: boolean; type: string; id: string }> {
+    return request(`/api/guest-links/${id}/`, { method: "DELETE" });
   },
 };
 

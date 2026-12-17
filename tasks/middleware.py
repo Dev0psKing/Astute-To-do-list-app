@@ -93,3 +93,29 @@ class PresenceMiddleware:
                 secure=request.is_secure(),
             )
         return response
+
+
+class UserLanguageMiddleware:
+    """Activates the signed-in user's saved language preference."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated:
+            try:
+                from .models import UserPreference
+
+                preference = UserPreference.objects.filter(user=user).only("language").first()
+            except Exception:
+                preference = None
+            if preference is not None:
+                from django.conf import settings as django_settings
+                from django.utils import translation
+
+                allowed = {code for code, _ in django_settings.LANGUAGES}
+                if preference.language in allowed:
+                    translation.activate(preference.language)
+                    request.LANGUAGE_CODE = preference.language
+        return self.get_response(request)

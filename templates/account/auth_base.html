@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-mesh" aria-hidden="true"></div>
+  <main class="auth-layout">
+    <section class="auth-intro">
+      <a class="auth-brand" href="{% url 'dashboard' %}" aria-label="Astute home">
+        <span class="auth-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
+        </span>
+        <span class="auth-word">Astute</span>
+      </a>
+      <h1 class="auth-headline">{% block auth_headline %}{% endblock %}</h1>
+      <p class="auth-support">{% block auth_support %}{% endblock %}</p>
+    </section>
+
+    <section class="auth-panel-wrap" aria-label="{% block auth_panel_label %}Authentication{% endblock %}">
+      <div class="auth-card">
+        {% block auth_card %}{% endblock %}
+      </div>
+      <p class="auth-foot">
+        <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+      </p>
+    </section>
+
+    {% include "account/_auth_preview.html" %}
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    "use strict";
+
+    // Show / hide password: a real button, keyboard-operable, announced
+    // state. Values are never blocked or cleared by toggling.
+    document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+      var input = document.getElementById(button.getAttribute("data-password-toggle"));
+      if (!input) return;
+      button.addEventListener("click", function () {
+        var showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        button.setAttribute("aria-pressed", String(!showing));
+        button.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        var text = button.querySelector(".auth-pw-toggle-text");
+        if (text) text.textContent = showing ? "Show" : "Hide";
+        var eye = button.querySelector(".auth-eye");
+        var eyeOff = button.querySelector(".auth-eye-off");
+        if (eye) eye.hidden = !showing;
+        if (eyeOff) eyeOff.hidden = showing;
+        input.focus();
+      });
+    });
+
+    // In-flight state: spinner + disabled submit prevents duplicate posts.
+    // Without JS the form still submits normally.
+    document.querySelectorAll("form[data-auth-form]").forEach(function (form) {
+      form.addEventListener("submit", function () {
+        var button = form.querySelector('button[type="submit"], button:not([type])');
+        if (!button || button.disabled) return;
+        form.setAttribute("aria-busy", "true");
+        button.disabled = true;
+        button.classList.add("is-loading");
+        var label = button.querySelector(".auth-btn-label");
+        if (label && !button.getAttribute("data-loading-label")) {
+          button.setAttribute("data-loading-label", label.textContent);
+        }
+        var loadingLabel = button.getAttribute("data-loading-text");
+        if (label && loadingLabel) label.textContent = loadingLabel;
+      });
+    });
+  })();
+</script>
+{% endblock %}

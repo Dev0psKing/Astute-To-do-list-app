@@ -1,5 +1,6 @@
 from django.urls import path
-from . import community_views, views
+
+from . import community_views, gate2_views, gate3_views, gate4_views, views
 
 urlpatterns = [
     # Main app shell (redirects to /accounts/login/ if signed out)
@@ -57,6 +58,112 @@ urlpatterns = [
         "api/workspaces/<uuid:workspace_id>/members/<int:user_id>/",
         community_views.workspace_member_detail,
         name="api_workspace_member_detail",
+    ),
+    path(
+        "api/workspaces/<uuid:workspace_id>/audit/",
+        gate2_views.workspace_audit,
+        name="api_workspace_audit",
+    ),
+
+    # Gate 2: comments, notifications, audit
+    path(
+        "api/items/<uuid:item_id>/comments/",
+        gate2_views.item_comments,
+        name="api_item_comments",
+    ),
+    path(
+        "api/comments/<uuid:comment_id>/",
+        gate2_views.comment_detail,
+        name="api_comment_detail",
+    ),
+    path(
+        "api/notifications/",
+        gate2_views.notifications_list,
+        name="api_notifications",
+    ),
+    path(
+        "api/notifications/read-all/",
+        gate2_views.notifications_read_all,
+        name="api_notifications_read_all",
+    ),
+    path(
+        "api/notifications/<int:notification_id>/read/",
+        gate2_views.notification_read,
+        name="api_notification_read",
+    ),
+    path(
+        "api/boards/<uuid:board_id>/audit/",
+        gate2_views.board_audit,
+        name="api_board_audit",
+    ),
+
+    # Gate 3: templates, calendar, ownership transfer
+    path(
+        "api/templates/",
+        gate3_views.template_list_create,
+        name="api_templates",
+    ),
+    path(
+        "api/templates/<uuid:template_id>/",
+        gate3_views.template_detail,
+        name="api_template_detail",
+    ),
+    path(
+        "api/templates/<uuid:template_id>/apply/",
+        gate3_views.template_apply,
+        name="api_template_apply",
+    ),
+    path(
+        "api/calendar/",
+        gate3_views.calendar_view,
+        name="api_calendar",
+    ),
+    path(
+        "api/boards/<uuid:board_id>/transfer/",
+        gate3_views.board_transfer,
+        name="api_board_transfer",
+    ),
+
+    # Gate 4: preferences, guest links, public guest access
+    path(
+        "api/me/preferences/",
+        gate4_views.my_preferences,
+        name="api_my_preferences",
+    ),
+    path(
+        "api/boards/<uuid:board_id>/guest-links/",
+        gate4_views.board_guest_links,
+        name="api_board_guest_links",
+    ),
+    path(
+        "api/guest-links/<uuid:guest_link_id>/",
+        gate4_views.guest_link_detail,
+        name="api_guest_link_detail",
+    ),
+    path(
+        "guest/<str:token>/",
+        gate4_views.guest_link_page,
+        name="guest_link_page",
+    ),
+    path(
+        "api/guest/<str:token>/",
+        gate4_views.guest_link_api,
+        name="api_guest_link",
+    ),
+    path(
+        "api/guest/<str:token>/items/",
+        gate4_views.guest_item_create,
+        name="api_guest_item_create",
+    ),
+    path(
+        "api/guest/<str:token>/items/<uuid:item_id>/",
+        gate4_views.guest_item_update,
+        name="api_guest_item_update",
+    ),
+    path(
+        "api/guest/<str:token>/items/<uuid:item_id>/comments/",
+        gate4_views.guest_item_comments,
+        name="api_guest_item_comments",
     ),
 
     # Label endpoints

@@ -1,0 +1,91 @@
+{% comment %}
+  Decorative miniature of the real Astute board (navy surface, paper cards,
+  priority rails, due chips, subtask progress). It mirrors tasks' board
+  design, is hidden from assistive tech, and never receives input.
+{% endcomment %}
+<div class="auth-preview" aria-hidden="true">
+  <div class="ap-frame">
+    <div class="ap-chrome">
+      <span class="ap-win"><i></i><i></i><i></i></span>
+      <span class="ap-url">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        astute.app/boards
+      </span>
+      <span class="ap-chrome-end"></span>
+    </div>
+    <div class="ap-topbar">
+      <span class="ap-brand">
+        <span class="ap-brand-mark"><svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 7"/></svg></span>
+        <span>Astute</span>
+      </span>
+      <span class="ap-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>Search tasks</span>
+      <span class="ap-avatar">AK</span>
+    </div>
+    <div class="ap-boardhead">
+      <span class="ap-tally"><strong>7</strong><small>open</small></span>
+      <span class="ap-boardtitle">
+        <span class="ap-kicker">Project board</span>
+        <span class="ap-title">Product launch plan</span>
+        <span class="ap-meta">7 open · 5 done</span>
+      </span>
+      <span class="ap-newtask">New task</span>
+    </div>
+    <div class="ap-board">
+      <section class="ap-col">
+        <header class="ap-col-head"><span>To do</span><span class="ap-count">4</span></header>
+        <div class="ap-col-progress"><i style="width:0%"></i></div>
+        <article class="ap-card prio-1">
+          <span class="ap-check"></span>
+          <span class="ap-card-main">
+            <span class="ap-card-title">Draft launch announcement</span>
+            <span class="ap-tags"><span class="ap-tag due">Fri 12</span><span class="ap-tag p1">High</span></span>
+          </span>
+        </article>
+        <article class="ap-card prio-2">
+          <span class="ap-check"></span>
+          <span class="ap-card-main">
+            <span class="ap-card-title">Review Q3 budget</span>
+            <span class="ap-tags"><span class="ap-tag due">Mon 16</span><span class="ap-tag p2">Medium</span></span>
+          </span>
+        </article>
+      </section>
+      <section class="ap-col">
+        <header class="ap-col-head"><span>In progress</span><span class="ap-count">3</span></header>
+        <div class="ap-col-progress"><i style="width:60%"></i></div>
+        <article class="ap-card prio-2">
+          <span class="ap-check"></span>
+          <span class="ap-card-main">
+            <span class="ap-card-title">Prepare client presentation</span>
+            <span class="ap-sub"><i style="width:60%"></i></span>
+            <span class="ap-tags"><span class="ap-tag due today">Today</span><span class="ap-tag">3 of 5</span></span>
+          </span>
+        </article>
+        <article class="ap-card prio-3">
+          <span class="ap-check"></span>
+          <span class="ap-card-main">
+            <span class="ap-card-title">Update onboarding emails</span>
+            <span class="ap-tags"><span class="ap-tag due">Wed 18</span><span class="ap-tag p3">Low</span></span>
+          </span>
+        </article>
+      </section>
+      <section class="ap-col">
+        <header class="ap-col-head"><span>Done</span><span class="ap-count">5</span></header>
+        <div class="ap-col-progress"><i style="width:100%"></i></div>
+        <article class="ap-card is-done prio-3">
+          <span class="ap-check is-checked"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18 8"/></svg></span>
+          <span class="ap-card-main">
+            <span class="ap-card-title">Send kickoff agenda</span>
+            <span class="ap-tags"><span class="ap-tag due">Done</span></span>
+          </span>
+        </article>
+        <article class="ap-card is-done prio-3">
+          <span class="ap-check is-checked"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4L18 8"/></svg></span>
+          <span class="ap-card-main">
+            <span class="ap-card-title">Confirm team assignments</span>
+            <span class="ap-tags"><span class="ap-tag due">Done</span></span>
+          </span>
+        </article>
+      </section>
+    </div>
+  </div>
+</div>

@@ -211,6 +211,90 @@ def can_edit_list(user, todo_list, board_role=None):
     return board_role in CONTENT_EDITOR_ROLES
 
 
+def can_comment_on_item(user, item, role=None):
+    """Board members, list guests and board viewers can comment; workspace
+    viewers cannot until they are given a real board role."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    board = item.todo_list.board
+    if role is None:
+        role = resolve_board_role(user, board)
+    if role == ROLE_GUEST:
+        # A guest may only comment on cards in the shared list.
+        return item.todo_list.shares.filter(user=user).exists()
+    return role in BOARD_ROLES
+
+
+def can_moderate_comments(user, board, role=None):
+    """Board owner or board admin may delete any comment on a board."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if board.owner_id == user.id:
+        return True
+    if role is None:
+        role = resolve_board_role(user, board)
+    return role == ROLE_ADMIN
+
+
+def can_edit_comment(user, comment):
+    """Only the author may edit a live comment."""
+    return (
+        comment.deleted_at is None
+        and comment.author_id is not None
+        and comment.author_id == getattr(user, "id", None)
+    )
+
+
+def can_delete_comment(user, comment):
+    """Author or a board owner/admin may soft-delete a comment."""
+    if comment.deleted_at is not None:
+        return False
+    if comment.author_id is not None and comment.author_id == getattr(user, "id", None):
+        return True
+    return can_moderate_comments(user, comment.item.todo_list.board)
+
+
+def can_manage_guest_links(user, board, role=None):
+    """Guest links are managed by the board owner or a board admin."""
+    return can_manage_board_lists(user, board, role)
+
+
+def can_transfer_board(user, board):
+    """Only the current board owner may hand the board to someone else."""
+    return (
+        getattr(user, "is_authenticated", False)
+        and board.owner_id == user.id
+    )
+
+
+def can_view_board_audit(user, board, role=None):
+    """Board owner/admin or a workspace owner/admin may read board audit."""
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if board.owner_id == user.id:
+        return True
+    if role is None:
+        role = resolve_board_role(user, board)
+    if role == ROLE_ADMIN:
+        return True
+    return is_workspace_admin(user, board.workspace_id)
+
+
+def can_view_workspace_audit(user, workspace):
+    """Workspace owners/admins can read the workspace audit feed."""
+    return can_manage_workspace(user, workspace)
+
+
+def can_manage_template(user, template):
+    """System templates are read-only; owned templates require workspace admin
+    (workspace templates) or the creator (personal templates)."""
+    if template.is_system or not getattr(user, "is_authenticated", False):
+        return False
+    if template.workspace_id:
+        return can_manage_workspace(user, template.workspace)
+    return template.created_by_id == user.id
+
+
 def can_be_assigned(user, board):
     """Assignees need a real board role; workspace viewers are excluded."""
     return resolve_board_role(user, board) not in (None, ROLE_WORKSPACE_VIEWER)

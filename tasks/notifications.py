@@ -38,11 +38,21 @@ logger = logging.getLogger(__name__)
 DEVICE_COOKIE = "astute_device"
 DEVICE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 2
 UNSUBSCRIBE_SALT = "astute.notifications.unsubscribe"
-UNSUBSCRIBE_KINDS = {"all", "deadline", "login"}
+UNSUBSCRIBE_KINDS = {
+    "all",
+    "deadline",
+    "login",
+    "comment",
+    "mention",
+    "assignment",
+}
 UNSUBSCRIBE_KIND_LABELS = {
     "all": "all optional emails",
     "deadline": "deadline reminders",
     "login": "new-device login alerts",
+    "comment": "comment emails",
+    "mention": "mention emails",
+    "assignment": "assignment emails",
 }
 
 
@@ -93,7 +103,19 @@ def unsubscribe_already_applied(preferences, kind):
         return not preferences.deadline_reminders
     if kind == "login":
         return not preferences.login_alerts
-    return not preferences.deadline_reminders and not preferences.login_alerts
+    if kind == "comment":
+        return not preferences.comment_emails
+    if kind == "mention":
+        return not preferences.mention_emails
+    if kind == "assignment":
+        return not preferences.assignment_emails
+    return (
+        not preferences.deadline_reminders
+        and not preferences.login_alerts
+        and not preferences.comment_emails
+        and not preferences.mention_emails
+        and not preferences.assignment_emails
+    )
 
 
 def apply_unsubscribe(user, kind):
@@ -102,8 +124,21 @@ def apply_unsubscribe(user, kind):
         preferences.deadline_reminders = False
     if kind in {"login", "all"}:
         preferences.login_alerts = False
+    if kind in {"comment", "all"}:
+        preferences.comment_emails = False
+    if kind in {"mention", "all"}:
+        preferences.mention_emails = False
+    if kind in {"assignment", "all"}:
+        preferences.assignment_emails = False
     preferences.save(
-        update_fields=["deadline_reminders", "login_alerts", "updated_at"]
+        update_fields=[
+            "deadline_reminders",
+            "login_alerts",
+            "comment_emails",
+            "mention_emails",
+            "assignment_emails",
+            "updated_at",
+        ]
     )
     return preferences
 
@@ -405,6 +440,89 @@ def send_due_digest(user, items, today, horizon, preferences=None):
     )
 
 
+# ---------------------------------------------------------------------------
+# Gate 2 collaboration emails (comments, mentions, assignments)
+# ---------------------------------------------------------------------------
+
+
+def _collaboration_context(user, item, actor, comment=None, unsubscribe_kind="comment"):
+    board = item.todo_list.board
+    actor_name = user_display_name(actor) if actor else "Someone"
+    item_url = f"{settings.SITE_URL}/?board={board.id}&item={item.id}"
+    return {
+        "actor_name": actor_name,
+        "board_name": board.name,
+        "list_title": item.todo_list.title,
+        "item_text": item.text,
+        "comment_body": comment.body if comment is not None else "",
+        "item_url": item_url,
+        "unsubscribe_url": unsubscribe_url(user, unsubscribe_kind),
+    }
+
+
+def send_comment_email(user, comment, actor):
+    preferences = preferences_for(user)
+    if not user.email or not preferences.comment_emails:
+        return False
+    try:
+        context = _collaboration_context(user, comment.item, actor, comment, "comment")
+        return (
+            _send_html_email(
+                user,
+                f'{user_display_name(actor) if actor else "Someone"} commented on "{comment.item.text}"',
+                "collaboration",
+                context,
+                fail_silently=True,
+            )
+            > 0
+        )
+    except Exception:
+        logger.exception("Could not send comment email to user %s", user.pk)
+        return False
+
+
+def send_mention_email(user, comment, actor):
+    preferences = preferences_for(user)
+    if not user.email or not preferences.mention_emails:
+        return False
+    try:
+        context = _collaboration_context(user, comment.item, actor, comment, "mention")
+        return (
+            _send_html_email(
+                user,
+                f'{user_display_name(actor) if actor else "Someone"} mentioned you on "{comment.item.text}"',
+                "collaboration",
+                context,
+                fail_silently=True,
+            )
+            > 0
+        )
+    except Exception:
+        logger.exception("Could not send mention email to user %s", user.pk)
+        return False
+
+
+def send_assignment_email(user, item, actor):
+    preferences = preferences_for(user)
+    if not user.email or not preferences.assignment_emails:
+        return False
+    try:
+        context = _collaboration_context(user, item, actor, None, "assignment")
+        return (
+            _send_html_email(
+                user,
+                f'{user_display_name(actor) if actor else "Someone"} assigned you to "{item.text}"',
+                "collaboration",
+                context,
+                fail_silently=True,
+            )
+            > 0
+        )
+    except Exception:
+        logger.exception("Could not send assignment email to user %s", user.pk)
+        return False
+
+
 def invitation_url(invitation):
     return f"{settings.SITE_URL}{reverse('invitation_detail', args=[invitation.token])}"
 
@@ -412,9 +530,16 @@ def invitation_url(invitation):
 def send_invitation_email(invitation):
     """Emails a pending board or list invitation to its recipient."""
     board = invitation.board
+    workspace = invitation.workspace
     is_board_invite = invitation.kind == Invitation.KIND_BOARD
+    is_workspace_invite = invitation.kind == Invitation.KIND_WORKSPACE
     inviter_name = user_display_name(invitation.invited_by)
-    if is_board_invite:
+    if is_workspace_invite:
+        subject = (
+            f"{inviter_name} invited you to {workspace.name} "
+            f"on {settings.SITE_NAME}"
+        )
+    elif is_board_invite:
         subject = (
             f"{inviter_name} invited you to {board.name} "
             f"on {settings.SITE_NAME}"
@@ -428,10 +553,11 @@ def send_invitation_email(invitation):
         "site_name": settings.SITE_NAME,
         "app_url": app_url(),
         "inviter_name": inviter_name,
-        "board_name": board.name,
+        "board_name": board.name if board else (workspace.name if workspace else ""),
         "list_title": invitation.todo_list.title if invitation.todo_list_id else "",
         "role": invitation.role,
         "is_board_invite": is_board_invite,
+        "is_workspace_invite": is_workspace_invite,
         "invitation_url": invitation_url(invitation),
         "expires_on": timezone.localtime(invitation.expires_at).strftime("%d %b %Y"),
         "expiry_days": settings.INVITATION_EXPIRY_DAYS,

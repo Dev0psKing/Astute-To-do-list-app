@@ -1,6 +1,8 @@
 import { $, esc } from "./dom";
 import { canManageWorkspace } from "./chips";
 import { api } from "./api";
+import { lowDataMode } from "./flags";
+import { isNetworkOffline } from "./offline";
 import { state } from "./state";
 import { BoardSummary, Workspace } from "./types";
 
@@ -92,8 +94,10 @@ function groupHTML(group: WorkspaceGroup): string {
   return `
     <div class="workspace-group" data-workspace-group="${esc(group.key)}">
       <div class="workspace-head">
-        <h2 class="workspace-name" title="${esc(group.name)}">${esc(group.name)}</h2>
-        <span class="workspace-count" title="${countLabel}" aria-label="${countLabel}">${count}</span>
+        <div class="workspace-label">
+          <h3 class="workspace-name" title="${esc(group.name)}">${esc(group.name)}</h3>
+          <span class="workspace-count" title="${countLabel}" aria-label="${countLabel}">${count}</span>
+        </div>
         ${manageButton}
       </div>
       <nav class="board-nav" aria-label="${esc(group.name)} boards">${boardList}</nav>
@@ -192,6 +196,10 @@ export function initTheme(): void {
 async function refreshStats(): Promise<void> {
   const statsEl = $("#side-stats");
   if (!statsEl) return;
+  if (lowDataMode() || isNetworkOffline()) {
+    statsEl.setAttribute("hidden", "");
+    return;
+  }
   try {
     const stats = await api.getStats();
     const members = `${stats.members} ${stats.members === 1 ? "member" : "members"}`;
@@ -210,4 +218,13 @@ export function initStats(): void {
   window.setInterval(() => {
     if (document.visibilityState === "visible") void refreshStats();
   }, 60_000);
+  window.addEventListener("astute:low-data-change", () => {
+    void refreshStats();
+  });
+  window.addEventListener("online", () => {
+    if (document.visibilityState === "visible") void refreshStats();
+  });
+  window.addEventListener("offline", () => {
+    $("#side-stats")?.setAttribute("hidden", "");
+  });
 }

@@ -1,6 +1,15 @@
 import { api, ApiError, hasPendingLocalRequests } from "./api";
 import { PRIORITY_LABEL } from "./cardView";
+import { hasCommentDraft } from "./comments";
 import { showError, toast } from "./dom";
+import { lowDataMode } from "./flags";
+import {
+  cachedBoard,
+  cachedBoards,
+  cachedWorkspaces,
+  isNetworkOffline,
+  persistOfflineState,
+} from "./offline";
 import {
   savedActiveBoard,
   saveActiveBoard,
@@ -24,17 +33,33 @@ export function requestRender(...scopes: RenderScope[]): void {
 }
 
 export async function loadBoards(): Promise<BoardSummary[]> {
-  const { boards } = await api.getBoards();
-  state.boards = boards;
-  return boards;
+  try {
+    const { boards } = await api.getBoards();
+    state.boards = boards;
+    persistOfflineState();
+    return boards;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    const fallback = cachedBoards();
+    if (fallback) {
+      state.boards = fallback;
+      return fallback;
+    }
+    throw error;
+  }
 }
 
 export async function loadWorkspaces(): Promise<Workspace[]> {
   try {
     const { workspaces } = await api.getWorkspaces();
     state.workspaces = Array.isArray(workspaces) ? workspaces : [];
-  } catch {
-    state.workspaces = [];
+    persistOfflineState();
+  } catch (error) {
+    if (error instanceof ApiError) {
+      state.workspaces = [];
+    } else {
+      state.workspaces = cachedWorkspaces() ?? [];
+    }
   }
   return state.workspaces;
 }
@@ -49,8 +74,15 @@ function resetBoardViewFilters(resetQuery = true): void {
 }
 
 async function fetchBoard(id: string): Promise<Board> {
-  const { board } = await api.getBoard(id);
-  return board;
+  try {
+    const { board } = await api.getBoard(id);
+    return board;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    const fallback = cachedBoard(id);
+    if (fallback) return fallback;
+    throw error;
+  }
 }
 
 export async function selectBoard(id: string, notify = true): Promise<void> {
@@ -65,6 +97,7 @@ export async function selectBoard(id: string, notify = true): Promise<void> {
     resetBoardViewFilters();
     state.presence = [];
     saveActiveBoard(board.id);
+    persistOfflineState();
     if (notify) requestRender();
     startSync();
   } catch (error) {
@@ -118,6 +151,7 @@ export async function refresh(): Promise<void> {
     showError(error);
   }
   discardPendingRemote();
+  persistOfflineState();
   requestRender();
 }
 
@@ -166,6 +200,7 @@ export async function bootstrap(): Promise<void> {
     showError(error);
   } finally {
     state.loading = false;
+    persistOfflineState();
     requestRender();
     startSync();
   }
@@ -176,7 +211,12 @@ export async function bootstrap(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 const SYNC_INTERVAL_MS = 4000;
+const LOW_DATA_SYNC_INTERVAL_MS = 15000;
 const PENDING_FLUSH_DELAY_MS = 180;
+
+function syncIntervalMs(): number {
+  return lowDataMode() ? LOW_DATA_SYNC_INTERVAL_MS : SYNC_INTERVAL_MS;
+}
 const NON_TEXT_INPUT_TYPES = new Set([
   "button",
   "submit",
@@ -219,9 +259,10 @@ export function discardPendingRemote(): void {
   pendingFlushRetries = 0;
 }
 
-function scheduleSync(delay = SYNC_INTERVAL_MS): void {
+function scheduleSync(delay = syncIntervalMs()): void {
   clearSyncTimer();
   if (!syncStarted || !state.board || document.visibilityState !== "visible") return;
+  if (isNetworkOffline()) return;
   const token = syncToken;
   syncTimer = window.setTimeout(() => {
     syncTimer = undefined;
@@ -231,6 +272,7 @@ function scheduleSync(delay = SYNC_INTERVAL_MS): void {
 
 function triggerSyncNow(): void {
   if (!syncStarted || document.visibilityState !== "visible" || !state.board) return;
+  if (isNetworkOffline()) return;
   if (syncBusy) {
     syncQueued = true;
     return;
@@ -275,6 +317,22 @@ export function startSync(): void {
     document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("focus", handleWindowFocus);
     document.addEventListener("focusout", handleFocusOut, true);
+    window.addEventListener("online", () => {
+      if (!syncStarted) return;
+      triggerSyncNow();
+      if (pendingRemoteBoard) schedulePendingFlush(0);
+    });
+    window.addEventListener("offline", () => {
+      clearSyncTimer();
+      syncQueued = false;
+    });
+    window.addEventListener("astute:low-data-change", () => {
+      if (!syncStarted) return;
+      clearSyncTimer();
+      if (state.board && document.visibilityState === "visible" && !isNetworkOffline()) {
+        scheduleSync();
+      }
+    });
   }
   restartSync();
 }
@@ -354,6 +412,15 @@ function drawerIsEditing(): boolean {
   if (repeat && located && repeat.value !== located.item.recurrence) return true;
   const move = drawer.querySelector<HTMLSelectElement>("#drawer-list");
   if (move && located && move.value && move.value !== located.list.id) return true;
+  const commentInput = drawer.querySelector<HTMLTextAreaElement>("#comment-input");
+  if (commentInput && commentInput.value.trim() !== "") return true;
+  const commentEditForm = drawer.querySelector("[data-comment-edit-form]");
+  if (commentEditForm) return true;
+  const commentEditInput = drawer.querySelector<HTMLTextAreaElement>(
+    "[data-comment-edit-input]"
+  );
+  if (commentEditInput && commentEditInput.value.trim() !== "") return true;
+  if (state.openCardId && hasCommentDraft(state.openCardId)) return true;
   const editable = drawer.querySelector<HTMLElement>(
     "[contenteditable=''], [contenteditable='true']"
   );
@@ -392,6 +459,7 @@ function tryApplyPendingRemote(): boolean {
   state.board = pending;
   state.activeBoardId = pending.id;
   saveActiveBoard(pending.id);
+  persistOfflineState();
   requestRender("board", "drawer");
   return true;
 }
@@ -413,6 +481,7 @@ function schedulePendingFlush(delay = PENDING_FLUSH_DELAY_MS, retry = 0): void {
 async function runSyncTick(token: number): Promise<void> {
   if (!syncStarted || token !== syncToken) return;
   if (document.visibilityState !== "visible") return;
+  if (isNetworkOffline()) return;
   if (pendingRemoteBoard && !isEditingBoard() && !hasPendingLocalRequests()) {
     tryApplyPendingRemote();
   }
@@ -465,6 +534,7 @@ async function runSyncTick(token: number): Promise<void> {
     } else {
       tryApplyPendingRemote();
     }
+    persistOfflineState();
   } catch (error) {
     if (token !== syncToken || state.board?.id !== boardId) return;
     if (error instanceof ApiError && error.status === 404) {

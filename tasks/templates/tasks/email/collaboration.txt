@@ -1,0 +1,11 @@
+{% autoescape off %}{{ greeting_name }},{% endautoescape %}
+
+{{ actor_name }} left a comment on "{{ item_text }}" in {{ board_name }}.
+
+{% if comment_body %}Comment: {{ comment_body }}{% endif %}
+
+Open the card: {{ item_url }}
+Notification settings: {{ settings_url }}
+Unsubscribe from these emails: {{ unsubscribe_url }}
+
+{{ site_name }}
