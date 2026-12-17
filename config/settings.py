@@ -97,9 +97,17 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # PostgreSQL Database Configuration via DATABASE_URL
 _db_url = os.getenv("DATABASE_URL", "")
+# Fall back to a local SQLite file when DATABASE_URL is unset. Without this,
+# dj-database-url yields Django's dummy backend and every DB-touching build
+# step fails ("Please supply the ENGINE value"): Vercel Preview deployments
+# have no environment variables unless they are explicitly added for the
+# Preview environment, so `createcachetable`/`migrate` in vercel.json's
+# build command crashed the whole preview build. With the fallback those
+# steps succeed against a throwaway file during the build; Production and
+# Preview runtimes still use the real DATABASE_URL when it is configured.
 DATABASES = {
-    "default": dj_database_url.config(
-        default=_db_url or None,
+    "default": dj_database_url.parse(
+        _db_url or f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}",
         conn_max_age=0 if ("test" in sys.argv or os.getenv("VERCEL")) else 600,
         # Only Postgres understands sslmode. This keeps SQLite usable even when
         # DEBUG=False (e.g. a small self-hosted install).

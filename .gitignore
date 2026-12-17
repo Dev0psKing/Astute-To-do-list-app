@@ -8,3 +8,6 @@ staticfiles/
 db.sqlite3
 .vercel
 .env*
+# Generated locally by `vercel build` from requirements.txt; never commit.
+pyproject.toml
+uv.lock

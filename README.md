@@ -1438,7 +1438,7 @@ The test suite covers the core board/list/card behavior, permissions and sharing
 The repository includes `vercel.json`, so importing the repository into Vercel gives you the production build and daily cron out of the box.
 
 1. **Create the project** in Vercel from the [GitHub repository](https://github.com/Dev0psKing/Astute-To-do-list-app) and provision a PostgreSQL database (for example Neon or Vercel Postgres). Use a pooled connection string that works with `DISABLE_SERVER_SIDE_CURSORS = True`.
-2. **Set environment variables** for Production (and Preview if needed):
+2. **Set environment variables** for Production and Preview (Preview needs the same `DATABASE_URL` and `SECRET_KEY`: its build runs the same `createcachetable` and `migrate` steps, and its runtime shares the database cache and sessions. A preview built without them now falls back to a throwaway SQLite file so the build still passes, but the preview cannot serve real data):
    - `SECRET_KEY`: a long random secret.
    - `DATABASE_URL`: your PostgreSQL URL, for example `postgresql://user:password@host:5432/dbname?sslmode=require`.
    - `CRON_SECRET`: a header-safe random secret, 16 or more characters.
