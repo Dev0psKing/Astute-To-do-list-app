@@ -308,7 +308,13 @@ function drawerIsEditing(): boolean {
   const drawer = document.querySelector<HTMLElement>("#card-drawer.open");
   if (!drawer) return false;
   const active = document.activeElement;
-  if (active instanceof HTMLElement && drawer.contains(active)) return true;
+  if (
+    active instanceof HTMLElement &&
+    drawer.contains(active) &&
+    isEditableElement(active)
+  ) {
+    return true;
+  }
 
   const located = state.openCardId ? findCard(state.openCardId) : null;
   const title = drawer.querySelector<HTMLTextAreaElement>("#card-title-input");
