@@ -20,8 +20,9 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from .accounts import user_display_name
 from .analytics import build_analytics, is_app_owner
-from .forms import NotificationPreferenceForm
+from .forms import NotificationPreferenceForm, ProfileNameForm
 from .models import (
     ActivityLog,
     Board,
@@ -512,6 +513,25 @@ def owner_insights(request):
         request,
         "tasks/insights.html",
         {"analytics": build_analytics()},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def profile_settings(request):
+    """Lets a signed-in user set the name shown on their invitations."""
+    if request.method == "POST":
+        form = ProfileNameForm(request.POST, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Name saved.")
+            return redirect("profile_settings")
+    else:
+        form = ProfileNameForm(user=request.user)
+    return render(
+        request,
+        "tasks/profile_settings.html",
+        {"form": form},
     )
 
 
@@ -1092,6 +1112,7 @@ def invitation_detail(request, token):
     login_query = urlencode({"next": next_url})
     context = {
         "invitation": invitation,
+        "inviter_name": user_display_name(invitation.invited_by),
         "is_pending": is_pending,
         "is_accepted": is_accepted,
         "is_expired": is_expired,

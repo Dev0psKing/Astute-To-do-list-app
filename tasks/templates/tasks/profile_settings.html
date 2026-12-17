@@ -1,0 +1,55 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Profile | Astute{% endblock %}
+{% block nav_profile %} aria-current="page"{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Account</span>
+  <h1>Profile</h1>
+  <p class="settings-lede">Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead.</p>
+</header>
+
+<section class="panel" aria-labelledby="profile-name-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="profile-name-title">Your name</h2>
+      <p>Shown instead of your email on collaboration invitations.</p>
+    </div>
+  </div>
+  <form method="post" action="{% url 'profile_settings' %}" novalidate>
+    {% csrf_token %}
+    <div class="panel-body">
+      {% if form.non_field_errors %}
+        <div class="notice notice-error" role="alert">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="field-group">
+        <label class="field-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+        <input
+          class="field-control"
+          id="{{ form.name.id_for_label }}"
+          name="name"
+          type="text"
+          autocomplete="name"
+          maxlength="150"
+          placeholder="Name shown on invitations"
+          value="{{ form.name.value|default:'' }}"
+          aria-describedby="profile-name-hint{% if form.name.errors %} profile-name-error{% endif %}"
+          {% if form.name.errors %}aria-invalid="true"{% endif %}
+        />
+        {% if form.name.errors %}
+          <p class="form-error" id="profile-name-error" role="alert">{{ form.name.errors.0 }}</p>
+        {% endif %}
+        <p class="field-hint" id="profile-name-hint">{{ form.name.help_text }}</p>
+      </div>
+      <p class="field-hint">Signed in as {{ request.user.email }}.</p>
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-primary" type="submit">Save name</button>
+      <a class="btn btn-text" href="{% url 'dashboard' %}">Back to boards</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

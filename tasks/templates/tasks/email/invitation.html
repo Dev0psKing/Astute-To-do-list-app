@@ -17,7 +17,7 @@
         {% if is_board_invite %}Join {{ board_name }}{% else %}Edit {{ list_title }}{% endif %}
       </h1>
       <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#37505d;">
-        <strong>{{ inviter_email }}</strong> invited you to
+        <strong>{{ inviter_name }}</strong> invited you to
         {% if is_board_invite %}
           join the board <strong>{{ board_name }}</strong> as <strong>{{ role }}</strong>.
         {% else %}

@@ -192,6 +192,7 @@ html.light .toast-action{color:#8a6400}
 .card .group{margin-bottom:1.15rem}
 .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.85rem}
 .error{color:#ff8a8d;font-size:.85rem;margin-top:.3rem} html.light .error{color:#b4232a}
+.hint{color:var(--muted);font-size:.78rem;line-height:1.4;margin-top:.35rem}
 .after{margin-top:1.25rem;font-size:.9rem;color:var(--muted)}
 .providers form{margin-top:.6rem}
 

@@ -30,6 +30,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
+from .accounts import user_full_name, user_display_name
 from .models import Invitation, KnownDevice, NotificationPreference
 
 logger = logging.getLogger(__name__)
@@ -255,7 +256,7 @@ def describe_device(user_agent):
 
 
 def _greeting_name(user):
-    name = (user.get_full_name() or user.first_name or "").strip()
+    name = user_full_name(user)
     return f" {name}" if name else ""
 
 
@@ -266,7 +267,7 @@ def _base_email_context(user):
         "settings_url": notification_settings_url(),
         "email": user.email,
         "greeting_name": _greeting_name(user),
-        "first_name": (user.get_full_name() or user.first_name or "").strip(),
+        "first_name": user_full_name(user),
     }
 
 
@@ -409,20 +410,21 @@ def send_invitation_email(invitation):
     """Emails a pending board or list invitation to its recipient."""
     board = invitation.board
     is_board_invite = invitation.kind == Invitation.KIND_BOARD
+    inviter_name = user_display_name(invitation.invited_by)
     if is_board_invite:
         subject = (
-            f"{invitation.invited_by.email} invited you to {board.name} "
+            f"{inviter_name} invited you to {board.name} "
             f"on {settings.SITE_NAME}"
         )
     else:
         subject = (
-            f"{invitation.invited_by.email} invited you to "
+            f"{inviter_name} invited you to "
             f"{invitation.todo_list.title} on {settings.SITE_NAME}"
         )
     context = {
         "site_name": settings.SITE_NAME,
         "app_url": app_url(),
-        "inviter_email": invitation.invited_by.email,
+        "inviter_name": inviter_name,
         "board_name": board.name,
         "list_title": invitation.todo_list.title if invitation.todo_list_id else "",
         "role": invitation.role,

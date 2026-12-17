@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from allauth.account.models import EmailAddress
 
+from .accounts import join_name, split_name, user_display_name, user_full_name
 from .analytics import build_analytics, classify_account, is_app_owner
 from .email_backends import ResendEmailBackend
 from .models import (
@@ -1164,6 +1165,7 @@ class NotificationAndPresenceTests(TestCase):
         response = client.post(
             reverse("account_signup"),
             {
+                "name": "New Member",
                 "email": "newmember@example.com",
                 "password1": "NewMemberPass2026!",
                 "password2": "NewMemberPass2026!",
@@ -1172,6 +1174,8 @@ class NotificationAndPresenceTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         new_user = User.objects.get(email="newmember@example.com")
+        self.assertEqual(new_user.first_name, "New")
+        self.assertEqual(new_user.last_name, "Member")
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
         self.assertEqual(message.to, [new_user.email])
@@ -1528,6 +1532,116 @@ class NotificationAndPresenceTests(TestCase):
         self.assertEqual(mail.outbox, [])
 
 
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://astute.example.test",
+)
+class AccountNameTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        mail.outbox.clear()
+        self.user = User.objects.create_user(
+            username="legendary",
+            email="legendarycolins@example.com",
+            password="StrongPassword123!",
+        )
+        self.client = Client()
+        self.client.force_login(self.user)
+
+    def test_signup_collects_name_and_stores_it(self):
+        anonymous = Client()
+        response = anonymous.post(
+            reverse("account_signup"),
+            {
+                "name": "Ada Lovelace",
+                "email": "newmember@example.com",
+                "password1": "NewMemberPass2026!",
+                "password2": "NewMemberPass2026!",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(email="newmember@example.com")
+        self.assertEqual((user.first_name, user.last_name), ("Ada", "Lovelace"))
+        self.assertEqual(user_full_name(user), "Ada Lovelace")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Welcome to Astute, Ada Lovelace!", mail.outbox[0].body)
+
+    def test_signup_requires_a_name(self):
+        anonymous = Client()
+        response = anonymous.post(
+            reverse("account_signup"),
+            {
+                "email": "noname@example.com",
+                "password1": "NewMemberPass2026!",
+                "password2": "NewMemberPass2026!",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("name", response.context["form"].errors)
+        self.assertContains(response, 'aria-invalid="true"')
+        self.assertFalse(User.objects.filter(email="noname@example.com").exists())
+        self.assertEqual(mail.outbox, [])
+
+    def test_profile_name_requires_login_and_saves_or_clears(self):
+        anonymous = Client()
+        response = anonymous.get(reverse("profile_settings"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+        page = self.client.get(reverse("profile_settings"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Save name")
+        self.assertContains(page, reverse("profile_settings"))
+
+        saved = self.client.post(
+            reverse("profile_settings"), {"name": "  legendary   colins  "}
+        )
+        self.assertRedirects(
+            saved, reverse("profile_settings"), fetch_redirect_response=False
+        )
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "legendary")
+        self.assertEqual(self.user.last_name, "colins")
+        self.assertEqual(user_display_name(self.user), "legendary colins")
+        page = self.client.get(reverse("profile_settings"))
+        self.assertContains(page, "Name saved.")
+        self.assertContains(page, 'value="legendary colins"')
+
+        cleared = self.client.post(reverse("profile_settings"), {"name": ""})
+        self.assertRedirects(
+            cleared, reverse("profile_settings"), fetch_redirect_response=False
+        )
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "")
+        self.assertEqual(self.user.last_name, "")
+        self.assertEqual(
+            user_display_name(self.user), "legendarycolins@example.com"
+        )
+
+    def test_profile_rejects_very_long_name(self):
+        response = self.client.post(
+            reverse("profile_settings"), {"name": "x" * 151}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("name", response.context["form"].errors)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "")
+        self.assertEqual(self.user.last_name, "")
+
+    def test_name_helpers_handle_whitespace_and_fallback(self):
+        self.assertEqual(
+            split_name("  Ada   Lovelace Byron "), ("Ada", "Lovelace Byron")
+        )
+        self.assertEqual(split_name("Prince"), ("Prince", ""))
+        self.assertEqual(join_name("Ada", "Lovelace"), "Ada Lovelace")
+        user = User(username="noname", email="noname@example.com")
+        self.assertEqual(user_full_name(user), "")
+        self.assertEqual(user_display_name(user), "noname@example.com")
+        user.first_name = "Ada"
+        user.last_name = "Lovelace"
+        self.assertEqual(user_display_name(user), "Ada Lovelace")
+
+
 class ResendEmailBackendTests(SimpleTestCase):
     @override_settings(
         RESEND_API_KEY="re_test_key",
@@ -1689,6 +1803,7 @@ class CollaborationInvitationTests(TestCase):
         signup = anonymous.post(
             reverse("account_signup"),
             {
+                "name": "Newbie Person",
                 "email": "newbie@example.com",
                 "password1": "NewMemberPass2026!",
                 "password2": "NewMemberPass2026!",
@@ -1881,6 +1996,69 @@ class CollaborationInvitationTests(TestCase):
         self.assertEqual(accepted.status_code, 302)
         self.assertEqual(
             BoardMember.objects.get(board_id=board_id, user=newbie).role, "viewer"
+        )
+
+    def test_board_invite_uses_inviter_name_in_email_and_landing(self):
+        self.owner.first_name = "Legendary"
+        self.owner.last_name = "Colins"
+        self.owner.save(update_fields=["first_name", "last_name"])
+        board = self.create_board()
+        res = self.invite_to_board(board["id"], "newbie@example.com", "viewer")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.json()["invitation_sent"])
+
+        invitation = Invitation.objects.get(email="newbie@example.com")
+        message = mail.outbox[0]
+        self.assertIn(
+            "Legendary Colins invited you to Team board", message.subject
+        )
+        self.assertNotIn("owner@example.com", message.subject)
+        self.assertIn("Legendary Colins invited you", message.body)
+        self.assertNotIn("owner@example.com", message.body)
+        self.assertIn(
+            "<strong>Legendary Colins</strong> invited you",
+            message.alternatives[0][0],
+        )
+        self.assertNotIn("owner@example.com", message.alternatives[0][0])
+
+        page = Client().get(f"/invite/{invitation.token}/")
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(
+            page, "<strong>Legendary Colins</strong> invited you"
+        )
+        self.assertNotContains(page, "owner@example.com")
+
+    def test_list_and_expired_invites_follow_inviter_name_change(self):
+        self.owner.first_name = "Ada"
+        self.owner.last_name = "Lovelace"
+        self.owner.save(update_fields=["first_name", "last_name"])
+        board = self.create_board()
+        first_list = board["lists"][0]
+        res = self.share_list(first_list["id"], "guest@example.com")
+        self.assertEqual(res.status_code, 200)
+        invitation = Invitation.objects.get(email="guest@example.com")
+        self.assertIn(
+            "Ada Lovelace invited you to To do", mail.outbox[0].subject
+        )
+        invite_path = f"/invite/{invitation.token}/"
+        pending = Client().get(invite_path)
+        self.assertContains(pending, "<strong>Ada Lovelace</strong> invited you")
+        self.assertNotContains(pending, "owner@example.com")
+
+        Invitation.objects.filter(id=invitation.id).update(
+            expires_at=timezone.now() - timedelta(minutes=1)
+        )
+        expired_page = Client().get(invite_path)
+        self.assertContains(
+            expired_page, "Ask Ada Lovelace to send a new invitation."
+        )
+        self.assertNotContains(expired_page, "owner@example.com")
+
+        User.objects.filter(pk=self.owner.pk).update(first_name="", last_name="")
+        fallback_page = Client().get(invite_path)
+        self.assertContains(
+            fallback_page,
+            "Ask owner@example.com to send a new invitation.",
         )
 
     def test_existing_user_board_invite_still_adds_directly_without_email(self):

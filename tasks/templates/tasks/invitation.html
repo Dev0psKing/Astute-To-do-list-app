@@ -7,9 +7,9 @@
 <p class="settings-lede">
   {% if is_pending %}
     {% if is_board_invite %}
-      <strong>{{ invitation.invited_by.email }}</strong> invited you to join the board <strong>{{ invitation.board.name }}</strong> as {{ invitation.role }}.
+      <strong>{{ inviter_name }}</strong> invited you to join the board <strong>{{ invitation.board.name }}</strong> as {{ invitation.role }}.
     {% else %}
-      <strong>{{ invitation.invited_by.email }}</strong> invited you to edit the list <strong>{{ invitation.todo_list.title }}</strong> on the board <strong>{{ invitation.board.name }}</strong>.
+      <strong>{{ inviter_name }}</strong> invited you to edit the list <strong>{{ invitation.todo_list.title }}</strong> on the board <strong>{{ invitation.board.name }}</strong>.
     {% endif %}
   {% elif is_accepted %}
     This invitation has already been accepted.
@@ -68,7 +68,7 @@
     </div>
   {% endif %}
 {% elif is_expired %}
-  <p class="field-hint">Ask {{ invitation.invited_by.email }} to send a new invitation.</p>
+  <p class="field-hint">Ask {{ inviter_name }} to send a new invitation.</p>
 {% else %}
   <div class="form-actions">
     <a class="btn btn-primary" href="{% url 'dashboard' %}">Go to Astute</a>

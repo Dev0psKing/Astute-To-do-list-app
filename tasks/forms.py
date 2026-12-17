@@ -1,4 +1,7 @@
+from allauth.account.forms import SignupForm as AllauthSignupForm
 from django import forms
+
+from .accounts import clean_name, join_name, split_name
 
 from .models import NotificationPreference
 
@@ -53,3 +56,65 @@ class NotificationPreferenceForm(forms.ModelForm):
         if current not in {value for value, _ in choices}:
             choices.insert(0, (current, current))
         self.fields["timezone"].choices = choices
+
+
+class SignupForm(AllauthSignupForm):
+    """Allauth signup form that also collects the account's display name."""
+
+    name = forms.CharField(
+        label="Your name",
+        max_length=150,
+        strip=True,
+        widget=forms.TextInput(
+            attrs={
+                "class": "field",
+                "autocomplete": "name",
+                "placeholder": "Name shown on invitations",
+            }
+        ),
+        help_text="Shown on invitations you send.",
+    )
+
+    def save(self, request):
+        user = super().save(request)
+        user.first_name, user.last_name = split_name(self.cleaned_data.get("name", ""))
+        user.save(update_fields=["first_name", "last_name"])
+        return user
+
+
+class ProfileNameForm(forms.Form):
+    """Edits the name shown on invitations for an existing account."""
+
+    name = forms.CharField(
+        label="Your name",
+        max_length=150,
+        required=False,
+        strip=True,
+        widget=forms.TextInput(
+            attrs={
+                "class": "field-control",
+                "autocomplete": "name",
+                "placeholder": "Name shown on invitations",
+            }
+        ),
+        help_text=(
+            "Shown on invitations you send and to people you share boards or lists with. "
+            "Leave blank to show your email address instead."
+        ),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        if user is not None and not self.is_bound:
+            self.initial["name"] = join_name(user.first_name, user.last_name)
+
+    def clean_name(self):
+        return clean_name(self.cleaned_data.get("name"))
+
+    def save(self):
+        self.user.first_name, self.user.last_name = split_name(
+            self.cleaned_data.get("name", "")
+        )
+        self.user.save(update_fields=["first_name", "last_name"])
+        return self.user
