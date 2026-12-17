@@ -1,7 +1,7 @@
 /* Todo-List theme. Plain CSS, no build step. Phase 1 token refresh:
    deep-navy dark palette + warm gold, soft coherent light palette. */
 :root{
-  --bg:#091727; --panel:#10243A; --workspace:#0E2238; --panel-2:#142B43; --panel-3:#19344F; --well:#081A2C;
+  --bg:#091727; --panel:#10243A; --workspace:#0E2238; --panel-2:#142B43; --panel-3:#19344F; --well:#081A2C; --nav:#0B1D31;
   --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.12);
   --text:#F8FAFC; --muted:#8BA3C7; --faint:#627D9B;
   --yellow:#F5B814; --yellow-hi:#FFD044; --on-yellow:#091727;
@@ -22,7 +22,7 @@
   color-scheme:dark;
 }
 html.light{
-  --bg:#E8EDF2; --panel:#FFFFFF; --workspace:#DDE4EC; --panel-2:#F5F7FA; --panel-3:#E2E8F0; --well:#F0F4F7;
+  --bg:#E8EDF2; --panel:#FFFFFF; --workspace:#DDE4EC; --panel-2:#F5F7FA; --panel-3:#E2E8F0; --well:#F0F4F7; --nav:#FFFFFF;
   --line:rgba(0,0,0,.08); --edge:rgba(0,0,0,.12);
   --text:#0F1D2E; --muted:#4A6178; --faint:#7A8FA3; --link:#0F1D2E;
   --yellow:#D5A323; --yellow-hi:#F5B814; --on-yellow:#172B40;
@@ -73,18 +73,18 @@ html.light :focus-visible{outline-color:#0F1D2E}
 @media (hover:hover){.btn-text:hover{color:var(--text);text-decoration:underline}}
 
 /* App shell */
-.topbar{position:sticky;top:0;z-index:30;height:64px;display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:0 clamp(1rem,3vw,2rem);background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--nav);border-bottom:1px solid var(--line)}
 .topbar>.row{flex:none}
 .row{display:flex;align-items:center;gap:.6rem}
 .email{color:var(--muted);font-size:.85rem}
-.kbd-hint{border:1px solid var(--line);border-radius:4px;font-size:.72rem;padding:.2rem .4rem;color:var(--muted)}
+.kbd-hint{border:1px solid var(--line);border-radius:4px;background:var(--panel-3);font:500 11px/1 var(--body);padding:3px 6px;color:var(--faint)}
 @media (hover:hover){.kbd-hint:hover{color:var(--text);border-color:var(--edge)}}
 /* Theme control: a mini signal board swatch that flips between paper day and navy night. */
 #theme-toggle{
   position:relative;
   display:inline-grid;place-items:center;
-  width:44px;height:44px;padding:0;
-  border:0;border-radius:12px;
+  width:36px;height:36px;padding:0;
+  border:0;border-radius:6px;
   background:transparent;color:inherit;
   perspective:260px;
 }
@@ -132,7 +132,7 @@ html.light #theme-toggle .theme-swatch{transform:rotateY(180deg)}
 #theme-toggle:active .theme-swatch{scale:.94}
 .menu-btn{display:none}
 .shell{display:flex;max-width:76rem;margin:0 auto}
-.sidebar{width:17rem;flex:none;padding:2rem 1rem}
+.sidebar{width:240px;flex:none;padding:2rem 1rem;background:var(--nav)}
 .sidebar h2{font-size:1.1rem;margin:0 0 .75rem .75rem}
 .sidebar-tools{display:flex;flex-wrap:wrap;gap:.15rem;margin-top:1.5rem;padding:1rem .5rem 0;border-top:1px solid var(--line)}
 .new-list{display:flex;gap:.4rem;margin-bottom:1rem}
@@ -161,14 +161,14 @@ html.light #theme-toggle .theme-swatch{transform:rotateY(180deg)}
 .filter-btn[aria-pressed="true"]{border-bottom-color:var(--yellow);color:var(--text);font-weight:600}
 
 /* Global search */
-.search-wrap{position:relative;flex:1 1 auto;max-width:24rem;min-width:0;margin:0 auto}
-.search-field{padding:.45rem .8rem;font-size:.9rem}
-.search-results{position:absolute;top:calc(100% + .4rem);left:0;right:0;z-index:60;max-height:22rem;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
-.search-result{display:flex;flex-direction:column;gap:.1rem;width:100%;padding:.6rem .75rem;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);text-align:left}
-.search-result:focus-visible{background:var(--well)}@media (hover:hover){.search-result:hover{background:var(--well)}}
-.search-result-text{font-weight:600;font-size:.92rem;overflow-wrap:anywhere}
+.search-wrap{position:relative;flex:1 1 auto;max-width:420px;min-width:0;margin:0 auto}
+.search-field{height:36px;padding:0 12px;font-size:13px;border-radius:8px}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;max-height:360px;overflow:auto;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.search-result{display:flex;flex-direction:column;gap:.1rem;width:100%;padding:10px 12px;border:0;border-radius:6px;background:none;color:var(--text);text-align:left}
+.search-result:focus-visible{background:var(--panel-2)}@media (hover:hover){.search-result:hover{background:var(--panel-2)}}
+.search-result-text{font-weight:600;font-size:13px;overflow-wrap:anywhere}
 .search-result-text.is-done{text-decoration:line-through;color:var(--faint)}
-.search-result-meta{font-size:.75rem;color:var(--muted)}
+.search-result-meta{font-size:11px;color:var(--muted)}
 .search-empty{padding:.8rem;color:var(--muted);font-size:.85rem;margin:0}
 
 /* Tasks */
@@ -281,12 +281,12 @@ html.light .toast-action{color:#8a6400}
 @media (max-width:760px){
   .menu-btn{display:inline-block}
   .email{display:none}
-  .topbar{padding:0 .75rem;gap:.5rem}
+  .topbar{padding:0 12px;gap:6px}
   .search-wrap{margin:0;max-width:none}
   .topbar-actions{gap:.35rem}
-  .sidebar{position:fixed;top:64px;bottom:0;left:0;z-index:20;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);padding-top:1.25rem;transition:transform .2s,visibility .2s}
+  .sidebar{position:fixed;top:52px;bottom:0;left:0;z-index:20;overflow-y:auto;background:var(--nav);border-right:1px solid var(--line);padding-top:1.25rem;transition:transform .2s,visibility .2s}
   .sidebar.-translate-x-full{transform:translateX(-100%);visibility:hidden}
-  .backdrop{position:fixed;inset:64px 0 0;z-index:10;background:rgb(0 14 24/.65)}
+  .backdrop{position:fixed;inset:52px 0 0;z-index:10;background:rgb(0 14 24/.65)}
   .auth{grid-template-columns:minmax(0,1fr);align-content:start;gap:1.5rem}
   .auth h1{margin:1.5rem 0 0}
   .steps{display:none}
@@ -307,6 +307,7 @@ button,a,summary{touch-action:manipulation}
   padding:calc(2rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
 }
 @media (pointer:coarse){
+  #theme-toggle{width:44px;height:44px}
   input,select,textarea{font-size:16px}
   .btn,.btn-small,.btn-text{min-height:44px}
   .btn{display:inline-flex;align-items:center;justify-content:center}

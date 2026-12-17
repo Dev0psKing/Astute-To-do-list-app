@@ -7,7 +7,7 @@
 .workspace-group + .workspace-group{padding-top:14px;border-top:1px solid var(--line)}
 .workspace-head{
   display:flex;align-items:center;gap:8px;
-  padding:0 6px;min-width:0;
+  padding:6px 10px;min-width:0;
 }
 .workspace-label{
   flex:1;min-width:0;
@@ -15,31 +15,31 @@
 }
 .workspace-head .workspace-name{
   flex:0 1 auto;min-width:0;margin:0;
-  font:600 .8rem/1.35 var(--body);
+  font:600 12px/1.35 var(--body);
   letter-spacing:0;text-transform:none;
   color:var(--muted);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .workspace-count{
   flex:none;
-  color:var(--faint);
-  font:600 .7rem/1 var(--body);font-variant-numeric:tabular-nums;
+  color:var(--faint);background:var(--panel-3);
+  padding:2px 5px;border-radius:4px;
+  font:600 10px/1 var(--body);font-variant-numeric:tabular-nums;
 }
 .workspace-manage{
   position:relative;
   flex:none;
   display:inline-flex;align-items:center;justify-content:center;
-  min-height:32px;padding:0 7px;
+  min-height:32px;padding:2px 6px;
   border-radius:4px;
-  color:var(--muted);
-  font-size:.72rem;font-weight:600;line-height:1;
+  color:var(--faint);
+  font-size:11px;font-weight:600;line-height:1;
   transition:background .15s ease-out,color .15s ease-out;
 }
 .workspace-manage::after{content:"";position:absolute;inset:-4px}
-html.light .workspace-manage{color:var(--muted)}
 @media (hover:hover){
   .workspace-manage:hover{
-    background:var(--panel);color:var(--text);
+    background:transparent;color:var(--muted);
     text-decoration:none;
   }
 }
@@ -48,7 +48,7 @@ html.light .workspace-manage{color:var(--muted)}
   margin:0;padding:4px 10px 6px 6px;
   color:var(--faint);font-size:.78rem;line-height:1.45;
 }
-.workspace-heading{margin-top:6px}
+.workspace-heading{margin-top:8px}
 
 .inline-form form{display:flex;flex-direction:column;gap:6px;margin:0}
 .inline-form .form-actions{margin-top:0}
@@ -56,8 +56,8 @@ html.light .workspace-manage{color:var(--muted)}
   width:100%;height:34px;padding:0 26px 0 8px;
   appearance:none;
   background-color:var(--well);color:var(--text);
-  border:1px solid var(--edge);border-radius:2px;
-  font-size:.82rem;outline:0;
+  border:1px solid var(--line);border-radius:6px;
+  font-size:13px;outline:0;
   background-image:
     linear-gradient(45deg,transparent 50%,var(--muted) 50%),
     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
@@ -66,7 +66,7 @@ html.light .workspace-manage{color:var(--muted)}
   background-repeat:no-repeat;
   transition:border-color .15s ease-out,box-shadow .15s ease-out;
 }
-.inline-select:focus{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow)}
+.inline-select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgb(245 184 20 / .12)}
 
 /* ── Board header: workspace + visibility kicker ──────────────────────── */
 #board-workspace-name{
@@ -355,28 +355,28 @@ html.light .workspace-manage{color:var(--muted)}
 #notifications-btn{position:relative}
 .notification-badge{
   position:absolute;top:3px;right:3px;
-  min-width:17px;height:17px;padding:0 4px;
+  min-width:16px;height:16px;padding:0 4px;
   display:grid;place-items:center;
   border-radius:999px;
-  background:var(--yellow);color:var(--on-yellow);
-  border:2px solid var(--bg);
-  font:700 .56rem/1 var(--body);font-variant-numeric:tabular-nums;
+  background:var(--red);color:#fff;
+  border:2px solid var(--nav);
+  font:700 10px/1 var(--body);font-variant-numeric:tabular-nums;
   pointer-events:none;
 }
 .notifications-panel{
-  position:absolute;top:calc(100% + 8px);right:0;z-index:55;
-  width:min(360px,calc(100vw - 24px));
-  max-height:min(70dvh,460px);
+  position:absolute;top:calc(100% + 6px);right:0;z-index:55;
+  width:min(320px,calc(100vw - 24px));
+  max-height:min(400px,70dvh);
   display:flex;flex-direction:column;
   background:var(--panel);color:var(--text);
-  border:1px solid var(--edge);border-radius:4px;
+  border:1px solid var(--line);border-radius:12px;
   box-shadow:var(--shadow);
   overflow:hidden;
   animation:notification-in .16s ease-out;
 }
 .notifications-head{
   flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:12px 14px;border-bottom:1px solid var(--line);
+  padding:14px 16px 10px;border-bottom:1px solid var(--line);
 }
 .notifications-head h2{font-size:1rem;letter-spacing:-.02em;margin:0}
 #notifications-mark-all{font-size:.74rem;flex:none}
@@ -387,11 +387,11 @@ html.light .workspace-manage{color:var(--muted)}
 .notification-row{
   display:flex;align-items:flex-start;gap:9px;
   width:100%;padding:9px 10px;text-align:left;
-  color:var(--muted);border-radius:2px;min-width:0;
+  color:var(--muted);border-radius:6px;min-width:0;
 }
 .notification-row.is-unread{color:var(--text);background:rgb(245 184 20 / .06)}
 @media (hover:hover){
-  .notification-row:hover{background:var(--well)}
+  .notification-row:hover{background:var(--panel-2)}
 }
 .notification-avatar{width:28px;height:28px;font-size:.56rem;flex:none;border-color:var(--panel)}
 .notification-row.is-unread .notification-avatar{border-color:var(--panel)}
