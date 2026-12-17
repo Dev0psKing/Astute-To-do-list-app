@@ -122,14 +122,30 @@ function boardPanelHTML(): string {
     ? board.lists
         .map((list) => {
           const shared = list.shared_users.length;
+          const pending = (list.pending_invites || []).length;
+          const meta =
+            [
+              shared ? `${shared} ${shared === 1 ? "person" : "people"}` : "",
+              pending ? `${pending} pending` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ") || "Board only";
           return `<div class="list-share-row">
             <span class="list-share-name">${esc(list.title)}</span>
-            <span class="list-share-meta">${
-              shared ? `${shared} ${shared === 1 ? "person" : "people"}` : "Board only"
-            }</span>
+            <span class="list-share-meta">${meta}</span>
             <button class="btn-text" type="button" data-manage-list="${esc(list.id)}">Manage</button>
           </div>`;
         })
+        .join("")
+    : "";
+
+  const pendingListRows = canManage
+    ? board.lists
+        .flatMap((list) =>
+          (list.pending_invites || []).map((invite) =>
+            pendingInviteRowHTML(invite, `Invited to edit ${list.title} · awaiting acceptance`)
+          )
+        )
         .join("")
     : "";
 
@@ -138,6 +154,12 @@ function boardPanelHTML(): string {
          <h3>Single-list access</h3>
          <p class="modal-note">A list share lets someone edit that one list without seeing the rest of the board.</p>
          <div class="list-share-grid">${listRows}</div>
+         ${
+           pendingListRows
+             ? `<h4 class="modal-subhead">Pending list invitations</h4>
+                <div class="member-list">${pendingListRows}</div>`
+             : ""
+         }
        </div>`
     : "";
 
