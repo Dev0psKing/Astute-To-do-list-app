@@ -285,8 +285,8 @@ export function renderDrawer(): void {
           </select>
         </div>
 
-        <div class="field-group">
-          <label class="field-label" for="drawer-list">List</label>
+        <div class="field-group drawer-list-group">
+          <label class="field-label" for="drawer-list">Move to list</label>
           <select class="field-control" id="drawer-list" ${
             targetLists.length < 2 || !editable ? "disabled" : ""
           }>
@@ -299,6 +299,15 @@ export function renderDrawer(): void {
               )
               .join("")}
           </select>
+          ${
+            !editable
+              ? ""
+              : `<p class="drawer-move-hint">${
+                  targetLists.length >= 2
+                    ? "Pick a list to move this card, or press and hold it on the board to drag."
+                    : "This is the only list you can edit on this board."
+                }</p>`
+          }
         </div>
 
         <div class="field-group move-quick-group">

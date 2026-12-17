@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from django.core.management import call_command
 from django.db import connection, transaction
 from django.db.models import Max, Q
@@ -22,11 +23,12 @@ from django.views.decorators.http import require_http_methods
 
 from .accounts import user_display_name
 from .analytics import build_analytics, is_app_owner
-from .forms import NotificationPreferenceForm, ProfileNameForm
+from .forms import BugReportForm, FeedbackForm, NotificationPreferenceForm, ProfileNameForm
 from .models import (
     ActivityLog,
     Board,
     BoardMember,
+    FeedbackReport,
     Invitation,
     ListShare,
     TodoItem,
@@ -37,6 +39,7 @@ from .notifications import (
     UNSUBSCRIBE_KIND_LABELS,
     apply_unsubscribe,
     preferences_for,
+    send_feedback_email,
     send_invitation_email,
     unsubscribe_already_applied,
     user_from_unsubscribe_token,
@@ -481,6 +484,92 @@ def dashboard(request):
         request,
         "tasks/dashboard.html",
         {"show_owner_insights": is_app_owner(request.user)},
+    )
+
+
+@require_http_methods(["GET"])
+def docs_hub(request):
+    """Public help and FAQ hub; readable without signing in."""
+    return render(request, "tasks/docs.html")
+
+
+def _feedback_view(
+    request,
+    *,
+    kind,
+    form_class,
+    template_name,
+    redirect_name,
+    success_message,
+):
+    """Shared GET/POST flow for bug reports and feedback messages.
+
+    Submissions are stored as FeedbackReport rows and emailed to
+    settings.FEEDBACK_EMAIL. A per-user cache counter throttles both flows.
+    """
+    throttle_key = f"feedback-throttle:{request.user.pk}"
+    throttled = False
+    if request.method == "POST":
+        limit = max(1, int(settings.FEEDBACK_RATE_LIMIT))
+        window = max(1, int(settings.FEEDBACK_RATE_WINDOW))
+        used = cache.get(throttle_key, 0)
+        if used >= limit:
+            throttled = True
+            form = form_class(request.POST)
+            response_status = 429
+        else:
+            form = form_class(request.POST)
+            if form.is_valid():
+                report = FeedbackReport.objects.create(
+                    kind=kind,
+                    user=request.user,
+                    email=request.user.email or "",
+                    subject=form.cleaned_data["subject"],
+                    message=form.cleaned_data["message"],
+                    page_url=form.cleaned_data.get("page_url", ""),
+                )
+                send_feedback_email(report)
+                cache.set(throttle_key, used + 1, window)
+                messages.success(request, success_message)
+                return redirect(redirect_name)
+            response_status = 200
+    else:
+        form = form_class()
+        response_status = 200
+
+    return render(
+        request,
+        template_name,
+        {"form": form, "kind": kind, "throttled": throttled},
+        status=response_status,
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def report_bug(request):
+    """Authenticated bug report form, emailed to the team inbox."""
+    return _feedback_view(
+        request,
+        kind=FeedbackReport.KIND_BUG,
+        form_class=BugReportForm,
+        template_name="tasks/report_bug.html",
+        redirect_name="report_bug",
+        success_message="Thanks — your bug report was sent to the Astute team.",
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def send_feedback(request):
+    """Authenticated feedback form, kept separate from bug reports."""
+    return _feedback_view(
+        request,
+        kind=FeedbackReport.KIND_FEEDBACK,
+        form_class=FeedbackForm,
+        template_name="tasks/send_feedback.html",
+        redirect_name="send_feedback",
+        success_message="Thanks — your feedback was sent to the Astute team.",
     )
 
 

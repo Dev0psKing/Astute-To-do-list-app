@@ -262,6 +262,16 @@ UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS = int(os.getenv("UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS",
 # Collaboration invites sent by email stay pending for this many days.
 INVITATION_EXPIRY_DAYS = int(os.getenv("INVITATION_EXPIRY_DAYS", "14"))
 
+# Bug reports and feedback submitted from the signed-in Help pages are emailed
+# to this inbox (with the sender as Reply-To) and stored as FeedbackReport rows.
+FEEDBACK_EMAIL = (
+    os.getenv("FEEDBACK_EMAIL", "").strip() or "legendarycolins@yahoo.com"
+)
+# Per-user throttle for bug report and feedback submissions. Both flows share
+# one counter so a person cannot flood either inbox.
+FEEDBACK_RATE_LIMIT = int(os.getenv("FEEDBACK_RATE_LIMIT", "5"))
+FEEDBACK_RATE_WINDOW = int(os.getenv("FEEDBACK_RATE_WINDOW", "600"))
+
 # Production HTTPS Hardening (automatically activates when DEBUG=False)
 if not DEBUG:
     SECURE_SSL_REDIRECT = True

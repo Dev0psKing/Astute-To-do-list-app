@@ -33,6 +33,9 @@
           </div>
           <a href="{% url 'dashboard' %}">Back to boards</a>
           <a href="{% url 'profile_settings' %}">Profile</a>
+          <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+          <a href="{% url 'report_bug' %}">Report a bug</a>
+          <a href="{% url 'send_feedback' %}">Send feedback</a>
           <a href="{% url 'mfa_index' %}">Security &amp; two-factor</a>
           <a href="{% url 'notification_settings' %}">Notifications</a>
           <form method="post" action="{% url 'account_logout' %}">
@@ -54,6 +57,7 @@
         <a href="{% url 'socialaccount_connections' %}"{% block nav_connections %}{% endblock %}>Connections</a>
         <a href="{% url 'mfa_index' %}"{% block nav_security %}{% endblock %}>Security &amp; 2FA</a>
         <a href="{% url 'notification_settings' %}"{% block nav_notifications %}{% endblock %}>Notifications</a>
+        <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
       </nav>
       <p class="settings-side-note">Signed in as {{ request.user.email }}. Changes apply immediately.</p>
     </aside>

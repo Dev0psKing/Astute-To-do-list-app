@@ -1,0 +1,608 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Help &amp; FAQ · Astute{% endblock %}
+
+{% block extra_head %}
+<meta name="description" content="Astute help centre and FAQ: boards, quick add, moving cards on touch screens, sharing, reminders, two-factor authentication, offline installs, export and import." />
+<link rel="stylesheet" href="{% static 'css/docs.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="docs-page" id="top">
+  <a class="docs-skip" href="#docs-main">Skip to help content</a>
+
+  <header class="docs-topbar">
+    <a class="docs-brand" href="{% url 'docs_hub' %}" aria-label="Astute Help and FAQ home">
+      <span class="docs-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+      </span>
+      <span>Astute</span>
+      <span class="docs-brand-sub">Help &amp; FAQ</span>
+    </a>
+    <div class="docs-topbar-right">
+      <button class="docs-icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
+      <nav class="docs-topnav" aria-label="Account">
+        {% if request.user.is_authenticated %}
+          <a class="docs-btn docs-btn-primary" href="{% url 'dashboard' %}">Open boards</a>
+        {% else %}
+          <a class="docs-btn docs-btn-text" href="{% url 'account_login' %}">Sign in</a>
+          <a class="docs-btn docs-btn-primary" href="{% url 'account_signup' %}"><span class="docs-btn-long">Create account</span><span class="docs-btn-short">Sign up</span></a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="docs-main" id="docs-main" tabindex="-1">
+    <section class="docs-hero" aria-labelledby="docs-hero-title">
+      <span class="docs-kicker">Help centre</span>
+      <h1 id="docs-hero-title">How can we help you get things done?</h1>
+      <p class="docs-lede">Short guides for boards, cards, reminders and sharing — including how to move cards on a phone or tablet, and quick answers to the questions people ask most.</p>
+
+      <div class="docs-search" role="search">
+        <label class="sr-only" for="docs-search">Search help and FAQ</label>
+        <div class="docs-search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
+          <input id="docs-search" type="search" placeholder="Search help — try “offline”, “2FA” or “share”" autocomplete="off" spellcheck="false" aria-describedby="docs-search-hint" />
+          <button class="docs-search-clear" id="docs-search-clear" type="button" hidden>Clear</button>
+        </div>
+        <p class="docs-search-hint" id="docs-search-hint">Every guide and FAQ answer on this page is searchable.</p>
+        <p class="docs-search-status" id="docs-search-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <div class="docs-layout">
+      <nav class="docs-toc" aria-label="On this page">
+        <p class="docs-toc-title">On this page</p>
+        <ul>
+          <li><a href="#section-start" data-toc-link="section-start">Getting started</a></li>
+          <li><a href="#section-capture" data-toc-link="section-capture">Quick add &amp; cards</a></li>
+          <li><a href="#section-move" data-toc-link="section-move">Moving cards</a></li>
+          <li><a href="#section-organize" data-toc-link="section-organize">Sort, filter &amp; search</a></li>
+          <li><a href="#section-share" data-toc-link="section-share">Sharing &amp; roles</a></li>
+          <li><a href="#section-reminders" data-toc-link="section-reminders">Reminders &amp; email</a></li>
+          <li><a href="#section-account" data-toc-link="section-account">Account &amp; 2FA</a></li>
+          <li><a href="#section-offline" data-toc-link="section-offline">Install &amp; offline</a></li>
+          <li><a href="#section-backup" data-toc-link="section-backup">Export, import &amp; trash</a></li>
+          <li><a href="#section-faq" data-toc-link="section-faq">FAQ</a></li>
+          <li><a href="#section-contact" data-toc-link="section-contact">Still need help?</a></li>
+        </ul>
+      </nav>
+
+      <div class="docs-content" id="docs-content">
+        <section class="docs-section" id="section-start" data-doc-section data-doc-keywords="board list sidebar create rename archive first steps beginner starter theme dark light" aria-labelledby="section-start-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">01</span>
+            <div>
+              <h2 id="section-start-title">Getting started</h2>
+              <p class="docs-section-sub">Boards hold ordered lists, and lists hold cream paper cards. A board is also the permission boundary for sharing.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <ol class="docs-steps">
+              <li><strong>Sign in or create an account.</strong> Astute uses email and password, and new accounts can start right away without waiting for a verification email.</li>
+              <li><strong>Open a board from the sidebar.</strong> New boards arrive with three starter lists: <strong>To do</strong>, <strong>Doing</strong> and <strong>Done</strong>. A brand-new account gets a starter board named <strong>My board</strong>.</li>
+              <li><strong>Add work.</strong> Use the quick-add row inside any editable list, or press <strong>+ New card</strong> to open the full composer.</li>
+              <li><strong>Filter and review.</strong> Use the <strong>All</strong>, <strong>Open</strong> and <strong>Done</strong> tabs to narrow the board, and <strong>Activity</strong> to see a newest-first feed of changes on lists you can see.</li>
+              <li><strong>On a phone or narrow window</strong>, open the sidebar with the menu button in the top bar and tap the search icon to search cards. <strong>Trash</strong>, <strong>Export</strong> and <strong>Import</strong> live at the bottom of the sidebar.</li>
+            </ol>
+            <aside class="docs-paper docs-callout">
+              <p><strong>Switch themes any time.</strong> Astute opens in navy. Use the sun/moon button in the top bar to switch to light mode; the choice is saved in this browser.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-capture" data-doc-section data-doc-keywords="quick add syntax priority hash exclamation due date composer new card drawer subtasks recurrence edit complete" aria-labelledby="section-capture-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">02</span>
+            <div>
+              <h2 id="section-capture-title">Quick add &amp; cards</h2>
+              <p class="docs-section-sub">Capture a card from a list in one line, or open the drawer to shape it in depth.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p>Type directly into a list’s quick-add box and press <kbd>Enter</kbd>; press <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line. Recognised codes are stripped from the card title, and a card with no priority code gets Medium priority.</p>
+            <div class="docs-table-wrap" role="region" aria-label="Quick-add syntax codes" tabindex="0">
+              <table class="docs-table">
+                <thead>
+                  <tr><th scope="col">Code</th><th scope="col">Effect</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>!high</code>, <code>!medium</code>, <code>!low</code></td><td>Sets priority to High, Medium or Low</td></tr>
+                  <tr><td><code>!1</code>, <code>!2</code>, <code>!3</code></td><td>Same priorities with numeric codes</td></tr>
+                  <tr><td><code>#today</code></td><td>Sets the due date to today</td></tr>
+                  <tr><td><code>#tomorrow</code></td><td>Sets the due date to tomorrow</td></tr>
+                  <tr><td><code>#YYYY-MM-DD</code></td><td>Sets a specific due date, for example <code>#2026-12-20</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>For example, <code>Email venue !1 #tomorrow</code> creates a High priority card due tomorrow titled “Email venue”.</p>
+            <p><strong>The full composer.</strong> <strong>+ New card</strong> opens a dialog with the title, list, due date, priority and repeat rule. It is available whenever at least one list on the board is editable.</p>
+            <p><strong>The card drawer.</strong> Click or tap a card — or focus it and press <kbd>Enter</kbd> or <kbd>Space</kbd> — to open the drawer. Change the title, mark it complete, set priority, due date or repeat, move it to another list, manage subtasks or move it to trash. Changes save automatically. Press <kbd>Enter</kbd> to commit a title or <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line; close the drawer with its close button, the overlay or <kbd>Esc</kbd>.</p>
+            <p>Subtasks are one level deep, show a progress count on the card, and completion moves with the card. Completing a recurring card schedules its next occurrence automatically.</p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-move" data-doc-section data-doc-keywords="drag touch mobile tablet swipe long press grip reorder move list keyboard ctrl arrow drawer phone" aria-labelledby="section-move-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">03</span>
+            <div>
+              <h2 id="section-move-title">Moving cards</h2>
+              <p class="docs-section-sub">Move cards between lists or reorder them inside a list. Only top-level cards move between lists; subtasks travel with their parent.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p>Cards stay on the same board, and you need edit access to both the source and target lists. Cross-list moves are recorded in the activity feed; reordering inside one list is not.</p>
+            <div class="docs-way-grid">
+              <article class="docs-paper">
+                <h3>Mouse</h3>
+                <p>Drag a card to reorder it inside its list, or drop it on another editable list. Dragging works when the sort is <strong>Manual</strong>, the filter is <strong>All</strong> and the search box is empty.</p>
+              </article>
+              <article class="docs-paper">
+                <h3>Keyboard</h3>
+                <p>Focus a card with <kbd>Tab</kbd>, then press <kbd>Ctrl</kbd>+<kbd>←</kbd> / <kbd>→</kbd> (<kbd>Cmd</kbd> on macOS) to move it to the previous or next editable list. Or open the drawer and pick a list there.</p>
+              </article>
+              <article class="docs-paper">
+                <h3>Touch</h3>
+                <p>Press and hold a card briefly, then drag it to a new position or another list. Or tap a card and use <strong>Move to list</strong> at the top of the drawer. Touch screens show a subtle grip marker on cards and a short hint strip above the board that you can dismiss.</p>
+              </article>
+            </div>
+            <aside class="docs-paper docs-callout">
+              <p><strong>Nothing moving?</strong> Check that the toolbar reads <strong>Sort: Manual</strong>, the filter is <strong>All</strong> and search is cleared. Both lists must be editable, and viewers cannot move cards. On a touch screen, make sure you press and hold before dragging — a quick swipe scrolls the board.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-organize" data-doc-section data-doc-keywords="priority sort filter search palette command overdue due date high medium low done open all activity find" aria-labelledby="section-organize-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">04</span>
+            <div>
+              <h2 id="section-organize-title">Priorities, sorting &amp; search</h2>
+              <p class="docs-section-sub">Keep the visible order honest, narrow the board and jump to actions from the keyboard.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p>Every card has a priority: <strong>P1 · High</strong> (red rail), <strong>P2 · Medium</strong> (yellow rail) or <strong>P3 · Low</strong> (muted rail). Cards with a due date show a tag such as <strong>Overdue</strong>, <strong>Today</strong>, <strong>Tomorrow</strong> or the date; recurring cards add a repeat tag, and cards with subtasks show their progress.</p>
+            <p><strong>Sort and filter.</strong> The sort button cycles <strong>Manual → Priority → Due date</strong>. The <strong>All</strong>, <strong>Open</strong> and <strong>Done</strong> tabs filter the board without changing any cards. Only Manual sort, All filter and an empty search allow dragging, so the visible order always matches what you can drag.</p>
+            <p><strong>Search.</strong> The top-bar search narrows the open board as you type and also searches every board and list you can access in a dropdown. Choose a result to jump to its board and open the card. Press <kbd>Esc</kbd> or clear the field to remove the board filter — and remember to clear search before dragging cards.</p>
+            <p><strong>Command palette.</strong> Press <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>Cmd</kbd>+<kbd>K</kbd> to open the palette. Search for actions such as New card, New list, New board, Share board, Export, Import, Open trash, Toggle theme or Security and two-factor. Move with the arrow keys, run with <kbd>Enter</kbd> and close with <kbd>Esc</kbd>.</p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-share" data-doc-section data-doc-keywords="share invite owner editor viewer guest single list permission role email invitation revoke collaborate team" aria-labelledby="section-share-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">05</span>
+            <div>
+              <h2 id="section-share-title">Sharing &amp; roles</h2>
+              <p class="docs-section-sub">Share a whole board or one list at a time. The board owner always keeps full control, including who has access.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <div class="docs-table-wrap" role="region" aria-label="Roles and permissions" tabindex="0">
+              <table class="docs-table">
+                <thead>
+                  <tr><th scope="col">Role</th><th scope="col">What they can do</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Owner</strong></td><td>Full control: rename or archive the board, add and manage lists, manage members and single-list shares, clear done cards and restore owned items.</td></tr>
+                  <tr><td><strong>Editor</strong></td><td>Add, edit, move and reorder cards on all board lists. Cannot change board settings, lists or access.</td></tr>
+                  <tr><td><strong>Viewer</strong></td><td>Read-only access to the board, its cards and activity.</td></tr>
+                  <tr><td><strong>Single-list guest</strong></td><td>Edit cards only on the list or lists shared with them; the rest of the board stays private.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p><strong>Invite to a board.</strong> As the owner, click <strong>Share</strong> in the board header, enter an email address, choose <strong>Editor</strong> or <strong>Viewer</strong> and select <strong>Invite</strong>. If the address already has an account, access is granted immediately. Otherwise Astute emails an invitation that stays valid for 14 days by default; the recipient opens the link, signs in or signs up with the same address and accepts. Pending invitations appear in the Share dialog and can be revoked or re-invited there.</p>
+            <p><strong>Share a single list.</strong> In the Share dialog, open <strong>Single-list access</strong>, choose <strong>Manage</strong> beside a list, enter the guest’s email and select <strong>Share list</strong>. Guests only see the lists shared with them, and their <strong>Share</strong> button becomes <strong>List access</strong>. Removing access or revoking an invitation takes effect immediately.</p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-reminders" data-doc-section data-doc-keywords="notification email reminder digest due soon overdue timezone lead days unsubscribe login alerts new device digest" aria-labelledby="section-reminders-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">06</span>
+            <div>
+              <h2 id="section-reminders-title">Reminders &amp; email</h2>
+              <p class="docs-section-sub">Optional daily digests help you catch open cards that are due soon or overdue.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p>Astute can email a daily digest of open cards that are due soon or already overdue. Overdue cards are always included; cards without a due date never are.</p>
+            <p><strong>Who gets a digest.</strong> Each card goes to its list owner, board owner, board members and anyone with a list share on that list, with duplicates removed. A digest is grouped by board and card, links to the board, and includes a signed opt-out link. Each person receives at most one digest per local calendar day.</p>
+            <p><strong>Your preferences.</strong> Open <a href="{% url 'notification_settings' %}">Notification settings</a> to turn deadline reminders or new-device login alerts on or off, choose how many days ahead reminders look (0–14) and set your timezone. Reminder and login-alert emails are optional. Password resets, security messages and collaboration invitations are always sent.</p>
+            <p>Unsubscribe links in optional emails work without signing in: opening one shows what will be turned off, and confirming applies it.</p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-account" data-doc-section data-doc-keywords="account settings email password reset two factor 2fa totp authenticator recovery codes security login device throttled 429 profile" aria-labelledby="section-account-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">07</span>
+            <div>
+              <h2 id="section-account-title">Account &amp; 2FA</h2>
+              <p class="docs-section-sub">Manage your email, password, profile name and two-factor authentication from the account settings shell.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p><strong>Account settings.</strong> Open the avatar menu in the top bar to reach your <strong>Profile</strong>, <strong>Notification settings</strong> and <strong>Security &amp; 2FA</strong>. The settings shell also lets you manage your email addresses, change your password and review connected accounts. Your profile name appears on invitations you send; leave it blank to show your account email instead.</p>
+            <p><strong>Two-factor authentication.</strong> Add an authenticator app from <a href="{% url 'mfa_index' %}">Security &amp; 2FA</a>: choose to activate the authenticator app, scan the QR code or enter the setup key, then enter the 6-digit code to confirm. You may be asked to re-enter your password before changing sensitive security settings. Keep the recovery codes somewhere safe and offline — each code works once. You can view, download or generate a fresh set at any time; generating new codes invalidates the old set.</p>
+            <p><strong>Signing in with 2FA.</strong> Enter your email and password as usual, then supply the current 6-digit authenticator code or an unused recovery code on the challenge screen.</p>
+            <p><strong>Security alerts and throttling.</strong> The first browser you sign in from is silent. Later sign-ins from an unseen browser trigger a new-device login alert unless you turn it off. Repeated failed sign-in attempts are throttled; if you are asked to wait, try again after a few minutes.</p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-offline" data-doc-section data-doc-keywords="pwa install offline service worker cache manifest home screen icon app add to home network connection" aria-labelledby="section-offline-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">08</span>
+            <div>
+              <h2 id="section-offline-title">Install &amp; offline</h2>
+              <p class="docs-section-sub">Astute is an installable progressive web app with a clear offline fallback.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p>Open Astute over HTTPS (or <code>localhost</code>) and use your browser’s <strong>Install app</strong> or <strong>Add to Home screen</strong> action.</p>
+            <ol class="docs-steps">
+              <li>Load Astute once while online so the service worker can install and cache the app shell and static assets.</li>
+              <li>When you are offline, page navigations show a friendly offline screen with a <strong>Try again</strong> button. Reconnect and press it to reload.</li>
+              <li>Changes require a connection — there is no offline edit queue. Actions taken without a connection fail instead of pretending to save.</li>
+              <li>Sensitive routes such as account pages and exports are never cached by the service worker.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-backup" data-doc-section data-doc-keywords="export import json backup trash restore undo delete archive clear done download file" aria-labelledby="section-backup-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">09</span>
+            <div>
+              <h2 id="section-backup-title">Export, import &amp; trash</h2>
+              <p class="docs-section-sub">Take a portable backup, bring it back as private copies and undo deletions from the trash.</p>
+            </div>
+          </header>
+          <div class="docs-prose">
+            <p><strong>Export a backup.</strong> <strong>Export</strong> in the sidebar downloads every active board and list you own as a JSON file; <strong>Export board</strong> in the board menu saves just the open board. Archived boards, deleted lists and deleted cards are left out.</p>
+            <p><strong>Import from JSON.</strong> Use <strong>Import</strong> in the sidebar (or <strong>Import from JSON</strong> in the palette) to choose an Astute export file. Astute validates the file, shows how many lists and boards it found and asks for confirmation. Imported content is created as private copies under your account, leaves existing boards untouched and either succeeds completely or writes nothing.</p>
+            <p><strong>Undo and trash.</strong> Deleting a card, list or archived board moves it to <strong>Trash</strong> instead of erasing it. After a deletion an <strong>Undo</strong> button appears in the toast for a few seconds. Later, open <strong>Trash</strong> from the sidebar to restore archived boards, deleted lists or deleted cards. What you can see and restore depends on your role; archived boards and deleted lists are restored by their owner.</p>
+            <p><strong>Cluttered list?</strong> Owners can choose <strong>Clear done cards</strong> from a list menu. Completed cards are moved to trash with an <strong>Undo</strong> toast, so nothing is lost by accident.</p>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-faq" data-doc-section data-doc-faq-section data-doc-keywords="faq frequently asked questions answers why can't drag phone tablet theme counters privacy offline reminders invite report bug feedback" aria-labelledby="section-faq-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">10</span>
+            <div>
+              <h2 id="section-faq-title">Frequently asked questions</h2>
+              <p class="docs-section-sub">Quick answers to the things people ask most. Use the search box above to filter these questions too.</p>
+            </div>
+          </header>
+          <div class="docs-faq">
+            <details data-faq>
+              <summary>Why can’t I drag a card?</summary>
+              <div class="docs-faq-body">
+                <p>Dragging is available when the sort is <strong>Manual</strong>, the filter is <strong>All</strong> and the search box is empty. You also need edit access to both the list you are dragging from and the list you are dropping on, and only top-level cards move between lists.</p>
+                <p>On a touch screen, press and hold a card for a moment before dragging. A quick swipe scrolls the board or opens the card instead.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>How do I move a card on a phone or tablet?</summary>
+              <div class="docs-faq-body">
+                <p>Press and hold a card, then drag it to a new position or another editable list. You can also tap the card, open its drawer and pick a destination with <strong>Move to list</strong> at the top.</p>
+                <p>Touch screens show a subtle grip marker on cards and a short hint strip above the board. Dismiss the strip with <strong>Got it</strong> and it stays hidden in this browser.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>Where did my deleted card go?</summary>
+              <div class="docs-faq-body">
+                <p>Deleting is reversible. A card moves to <strong>Trash</strong>, where you can restore it later; an <strong>Undo</strong> button also appears in the toast right after you delete something. If you cannot see a deleted card, ask the board or list owner to restore it.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>Do I need an account to read the help centre?</summary>
+              <div class="docs-faq-body">
+                <p>No. This Help &amp; FAQ page is public and works without signing in. Sending a bug report or feedback needs an account so the team can reply to your email address.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>How do I switch between navy and light themes?</summary>
+              <div class="docs-faq-body">
+                <p>Use the sun or moon button in the top bar, or run <strong>Toggle theme</strong> from the command palette. Your choice is saved in this browser and remembered on the next visit.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>What do the member counts in the sidebar mean?</summary>
+              <div class="docs-faq-body">
+                <p>The footer of the sidebar shows aggregate community activity: how many real members have accounts and how many are active now. Staff accounts and demo domains are excluded, and the counter never shows names or email addresses. It refreshes every minute.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>Can I share one list without sharing the whole board?</summary>
+              <div class="docs-faq-body">
+                <p>Yes. As the board owner, open <strong>Share</strong>, find <strong>Single-list access</strong>, choose <strong>Manage</strong> next to the list and invite the person by email. A single-list guest can edit cards on that list without seeing the rest of the board.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>Why didn’t I get a reminder email?</summary>
+              <div class="docs-faq-body">
+                <p>A digest only includes open cards with a due date that falls on or before your local today plus your lead days. Check that deadline reminders are on, that you have not already received a digest today and that your timezone and lead days suit you in <a href="{% url 'notification_settings' %}">Notification settings</a>. Overdue cards are always included.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>How do invitations work for someone without an account?</summary>
+              <div class="docs-faq-body">
+                <p>Enter their email in the Share dialog. Astute sends an invitation email with a link that stays valid for 14 days by default. They open the link, create an account or sign in with the same email address and accept. Pending invitations can be revoked, and inviting the same address again refreshes the link and expiry.</p>
+              </div>
+            </details>
+            <details data-faq>
+              <summary>How do I report a bug or send feedback?</summary>
+              <div class="docs-faq-body">
+                <p>Use the two separate forms in <a href="#section-contact">Still need help?</a> below. Both need you to be signed in, and both email the Astute team with your account email as the reply address. To keep inboxes usable, submissions are limited to a few messages within a short window.</p>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="docs-section" id="section-contact" data-doc-section data-doc-keywords="contact bug report feedback email help support team idea problem broken" aria-labelledby="section-contact-title" tabindex="-1">
+          <header class="docs-section-head">
+            <span class="docs-num" aria-hidden="true">11</span>
+            <div>
+              <h2 id="section-contact-title">Still need help?</h2>
+              <p class="docs-section-sub">Two separate forms reach the team. Both need you to be signed in so we can reply to your account email.</p>
+            </div>
+          </header>
+          <div class="docs-contact-grid">
+            <article class="docs-paper docs-contact-card">
+              <h3>Report a bug</h3>
+              <p>Something broken or behaving unexpectedly? Tell us what you did, what you expected and what happened instead.</p>
+              <a class="docs-btn docs-btn-primary" href="{% url 'report_bug' %}">Report a bug</a>
+              <p class="docs-contact-note">Emailed to the Astute team with your account email as the reply address.</p>
+            </article>
+            <article class="docs-paper docs-contact-card">
+              <h3>Send feedback</h3>
+              <p>Ideas, rough edges or things you love? Share what works and what you would like to see next.</p>
+              <a class="docs-btn docs-btn-line" href="{% url 'send_feedback' %}">Send feedback</a>
+              <p class="docs-contact-note">Kept separate from bug reports so your note reaches the right place.</p>
+            </article>
+          </div>
+        </section>
+
+        <div class="docs-no-results" id="docs-no-results" hidden>
+          <h2>No help topics found</h2>
+          <p>Try a different word, or clear the search to browse every guide and FAQ answer.</p>
+          <button class="docs-btn docs-btn-line" id="docs-no-results-clear" type="button">Clear search</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="docs-footer">
+    <div class="docs-footer-inner">
+      <p><strong>Astute</strong> — a calm board-first to-do workspace.</p>
+      <nav aria-label="Help and account links">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Open boards</a>
+        {% else %}
+          <a href="{% url 'account_login' %}">Sign in</a>
+          <a href="{% url 'account_signup' %}">Create account</a>
+        {% endif %}
+        <a href="{% url 'report_bug' %}">Report a bug</a>
+        <a href="{% url 'send_feedback' %}">Send feedback</a>
+        <a href="#top">Back to top</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var toggle = document.getElementById("theme-toggle");
+    if (toggle) {
+      var sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+      var moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>';
+      var syncLabel = function () {
+        var light = document.documentElement.classList.contains("light");
+        var label = light ? "Switch to dark mode" : "Switch to light mode";
+        toggle.setAttribute("aria-label", label);
+        toggle.title = label;
+        toggle.innerHTML = light ? moonIcon : sunIcon;
+      };
+      syncLabel();
+      toggle.addEventListener("click", function () {
+        var isLight = document.documentElement.classList.toggle("light");
+        document.documentElement.classList.toggle("dark", !isLight);
+        try {
+          localStorage.setItem("theme", isLight ? "light" : "dark");
+        } catch (error) {}
+        if (window.astuteSyncThemeColor) window.astuteSyncThemeColor();
+        syncLabel();
+      });
+    }
+
+    var topbar = document.querySelector(".docs-topbar");
+    var toc = document.querySelector(".docs-toc");
+    var input = document.getElementById("docs-search");
+    var clearBtn = document.getElementById("docs-search-clear");
+    var status = document.getElementById("docs-search-status");
+    var noResults = document.getElementById("docs-no-results");
+    var noResultsClear = document.getElementById("docs-no-results-clear");
+    var sections = Array.prototype.slice.call(document.querySelectorAll("[data-doc-section]"));
+    var faqDetails = Array.prototype.slice.call(document.querySelectorAll("[data-faq]"));
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll("[data-toc-link]"));
+    var autoOpened = [];
+    var totalTopics = sections.length;
+
+    function tokensFor(value) {
+      return value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    }
+
+    function matchesAll(haystack, tokens) {
+      for (var i = 0; i < tokens.length; i++) {
+        if (haystack.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function setActive(id) {
+      tocLinks.forEach(function (link) {
+        if (link.getAttribute("data-toc-link") === id) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function clearAutoOpened() {
+      autoOpened.forEach(function (detail) {
+        detail.open = false;
+      });
+      autoOpened = [];
+    }
+
+    function updateSpy() {
+      var visible = sections.filter(function (section) {
+        return !section.hidden;
+      });
+      if (!visible.length) return;
+      var topbarHeight = topbar ? topbar.offsetHeight : 0;
+      var tocHeight = 0;
+      if (toc && window.matchMedia("(max-width: 1023px)").matches) {
+        tocHeight = toc.offsetHeight;
+      }
+      var line = topbarHeight + tocHeight + 28;
+      var currentId = "";
+      visible.forEach(function (section) {
+        if (section.getBoundingClientRect().top <= line) currentId = section.id;
+      });
+      var atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) currentId = visible[visible.length - 1].id;
+      if (!currentId) currentId = visible[0].id;
+      setActive(currentId);
+    }
+
+    var spyTicking = false;
+    function requestSpy() {
+      if (spyTicking) return;
+      spyTicking = true;
+      window.requestAnimationFrame(function () {
+        spyTicking = false;
+        updateSpy();
+      });
+    }
+
+    function applySearch() {
+      var raw = input ? input.value : "";
+      var tokens = tokensFor(raw);
+      var active = tokens.length > 0;
+      if (clearBtn) clearBtn.hidden = !active;
+
+      if (!active) {
+        clearAutoOpened();
+        faqDetails.forEach(function (detail) {
+          detail.hidden = false;
+        });
+      }
+
+      var visibleSections = 0;
+      sections.forEach(function (section) {
+        var isFaq = section.hasAttribute("data-doc-faq-section");
+        var matched = true;
+        if (active) {
+          if (isFaq) {
+            var head = section.querySelector(".docs-section-head");
+            var headText = ((head ? head.textContent : "") + " " + (section.getAttribute("data-doc-keywords") || "")).toLowerCase();
+            if (matchesAll(headText, tokens)) {
+              faqDetails.forEach(function (detail) {
+                detail.hidden = false;
+              });
+              matched = true;
+            } else {
+              var anyDetail = false;
+              faqDetails.forEach(function (detail) {
+                var hit = matchesAll((detail.textContent || "").toLowerCase(), tokens);
+                detail.hidden = !hit;
+                if (hit) {
+                  anyDetail = true;
+                  if (!detail.open) {
+                    detail.open = true;
+                    if (autoOpened.indexOf(detail) === -1) autoOpened.push(detail);
+                  }
+                }
+              });
+              matched = anyDetail;
+            }
+          } else {
+            var haystack = ((section.textContent || "") + " " + (section.getAttribute("data-doc-keywords") || "")).toLowerCase();
+            matched = matchesAll(haystack, tokens);
+          }
+        }
+        section.hidden = active && !matched;
+        if (active && matched) visibleSections += 1;
+      });
+
+      tocLinks.forEach(function (link) {
+        var id = link.getAttribute("data-toc-link");
+        var target = id ? document.getElementById(id) : null;
+        var item = link.parentElement;
+        var hideItem = !target || target.hidden;
+        if (item) item.hidden = hideItem;
+        if (hideItem) link.removeAttribute("aria-current");
+      });
+
+      if (noResults) noResults.hidden = !(active && visibleSections === 0);
+      if (status) {
+        if (active) {
+          status.textContent = visibleSections === 0
+            ? "No help topics match “" + raw.trim() + "”."
+            : "Showing " + visibleSections + " of " + totalTopics + " help topics for “" + raw.trim() + "”.";
+        } else {
+          status.textContent = "";
+        }
+      }
+
+      if (active) {
+        var firstVisible = sections.filter(function (section) {
+          return !section.hidden;
+        })[0];
+        if (firstVisible) setActive(firstVisible.id);
+      } else {
+        updateSpy();
+      }
+    }
+
+    function clearSearch(focusInput) {
+      if (input) input.value = "";
+      applySearch();
+      if (focusInput && input) input.focus();
+    }
+
+    if (input) {
+      input.addEventListener("input", applySearch);
+      input.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && input.value) {
+          event.preventDefault();
+          clearSearch(false);
+        }
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        clearSearch(true);
+      });
+    }
+    if (noResultsClear) {
+      noResultsClear.addEventListener("click", function () {
+        clearSearch(true);
+      });
+    }
+
+    tocLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        setActive(link.getAttribute("data-toc-link"));
+      });
+    });
+
+    window.addEventListener("scroll", requestSpy, { passive: true });
+    window.addEventListener("resize", requestSpy);
+    updateSpy();
+  })();
+</script>
+{% endblock %}

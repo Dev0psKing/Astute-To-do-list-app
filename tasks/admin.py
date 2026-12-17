@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Board, BoardMember, Invitation, ListShare, TodoItem, TodoList
+from .models import (
+    Board,
+    BoardMember,
+    FeedbackReport,
+    Invitation,
+    ListShare,
+    TodoItem,
+    TodoList,
+)
 
 
 @admin.register(Board)
@@ -42,3 +50,11 @@ class TodoItemAdmin(admin.ModelAdmin):
     list_display = ("text", "todo_list", "is_done", "due_date", "position")
     list_filter = ("is_done", "due_date")
     search_fields = ("text",)
+
+
+@admin.register(FeedbackReport)
+class FeedbackReportAdmin(admin.ModelAdmin):
+    list_display = ("kind", "subject", "email", "user", "created_at", "emailed_at")
+    list_filter = ("kind", "created_at")
+    search_fields = ("subject", "email", "message")
+    readonly_fields = ("created_at",)

@@ -1815,3 +1815,61 @@ button,a,summary{touch-action:manipulation}
 }
 .side-stats[hidden]{display:none}
 .side-stats + .side-foot{margin-top:0;border-top:0;padding-top:6px}
+
+/* ---------------------------------------------------------------------------
+   Touch move discoverability (coarse pointers only)
+   --------------------------------------------------------------------------- */
+.touch-move-hint,.card-grip,.drawer-move-hint{display:none}
+
+@media (pointer:coarse){
+  .touch-move-hint:not([hidden]){
+    flex:none;display:flex;align-items:center;gap:10px;
+    margin:10px 24px 0;padding:8px 9px 8px 11px;
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--yellow);
+    border-radius:8px;color:var(--text);font-size:.8rem;line-height:1.4;
+  }
+  .touch-move-hint-icon{
+    flex:none;width:28px;height:28px;display:grid;place-items:center;
+    border-radius:6px;background:var(--well);color:var(--yellow-hi);
+  }
+  .touch-move-hint-icon svg{width:17px;height:17px}
+  html.light .touch-move-hint-icon{color:#7a5900}
+  .touch-move-hint-text{flex:1;min-width:0;margin:0}
+  .touch-move-hint-text strong{color:var(--text);font-weight:600}
+  .touch-move-hint-dismiss{
+    flex:none;min-height:44px;padding:0 12px;
+    border:1px solid var(--line);border-radius:10px;
+    background:var(--well);color:var(--text);
+    font:600 .78rem/1 var(--body);white-space:nowrap;
+  }
+  .touch-move-hint-dismiss:active{background:var(--panel)}
+
+  /* Subtle grab marker on editable cards (hidden on read-only cards). */
+  .card-grip{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    width:14px;height:18px;margin:-2px -5px 0 -4px;
+    color:var(--muted);opacity:.6;pointer-events:none;
+  }
+  .card-grip svg{width:14px;height:14px;stroke-width:2.4}
+  .card.readonly .card-grip{display:none}
+
+  /* Drawer: lead with Move to list and explain touch dragging. */
+  .field-grid .drawer-list-group{order:-1;grid-column:1/-1}
+  .drawer-move-hint{
+    display:block;margin:0;color:var(--muted);
+    font-size:.72rem;line-height:1.4;
+  }
+  .move-quick-group{display:none}
+}
+
+@media (pointer:coarse) and (max-width:980px){
+  .touch-move-hint:not([hidden]){margin:8px 18px 0}
+}
+@media (pointer:coarse) and (max-width:760px){
+  .touch-move-hint:not([hidden]){
+    margin:6px calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+    gap:8px;padding:7px 8px 7px 10px;font-size:.78rem;
+  }
+  .touch-move-hint-icon{width:26px;height:26px}
+  .touch-move-hint-dismiss{padding:0 11px}
+}

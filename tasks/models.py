@@ -384,3 +384,39 @@ class UserPresence(models.Model):
 
     def __str__(self):
         return f"{self.user} seen {self.last_seen_at:%Y-%m-%d %H:%M}"
+
+
+class FeedbackReport(models.Model):
+    """A bug report or feedback message emailed to the team inbox.
+
+    The sender's email is snapshotted so the record stays meaningful even if
+    the account is deleted later; the user link becomes null on deletion.
+    """
+
+    KIND_BUG = "bug"
+    KIND_FEEDBACK = "feedback"
+    KIND_CHOICES = [
+        (KIND_BUG, "Bug report"),
+        (KIND_FEEDBACK, "Feedback"),
+    ]
+
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="feedback_reports",
+    )
+    email = models.EmailField()
+    subject = models.CharField(max_length=150)
+    message = models.TextField()
+    page_url = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    emailed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} from {self.email}: {self.subject[:50]}"

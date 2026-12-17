@@ -67,6 +67,7 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
       editable ? "" : "readonly"
     }" data-card-id="${esc(item.id)}" tabindex="0" aria-label="${esc(label)}">
       <div class="card-title-row">
+        <span class="card-grip" aria-hidden="true">${ICONS.grip}</span>
         <h3 class="card-title">${esc(item.text)}</h3>
         <button class="card-check" type="button" data-check-card="${esc(item.id)}"
           aria-pressed="${item.is_done}" aria-label="${

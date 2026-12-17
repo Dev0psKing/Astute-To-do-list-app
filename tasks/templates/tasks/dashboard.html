@@ -45,6 +45,9 @@
           </div>
           {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
           <a href="{% url 'profile_settings' %}">Profile</a>
+          <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+          <a href="{% url 'report_bug' %}">Report a bug</a>
+          <a href="{% url 'send_feedback' %}">Send feedback</a>
           <a href="/accounts/2fa/">Security &amp; two-factor</a>
           <a href="{% url 'notification_settings' %}">Notifications</a>
           <form method="POST" action="{% url 'account_logout' %}">
@@ -154,6 +157,14 @@
           </div>
         </div>
       </header>
+
+      <div class="touch-move-hint" id="touch-move-hint" role="note" hidden>
+        <span class="touch-move-hint-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 11V6.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1.4a5 5 0 0 1-3.7-1.7L5 15.5a1.6 1.6 0 0 1 2.3-2.2L9 15" /></svg>
+        </span>
+        <p class="touch-move-hint-text" id="touch-move-hint-text"></p>
+        <button class="touch-move-hint-dismiss" id="touch-move-hint-dismiss" type="button">Got it</button>
+      </div>
 
       <div class="board-scroll" id="board-scroll">
         <div class="board" id="board"></div>

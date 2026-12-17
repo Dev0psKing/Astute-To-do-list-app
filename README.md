@@ -25,7 +25,7 @@
 
 A calm, board-first to-do workspace with real collaboration, keyboard speed, soft-delete safety, JSON backup, two-factor authentication and an offline-aware PWA shell.
 
-[Live demo](https://www.todo.uwabor.me/) · [Product tour](#feature-tour) · [Quick start](#quick-start) · [API reference](#api-and-routes)
+[Live demo](https://www.todo.uwabor.me/) · [Product tour](#feature-tour) · [Quick start](#quick-start) · [API reference](#api-and-routes) · [Help & FAQ](https://www.todo.uwabor.me/docs/)
 
 </div>
 
@@ -43,16 +43,17 @@ A calm, board-first to-do workspace with real collaboration, keyboard speed, sof
 
 Astute is a full-stack, multi-user to-do workspace built around a simple product idea: a board is the calm home for work, and any card can open into as much structure as it needs. Start with a quick capture in a column, add priority, due date, subtasks or a repeat rule when you are ready, and share either the whole board or a single list without exposing the rest of the board.
 
-The project is a deliberately small, production-shaped system rather than a prototype. It ships 19 feature areas covered in detail below, a Django JSON API with server-side permission checks, a TypeScript frontend bundled with esbuild, PostgreSQL in CI and production, an installable PWA shell, and GitHub Actions checks.
+The project is a deliberately small, production-shaped system rather than a prototype. It ships 19 feature areas covered in detail below, a public Help & FAQ hub, a Django JSON API with server-side permission checks, a TypeScript frontend bundled with esbuild, PostgreSQL in CI and production, an installable PWA shell, and GitHub Actions checks.
 
 **What is inside**
 
 - **Board-first workspace:** boards, ordered lists and cream paper cards with `All`, `Open` and `Done` filters, search, and manual, priority or due-date sorting.
 - **Fast capture and editing:** column quick-add syntax, a full `New card` composer, and a right-hand card drawer where every change saves automatically.
-- **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and drag, keyboard or mobile swipe moves.
+- **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and mouse drag, keyboard or touch moves (press and hold a card on touch screens, or use `Move to list` in the drawer).
 - **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only. Email invitations let you invite any address, even before that person has an Astute account; they join automatically when they accept the emailed link.
 - **Safety and recovery:** undo toasts, a trash modal for archived boards, deleted lists and deleted cards, and JSON export and import for backup and migration.
 - **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a one-time welcome email, new-device login alerts, per-user deadline reminder preferences with saved timezones, an aggregate members/active-now counter, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
+- **Help and feedback:** a public, searchable Help & FAQ hub at `/docs/` that works without an account, plus separate signed-in `Report a bug` and `Send feedback` forms emailed to the team inbox with your account email as Reply-To.
 
 ---
 
@@ -73,7 +74,7 @@ Astute looks like a well-kept desk: deep navy surfaces, recessed wells, cream pa
 
 - **Typography:** `Bricolage Grotesque` for headings and display labels, `Instrument Sans` for body and UI text, loaded from Google Fonts with system fallbacks.
 - **Motifs:** a subtle dot-grid surface, cream paper cards with priority rails, compact board columns, small keyboard hints and rounded panels.
-- **Themes:** navy is the default. A light theme is available from the top bar, the settings shell and the command palette, and the choice is saved in `localStorage` under `theme`. See [19 · Themes and accessibility](#feature-19).
+- **Themes:** navy is the default. A light theme is available from the top bar, the settings shell, the Help & FAQ hub and the command palette, and the choice is saved in `localStorage` under `theme`. See [19 · Themes and accessibility](#feature-19).
 - **Feature visuals:** each of the 19 feature sections below embeds its own SVG from [`assets/features/`](assets/features/). The SVGs include `role="img"`, a `<title>` and a `<desc>` for assistive technology.
 
 ---
@@ -119,7 +120,7 @@ Every feature area below has its own board-style visual and practical usage note
 | 04 | Priorities, sorting and filtering | High, Medium and Low rails plus three sort and filter modes | [Open](#feature-04) |
 | 05 | Subtasks | One-level checklists with progress inside a card | [Open](#feature-05) |
 | 06 | Recurring tasks | Daily, weekly and monthly cards that schedule their next turn | [Open](#feature-06) |
-| 07 | Drag, keyboard and mobile moves | Move cards with a drag, modifier keys or touch swipe | [Open](#feature-07) |
+| 07 | Drag, keyboard and mobile moves | Move cards by mouse drag, keyboard or touch press-and-hold | [Open](#feature-07) |
 | 08 | Sharing and roles | Board members, single-list guests and email invitations | [Open](#feature-08) |
 | 09 | Search | Filter the open board locally while searching every accessible board | [Open](#feature-09) |
 | 10 | Command palette | Jump to any action from `Ctrl/Cmd+K` | [Open](#feature-10) |
@@ -127,7 +128,7 @@ Every feature area below has its own board-style visual and practical usage note
 | 12 | Undo, trash and restore | Soft deletes, undo toasts and a grouped trash modal | [Open](#feature-12) |
 | 13 | Export and import | Version 1 JSON backups and private, atomic imports | [Open](#feature-13) |
 | 14 | Reminders and cron | Due-task email digests from a command or protected endpoint | [Open](#feature-14) |
-| 15 | Account and settings | Email, password, connected accounts and the settings shell | [Open](#feature-15) |
+| 15 | Account and settings | Email, password, connected accounts, help hub and feedback | [Open](#feature-15) |
 | 16 | Two-factor authentication | TOTP authenticator setup with one-time recovery codes | [Open](#feature-16) |
 | 17 | Login security | Email-only login, throttling, password rules and HTTPS hardening | [Open](#feature-17) |
 | 18 | PWA and offline behavior | Installable shell, offline fallback page and service worker caching | [Open](#feature-18) |
@@ -147,10 +148,10 @@ Every feature area below has its own board-style visual and practical usage note
 
 1. Sign in and open the dashboard at `/`. If your account has no accessible board yet, the app creates a starter board named `My board`.
 2. Create a board with the `+` button beside `Boards` in the sidebar. Enter a name and choose `Create`; the new board starts with `To do`, `Doing` and `Done`.
-3. Switch boards from the sidebar. On mobile, the bottom `Boards` tab opens the sidebar drawer.
+3. Switch boards from the sidebar. On mobile, the menu button in the top bar opens the boards sidebar drawer, and the search icon in the top bar opens the header search.
 4. Use the toolbar tabs `All`, `Open` and `Done` to filter cards in the current board, or open `Activity` to review recent changes.
 5. Board owners can click the board title to rename it, or open the board menu for `Rename board`, `People`, `Activity`, `Export board` and `Archive board`. Owners also see `+ Add list` and each list menu with `Rename list`, `Share this list`, `Clear done cards` and `Delete list`.
-6. `+ New card` is shown only when at least one list on the board is editable. On small screens the floating `Add card` button opens the same composer for an editable list.
+6. `+ New card` is shown only when at least one list on the board is editable. On small screens the floating `+ New card` pill opens the same composer for an editable list.
 
 **Permissions at a glance.** Only the board owner sees the board menu, list menus and `+ Add list`. Editors and single-list guests can edit cards only in the lists they can edit; viewers get a read-only board. See the full [permissions matrix](#permissions-matrix).
 
@@ -171,7 +172,7 @@ Every feature area below has its own board-style visual and practical usage note
 - **Priority:** a segmented control for `High`, `Medium` and `Low`.
 - **Due date:** a date field plus `Today`, `Tomorrow` and `Clear date` quick actions.
 - **Repeat:** `Does not repeat`, `Every day`, `Every week` or `Every month`.
-- **List:** move the card to another editable list on the same board. The selector is disabled when there is no second editable list or the card is read-only.
+- **Move to list:** choose another editable list on the same board. On coarse-pointer (touch) layouts this group is led at the top of the drawer with a short hint about dragging. The selector is disabled when there is no second editable list or the card is read-only, and read-only cards omit the hint.
 - **Subtasks:** progress count, meter, checklist toggles, delete buttons and an `Add a subtask` field with `Add`.
 - **Move to trash:** a soft delete with an `Undo` toast. Read-only cards show disabled controls and a view-only note instead.
 
@@ -202,7 +203,7 @@ Every feature area below has its own board-style visual and practical usage note
 
 Recognized tokens are stripped from the card title. If no priority code is present, the card gets Medium priority. Press `Enter` to submit; press `Shift+Enter` for a new line. The helper below the field reads `Enter adds · Shift Enter for a new line`.
 
-**Full composer.** The header `+ New card` button, the mobile `Add card` button and the palette command `New card` open a modal titled `New card` with `Card title` (placeholder `What needs doing?`), `List`, `Due date`, `Priority` (`P1 · High`, `P2 · Medium` default, `P3 · Low`) and `Repeat` (`Does not repeat`, `Every day`, `Every week`, `Every month`). Choose `Add card` to create it or `Cancel` to close.
+**Full composer.** The header `+ New card` button, the mobile floating `+ New card` pill and the palette command `New card` open a modal titled `New card` with `Card title` (placeholder `What needs doing?`), `List`, `Due date`, `Priority` (`P1 · High`, `P2 · Medium` default, `P3 · Low`) and `Repeat` (`Does not repeat`, `Every day`, `Every week`, `Every month`). Choose `Add card` to create it or `Cancel` to close.
 
 **How to use it**
 
@@ -289,7 +290,7 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 
 ### 07 · Drag, keyboard and mobile moves
 
-<img src="assets/features/07-drag-keyboard-move.svg" width="100%" alt="Drag and keyboard move illustration: cards moving between To do, Doing and Done lists with drag, Ctrl/Cmd arrow and mobile swipe cues." />
+<img src="assets/features/07-drag-keyboard-move.svg" width="100%" alt="Drag and keyboard move illustration: cards moving between To do, Doing and Done lists with mouse drag, Ctrl/Cmd arrow and touch press-and-hold cues." />
 
 **What it does.** Cards can move between lists and reorder within a list in three ways, so the board works with a mouse, a keyboard or a touch screen. All three routes use the same server rules: only top-level cards move between lists, cards stay on the same board, you need edit rights on both the source and target lists, and subtasks travel with their parent. Cross-list moves log `item.move`; reordering inside the same list does not.
 
@@ -304,18 +305,20 @@ Recognized tokens are stripped from the card title. If no priority code is prese
 - Focus a card with `Tab`.
 - Press `Ctrl+Left` or `Cmd+Left` to move the focused card to the previous editable list, and `Ctrl+Right` or `Cmd+Right` for the next editable list.
 - Press `Enter` or `Space` on a focused card to open its drawer.
-- You can also change lists from the drawer's `List` selector.
+- You can also change lists from the drawer's `Move to list` selector.
 
 **Mobile and touch**
 
-- On narrow viewports, drag-and-drop is skipped in favor of touch swipe. Swipe left on a card to target the next editable list, or swipe right for the previous one; release over the target to move it.
-- Swiping only considers editable lists, and a touch gesture that starts vertically is left alone for scrolling.
+- Touch dragging uses a short press-and-hold: hold a card for about 200 ms (`delay: 200`, `delayOnTouchOnly: true`) and then drag it to reorder inside a list or drop it on another editable list. A quick swipe still scrolls the board, and a quick tap opens the card.
+- Touch drag follows the same rules as the mouse: only when the sort is `Manual`, the filter is `All` and search is empty, and only between editable lists. The `#touch-move-hint` strip above the board explains the current rule and the drawer fallback, then hides itself when there is no board or editable list to move. Press `Got it` to dismiss it for good in that browser (`localStorage` key `astute.touchMoveHintDismissed`).
+- Coarse-pointer screens add a subtle grip marker (`.card-grip`) to editable cards only, and the drawer leads with the `Move to list` group and a short hint about dragging. With a single editable list the board hint strip is reorder-only and the drawer hint notes it is the only list you can edit; read-only cards omit the hint and disable the selector.
+- Tap any card to open the drawer and use `Move to list` when a card cannot be dragged, or to move it to a list that is not visible on screen.
 
 **How to use it**
 
-1. For a drag, make sure the sort button reads `Sort: Manual`, the filter is `All` and the search field is empty, then drag the card to its new list or position.
+1. For mouse drag, make sure the sort button reads `Sort: Manual`, the filter is `All` and the search field is empty, then drag the card to its new list or position.
 2. For keyboard moves, focus the card and use `Ctrl/Cmd+Left` or `Ctrl/Cmd+Right`.
-3. For touch, swipe a card horizontally toward the next or previous editable list. To move a card into a list that is read-only or hidden, you cannot move it; ask the board owner for access.
+3. For touch, press and hold a card, then drag it to a new position or another editable list; or tap the card and choose a destination in the drawer's `Move to list` selector. You cannot move a card into a read-only list or a list you cannot edit; ask the board owner for access.
 
 ---
 
@@ -370,7 +373,7 @@ Results in the dropdown include their board and list context. Choosing a result 
 1. Click the search field in the top bar or press the palette command `Search cards`.
 2. Type a phrase. The open board narrows as you type, while the dropdown fills with cross-board matches.
 3. Pick a result with the mouse or `Enter` to jump straight to the card. Clear the field or press `Escape` to remove the in-board filter and close the dropdown.
-4. On mobile, the bottom navigation's `Search` item focuses the search field.
+4. On mobile, the search icon in the top bar opens the search field.
 
 **Tip:** because an active search query locks manual drag-and-drop on the board, clear the search before dragging cards. See [07 · Drag, keyboard and mobile moves](#feature-07).
 
@@ -622,16 +625,17 @@ python manage.py send_due_reminders
 
 <img src="assets/features/15-account-settings.svg" width="100%" alt="Account settings illustration: a settings shell with Email addresses, Password, Connections and Security and 2FA navigation, profile controls and theme toggle." />
 
-**What it does.** Account management is powered by `django-allauth` and presented in a board-styled settings shell. Sign-in is email-based with a unique email address, and signup asks for email plus a password twice. Email verification is intentionally set to `none` so a new account can sign in immediately; there is no verification email in the default flow. Password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords. Sessions last 14 days and are saved on every request. Logout is POST-only and CSRF protected.
+**What it does.** Account management is powered by `django-allauth` and presented in a board-styled settings shell. Sign-in is email-based with a unique email address, and signup asks for a display name, email and a password twice. Email verification is intentionally set to `none` so a new account can sign in immediately; there is no verification email in the default flow. Password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords. Sessions last 14 days and are saved on every request. Logout is POST-only and CSRF protected.
 
 **Settings shell and routes**
 
-The settings layout has navigation for `Email addresses`, `Password`, `Connections`, `Security & 2FA` and `Notifications`, plus a theme toggle and a POST logout form.
+The settings layout has navigation for `Profile`, `Email addresses`, `Password`, `Connections`, `Security & 2FA`, `Notifications` and `Help & FAQ`, plus a theme toggle and a POST logout form. The avatar menu adds `Help & FAQ`, `Report a bug` and `Send feedback`, and the public Help & FAQ page shows `Open boards` when you are signed in or `Sign in` / `Create account` when you are not.
 
 | Route | Purpose |
 | --- | --- |
 | `/accounts/login/` | Email and password sign-in, with a `Forgot password?` path |
-| `/accounts/signup/` | Create an account with email and password |
+| `/accounts/signup/` | Create an account with a display name, email and password |
+| `GET`, `POST /accounts/profile/` | Update the display name shown on invitations and shared boards; a blank name falls back to the account email (login required) |
 | `/accounts/logout/` | Logout flow; POST performs the logout |
 | `/accounts/email/` | Manage email addresses |
 | `/accounts/password/change/` | Change the current password |
@@ -656,13 +660,22 @@ The login page heading is `Pick up where you left off.`, the signup page heading
 - All optional emails are sent as plain text plus HTML with an unsubscribe link built from `SITE_URL`. Unsubscribe tokens are signed with Django's signer (`astute.notifications.unsubscribe` salt, kinds `all`, `deadline` and `login`) and expire after `UNSUBSCRIBE_TOKEN_MAX_AGE_DAYS` (default `90`). The unsubscribe page works without signing in: a GET shows what will be turned off, and a POST applies it. No other preference can be changed from an unsubscribe token.
 - **Notification preferences:** the `/accounts/notifications/` page saves `deadline_reminders`, `login_alerts`, `reminder_lead_days` (`0` to `14`) and an IANA `timezone` choice into the user's `NotificationPreference` row. The default preference row is created on first use with both emails on, one day ahead and `UTC`.
 
+**Help hub, bug reports and feedback**
+
+- **Public Help & FAQ (`/docs/`):** works without signing in. The page covers `Getting started`, `Quick add & cards`, `Moving cards`, `Priorities, sorting & search`, `Sharing & roles`, `Reminders & email`, `Account & 2FA`, `Install & offline`, `Export, import & trash`, ten `<details>` FAQ answers and a `Still need help?` contact section. Search filters every guide and FAQ answer as you type (all space-separated words must match; matched FAQ answers auto-open), reports `Showing X of 11 help topics...` or a no-results panel, and supports `Escape` to clear. On tablet and phone widths the contents becomes a sticky horizontal chip bar with scroll-spy; fluid type and 44px coarse-pointer targets keep it comfortable. The hub loads its own `css/docs.css` tokens mirroring the board palette (including light mode via the shared `theme` key) and links to sign in or open boards in its header and footer. Login and signup pages link to it as `Help & FAQ`.
+- **Bug reports (`/feedback/bug/`):** signed-in only; asks for a subject, description and optional board/page, stores a `FeedbackReport` with `kind="bug"` and emails `FEEDBACK_EMAIL` with subject `[Astute Bug] <subject>` and the sender as `Reply-To`. The success notice says the report was sent to the Astute team.
+- **Send feedback (`/feedback/feedback/`):** separate signed-in form for ideas and general notes; stores a `FeedbackReport` with `kind="feedback"` and emails `FEEDBACK_EMAIL` with subject `[Astute Feedback] <subject>` and the sender as `Reply-To`. Kept distinct from bug reports so each note reaches the right inbox.
+- **Shared safety rails:** both forms share one per-user cache throttle (`FEEDBACK_RATE_LIMIT`, default 5 submissions per `FEEDBACK_RATE_WINDOW`, default 600 seconds), return HTTP `429` with a notice when exceeded without storing or emailing, carry a hidden honeypot (`website`) rejected on submission, and record `emailed_at` only when the email backend accepts the message. The sender email is snapshotted on the record, so the report stays meaningful if the account is deleted.
+
 **How to use it**
 
 1. Open the avatar menu in the top bar and choose `Security & two-factor`, click `Security` in the sidebar tools, or run `Security and two-factor` in the command palette.
-2. Use the settings navigation to update your email, change your password, review connected accounts or manage two-factor authentication (see [16 · Two-factor authentication](#feature-16)).
+2. Use the settings navigation to update your profile name, email or password, review connected accounts or manage two-factor authentication (see [16 · Two-factor authentication](#feature-16)).
 3. Open `Notifications` in the settings navigation (or the avatar menu) to turn optional emails on or off, choose how many days ahead deadline reminders look and pick your timezone.
-4. Use the top-bar theme button to switch between the default navy theme and the light theme; the choice is remembered in this browser.
-5. To sign out, open the avatar menu and click `Log out` (this submits a POST form). Visiting `/` while signed out redirects to `/accounts/login/`.
+4. Open `Help & FAQ` in the avatar menu, settings navigation or footer links to read the public help hub at `/docs/`, or choose `Report a bug` / `Send feedback` from the avatar menu or the hub's `Still need help?` cards when signed in.
+5. Use the top-bar theme button to switch between the default navy theme and the light theme; the choice is remembered in this browser.
+6. To sign out, open the avatar menu and click `Log out` (this submits a POST form). Visiting `/` while signed out redirects to `/accounts/login/`.
+7. If a feedback submission says you have sent several messages recently, wait for `FEEDBACK_RATE_WINDOW` (10 minutes by default) before trying again.
 
 ---
 
@@ -754,7 +767,7 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 
 - `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: portrait-primary`, theme and background color `#012a40`, and two SVG icons: `icons/icon.svg` (`any`) and `icons/icon-maskable.svg` (`maskable`).
 - `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
-- The cache name is `todo-shell-v8`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
+- The cache name is `todo-shell-v9`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
 - The worker only handles same-origin `GET` requests. It skips `/api/export*`, everything under `/accounts/` and `/sw.js`, so downloads, authentication pages and the worker itself are never cached.
 
 **Caching strategies**
@@ -772,7 +785,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), load it once so the worker installs, then use your browser's install or `Add to home screen` action.
 2. Go offline and reload: page navigations show the styled offline page with `Try again`. Reconnect and click `Try again` to load the app again.
-3. In DevTools you can inspect the `todo-shell-v8` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
+3. In DevTools you can inspect the `todo-shell-v9` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
 
 ---
 
@@ -786,7 +799,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 **Themes**
 
-- The top-bar theme button and the button in the settings shell toggle between navy and light. The palette command `Toggle theme` does the same.
+- The top-bar theme button, the button in the settings shell and the Help & FAQ top bar toggle between navy and light. The palette command `Toggle theme` does the same.
 - The choice is stored in `localStorage` under `theme` (`light` or `dark`). A small pre-paint script in `templates/base.html` applies the `light` or `dark` class before the page renders, avoiding a flash of the wrong theme.
 - Theme buttons update their accessible label between `Switch to light mode` and `Switch to dark mode`, and the active theme icon matches the current mode.
 
@@ -794,9 +807,9 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 - **Keyboard coverage:** cards are focusable and open with `Enter` or `Space`; `Ctrl/Cmd+Left/Right` moves a focused card; the command palette and search results support arrow keys, `Enter` and `Escape`; modals, the drawer, menus and the mobile list tabs can be operated from the keyboard.
 - **Visible focus:** focus-visible outlines use a high-contrast yellow ring in navy mode and a navy ring in light mode, and are never removed from interactive controls.
-- **ARIA and semantics:** dialogs use `role="dialog"`, `aria-modal="true"` and labelled headings; toggle controls use `aria-pressed`; the active sidebar board and settings navigation use `aria-current`; toasts use `role="status" aria-live="polite"`; hidden labels use an `.sr-only` utility; icons are hidden from assistive tech where decorative.
+- **ARIA and semantics:** dialogs use `role="dialog"`, `aria-modal="true"` and labelled headings; toggle controls use `aria-pressed`; the active sidebar board, settings navigation and help contents use `aria-current`; toasts use `role="status" aria-live="polite"`; hidden labels use an `.sr-only` utility; icons are hidden from assistive tech where decorative. The Help & FAQ hub uses a skip link, native `<details>`/`<summary>` FAQ rows and a live search status region.
 - **Reduced motion:** CSS includes `prefers-reduced-motion: reduce` rules that disable animations and transitions, and the board view checks the same preference before smooth scrolling or haptic feedback.
-- **Touch and pointer alternatives:** touch swipe and keyboard moves complement desktop drag-and-drop, and the mobile bottom navigation exposes `Boards`, `Search` and `Settings`.
+- **Touch and pointer alternatives:** press-and-hold touch dragging, the dismissible touch hint strip, the drawer's `Move to list` selector and the subtle card grip complement desktop drag-and-drop and keyboard moves. On phones, the top-bar menu button opens the boards sidebar drawer and the top-bar search icon focuses card search.
 - **Text alternatives in docs:** the banner and all 19 feature visuals are SVG images with `role="img"`, `<title>`, `<desc>` and descriptive `alt` attributes in this README.
 
 **How to use it**
@@ -825,7 +838,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 | `Escape` | Anywhere | Close the palette, drawer or open modal, then menus and the mobile sidebar |
 | `Escape` | Search field or rename field | Clear and close search, or cancel a rename |
 
-**Touch and pointer equivalents:** swipe a card left or right on a narrow viewport to move it between editable lists; drag the whole card on desktop when sorting is Manual, filtering is All and search is empty.
+**Touch and pointer equivalents:** press and hold a card for about 200 ms on a touch screen and drag it to reorder or move between editable lists (only when sorting is Manual, filtering is All and search is empty); or tap the card and use `Move to list` at the top of the drawer. On desktop, drag the whole card when those same conditions hold.
 
 ---
 
@@ -847,8 +860,10 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 | View activity | Visible lists on the board | Visible lists on the board | Visible lists on the board | Shared list or lists only |
 | Trash visibility | Archived owned boards, deleted owned lists, deleted cards in accessible lists | Deleted cards in accessible board lists | No deleted cards | Deleted cards in shared lists |
 | Receive due reminders | Yes | Yes | Yes | Yes |
+| Report a bug or send feedback | Yes | Yes | Yes | Yes |
 
 - Access is checked on the server for every request. A resource you cannot access returns `404`; an action you can see but are not allowed to perform (read-only edit, owner-only management) returns `403`.
+- The Help & FAQ hub at `/docs/` is public and read-only; bug reports and feedback forms are available to any signed-in account, including viewers and single-list guests, because they only store and email the sender's own message.
 - A single-list share grants card editing on that list even if the user also has a read-only board role; board management stays with the owner.
 - Board owners and list owners can invite any email address. Existing accounts get access immediately; an unknown address gets a pending `Invitation` email that expires after `INVITATION_EXPIRY_DAYS` (default `14`). Accepting an invitation requires signing in as the same email address (case-insensitive), and the invitation single-use link stops working once accepted or revoked.
 
@@ -865,9 +880,13 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Method and route | Description |
 | --- | --- |
 | `GET /` | Main dashboard; requires login and redirects to `/accounts/login/` when signed out |
-| `/accounts/login/`, `/accounts/signup/` | allauth sign-in and sign-up pages |
+| `GET /docs/` | Public Help & FAQ hub; no login required, searchable guides and FAQ answers, light/dark theme, links to sign-in/sign-up when signed out or `Open boards` when signed in |
+| `GET`, `POST /feedback/bug/` | Signed-in bug report form; on valid POST stores a `FeedbackReport` (`kind="bug"`) and emails `FEEDBACK_EMAIL` with subject `[Astute Bug] <subject>` and the sender as `Reply-To`; redirects to the dashboard with a success notice. Honeypot-filled posts are rejected and the shared per-user throttle returns `429` without storing or emailing |
+| `GET`, `POST /feedback/feedback/` | Signed-in feedback form, separate from bugs; stores `kind="feedback"` and emails `FEEDBACK_EMAIL` with subject `[Astute Feedback] <subject>`; shares the same honeypot and throttle |
+| `/accounts/login/`, `/accounts/signup/` | allauth sign-in and sign-up pages, each linking to the public `/docs/` hub |
 | `POST /accounts/logout/` | CSRF-protected logout; GET does not log the user out |
 | `/accounts/email/`, `/accounts/password/change/`, `/accounts/password/reset/` | Email and password management |
+| `GET`, `POST /accounts/profile/` | Update the display name shown on invitations and shared boards; blank falls back to the account email (login required) |
 | `/accounts/3rdparty/` | Connected social accounts |
 | `/accounts/2fa/` and `/accounts/2fa/totp/activate/`, `/accounts/2fa/recovery-codes/`, `/accounts/2fa/recovery-codes/generate/` | Security and two-factor pages; allauth also provides its authenticate/challenge and recovery code download routes |
 | `/accounts/notifications/` | Notification preferences: deadline reminders, login alerts, reminder lead days and timezone (login required) |
@@ -933,12 +952,12 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | --- | --- | --- |
 | Backend | Django 6.1.4 on Python 3.12+ | Function-based JSON views, explicit permission helpers, Django templates for the app shell and account pages |
 | Frontend | TypeScript 7.0.2, esbuild, SortableJS | No SPA framework; TypeScript modules render the board, drawer, modals and palette; `npm run build` bundles and minifies `frontend/src/main.ts` to `static/js/app.js` |
-| Styling | Hand-authored CSS with board tokens | `static/css/theme.css`, `board.css`, `settings.css` and compiled Tailwind `app.css`; fonts from Google Fonts with fallbacks |
+| Styling | Hand-authored CSS with board tokens | `static/css/theme.css`, `board.css`, `settings.css`, `docs.css` and compiled Tailwind `app.css`; the Help & FAQ hub has its own docs-prefixed tokens mirroring the board palette; fonts from Google Fonts with fallbacks |
 | Data | PostgreSQL 16 in production and CI; SQLite for local tests | `dj-database-url` parses `DATABASE_URL`; server-side cursors are disabled for PgBouncer-style pools such as Neon |
 | Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
 | Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
-| Quality | 50 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
+| Quality | 76 Django tests, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
 
 ### Runtime flow
 
@@ -953,7 +972,7 @@ flowchart LR
 
 ### Data model
 
-`tasks/models.py` defines ten models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice`, `UserPresence` and `Invitation`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts. `Invitation` stores a pending email invitation to a board or one list with a unique URL-safe 64-character token, role, inviter, expiry and optional acceptance timestamp and accepting user; partial unique constraints allow one pending invitation per board or list and email address.
+`tasks/models.py` defines eleven models: `Board`, `BoardMember`, `TodoList`, `ListShare`, `Invitation`, `TodoItem`, `ActivityLog`, `NotificationPreference`, `KnownDevice`, `UserPresence` and `FeedbackReport`. Boards soft-archive with `archived_at`, lists and items soft-delete with `deleted_at`, and activity entries belong to a list with an optional actor so deleted users leave a null actor. `NotificationPreference` is one row per user holding the two email toggles, reminder lead days (`0` to `14`), IANA timezone and last digest timestamp. `KnownDevice` stores SHA-256 fingerprints of the `astute_device` cookie with browser, IP and last-seen time, unique per user and fingerprint. `UserPresence` stores only a user's last-seen timestamp, used solely for aggregate active-now counts. `Invitation` stores a pending email invitation to a board or one list with a unique URL-safe 64-character token, role, inviter, expiry and optional acceptance timestamp and accepting user; partial unique constraints allow one pending invitation per board or list and email address. `FeedbackReport` stores each signed-in bug report or feedback submission with `kind` (`bug` or `feedback`), a nullable `user` (`SET_NULL`), a snapshot of the sender `email`, `subject`, `message`, optional `page_url`, `created_at` and `emailed_at` (set only after the team email is accepted).
 
 ```mermaid
 erDiagram
@@ -974,6 +993,7 @@ erDiagram
     BOARD ||--o{ INVITATION : invites_to
     TODO_LIST ||--o{ INVITATION : invites_to
     USER ||--o{ INVITATION : sends
+    USER |o--o{ FEEDBACK_REPORT : submits
 
     BOARD {
         uuid id PK
@@ -1058,14 +1078,25 @@ erDiagram
         datetime accepted_at
         int accepted_by_id FK
     }
+    FEEDBACK_REPORT {
+        int id PK
+        string kind
+        int user_id FK
+        string email
+        string subject
+        text message
+        string page_url
+        datetime created_at
+        datetime emailed_at
+    }
 ```
 
 ### Code map
 
-- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, stats, notification settings, unsubscribe, invitation acceptance/revocation, health, cron, PWA and owner analytics handlers plus permission helpers; `analytics.py` computes the owner-only `/insights/` breakdown and access check; `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert/invitation emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds the notification preference form; `email_backends.py` adds the Resend HTTPS backend; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the test suite.
-- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats and invitation endpoints; `boardView.ts` renders lists and cards and handles drag, keyboard, swipe and quick add; `cardView.ts` renders card markup and labels; `drawer.ts` renders the card drawer; `modals.ts` handles sharing, pending invitations, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons, toasts, dialogs and time formatting.
-- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell and modal markup; `insights.html` renders the private owner analytics dashboard; `notification_settings.html`, `notification_unsubscribe.html`, `invitation.html` and `email/{welcome,login_alert,due_digest,invitation}.{txt,html}` render notification preferences, invitations and emails; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
-- **Static assets (`static/`):** `css/` holds the styles; `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
+- **Backend app (`tasks/`):** `models.py` defines the schema; `views.py` contains board, list, item, search, trash, export, import, activity, stats, notification settings, unsubscribe, invitation acceptance/revocation, health, cron, PWA, owner analytics, public help hub, profile and feedback handlers plus permission helpers; `analytics.py` computes the owner-only `/insights/` breakdown and access check; `accounts.py` holds the display-name helpers (`clean_name`, `split_name`, `join_name`, `user_full_name`, `user_display_name`); `middleware.py` implements the login throttle and `PresenceMiddleware`; `notifications.py` handles preferences, signed unsubscribe tokens, device fingerprints, welcome/login alert/invitation/feedback emails, digest rendering and signals; `presence.py` tracks throttled presence and cached aggregate stats; `forms.py` holds `NotificationPreferenceForm`, `SignupForm`, `ProfileNameForm` and the feedback forms (`_FeedbackForm`, `BugReportForm`, `FeedbackForm`, including the hidden honeypot); `email_backends.py` adds the Resend HTTPS backend; `admin.py` registers the models including `FeedbackReport`; `urls.py` maps every route; `management/commands/` holds `seed_judge`, `send_due_reminders` and `send_test_email`; `tests.py` holds the test suite.
+- **Frontend (`frontend/src/`):** `main.ts` bootstraps modules and global keys; `state.ts` stores UI state and the saved board key; `controller.ts` loads data, applies `?board=` deep links and refreshes the app; `api.ts` wraps fetch calls including the stats and invitation endpoints; `boardView.ts` renders lists and cards and handles drag, keyboard, press-and-hold touch moves, the dismissible touch hint strip and quick add; `cardView.ts` renders card markup and labels including the touch grip marker; `drawer.ts` renders the card drawer with the `Move to list` group and touch hint; `modals.ts` handles sharing, pending invitations, activity, trash, the composer and confirms; `palette.ts` builds commands; `search.ts` handles local and global search; `transfer.ts` handles export and import; `sidebar.ts` renders board navigation, theme state and the refreshed sidebar stats counter; `dom.ts` provides escaping, icons (including the grip icon), toasts, dialogs and time formatting.
+- **Templates:** `templates/base.html` is the HTML shell with manifest, icons, fonts, pre-paint theme script and service worker registration; `tasks/templates/tasks/dashboard.html` holds the board shell, `#touch-move-hint` strip and modal markup; `docs.html` is the public Help & FAQ hub with its search, FAQ filtering, contents scroll-spy and theme toggle script; `report_bug.html` and `send_feedback.html` are the signed-in feedback forms; `profile_settings.html` renders the profile name form; `insights.html` renders the private owner analytics dashboard; `notification_settings.html`, `notification_unsubscribe.html`, `invitation.html` and `email/{welcome,login_alert,due_digest,invitation,feedback_report,feedback_message}.{txt,html}` render notification preferences, invitations and emails; `templates/settings_base.html` and the `account/`, `mfa/` and `socialaccount/` templates style the settings and auth flows.
+- **Static assets (`static/`):** `css/` holds the styles (`theme.css`, `board.css`, `settings.css`, `docs.css`, compiled Tailwind `app.css`); `js/sw.js` is hand-written and served by a view; `js/app.js` is the generated esbuild bundle and is ignored by git; `offline.html` is precached; `icons/` holds the maskable and standard SVG icons.
 - **Docs and visuals (`assets/`):** `banner.svg` and `features/*.svg` are the board-palette illustrations embedded in this README.
 
 ---
@@ -1196,6 +1227,9 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `STATS_EXCLUDED_EMAIL_DOMAINS` | `todoapp.demo` | Comma-separated email domains excluded from the public counts, in addition to staff and inactive accounts |
 | `OWNER_EMAILS` | `legendarycolins@yahoo.com` | Comma-separated emails allowed to open the private `/insights/` owner analytics dashboard, checked against both `User.email` and django-allauth `EmailAddress` records, in addition to staff accounts (`is_staff`) |
 | `ANALYTICS_TEST_EMAIL_DOMAINS` | `example.com,example.org,example.net` | Comma-separated domains classified as test/QA accounts in the `/insights/` breakdown; classification only, so add a domain to `STATS_EXCLUDED_EMAIL_DOMAINS` too if it should stop counting publicly |
+| `FEEDBACK_EMAIL` | `legendarycolins@yahoo.com` | Inbox that receives bug report and feedback emails from `/feedback/bug/` and `/feedback/feedback/`; the message's Reply-To is the sender's account email |
+| `FEEDBACK_RATE_LIMIT` | `5` | Shared per-user submission cap across both feedback forms within `FEEDBACK_RATE_WINDOW` |
+| `FEEDBACK_RATE_WINDOW` | `600` | Seconds the shared feedback throttle window lasts; over-limit POSTs return `429` without storing or emailing |
 | `ACCOUNT_EMAIL_SUBJECT_PREFIX` | `[Astute] ` | Prefix for allauth account email subjects; a trailing space is added automatically |
 | `EMAIL_BACKEND` | Auto: Resend if `RESEND_API_KEY` is set, SMTP if `EMAIL_HOST` is set, otherwise `django.core.mail.backends.console.EmailBackend` | Explicit Django email backend path overrides auto-selection; the console backend only prints messages to the terminal |
 | `RESEND_API_KEY` | empty | Resend API key; setting it selects `tasks.email_backends.ResendEmailBackend` automatically (HTTPS API, recommended on Vercel) |
@@ -1216,7 +1250,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 
 ### Email delivery and password resets
 
-Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, collaboration invitations, new-device login alerts and the daily due-task digest. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets, account-security mail and one-time invitation emails (sent to recipients who have no account or preferences yet) are service messages and are always sent. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
+Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, collaboration invitations, new-device login alerts, the daily due-task digest, and signed-in bug reports and feedback messages. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets, account-security mail, one-time invitation emails (sent to recipients who have no account or preferences yet) and feedback team notifications are service messages and are always sent. Bug-report and feedback messages go to `FEEDBACK_EMAIL` (default `legendarycolins@yahoo.com`) as plain text plus HTML with the sender's account email as `Reply-To`, so replying answers the person directly; they do not include unsubscribe links. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
 
 **Option A — Resend HTTPS API (recommended on Vercel)**
 
@@ -1287,24 +1321,25 @@ Astute-To-do-list-app/
 │   ├── management/commands/
 │   │   ├── seed_judge.py           # Demo account and sample boards
 │   │   └── send_due_reminders.py   # Due-task email digest command
-│   ├── migrations/                 # Schema, soft-delete/board, notification/presence and invitation migrations
-│   ├── templates/tasks/            # dashboard, rate_limited, notification settings/unsubscribe, invitation and email templates
-│   ├── admin.py
+│   ├── migrations/                 # Schema, soft-delete/board, notification/presence, invitation and feedback report migrations
+│   ├── templates/tasks/            # dashboard, rate_limited, notification settings/unsubscribe, profile, docs hub, feedback and invitation/email templates
+│   ├── accounts.py                 # Display-name helpers (clean/split/join name, user display name)
+│   ├── admin.py                    # Django admin registrations including FeedbackReport
 │   ├── apps.py                     # Connects notification signals
 │   ├── email_backends.py           # Resend HTTPS email backend
-│   ├── forms.py                    # NotificationPreferenceForm
+│   ├── forms.py                    # Notification, signup, profile and bug/feedback forms (with honeypot)
 │   ├── middleware.py               # LoginRateLimitMiddleware and PresenceMiddleware
-│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence, Invitation
-│   ├── notifications.py            # Preferences, unsubscribe tokens, invitation/welcome/device-alert/digest emails
+│   ├── models.py                   # Board, BoardMember, TodoList, ListShare, Invitation, TodoItem, ActivityLog, NotificationPreference, KnownDevice, UserPresence, FeedbackReport
+│   ├── notifications.py            # Preferences, unsubscribe tokens, invitation/welcome/device-alert/digest/feedback emails
 │   ├── presence.py                 # Throttled presence and aggregate stats
-│   ├── tests.py                    # 50 Django tests
-│   ├── urls.py                     # App, API, stats, notifications, invitations, cron and PWA routes
-│   └── views.py                    # Permissions, JSON API and page views
+│   ├── tests.py                    # 76 Django tests
+│   ├── urls.py                     # App, API, stats, notifications, invitations, help/feedback, cron and PWA routes
+│   └── views.py                    # Permissions, JSON API, help hub, feedback and page views
 ├── static/
-│   ├── css/                        # theme.css, board.css, settings.css, app.css
+│   ├── css/                        # theme.css, board.css, settings.css, docs.css, app.css
 │   ├── icons/                      # icon.svg and icon-maskable.svg
 │   ├── js/
-│   │   ├── sw.js                   # Service worker (todo-shell-v8)
+│   │   ├── sw.js                   # Service worker (todo-shell-v9)
 │   │   └── app.js                  # Generated esbuild bundle, gitignored
 │   └── offline.html                # Precached offline fallback page
 ├── templates/                      # base.html, settings shell, auth/MFA/social templates
@@ -1334,8 +1369,8 @@ npx tsc --noEmit
 npm run build
 ```
 
-- The Django suite currently contains 50 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
-- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 50 test(s).` followed by the test summary.
+- The Django suite currently contains 76 tests. Locally it uses the SQLite test database override (`test_db.sqlite3`) unless `CI` is set in the environment.
+- `manage.py test` exercises the app with DEBUG-style local settings and prints `Found 76 test(s).` followed by the test summary.
 - `npx tsc --noEmit` type-checks the TypeScript modules without emitting files, and `npm run build` verifies that esbuild produces the browser bundle.
 
 ### What CI runs
@@ -1346,7 +1381,7 @@ The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests targ
 2. Set up Python 3.12, install `requirements.txt` and start a PostgreSQL 16 service container with database `todo_test`.
 3. Run `python manage.py check` and `python manage.py test` with `DEBUG=True`, `SECRET_KEY=ci-test-secret-key`, `DATABASE_URL=postgres://postgres:postgres@localhost:5432/todo_test?sslmode=disable` and `ALLOWED_HOSTS=localhost,127.0.0.1`.
 
-The test suite covers the core board/list/card behavior, permissions and sharing, email invitations (delivery, signup/login acceptance, single-list guest acceptance, expiry, revocation and re-invite refresh), trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration.
+The test suite covers the core board/list/card behavior, permissions and sharing, email invitations (delivery, signup/login acceptance, single-list guest acceptance, expiry, revocation and re-invite refresh), trash and restore, import/export rules, welcome and new-device login emails, notification preferences and signed unsubscribe links, aggregate stats and throttled presence, personalized reminder digests and cron behavior, health and PWA endpoints, login throttling and security configuration, the public Help & FAQ hub and its menu links, and both feedback flows (stored records, team emails with Reply-To, validation, honeypot rejection, shared throttling, failed-email handling and the sender email snapshot after account deletion).
 
 ---
 
@@ -1367,6 +1402,7 @@ The repository includes `vercel.json`, so importing the repository into Vercel g
    - `ALLOWED_HOSTS`: optional; Vercel's `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are appended automatically, and custom domains should be added here.
    - Email: set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (Resend HTTPS API, recommended), or set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`/`EMAIL_USE_SSL` and `DEFAULT_FROM_EMAIL` for SMTP. See [Email delivery and password resets](#email-delivery).
    - `SITE_URL`: public site origin, e.g. `https://www.todo.uwabor.me`, so email links point at the custom domain rather than a preview host.
+   - Feedback: optionally set `FEEDBACK_EMAIL` (defaults to `legendarycolins@yahoo.com`) and the shared `FEEDBACK_RATE_LIMIT` / `FEEDBACK_RATE_WINDOW` throttle values for bug reports and feedback; delivery uses the same Resend or SMTP provider.
 3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
 4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache` and database `conn_max_age` to `0`.
 5. **Cron:** `vercel.json` schedules `GET /api/cron/reminders` at `0 8 * * *` (08:00 UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run cron once daily.
@@ -1390,7 +1426,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - [ ] `ALLOWED_HOSTS` covers your custom domain, and `CSRF_TRUSTED_ORIGINS` covers any non-Vercel proxy origin.
 - [ ] `CRON_SECRET` is set in both the deployment and any external scheduler; the scheduler calls `/api/cron/reminders` with a matching Bearer header.
 - [ ] `SITE_URL` is set to the public URL (for example `https://www.todo.uwabor.me`) so welcome, login-alert, invitation, reminder and unsubscribe links open the live site.
-- [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets, invitations or reminders should leave the server; verify with `python manage.py send_test_email you@example.com` and preview digests with `send_due_reminders --dry-run` first.
+- [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets, invitations, reminders, bug reports or feedback should leave the server; verify with `python manage.py send_test_email you@example.com`, submit one signed-in bug report and feedback message (sent to `FEEDBACK_EMAIL`, default `legendarycolins@yahoo.com`) and preview digests with `send_due_reminders --dry-run` first.
 - [ ] A staff account exists for `/admin/` if you need to configure OAuth providers or inspect data.
 - [ ] The `/health` endpoint is wired to your uptime monitor.
 - [ ] `seed_judge` was not run on a production database unless you intentionally want public demo credentials there.
@@ -1415,6 +1451,8 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - Inaccessible objects return `404` rather than leaking their existence; read-only or owner-only actions return `403` with a JSON error.
 - `/insights/` is a server-rendered, owner-only dashboard: anonymous visitors are redirected to sign-in, signed-in non-owners get `404`, and access requires either membership in `OWNER_EMAILS` (matched against `User.email` or any django-allauth `EmailAddress` on the account) or `is_staff`. Responses are sent with `no-store` caching headers, the page carries `noindex, nofollow`, and it is never cached by the service worker. The dashboard only reads data; its sole action is a CSRF-protected POST that clears the public counter cache.
 - Exports only include boards and lists the caller owns and that are active. Imports create fresh private copies owned by the importer in a single transaction and never alter existing boards.
+- `/docs/` is a public, read-only HTML help hub: it renders no account data beyond header/footer links chosen by session state, and works without signing in.
+- `/feedback/bug/` and `/feedback/feedback/` require login; anonymous GET or POST requests redirect to `/accounts/login/`. Each form is CSRF-protected, carries a hidden `website` honeypot rejected server-side, and shares a per-user cache throttle (`FEEDBACK_RATE_LIMIT` submissions per `FEEDBACK_RATE_WINDOW`, default 5 per 600 seconds) that returns HTTP `429` without storing a record or sending email when exhausted. Valid submissions store a `FeedbackReport` with the sender's email snapshot and email `FEEDBACK_EMAIL` with `Reply-To` set to the sender; deleting an account nulls `FeedbackReport.user` (`SET_NULL`) but keeps the record's email and message. `emailed_at` is set only when the email backend accepts the message.
 
 ### Request and browser protections
 
@@ -1423,7 +1461,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - When `DEBUG=False`, the app enforces HTTPS redirects, secure session and CSRF cookies, recognizes `X-Forwarded-Proto` from a TLS-terminating proxy and sends HSTS headers for one year with subdomains and preload.
 - Login POSTs are throttled by `LoginRateLimitMiddleware` per client IP, with allauth's layered limits beneath it. On Vercel the counter uses the database cache table so multiple function instances share it.
 - The cron endpoint fails closed: an unset `CRON_SECRET` or a mismatched Authorization header returns `401 {"error":"Not found."}` without running the command.
-- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v8` for offline read fallback; clear site data when using a shared browser profile.
+- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v9` for offline read fallback; page navigations such as `/` and `/docs/` are network-first with the offline page as fallback. Clear site data when using a shared browser profile.
 - `/health` is public and only reports a database ping. `/admin/` is the standard Django admin protected by staff authentication.
 
 ### Operational hygiene
@@ -1450,7 +1488,9 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 | Import reports an error or nothing is added | File is not valid JSON, not an Astute export, has zero lists, or exceeds 200 lists | Use an Astute JSON export with at least one list and at most 200 lists; other existing boards remain untouched |
 | Enabling 2FA asks for the password again | Allauth requires reauthentication for sensitive changes | Re-enter the account password to continue; unverified email is allowed for MFA because `MFA_ALLOW_UNVERIFIED_EMAIL = True` |
 | PWA does not install or offline reload shows a browser error | The app is not on HTTPS or `localhost`, or the service worker has not installed yet | Serve over HTTPS or `localhost`, load once, then install; clear old site data and reload if a previous worker cache is stale |
-| Dragging cards does nothing | Sort is not Manual, a filter or search query is active, the list is read-only, or the viewport is mobile | Reset to `Sort: Manual`, `All` and an empty search query on desktop; use the drawer `List` selector, `Ctrl/Cmd+Left/Right`, or swipe on touch |
+| Bug report or feedback does not arrive | Missing provider configuration, wrong `FEEDBACK_EMAIL`, or the shared throttle returned `429` | Configure `RESEND_API_KEY` + `DEFAULT_FROM_EMAIL` or SMTP, check `FEEDBACK_EMAIL` (default `legendarycolins@yahoo.com`) and spam, and inspect `FeedbackReport.emailed_at` in `/admin/`; after a `429`, wait `FEEDBACK_RATE_WINDOW` seconds (default 600) before resubmitting |
+| Dragging cards does nothing | Sort is not Manual, a filter or search query is active, or the list is read-only | Reset to `Sort: Manual`, `All` and an empty search query; use the drawer `Move to list` selector or `Ctrl/Cmd+Left/Right`; on touch, press and hold a card briefly before dragging |
+| Touch drag hint or grip does not appear | The device does not report a coarse pointer, the board has no editable lists, or the hint was dismissed | Open an editable board on a phone or tablet; clear the `astute.touchMoveHintDismissed` `localStorage` key to show the hint again; the drawer `Move to list` selector still works either way |
 | Clicking a card does not let you edit inline | Card editing lives in the drawer by design | Click the card to open the drawer and edit there; viewers need edit access from the board owner |
 | Google or GitHub buttons do not appear | Providers are installed but have no OAuth credentials configured | Add the provider credentials and site domain in Django admin or settings; email/password login works without them |
 | A restored parent card is missing subtasks after restore | Only deleted subtasks under a restored parent are restored; subtasks deleted separately remain in trash | Restore the separate subtask or check the card's subtask list; deleting and restoring the parent handles its open subtasks together |

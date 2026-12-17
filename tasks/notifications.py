@@ -31,7 +31,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .accounts import user_full_name, user_display_name
-from .models import Invitation, KnownDevice, NotificationPreference
+from .models import FeedbackReport, Invitation, KnownDevice, NotificationPreference
 
 logger = logging.getLogger(__name__)
 
@@ -271,7 +271,9 @@ def _base_email_context(user):
     }
 
 
-def _send_plain_html_email(to_email, subject, template_stem, context, fail_silently=False):
+def _send_plain_html_email(
+    to_email, subject, template_stem, context, fail_silently=False, reply_to=None
+):
     text_body = render_to_string(f"tasks/email/{template_stem}.txt", context)
     html_body = render_to_string(f"tasks/email/{template_stem}.html", context)
     message = EmailMultiAlternatives(
@@ -279,6 +281,7 @@ def _send_plain_html_email(to_email, subject, template_stem, context, fail_silen
         body=text_body,
         from_email=settings.DEFAULT_FROM_EMAIL,
         to=[to_email],
+        reply_to=reply_to,
     )
     message.attach_alternative(html_body, "text/html")
     return message.send(fail_silently=fail_silently)
@@ -449,6 +452,50 @@ def send_invitation_email(invitation):
         logger.exception(
             "Could not send invitation email to %s", invitation.email
         )
+        return False
+
+
+def send_feedback_email(report):
+    """Emails a stored bug report or feedback message to the team inbox.
+
+    The sender's address is set as Reply-To so the team can answer directly.
+    Marks ``emailed_at`` only when the backend accepts the message.
+    """
+    is_bug = report.kind == FeedbackReport.KIND_BUG
+    kind_label = "Bug report" if is_bug else "Feedback"
+    template_stem = "feedback_report" if is_bug else "feedback_message"
+    sender_name = ""
+    if report.user is not None:
+        sender_name = report.user.get_full_name().strip()
+    submitted = report.created_at or timezone.now()
+    context = {
+        "site_name": settings.SITE_NAME,
+        "kind_label": kind_label,
+        "subject": report.subject,
+        "message": report.message,
+        "sender_email": report.email,
+        "sender_name": sender_name,
+        "username": report.user.get_username() if report.user else "",
+        "page_url": report.page_url,
+        "submitted_at": timezone.localtime(submitted).strftime("%d %b %Y, %H:%M %Z"),
+        "app_url": app_url(),
+    }
+    try:
+        sent = _send_plain_html_email(
+            settings.FEEDBACK_EMAIL,
+            f"[{settings.SITE_NAME} {('Bug' if is_bug else 'Feedback')}] {report.subject}",
+            template_stem,
+            context,
+            fail_silently=True,
+            reply_to=[report.email] if report.email else None,
+        )
+        if sent > 0:
+            report.emailed_at = timezone.now()
+            report.save(update_fields=["emailed_at"])
+            return True
+        return False
+    except Exception:
+        logger.exception("Could not email feedback report %s", report.pk)
         return False
 
 

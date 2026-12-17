@@ -286,7 +286,62 @@ function newListHTML(): string {
     </div>`;
 }
 
+const TOUCH_HINT_KEY = "astute.touchMoveHintDismissed";
+const coarsePointer = window.matchMedia("(pointer: coarse)");
+let touchHintMemoryDismissed = false;
+
+function touchHintDismissed(): boolean {
+  if (touchHintMemoryDismissed) return true;
+  try {
+    return window.localStorage.getItem(TOUCH_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function updateTouchHint(): void {
+  const hint = $("#touch-move-hint");
+  if (!hint) return;
+  const text = $("#touch-move-hint-text");
+  const board = state.board;
+  const editableLists = board
+    ? board.lists.filter((list) => list.can_edit)
+    : [];
+
+  if (
+    !coarsePointer.matches ||
+    touchHintDismissed() ||
+    !board ||
+    !text ||
+    editableLists.length === 0
+  ) {
+    hint.hidden = true;
+    return;
+  }
+
+  const query = state.query.trim();
+  let copy: string;
+  if (query) {
+    copy =
+      "Clear the search to drag cards — or tap a card and use <strong>Move to list</strong>.";
+  } else if (state.sort !== "manual") {
+    copy =
+      "Switch sort to <strong>Manual</strong> to drag — or tap a card and use <strong>Move to list</strong>.";
+  } else if (state.filter !== "all") {
+    copy =
+      "Show <strong>All</strong> cards to drag — or tap a card and use <strong>Move to list</strong>.";
+  } else if (editableLists.length < 2) {
+    copy = "Press and hold a card to reorder it within this list.";
+  } else {
+    copy =
+      "Press and hold a card to drag it between lists — or tap a card and use <strong>Move to list</strong>.";
+  }
+  text.innerHTML = copy;
+  hint.hidden = false;
+}
+
 function updateHint(): void {
+  updateTouchHint();
   const hint = $("#board-hint");
   if (!hint) return;
   const board = state.board;
@@ -902,6 +957,23 @@ export function initBoardView(): void {
     if (action === "export" && state.board) void exportBoard(state.board);
     if (action === "archive") void archiveBoard();
   });
+
+  $("#touch-move-hint-dismiss")?.addEventListener("click", () => {
+    touchHintMemoryDismissed = true;
+    try {
+      window.localStorage.setItem(TOUCH_HINT_KEY, "1");
+    } catch {
+      // Storage can be unavailable (private mode); hiding still works for the view.
+    }
+    updateTouchHint();
+  });
+
+  if (typeof coarsePointer.addEventListener === "function") {
+    coarsePointer.addEventListener("change", updateTouchHint);
+  } else {
+    coarsePointer.addListener(updateTouchHint);
+  }
+  updateTouchHint();
 }
 
 export function focusList(listId: string): void {

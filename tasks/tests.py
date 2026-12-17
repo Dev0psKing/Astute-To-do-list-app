@@ -24,6 +24,7 @@ from .models import (
     ActivityLog,
     Board,
     BoardMember,
+    FeedbackReport,
     Invitation,
     KnownDevice,
     ListShare,
@@ -1071,6 +1072,12 @@ class TodoAppTests(TestCase):
             'id="new-item-priority"',
             'id="new-item-recurrence"',
             'id="sort-priority-btn"',
+            'id="touch-move-hint"',
+            'id="touch-move-hint-text"',
+            'id="touch-move-hint-dismiss"',
+            'href="%s"' % reverse("docs_hub"),
+            'href="%s"' % reverse("report_bug"),
+            'href="%s"' % reverse("send_feedback"),
         ):
             self.assertContains(res, marker)
 
@@ -2361,3 +2368,248 @@ class OwnerInsightsTests(TestCase):
         self.assertEqual(
             fresh.context["analytics"]["public"]["cached_members"], 5
         )
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    FEEDBACK_EMAIL="team-inbox@example.com",
+    FEEDBACK_RATE_LIMIT=5,
+    FEEDBACK_RATE_WINDOW=600,
+)
+class DocsAndFeedbackTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        mail.outbox.clear()
+        self.user = User.objects.create_user(
+            username="alice",
+            email="alice@example.com",
+            password="StrongPassword123!",
+        )
+        self.client = Client()
+        self.anon = Client()
+
+    def test_docs_hub_is_public_and_renders_every_section(self):
+        res = self.anon.get(reverse("docs_hub"))
+        self.assertEqual(res.status_code, 200)
+        for section_id in (
+            "section-start",
+            "section-capture",
+            "section-move",
+            "section-organize",
+            "section-share",
+            "section-reminders",
+            "section-account",
+            "section-offline",
+            "section-backup",
+            "section-faq",
+            "section-contact",
+        ):
+            self.assertContains(res, f'id="{section_id}"')
+        self.assertContains(res, 'id="docs-search"')
+        self.assertContains(res, 'id="docs-search-status"')
+        self.assertContains(res, 'id="theme-toggle"')
+        self.assertContains(res, "css/docs.css")
+        self.assertEqual(res.content.decode().count("<details data-faq>"), 10)
+
+        # Anonymous readers get sign-in/up links and the public feedback pages.
+        self.assertContains(res, reverse("account_login"))
+        self.assertContains(res, reverse("account_signup"))
+        self.assertContains(res, reverse("report_bug"))
+        self.assertContains(res, reverse("send_feedback"))
+        self.assertNotContains(res, "Open boards")
+
+    def test_docs_hub_topbar_and_footer_adapt_when_signed_in(self):
+        self.client.force_login(self.user)
+        res = self.client.get(reverse("docs_hub"))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Open boards")
+        self.assertContains(res, 'href="%s"' % reverse("dashboard"))
+        self.assertNotContains(res, 'href="%s"' % reverse("account_login"))
+
+    def test_auth_pages_link_to_help_hub(self):
+        for route in ("/accounts/login/", "/accounts/signup/"):
+            res = self.anon.get(route)
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, 'href="%s"' % reverse("docs_hub"))
+
+    def test_signed_in_menus_link_help_and_both_feedback_flows(self):
+        self.client.force_login(self.user)
+        dashboard = self.client.get(reverse("dashboard"))
+        self.assertEqual(dashboard.status_code, 200)
+        for marker in (
+            "Help &amp; FAQ",
+            "Report a bug",
+            "Send feedback",
+            'href="%s"' % reverse("docs_hub"),
+            'href="%s"' % reverse("report_bug"),
+            'href="%s"' % reverse("send_feedback"),
+        ):
+            self.assertContains(dashboard, marker)
+
+        settings_page = self.client.get(reverse("profile_settings"))
+        self.assertEqual(settings_page.status_code, 200)
+        for marker in (
+            'href="%s"' % reverse("docs_hub"),
+            'href="%s"' % reverse("report_bug"),
+            'href="%s"' % reverse("send_feedback"),
+        ):
+            self.assertContains(settings_page, marker)
+
+    def test_feedback_routes_require_login(self):
+        for name in ("report_bug", "send_feedback"):
+            url = reverse(name)
+            get_res = self.anon.get(url)
+            self.assertEqual(get_res.status_code, 302)
+            self.assertIn("/accounts/login/", get_res["Location"])
+            post_res = self.anon.post(url, {"subject": "Hi", "message": "There"})
+            self.assertEqual(post_res.status_code, 302)
+            self.assertIn("/accounts/login/", post_res["Location"])
+        self.assertEqual(FeedbackReport.objects.count(), 0)
+        self.assertEqual(mail.outbox, [])
+
+    def test_feedback_pages_get_for_signed_in_user(self):
+        self.client.force_login(self.user)
+        for name, heading in (
+            ("report_bug", "Report a bug"),
+            ("send_feedback", "Send feedback"),
+        ):
+            res = self.client.get(reverse(name))
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, heading)
+            self.assertContains(res, 'class="hp-field"')
+            self.assertContains(res, 'name="website"')
+            self.assertContains(res, reverse("docs_hub"))
+
+    def test_bug_report_post_stores_record_and_emails_team(self):
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse("report_bug"),
+            {
+                "subject": "Drag stops on tablet",
+                "message": "Pressed and held a card but the board did not move.",
+                "page_url": "Groceries list",
+            },
+            follow=True,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "was sent to the Astute team")
+
+        report = FeedbackReport.objects.get()
+        self.assertEqual(report.kind, FeedbackReport.KIND_BUG)
+        self.assertEqual(report.user, self.user)
+        self.assertEqual(report.email, "alice@example.com")
+        self.assertEqual(report.subject, "Drag stops on tablet")
+        self.assertEqual(
+            report.message, "Pressed and held a card but the board did not move."
+        )
+        self.assertEqual(report.page_url, "Groceries list")
+        self.assertIsNotNone(report.emailed_at)
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["team-inbox@example.com"])
+        self.assertEqual(message.subject, "[Astute Bug] Drag stops on tablet")
+        self.assertEqual(message.reply_to, ["alice@example.com"])
+        self.assertIn("Pressed and held a card", message.body)
+        self.assertIn("Groceries list", message.body)
+        self.assertTrue(
+            any(mime == "text/html" for _, mime in message.alternatives)
+        )
+
+    def test_feedback_post_uses_feedback_kind_and_email(self):
+        self.client.force_login(self.user)
+        res = self.client.post(
+            reverse("send_feedback"),
+            {
+                "subject": "Love the cream cards",
+                "message": "The paper cards and navy theme feel calm.",
+                "page_url": "",
+            },
+            follow=True,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "was sent to the Astute team")
+
+        report = FeedbackReport.objects.get()
+        self.assertEqual(report.kind, FeedbackReport.KIND_FEEDBACK)
+        self.assertEqual(report.user, self.user)
+        self.assertEqual(report.email, "alice@example.com")
+        self.assertEqual(report.page_url, "")
+        self.assertIsNotNone(report.emailed_at)
+
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["team-inbox@example.com"])
+        self.assertEqual(message.subject, "[Astute Feedback] Love the cream cards")
+        self.assertEqual(message.reply_to, ["alice@example.com"])
+        self.assertIn("paper cards", message.body)
+
+    def test_feedback_validation_errors_do_not_store_or_email(self):
+        self.client.force_login(self.user)
+        for name in ("report_bug", "send_feedback"):
+            res = self.client.post(reverse(name), {"subject": "", "message": ""})
+            self.assertEqual(res.status_code, 200)
+            self.assertTrue(res.context["form"].errors)
+            self.assertEqual(FeedbackReport.objects.count(), 0)
+            self.assertEqual(mail.outbox, [])
+
+    def test_honeypot_submission_is_rejected_for_both_flows(self):
+        self.client.force_login(self.user)
+        for name in ("report_bug", "send_feedback"):
+            res = self.client.post(
+                reverse(name),
+                {
+                    "subject": "Spam",
+                    "message": "Buy things",
+                    "page_url": "",
+                    "website": "https://spam.example",
+                },
+            )
+            self.assertEqual(res.status_code, 200)
+            self.assertContains(res, "Could not send this message")
+        self.assertEqual(FeedbackReport.objects.count(), 0)
+        self.assertEqual(mail.outbox, [])
+
+    @override_settings(FEEDBACK_RATE_LIMIT=2, FEEDBACK_RATE_WINDOW=600)
+    def test_feedback_throttle_is_shared_across_both_flows(self):
+        self.client.force_login(self.user)
+        first = self.client.post(
+            reverse("report_bug"), {"subject": "One", "message": "First bug"}
+        )
+        self.assertEqual(first.status_code, 302)
+        second = self.client.post(
+            reverse("send_feedback"), {"subject": "Two", "message": "Second note"}
+        )
+        self.assertEqual(second.status_code, 302)
+
+        third = self.client.post(
+            reverse("report_bug"), {"subject": "Three", "message": "Third attempt"}
+        )
+        self.assertEqual(third.status_code, 429)
+        self.assertContains(third, "sent several messages recently", status_code=429)
+
+        self.assertEqual(FeedbackReport.objects.count(), 2)
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_failed_email_leaves_emailed_at_empty(self):
+        self.client.force_login(self.user)
+        with patch("tasks.notifications._send_plain_html_email", return_value=0):
+            res = self.client.post(
+                reverse("report_bug"), {"subject": "Silent", "message": "No mail"}
+            )
+        self.assertEqual(res.status_code, 302)
+        report = FeedbackReport.objects.get()
+        self.assertIsNone(report.emailed_at)
+
+    def test_feedback_record_keeps_email_snapshot_after_account_delete(self):
+        self.client.force_login(self.user)
+        self.client.post(
+            reverse("report_bug"),
+            {"subject": "Delete me later", "message": "Still useful"},
+        )
+        report = FeedbackReport.objects.get()
+        self.user.delete()
+        report.refresh_from_db()
+        self.assertIsNone(report.user)
+        self.assertEqual(report.email, "alice@example.com")
+        self.assertIsNotNone(report.emailed_at)

@@ -1,0 +1,14 @@
+{% autoescape off %}{{ kind_label }} for {{ site_name }}
+
+From: {{ sender_name|default:sender_email }} <{{ sender_email }}>
+{% if username %}Username: {{ username }}
+{% endif %}{% if page_url %}Board or page: {{ page_url }}
+{% endif %}Submitted: {{ submitted_at }}
+Subject: {{ subject }}
+
+{{ message }}
+
+--
+Reply directly to this email to answer {{ sender_email }}.
+Open {{ site_name }}: {{ app_url }}
+{% endautoescape %}

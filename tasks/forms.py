@@ -2,7 +2,6 @@ from allauth.account.forms import SignupForm as AllauthSignupForm
 from django import forms
 
 from .accounts import clean_name, join_name, split_name
-
 from .models import NotificationPreference
 
 # Common zones shown in the settings dropdown. Any existing saved value is
@@ -118,3 +117,84 @@ class ProfileNameForm(forms.Form):
         )
         self.user.save(update_fields=["first_name", "last_name"])
         return self.user
+
+
+class _FeedbackForm(forms.Form):
+    """Shared validation for bug reports and feedback messages."""
+
+    subject = forms.CharField(
+        max_length=150,
+        strip=True,
+        widget=forms.TextInput(attrs={"class": "field-control", "autocomplete": "off"}),
+    )
+    message = forms.CharField(
+        max_length=4000,
+        strip=True,
+        widget=forms.Textarea(attrs={"class": "field-control", "rows": 7}),
+    )
+    page_url = forms.CharField(
+        label="Board or page (optional)",
+        max_length=300,
+        required=False,
+        strip=True,
+        widget=forms.TextInput(attrs={"class": "field-control", "autocomplete": "off"}),
+    )
+    # Honeypot: hidden from people, tempting to simple spam bots. A filled
+    # value rejects the submission before any record or email is created.
+    website = forms.CharField(
+        required=False,
+        widget=forms.TextInput(
+            attrs={"class": "hp-field", "tabindex": "-1", "autocomplete": "off"}
+        ),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if (cleaned.get("website") or "").strip():
+            raise forms.ValidationError(
+                "Could not send this message. Please try again."
+            )
+        return cleaned
+
+
+class BugReportForm(_FeedbackForm):
+    """Fields and copy for the Report a bug page."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["subject"].label = "What went wrong?"
+        self.fields["subject"].widget.attrs["placeholder"] = "Short summary of the bug"
+        self.fields["message"].label = "What happened?"
+        self.fields["message"].widget.attrs["placeholder"] = (
+            "What you did, what you expected, and what happened instead."
+        )
+        self.fields["message"].help_text = (
+            "Include the steps you took and what you expected to see. "
+            "Screenshots can't be attached here, so describe anything visual."
+        )
+        self.fields["page_url"].label = "Board or page (optional)"
+        self.fields["page_url"].widget.attrs["placeholder"] = (
+            "For example: Groceries list on the Home board"
+        )
+
+
+class FeedbackForm(_FeedbackForm):
+    """Fields and copy for the Send feedback page."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["subject"].label = "Topic"
+        self.fields["subject"].widget.attrs["placeholder"] = (
+            "What is your feedback about?"
+        )
+        self.fields["message"].label = "Your feedback"
+        self.fields["message"].widget.attrs["placeholder"] = (
+            "What works well, what feels rough, or what would you like to see next?"
+        )
+        self.fields["message"].help_text = (
+            "Tell us what you like, what is confusing, or what you'd like to see next."
+        )
+        self.fields["page_url"].label = "Related board or page (optional)"
+        self.fields["page_url"].widget.attrs["placeholder"] = (
+            "Optional: the board or page you were using"
+        )

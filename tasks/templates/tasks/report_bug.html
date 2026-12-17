@@ -1,0 +1,75 @@
+{% extends "settings_base.html" %}
+
+{% block title %}Report a bug · Astute{% endblock %}
+
+{% block settings_content %}
+<header class="settings-head">
+  <span class="board-kicker">Help</span>
+  <h1>Report a bug</h1>
+  <p class="settings-lede">Tell us what went wrong. Your report is emailed straight to the Astute team with your account email as the reply address, so we can follow up if needed.</p>
+</header>
+
+{% if throttled %}
+  <div class="notice notice-error" role="alert">You have sent several messages recently. Please wait a few minutes before sending another.</div>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="{% url 'dashboard' %}">Back to boards</a>
+    <a class="btn btn-line" href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+  </div>
+{% else %}
+<form method="post" action="{% url 'report_bug' %}" novalidate class="form-stack">
+  {% csrf_token %}
+  <div class="hp-wrap" aria-hidden="true">
+    <label for="{{ form.website.id_for_label }}">Leave this field empty</label>
+    {{ form.website }}
+  </div>
+
+  {% if form.non_field_errors %}
+    <div class="notice notice-error" role="alert">
+      {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="panel" aria-labelledby="bug-details-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="bug-details-title">What happened?</h2>
+        <p>A clear summary and the steps you took help us reproduce the problem faster.</p>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="field-group">
+        <label class="field-label" for="{{ form.subject.id_for_label }}">What went wrong?</label>
+        {{ form.subject }}
+        {% if form.subject.errors %}
+          <p class="form-error" role="alert">{{ form.subject.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.message.id_for_label }}">What happened?</label>
+        {{ form.message }}
+        {% if form.message.errors %}
+          <p class="form-error" role="alert">{{ form.message.errors.0 }}</p>
+        {% endif %}
+        <p class="field-hint">{{ form.message.help_text }}</p>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="{{ form.page_url.id_for_label }}">{{ form.page_url.label }}</label>
+        {{ form.page_url }}
+        {% if form.page_url.errors %}
+          <p class="form-error" role="alert">{{ form.page_url.errors.0 }}</p>
+        {% endif %}
+        <p class="field-hint">Helps us find the right board or screen. Leave blank if you are not sure.</p>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-primary" type="submit">Send bug report</button>
+      <a class="btn btn-text" href="{% url 'dashboard' %}">Cancel</a>
+    </div>
+  </section>
+
+  <p class="field-hint">Sending from <strong>{{ request.user.email }}</strong>. Looking for the help pages? Open the <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>, or share an idea on the <a href="{% url 'send_feedback' %}">Send feedback</a> page.</p>
+</form>
+{% endif %}
+{% endblock %}

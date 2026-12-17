@@ -8,6 +8,13 @@ urlpatterns = [
     # Public health probe (no login required)
     path("health", views.health, name="health"),
 
+    # Public help and FAQ hub (no login required)
+    path("docs/", views.docs_hub, name="docs_hub"),
+
+    # Signed-in help flows: bug reports and feedback go to separate inbox emails
+    path("feedback/bug/", views.report_bug, name="report_bug"),
+    path("feedback/feedback/", views.send_feedback, name="send_feedback"),
+
     # Vercel Cron entry point (bearer-secret protected, no login session)
     path("api/cron/reminders", views.cron_reminders, name="api_cron_reminders"),
     # Aggregate community counts for the sidebar
