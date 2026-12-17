@@ -174,7 +174,7 @@ export function applyThemeIcon(): void {
   button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
   button.title = light ? "Switch to dark mode" : "Switch to light mode";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", light ? "#e8eff2" : "#012a40");
+  if (meta) meta.setAttribute("content", light ? "#E8EDF2" : "#091727");
 }
 
 export function initTheme(): void {

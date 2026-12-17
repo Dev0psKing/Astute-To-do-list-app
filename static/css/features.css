@@ -192,8 +192,8 @@ html.light .workspace-manage{color:var(--muted)}
 /* ── Modal error text ─────────────────────────────────────────────────── */
 .modal-body > .form-error{
   margin:8px 0 0;padding:8px 10px;
-  border:1px solid rgb(217 54 58 / .35);border-radius:3px;
-  background:rgb(217 54 58 / .1);
+  border:1px solid rgb(228 88 88 / .35);border-radius:3px;
+  background:rgb(228 88 88 / .1);
   line-height:1.45;
 }
 
@@ -242,8 +242,8 @@ html.light .workspace-manage{color:var(--muted)}
 .workspace-member-form{margin-top:12px}
 .workspace-danger-zone{
   margin-top:22px;padding:12px 14px;
-  border:1px solid rgb(217 54 58 / .32);border-radius:3px;
-  background:rgb(217 54 58 / .08);
+  border:1px solid rgb(228 88 88 / .32);border-radius:3px;
+  background:rgb(228 88 88 / .08);
 }
 .workspace-danger-zone .modal-subhead{margin-top:0}
 .workspace-danger-zone .btn-danger{margin-top:10px}
@@ -389,7 +389,7 @@ html.light .workspace-manage{color:var(--muted)}
   width:100%;padding:9px 10px;text-align:left;
   color:var(--muted);border-radius:2px;min-width:0;
 }
-.notification-row.is-unread{color:var(--text);background:rgb(242 181 13 / .06)}
+.notification-row.is-unread{color:var(--text);background:rgb(245 184 20 / .06)}
 @media (hover:hover){
   .notification-row:hover{background:var(--well)}
 }
@@ -442,7 +442,7 @@ html.light .workspace-manage{color:var(--muted)}
 }
 .comment-mention{
   color:var(--yellow);font-weight:600;
-  background:rgb(242 181 13 / .12);
+  background:rgb(245 184 20 / .12);
   padding:0 2px;border-radius:2px;
 }
 html.light .comment-mention{color:#7a5500;background:rgb(228 166 0 / .16)}
@@ -460,8 +460,8 @@ html.light .comment-action.danger-text{color:var(--red-deep)!important}
 }
 .comment-error{
   list-style:none;margin:0 0 6px;padding:7px 9px;
-  border:1px solid rgb(217 54 58 / .35);border-radius:3px;
-  background:rgb(217 54 58 / .1);color:#ff9a9d;
+  border:1px solid rgb(228 88 88 / .35);border-radius:3px;
+  background:rgb(228 88 88 / .1);color:#ff9a9d;
   font-size:.74rem;line-height:1.45;
 }
 html.light .comment-error{color:var(--red-deep)}
@@ -530,7 +530,7 @@ html.light .comment-error{color:var(--red-deep)}
   white-space:nowrap;
 }
 .template-badge.is-system{
-  border-color:rgb(242 181 13 / .4);background:rgb(242 181 13 / .12);color:var(--yellow);
+  border-color:rgb(245 184 20 / .4);background:rgb(245 184 20 / .12);color:var(--yellow);
 }
 html.light .template-badge.is-system{color:#7a5500}
 .template-counts{flex:none;font-size:.67rem;line-height:1.4;color:var(--faint)}
@@ -577,7 +577,7 @@ html.light .template-delete-btn{color:var(--red-deep)!important}
 .calendar-item.is-done{color:var(--faint)}
 .calendar-item.is-done .calendar-item-text{text-decoration:line-through;text-decoration-thickness:1px}
 .calendar-item.is-done .calendar-status-dot{background:var(--muted);border-color:var(--muted)}
-.calendar-item.is-overdue .calendar-status-dot{border-color:var(--red);background:rgb(217 54 58 / .2)}
+.calendar-item.is-overdue .calendar-status-dot{border-color:var(--red);background:rgb(228 88 88 / .2)}
 .calendar-item.is-overdue .calendar-item-meta{color:#ff9a9d}
 html.light .calendar-item.is-overdue .calendar-item-meta{color:var(--red-deep)}
 .calendar-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -605,7 +605,7 @@ html.light .calendar-item.is-overdue .calendar-item-meta{color:var(--red-deep)}
   background:var(--well);min-width:0;
 }
 .guest-link-row.is-new{
-  border-color:rgb(242 181 13 / .55);
+  border-color:rgb(245 184 20 / .55);
   box-shadow:inset 3px 0 0 var(--yellow);
 }
 .guest-link-head{
@@ -623,7 +623,7 @@ html.light .calendar-item.is-overdue .calendar-item-meta{color:var(--red-deep)}
   font:600 .6rem/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
 }
 .guest-link-status.is-active{color:#9fe3b8;border-color:rgb(112 220 155 / .38)}
-.guest-link-status.is-expired,.guest-link-status.is-revoked{color:#ff9a9d;border-color:rgb(217 54 58 / .35)}
+.guest-link-status.is-expired,.guest-link-status.is-revoked{color:#ff9a9d;border-color:rgb(228 88 88 / .35)}
 html.light .guest-link-status.is-active{color:#1b6a3b;border-color:rgb(27 106 59 / .35)}
 html.light .guest-link-status.is-expired,html.light .guest-link-status.is-revoked{color:var(--red-deep)}
 .guest-link-url-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
@@ -705,7 +705,7 @@ label.preference-row{cursor:pointer}
 }
 .offline-banner[hidden]{display:none!important}
 .offline-banner.is-offline{
-  background:rgb(217 54 58 / .12);border-bottom-color:rgb(217 54 58 / .32);color:var(--text);
+  background:rgb(228 88 88 / .12);border-bottom-color:rgb(228 88 88 / .32);color:var(--text);
 }
 .offline-banner.is-pending{background:var(--panel-2);color:var(--muted)}
 .offline-banner-dot{

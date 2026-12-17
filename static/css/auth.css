@@ -470,6 +470,14 @@
   .ap-check{width:13px;height:13px}
 }
 
+/* Phase 1 protection: the signed-in light theme (html.light) must not restyle
+   this always-dark shell. Its global focus outline and pale light scrollbar
+   thumb would otherwise outrank / wash out the approved auth design. */
+html.light .auth-shell :focus-visible{outline-color:var(--auth-primary)}
+.auth-shell{scrollbar-color:var(--auth-surface-hover) transparent}
+.auth-shell::-webkit-scrollbar-thumb{background:var(--auth-surface-hover)}
+.auth-shell::-webkit-scrollbar-thumb:hover{background:var(--auth-text-2)}
+
 /* Short desktop viewports (e.g. 1280×720): tighten, never clip the form. */
 @media (min-width:901px) and (max-height:840px){
   .auth-layout{padding-top:1.75rem;padding-bottom:1.75rem;row-gap:1.25rem;grid-template-areas:"intro panel" "preview panel" "foot foot";grid-template-rows:auto auto auto}
