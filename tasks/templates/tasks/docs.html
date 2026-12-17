@@ -21,7 +21,7 @@
       <span class="docs-brand-sub">Help &amp; FAQ</span>
     </a>
     <div class="docs-topbar-right">
-      <button class="docs-icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode"></button>
+      <button class="docs-icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode">{% include "_theme_swatch.html" %}</button>
       <nav class="docs-topnav" aria-label="Account">
         {% if request.user.is_authenticated %}
           <a class="docs-btn docs-btn-primary" href="{% url 'dashboard' %}">Open boards</a>
@@ -87,7 +87,7 @@
               <li><strong>On a phone or narrow window</strong>, open the sidebar with the menu button in the top bar and tap the search icon to search cards. <strong>Trash</strong>, <strong>Export</strong> and <strong>Import</strong> live at the bottom of the sidebar.</li>
             </ol>
             <aside class="docs-paper docs-callout">
-              <p><strong>Switch themes any time.</strong> Astute opens in navy. Use the sun/moon button in the top bar to switch to light mode; the choice is saved in this browser.</p>
+              <p><strong>Switch themes any time.</strong> Astute opens in navy. Use the day/night swatch in the top bar to flip between light paper and navy night; the choice is saved in this browser.</p>
             </aside>
           </div>
         </section>
@@ -394,14 +394,11 @@
   (function () {
     var toggle = document.getElementById("theme-toggle");
     if (toggle) {
-      var sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-      var moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>';
       var syncLabel = function () {
         var light = document.documentElement.classList.contains("light");
         var label = light ? "Switch to dark mode" : "Switch to light mode";
         toggle.setAttribute("aria-label", label);
         toggle.title = label;
-        toggle.innerHTML = light ? moonIcon : sunIcon;
       };
       syncLabel();
       toggle.addEventListener("click", function () {
