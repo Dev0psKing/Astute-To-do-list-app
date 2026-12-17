@@ -340,7 +340,7 @@ function quickAddHTML(list: TodoList): string {
     </form>`;
 }
 
-function columnHTML(list: TodoList, index: number): string {
+function columnHTML(list: TodoList, _index: number): string {
   const cards = displayedCards(list);
   const total = list.items.length;
   const done = list.items.filter((item) => item.is_done).length;
@@ -374,7 +374,6 @@ function columnHTML(list: TodoList, index: number): string {
   return `
     <section class="column" data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
       <header class="column-head">
-        <span class="column-index">${String(index + 1).padStart(2, "0")}</span>
         <h2 data-column-title="${esc(list.title)}">${esc(list.title)}</h2>
         <span class="column-count" title="${open} open of ${total}">${cards.length}</span>
         ${menu}
@@ -382,7 +381,7 @@ function columnHTML(list: TodoList, index: number): string {
       <div class="column-progress" title="${done} of ${total} done"><i style="width:${pct}%"></i></div>
       <div class="cards" data-cards-for="${esc(list.id)}">
         ${cardMarkup}
-        ${!cards.length ? `<div class="column-empty">${emptyMessage()}</div>` : ""}
+        ${!cards.length ? `<div class="column-empty"><span class="column-empty-icon" aria-hidden="true">${ICONS.plus}</span><span>${emptyMessage()}</span></div>` : ""}
       </div>
       ${addArea}
     </section>`;
@@ -944,6 +943,13 @@ export function initBoardView(): void {
     if (check?.dataset.checkCard) {
       event.stopPropagation();
       void toggleCard(check.dataset.checkCard, check.getAttribute("aria-pressed") === "true");
+      return;
+    }
+
+    const opener = target.closest<HTMLButtonElement>("[data-card-open]");
+    if (opener?.dataset.cardOpen) {
+      event.stopPropagation();
+      openCard(opener.dataset.cardOpen);
       return;
     }
 

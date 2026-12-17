@@ -52,11 +52,6 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
       `<span class="card-tag subtasks ${doneSubtasks === total ? "is-complete" : ""}" title="${doneSubtasks} of ${total} subtasks done">${ICONS.subtasks}${doneSubtasks}/${total}</span>`
     );
   }
-  if (hasNotes) {
-    tags.push(
-      `<span class="card-tag note-flag" title="Has notes" aria-hidden="true">${ICONS.note}</span>`
-    );
-  }
 
   const label = [
     item.text,
@@ -71,20 +66,34 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
     .filter(Boolean)
     .join(" ");
 
+  const notesPreview = hasNotes
+    ? `<p class="card-notes">${esc(item.notes.trim())}</p>`
+    : "";
+  const hoverActions = editable
+    ? `<span class="card-actions">
+        <button class="card-action-btn" type="button" data-card-open="${esc(item.id)}"
+          aria-label="Edit card: ${esc(item.text)}" title="Edit card">${ICONS.edit}</button>
+        <button class="card-action-btn" type="button" data-card-open="${esc(item.id)}"
+          aria-label="More actions for card: ${esc(item.text)}" title="More actions">${ICONS.dots}</button>
+      </span>`
+    : "";
+
   return `
     <article class="card ${item.is_done ? "done" : ""} prio-${item.priority} ${
       editable ? "" : "readonly"
     }" data-card-id="${esc(item.id)}" tabindex="0" aria-label="${esc(label)}">
       <div class="card-title-row">
-        <span class="card-grip" aria-hidden="true">${ICONS.grip}</span>
-        <h3 class="card-title">${esc(item.text)}</h3>
         <button class="card-check" type="button" data-check-card="${esc(item.id)}"
           aria-pressed="${item.is_done}" aria-label="${
             item.is_done ? "Mark open" : "Mark complete"
           }: ${esc(item.text)}" ${editable ? "" : "disabled"}>
           ${ICONS.check}
         </button>
+        <h3 class="card-title">${esc(item.text)}</h3>
+        <span class="card-grip" aria-hidden="true">${ICONS.grip}</span>
+        ${hoverActions}
       </div>
+      ${notesPreview}
       <div class="card-meta">${tags.join("")}${cardMetaHTML(item)}</div>
     </article>`;
 }
