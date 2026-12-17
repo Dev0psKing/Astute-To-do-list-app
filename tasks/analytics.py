@@ -72,16 +72,33 @@ def owner_emails():
     return _clean_domains(getattr(settings, "OWNER_EMAILS", []))
 
 
+def _owner_identifiers(user):
+    """Every email address attached to the account, normalized."""
+    candidates = [getattr(user, "email", "")]
+    email_addresses = getattr(user, "emailaddress_set", None)
+    if email_addresses is not None:
+        candidates.extend(email_addresses.values_list("email", flat=True))
+    return {
+        (candidate or "").strip().lower()
+        for candidate in candidates
+        if (candidate or "").strip()
+    }
+
+
 def is_app_owner(user):
-    """True for active staff accounts or emails configured in OWNER_EMAILS."""
+    """True for active staff accounts or emails configured in OWNER_EMAILS.
+
+    Checks both ``User.email`` and any addresses stored by django-allauth so
+    an account whose login email lives on ``EmailAddress`` still gets access.
+    """
     if not getattr(user, "is_authenticated", False):
         return False
     if not getattr(user, "is_active", False):
         return False
     if getattr(user, "is_staff", False):
         return True
-    email = (getattr(user, "email", "") or "").strip().lower()
-    return bool(email) and email in owner_emails()
+    owners = owner_emails()
+    return any(email in owners for email in _owner_identifiers(user))
 
 
 def _stats_excluded_domains():

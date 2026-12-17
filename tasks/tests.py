@@ -15,6 +15,8 @@ from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from allauth.account.models import EmailAddress
+
 from .analytics import build_analytics, classify_account, is_app_owner
 from .email_backends import ResendEmailBackend
 from .models import (
@@ -2018,6 +2020,30 @@ class OwnerInsightsTests(TestCase):
         self.assertTrue(is_app_owner(self.owner))
         self.assertTrue(is_app_owner(self.staff))
         self.assertFalse(is_app_owner(self.alice))
+
+    def test_owner_matches_allauth_email_even_without_user_email(self):
+        owner = User.objects.create_user(
+            username="owner2", email="", password="StrongPassword123!"
+        )
+        EmailAddress.objects.create(
+            user=owner,
+            email="Owner@Gmail.com",
+            primary=True,
+            verified=True,
+        )
+        self.assertTrue(is_app_owner(owner))
+        client = Client()
+        client.force_login(owner)
+        self.assertEqual(client.get(reverse("owner_insights")).status_code, 200)
+        self.assertContains(client.get(reverse("dashboard")), "Owner analytics")
+
+        other = User.objects.create_user(
+            username="owner3", email="", password="StrongPassword123!"
+        )
+        EmailAddress.objects.create(
+            user=other, email="alice@gmail.com", primary=True, verified=True
+        )
+        self.assertFalse(is_app_owner(other))
 
     def test_build_analytics_reconciles_public_counter_and_real_members(self):
         analytics = build_analytics(now=self.now)
