@@ -37,13 +37,13 @@
     <section class="docs-hero" aria-labelledby="docs-hero-title">
       <span class="docs-kicker">Help centre</span>
       <h1 id="docs-hero-title">How can we help you get things done?</h1>
-      <p class="docs-lede">Short guides for boards, cards, reminders and sharing — including how to move cards on a phone or tablet, and quick answers to the questions people ask most.</p>
+      <p class="docs-lede">Short guides for boards, cards, reminders and sharing, including how to move cards on a phone or tablet, and quick answers to the questions people ask most.</p>
 
       <div class="docs-search" role="search">
         <label class="sr-only" for="docs-search">Search help and FAQ</label>
         <div class="docs-search-field">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
-          <input id="docs-search" type="search" placeholder="Search help — try “offline”, “2FA” or “share”" autocomplete="off" spellcheck="false" aria-describedby="docs-search-hint" />
+          <input id="docs-search" type="search" placeholder="Search help: try “offline”, “2FA” or “share”" autocomplete="off" spellcheck="false" aria-describedby="docs-search-hint" />
           <button class="docs-search-clear" id="docs-search-clear" type="button" hidden>Clear</button>
         </div>
         <p class="docs-search-hint" id="docs-search-hint">Every guide and FAQ answer on this page is searchable.</p>
@@ -118,7 +118,7 @@
             </div>
             <p>For example, <code>Email venue !1 #tomorrow</code> creates a High priority card due tomorrow titled “Email venue”.</p>
             <p><strong>The full composer.</strong> <strong>+ New card</strong> opens a dialog with the title, list, due date, priority and repeat rule. It is available whenever at least one list on the board is editable.</p>
-            <p><strong>The card drawer.</strong> Click or tap a card — or focus it and press <kbd>Enter</kbd> or <kbd>Space</kbd> — to open the drawer. Change the title, mark it complete, set priority, due date or repeat, move it to another list, manage subtasks or move it to trash. Changes save automatically. Press <kbd>Enter</kbd> to commit a title or <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line; close the drawer with its close button, the overlay or <kbd>Esc</kbd>.</p>
+            <p><strong>The card drawer.</strong> Click or tap a card (or focus it and press <kbd>Enter</kbd> or <kbd>Space</kbd>) to open the drawer. Change the title, mark it complete, set priority, due date or repeat, move it to another list, manage subtasks or move it to trash. Changes save automatically. Press <kbd>Enter</kbd> to commit a title or <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line; close the drawer with its close button, the overlay or <kbd>Esc</kbd>.</p>
             <p>Subtasks are one level deep, show a progress count on the card, and completion moves with the card. Completing a recurring card schedules its next occurrence automatically.</p>
           </div>
         </section>
@@ -148,7 +148,7 @@
               </article>
             </div>
             <aside class="docs-paper docs-callout">
-              <p><strong>Nothing moving?</strong> Check that the toolbar reads <strong>Sort: Manual</strong>, the filter is <strong>All</strong> and search is cleared. Both lists must be editable, and viewers cannot move cards. On a touch screen, make sure you press and hold before dragging — a quick swipe scrolls the board.</p>
+              <p><strong>Nothing moving?</strong> Check that the toolbar reads <strong>Sort: Manual</strong>, the filter is <strong>All</strong> and search is cleared. Both lists must be editable, and viewers cannot move cards. On a touch screen, make sure you press and hold before dragging; a quick swipe scrolls the board.</p>
             </aside>
           </div>
         </section>
@@ -164,7 +164,7 @@
           <div class="docs-prose">
             <p>Every card has a priority: <strong>P1 · High</strong> (red rail), <strong>P2 · Medium</strong> (yellow rail) or <strong>P3 · Low</strong> (muted rail). Cards with a due date show a tag such as <strong>Overdue</strong>, <strong>Today</strong>, <strong>Tomorrow</strong> or the date; recurring cards add a repeat tag, and cards with subtasks show their progress.</p>
             <p><strong>Sort and filter.</strong> The sort button cycles <strong>Manual → Priority → Due date</strong>. The <strong>All</strong>, <strong>Open</strong> and <strong>Done</strong> tabs filter the board without changing any cards. Only Manual sort, All filter and an empty search allow dragging, so the visible order always matches what you can drag.</p>
-            <p><strong>Search.</strong> The top-bar search narrows the open board as you type and also searches every board and list you can access in a dropdown. Choose a result to jump to its board and open the card. Press <kbd>Esc</kbd> or clear the field to remove the board filter — and remember to clear search before dragging cards.</p>
+            <p><strong>Search.</strong> The top-bar search narrows the open board as you type and also searches every board and list you can access in a dropdown. Choose a result to jump to its board and open the card. Press <kbd>Esc</kbd> or clear the field to remove the board filter, and remember to clear search before dragging cards.</p>
             <p><strong>Command palette.</strong> Press <kbd>Ctrl</kbd>+<kbd>K</kbd> or <kbd>Cmd</kbd>+<kbd>K</kbd> to open the palette. Search for actions such as New card, New list, New board, Share board, Export, Import, Open trash, Toggle theme or Security and two-factor. Move with the arrow keys, run with <kbd>Enter</kbd> and close with <kbd>Esc</kbd>.</p>
           </div>
         </section>
@@ -222,7 +222,7 @@
           </header>
           <div class="docs-prose">
             <p><strong>Account settings.</strong> Open the avatar menu in the top bar to reach your <strong>Profile</strong>, <strong>Notification settings</strong> and <strong>Security &amp; 2FA</strong>. The settings shell also lets you manage your email addresses, change your password and review connected accounts. Your profile name appears on invitations you send; leave it blank to show your account email instead.</p>
-            <p><strong>Two-factor authentication.</strong> Add an authenticator app from <a href="{% url 'mfa_index' %}">Security &amp; 2FA</a>: choose to activate the authenticator app, scan the QR code or enter the setup key, then enter the 6-digit code to confirm. You may be asked to re-enter your password before changing sensitive security settings. Keep the recovery codes somewhere safe and offline — each code works once. You can view, download or generate a fresh set at any time; generating new codes invalidates the old set.</p>
+            <p><strong>Two-factor authentication.</strong> Add an authenticator app from <a href="{% url 'mfa_index' %}">Security &amp; 2FA</a>: choose to activate the authenticator app, scan the QR code or enter the setup key, then enter the 6-digit code to confirm. You may be asked to re-enter your password before changing sensitive security settings. Keep the recovery codes somewhere safe and offline; each code works once. You can view, download or generate a fresh set at any time; generating new codes invalidates the old set.</p>
             <p><strong>Signing in with 2FA.</strong> Enter your email and password as usual, then supply the current 6-digit authenticator code or an unused recovery code on the challenge screen.</p>
             <p><strong>Security alerts and throttling.</strong> The first browser you sign in from is silent. Later sign-ins from an unseen browser trigger a new-device login alert unless you turn it off. Repeated failed sign-in attempts are throttled; if you are asked to wait, try again after a few minutes.</p>
           </div>
@@ -241,7 +241,7 @@
             <ol class="docs-steps">
               <li>Load Astute once while online so the service worker can install and cache the app shell and static assets.</li>
               <li>When you are offline, page navigations show a friendly offline screen with a <strong>Try again</strong> button. Reconnect and press it to reload.</li>
-              <li>Changes require a connection — there is no offline edit queue. Actions taken without a connection fail instead of pretending to save.</li>
+              <li>Changes require a connection; there is no offline edit queue. Actions taken without a connection fail instead of pretending to save.</li>
               <li>Sensitive routes such as account pages and exports are never cached by the service worker.</li>
             </ol>
           </div>
@@ -372,7 +372,7 @@
 
   <footer class="docs-footer">
     <div class="docs-footer-inner">
-      <p><strong>Astute</strong> — a calm board-first to-do workspace.</p>
+      <p><strong>Astute</strong>: a calm board-first to-do workspace.</p>
       <nav aria-label="Help and account links">
         {% if request.user.is_authenticated %}
           <a href="{% url 'dashboard' %}">Open boards</a>

@@ -519,7 +519,7 @@ export function renderDrawer(): void {
           editable
             ? `<button class="btn-text danger-text" type="button" data-delete-card>${ICONS.trash} Move to trash</button>
                <span class="btn-text drawer-save-note">Changes save automatically</span>`
-            : `<span class="btn-text">${ICONS.lock} View only — ask the board owner for edit access</span>`
+            : `<span class="btn-text">${ICONS.lock} View only: ask the board owner for edit access</span>`
         }
       </div>
     </div>`;
@@ -698,7 +698,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         if (boardChanged) requestRender("sidebar");
 
         if (result.next_item?.due_date) {
-          toast(`Completed — next occurrence ${fmtDay(result.next_item.due_date)}`);
+          toast(`Completed - next occurrence ${fmtDay(result.next_item.due_date)}`);
         } else if (next) {
           toast("Card completed", {
             label: "Undo",

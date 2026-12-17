@@ -377,18 +377,18 @@ function updateTouchHint(): void {
   let copy: string;
   if (query) {
     copy =
-      "Clear the search to drag cards — or tap a card and use <strong>Move to list</strong>.";
+      "Clear the search to drag cards, or tap a card and use <strong>Move to list</strong>.";
   } else if (state.sort !== "manual") {
     copy =
-      "Switch sort to <strong>Manual</strong> to drag — or tap a card and use <strong>Move to list</strong>.";
+      "Switch sort to <strong>Manual</strong> to drag, or tap a card and use <strong>Move to list</strong>.";
   } else if (state.filter !== "all") {
     copy =
-      "Show <strong>All</strong> cards to drag — or tap a card and use <strong>Move to list</strong>.";
+      "Show <strong>All</strong> cards to drag, or tap a card and use <strong>Move to list</strong>.";
   } else if (editableLists.length < 2) {
     copy = "Press and hold a card to reorder it within this list.";
   } else {
     copy =
-      "Press and hold a card to drag it between lists — or tap a card and use <strong>Move to list</strong>.";
+      "Press and hold a card to drag it between lists, or tap a card and use <strong>Move to list</strong>.";
   }
   text.innerHTML = copy;
   hint.hidden = false;
@@ -537,7 +537,7 @@ async function toggleCard(itemId: string, currentlyDone: boolean): Promise<void>
     await refresh();
 
     if (result.next_item?.due_date) {
-      toast(`Completed — next occurrence ${fmtDay(result.next_item.due_date)}`);
+      toast(`Completed - next occurrence ${fmtDay(result.next_item.due_date)}`);
       return;
     }
     if (currentlyDone) {
@@ -831,7 +831,7 @@ async function moveCardByKeyboard(card: HTMLElement, direction: -1 | 1): Promise
   const editable = state.board.lists.filter((list) => list.can_edit);
   const index = editable.findIndex((list) => list.id === listId);
   if (index === -1) {
-    toast("View only — ask the board owner for edit access.", undefined, true);
+    toast("View only: ask the board owner for edit access.", undefined, true);
     return;
   }
   const target = editable[index + direction];

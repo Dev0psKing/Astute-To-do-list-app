@@ -1,4 +1,4 @@
-/* Astute board concept — "signal board"
+/* Astute board concept - "signal board"
    Navy table, paper cards, priority rails, column wells. No build step. */
 
 :root{
@@ -1518,7 +1518,7 @@ button,a,summary{touch-action:manipulation}
     box-shadow:0 16px 32px -12px rgb(0 0 0 / .6),inset 0 -2px 0 rgb(0 0 0 / .14);
   }
 
-  /* Toolbar: matching 48px pills — segmented filter + sort */
+  /* Toolbar: matching 48px pills - segmented filter + sort */
   .board-toolbar{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     margin-top:8px;padding:0 0 10px;overflow:visible;

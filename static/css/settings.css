@@ -1,4 +1,4 @@
-/* Account settings — signed-in pages rendered inside the board.css shell.
+/* Account settings: signed-in pages rendered inside the board.css shell.
    board.css owns the tokens and the app chrome; this file only adds the
    settings surface: side nav, panels, status chips, friendly choices, gate. */
 

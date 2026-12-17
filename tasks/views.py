@@ -641,7 +641,7 @@ def report_bug(request):
         form_class=BugReportForm,
         template_name="tasks/report_bug.html",
         redirect_name="report_bug",
-        success_message="Thanks — your bug report was sent to the Astute team.",
+        success_message="Thanks, your bug report was sent to the Astute team.",
     )
 
 
@@ -655,7 +655,7 @@ def send_feedback(request):
         form_class=FeedbackForm,
         template_name="tasks/send_feedback.html",
         redirect_name="send_feedback",
-        success_message="Thanks — your feedback was sent to the Astute team.",
+        success_message="Thanks, your feedback was sent to the Astute team.",
     )
 
 

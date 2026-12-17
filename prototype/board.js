@@ -1,4 +1,4 @@
-/* Astute board prototype — seeded data + interactions. No dependencies. */
+/* Astute board prototype - seeded data + interactions. No dependencies. */
 (() => {
   "use strict";
 
@@ -1087,7 +1087,7 @@
             editable
               ? `<button class="btn-text danger-text" type="button" data-delete-card>${icons.trash} Move to trash</button>
                  <span class="btn-text">Changes save automatically</span>`
-              : `<span class="btn-text">${icons.lock} View only — ask the board owner for edit access</span>`
+              : `<span class="btn-text">${icons.lock} View only: ask the board owner for edit access</span>`
           }
         </div>
       </div>`;
@@ -1108,7 +1108,7 @@
     const found = findCard(state.openCardId);
     if (!found) return;
     if (!canEditCards()) {
-      toast("View only — ask the board owner for edit access");
+      toast("View only: ask the board owner for edit access");
       return;
     }
     found.card.priority = Number(value) || 0;
@@ -1124,7 +1124,7 @@
     const found = findCard(cardId);
     if (!found) return;
     if (!canEditCards()) {
-      toast("View only — ask the board owner for edit access");
+      toast("View only: ask the board owner for edit access");
       return;
     }
     found.card.done = done;
@@ -1174,7 +1174,7 @@
 
   function deleteCard(cardId) {
     if (!canEditCards()) {
-      toast("View only — ask the board owner for edit access");
+      toast("View only: ask the board owner for edit access");
       return;
     }
     const found = findCard(cardId);
@@ -1283,7 +1283,7 @@
         document.execCommand("copy");
         toast(label);
       } catch (err2) {
-        toast("Copy failed — select the link manually", "", null);
+        toast("Copy failed - select the link manually", "", null);
       }
       temp.remove();
     }
@@ -1349,7 +1349,7 @@
 
     openModal(
       "People & sharing",
-      `<p class="modal-lead">Everyone on this board sees every list. Share a single list when someone only needs one column — they never see the rest of the board.</p>
+      `<p class="modal-lead">Everyone on this board sees every list. Share a single list when someone only needs one column; they never see the rest of the board.</p>
        <h3 class="modal-subhead">Board members</h3>
        <div class="member-list">${memberRows}</div>
        ${
@@ -1643,7 +1643,7 @@
 
   function openQuickAdd(listId) {
     if (!canEditCards()) {
-      toast("View only — ask the board owner for edit access");
+      toast("View only: ask the board owner for edit access");
       return;
     }
     const list = visibleLists().find((l) => l.id === listId);
@@ -1682,7 +1682,7 @@
       return " ";
     });
     return {
-      title: text.replace(/\s{2,}/g, " ").replace(/^[\s·,;:\-–—]+|[\s·,;:\-–—]+$/g, "").trim(),
+      title: text.replace(/\s{2,}/g, " ").replace(/^[\s·,;:\-–]+|[\s·,;:\-–]+$/g, "").trim(),
       priority,
       due,
     };

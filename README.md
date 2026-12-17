@@ -1296,13 +1296,13 @@ Settings are read from the process environment and from `.env` via `python-doten
 
 Astute sends email for the "Forgot password?" flow (`/accounts/password/reset/`), account email management, the one-time signup welcome email, collaboration invitations, new-device login alerts, the daily due-task digest, and signed-in bug reports and feedback messages. Optional emails (welcome, login alerts and reminders) include plain-text and HTML bodies, link to `/accounts/notifications/` and carry signed unsubscribe links that use `SITE_URL`. Password resets, account-security mail, one-time invitation emails (sent to recipients who have no account or preferences yet) and feedback team notifications are service messages and are always sent. Collaboration invite API responses report `invitation_sent`, `email_sent` and `pending_invite`: a failed send leaves the pending invitation in place (`pending_invite: true`) and surfaces an error toast so the owner can re-invite and resend. Bug-report and feedback messages go to `FEEDBACK_EMAIL` (default `legendarycolins@yahoo.com`) as plain text plus HTML with the sender's account email as `Reply-To`, so replying answers the person directly; they do not include unsubscribe links. With no provider settings, Django's console backend prints messages to the terminal, so nothing leaves the machine. Configure one provider in `.env` (local) or in the deployment environment:
 
-**Option A — Resend HTTPS API (recommended on Vercel)**
+**Option A: Resend HTTPS API (recommended on Vercel)**
 
 1. Create a [Resend](https://resend.com) account and verify a sending domain. For a quick test without a domain, `onboarding@resend.dev` only delivers to the Resend account owner's email address.
 2. Set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (for example `Astute <noreply@your-domain.com>`). The Resend backend is selected automatically; `EMAIL_BACKEND` is not needed.
 3. Verify delivery with `python manage.py send_test_email you@example.com`, then open `/accounts/password/reset/` and request a reset for a real account.
 
-**Option B — SMTP (Gmail, Brevo, SendGrid, Mailgun, etc.)**
+**Option B: SMTP (Gmail, Brevo, SendGrid, Mailgun, etc.)**
 
 Set `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`. Port `587` uses STARTTLS by default; port `465` uses SSL automatically. Gmail example with a 16-character app password (2-Step Verification required):
 
