@@ -1323,8 +1323,8 @@ class TodoAppTests(TestCase):
         self.assertEqual(worker["Content-Type"], "application/javascript")
         self.assertEqual(worker["Service-Worker-Allowed"], "/")
         self.assertIn(b"addEventListener", worker.content)
-        self.assertIn(b"todo-shell-v13", worker.content)
-        self.assertIn(b"Static assets: network-first", worker.content)
+        self.assertIn(b"todo-shell-v14", worker.content)
+        self.assertIn(b"Static assets: hashed files are immutable", worker.content)
 
     def test_mfa_routes_are_mounted(self):
         anon = Client()

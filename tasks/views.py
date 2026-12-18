@@ -3100,7 +3100,9 @@ def manifest(request):
             },
         ],
     }
-    return JsonResponse(data, json_dumps_params={"indent": 2})
+    response = JsonResponse(data, json_dumps_params={"indent": 2})
+    response["Cache-Control"] = "public, max-age=300"
+    return response
 
 
 def service_worker(request):

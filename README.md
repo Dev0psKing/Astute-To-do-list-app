@@ -789,7 +789,7 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 
 - `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: portrait-primary`, theme and background color `#012a40`, and two SVG icons: `icons/icon.svg` (`any`) and `icons/icon-maskable.svg` (`maskable`).
 - `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
-- The cache name is `todo-shell-v11`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
+- The cache name is `todo-shell-v14`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches and calls `clients.claim`.
 - The worker only handles same-origin `GET` requests. It skips `/api/export*`, everything under `/accounts/` and `/sw.js`, so downloads, authentication pages and the worker itself are never cached.
 
 **Caching strategies**
@@ -797,7 +797,7 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 | Request type | Strategy | Offline behavior |
 | --- | --- | --- |
 | Page navigations | Network first | Falls back to the precached `/static/offline.html` page |
-| `/static/*` assets | Network first | Fresh copies are fetched and cached online so new builds appear immediately; the cached copy answers when offline |
+| `/static/*` assets | Hashed files cache-first; unhashed files network-first | Hashed build assets are served from cache without waiting on the network; unhashed files fetch fresh copies online and fall back to the cache when offline |
 | `/api/*` GET reads | Network first | Successful responses are cached; if the network fails, the last cached response answers |
 | Non-GET requests | Not intercepted | Require a connection; there is no offline mutation queue |
 
@@ -807,7 +807,7 @@ The offline page reads `You're offline.` followed by `Your lists are saved on th
 
 1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), load it once so the worker installs, then use your browser's install or `Add to home screen` action.
 2. Go offline and reload: page navigations show the styled offline page with `Try again`. Reconnect and click `Try again` to load the app again.
-3. In DevTools you can inspect the `todo-shell-v11` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
+3. In DevTools you can inspect the `todo-shell-v14` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
 
 ---
 
@@ -1285,7 +1285,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `EMAIL_USE_TLS` | `True` unless `EMAIL_USE_SSL` is enabled or `EMAIL_PORT=465` | STARTTLS toggle; accepts `true`/`1`/`yes`/`on` |
 | `EMAIL_USE_SSL` | `True` when `EMAIL_PORT=465`, otherwise `False` | Implicit SSL toggle; disable TLS when using SSL |
 | `EMAIL_TIMEOUT` | `10` | Seconds before SMTP or Resend requests time out |
-| `VERCEL` | injected by Vercel when present | Switches cache to `DatabaseCache` and database `conn_max_age` to `0` |
+| `VERCEL` | injected by Vercel when present | Switches the cache to `DatabaseCache`; database connections still reuse warm serverless instances with `CONN_HEALTH_CHECKS` |
 | `VERCEL_URL`, `VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | injected by Vercel | Each value is appended to `ALLOWED_HOSTS` and as `https://<host>` to `CSRF_TRUSTED_ORIGINS` |
 
 **Testing overrides:** when `manage.py test` is run without the `CI` environment variable, the test database is always overridden to SQLite at `test_db.sqlite3`. With `CI=true` the suite uses `DATABASE_URL`; GitHub Actions points it at the PostgreSQL 16 service database `todo_test`.
@@ -1383,7 +1383,7 @@ Astute-To-do-list-app/
 │   ├── css/                        # theme.css, board.css, settings.css, docs.css, app.css
 │   ├── icons/                      # icon.svg and icon-maskable.svg
 │   ├── js/
-│   │   ├── sw.js                   # Service worker (todo-shell-v11)
+│   │   ├── sw.js                   # Service worker (todo-shell-v14)
 │   │   └── app.js                  # Generated esbuild bundle, gitignored
 │   └── offline.html                # Precached offline fallback page
 ├── templates/                      # base.html, settings shell, auth/MFA/social templates
@@ -1449,7 +1449,7 @@ The repository includes `vercel.json`, so importing the repository into Vercel g
    - `SITE_URL`: public site origin, e.g. `https://www.todo.uwabor.me`, so email links point at the custom domain rather than a preview host.
    - Feedback: optionally set `FEEDBACK_EMAIL` (defaults to `legendarycolins@yahoo.com`) and the shared `FEEDBACK_RATE_LIMIT` / `FEEDBACK_RATE_WINDOW` throttle values for bug reports and feedback; delivery uses the same Resend or SMTP provider.
 3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
-4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache` and database `conn_max_age` to `0`.
+4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60` and is pinned to `iad1`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache`; PostgreSQL connections use `conn_max_age=600` with `CONN_HEALTH_CHECKS` so warm function instances reuse connections safely. Hashed static assets under `/static/css/`, `/static/js/`, `/static/icons/`, `/static/account/`, `/static/admin/` and `/static/mfa/` are served with immutable caching headers, and the function bundle excludes non-runtime files while keeping `staticfiles/staticfiles.json`.
 5. **Cron:** `vercel.json` schedules `GET /api/cron/reminders` at `0 8 * * *` (08:00 UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run cron once daily.
 6. **Verify:** request `GET /health` and expect `200 {"status":"ok","database":"ok"}`. Then open the app, sign in or seed a demo account, and confirm `https://` redirects and session cookies behave as expected.
 
@@ -1507,7 +1507,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - When `DEBUG=False`, the app enforces HTTPS redirects, secure session and CSRF cookies, recognizes `X-Forwarded-Proto` from a TLS-terminating proxy and sends HSTS headers for one year with subdomains and preload.
 - Login POSTs are throttled by `LoginRateLimitMiddleware` per client IP, with allauth's layered limits beneath it. On Vercel the counter uses the database cache table so multiple function instances share it.
 - The cron endpoint fails closed: an unset `CRON_SECRET` or a mismatched Authorization header returns `401 {"error":"Not found."}` without running the command.
-- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v11` for offline read fallback; static assets and page navigations such as `/` and `/docs/` are network-first, falling back to the cache or offline page when offline. Clear site data when using a shared browser profile.
+- The service worker does not cache `/accounts/*`, `/api/export*` or `/sw.js`. It does cache successful same-origin `/api/*` GET responses in `todo-shell-v14` for offline read fallback; hashed static assets are cache-first, while unhashed static assets and page navigations such as `/` and `/docs/` are network-first, falling back to the cache or offline page when offline. Clear site data when using a shared browser profile.
 - `/health` is public and only reports a database ping. `/admin/` is the standard Django admin protected by staff authentication.
 
 ### Operational hygiene

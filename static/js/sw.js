@@ -1,6 +1,9 @@
 /* Todo-List service worker: installable PWA + graceful offline reads. */
-const CACHE = "todo-shell-v13";
+const CACHE = "todo-shell-v14";
 const OFFLINE_URL = "/static/offline.html";
+// Django's ManifestStaticFilesStorage appends a 12-char content hash to
+// collected assets, so a hashed URL is immutable across builds.
+const HASHED_ASSET = /\.[0-9a-f]{12}\.[^/]+$/i;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -40,9 +43,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: network-first so new builds appear right away, with the
-  // cached copy as the offline fallback (and a fallback for failed responses).
+  // Static assets: hashed files are immutable, so serve them cache-first
+  // (instant repeat loads and offline support without waiting on the network).
+  // Unhashed files keep network-first so updates still appear.
   if (url.pathname.startsWith("/static/")) {
+    if (HASHED_ASSET.test(url.pathname)) {
+      event.respondWith(
+        caches.match(request, { ignoreSearch: true }).then(
+          (cached) =>
+            cached ||
+            fetch(request).then((response) => {
+              if (response.ok) {
+                const copy = response.clone();
+                caches.open(CACHE).then((cache) => cache.put(request, copy));
+              }
+              return response;
+            })
+        )
+      );
+      return;
+    }
     event.respondWith(
       fetch(request)
         .then((response) => {

@@ -2,6 +2,7 @@
 
 import logging
 import secrets
+import time
 
 from django.conf import settings
 from django.core.cache import cache
@@ -12,6 +13,7 @@ from .notifications import DEVICE_COOKIE, DEVICE_COOKIE_MAX_AGE
 from .presence import touch_presence
 
 logger = logging.getLogger(__name__)
+PRESENCE_SESSION_KEY = "_astute_presence_at"
 
 
 class LoginRateLimitMiddleware:
@@ -75,10 +77,7 @@ class PresenceMiddleware:
 
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
-            try:
-                touch_presence(user)
-            except DatabaseError:
-                logger.exception("Could not record presence for user %s", user.pk)
+            self._maybe_touch_presence(request, user)
 
         response = self.get_response(request)
 
@@ -94,6 +93,29 @@ class PresenceMiddleware:
             )
         return response
 
+    @staticmethod
+    def _maybe_touch_presence(request, user):
+        """Throttles presence writes in the session before hitting the database.
+
+        The session is already loaded for authenticated requests, so checking
+        the last heartbeat there costs no extra query. Without this every API
+        poll ran a presence UPDATE/SELECT even inside the throttle window.
+        """
+        throttle = max(0, int(getattr(settings, "PRESENCE_THROTTLE_SECONDS", 60)))
+        session = getattr(request, "session", None)
+        now = time.time()
+        if session is not None and throttle:
+            last = session.get(PRESENCE_SESSION_KEY)
+            if isinstance(last, (int, float)) and now - last < throttle:
+                return
+        try:
+            touch_presence(user)
+        except DatabaseError:
+            logger.exception("Could not record presence for user %s", user.pk)
+            return
+        if session is not None and throttle:
+            session[PRESENCE_SESSION_KEY] = now
+
 
 class UserLanguageMiddleware:
     """Activates the signed-in user's saved language preference."""
@@ -102,6 +124,8 @@ class UserLanguageMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        if not getattr(settings, "FEATURE_I18N", True):
+            return self.get_response(request)
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
             try:
@@ -111,10 +135,9 @@ class UserLanguageMiddleware:
             except Exception:
                 preference = None
             if preference is not None:
-                from django.conf import settings as django_settings
                 from django.utils import translation
 
-                allowed = {code for code, _ in django_settings.LANGUAGES}
+                allowed = {code for code, _ in settings.LANGUAGES}
                 if preference.language in allowed:
                     translation.activate(preference.language)
                     request.LANGUAGE_CODE = preference.language

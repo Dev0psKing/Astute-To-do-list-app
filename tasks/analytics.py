@@ -98,7 +98,17 @@ def is_app_owner(user):
     if getattr(user, "is_staff", False):
         return True
     owners = owner_emails()
-    return any(email in owners for email in _owner_identifiers(user))
+    if not owners:
+        return False
+    if (getattr(user, "email", "") or "").strip().lower() in owners:
+        return True
+    email_addresses = getattr(user, "emailaddress_set", None)
+    if email_addresses is None:
+        return False
+    return any(
+        (address or "").strip().lower() in owners
+        for address in email_addresses.values_list("email", flat=True)
+    )
 
 
 def _stats_excluded_domains():

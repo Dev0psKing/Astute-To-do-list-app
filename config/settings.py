@@ -109,10 +109,15 @@ _db_url = os.getenv("DATABASE_URL", "")
 # build command crashed the whole preview build. With the fallback those
 # steps succeed against a throwaway file during the build; Production and
 # Preview runtimes still use the real DATABASE_URL when it is configured.
+# Reuse PostgreSQL connections between invocations on warm serverless
+# instances instead of paying a fresh TLS handshake on every request.
+# CONN_HEALTH_CHECKS drops dead sockets (for example after a database restart
+# or when an idle function is thawed) before a request uses them.
 DATABASES = {
     "default": dj_database_url.parse(
         _db_url or f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}",
-        conn_max_age=0 if ("test" in sys.argv or os.getenv("VERCEL")) else 600,
+        conn_max_age=0 if "test" in sys.argv else 600,
+        conn_health_checks="test" not in sys.argv,
         # Only Postgres understands sslmode. This keeps SQLite usable even when
         # DEBUG=False (e.g. a small self-hosted install).
         ssl_require=not DEBUG
@@ -159,7 +164,9 @@ ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "none"  # Allows immediate login after sign-up
 ACCOUNT_LOGOUT_ON_GET = False  # Enforces POST logout with CSRF protection
 SESSION_COOKIE_AGE = 1209600  # Sessions persist across refreshes for 14 days
-SESSION_SAVE_EVERY_REQUEST = True
+# Presence tracking below refreshes active sessions periodically. Avoid a
+# session UPDATE on every API poll and sync heartbeat.
+SESSION_SAVE_EVERY_REQUEST = False
 
 # Two-factor authentication (TOTP authenticator apps + recovery codes).
 # allauth's /accounts/2fa/ routes are mounted through the existing include.
