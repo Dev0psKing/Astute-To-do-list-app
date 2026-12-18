@@ -100,11 +100,13 @@ export interface UpdateItemPayload {
 export interface CreateBoardOptions {
   workspace?: string;
   visibility?: BoardVisibility;
+  color?: string;
 }
 
 export interface UpdateBoardPayload {
   name?: string;
   visibility?: BoardVisibility;
+  color?: string;
 }
 
 export interface UpdateLabelPayload {
@@ -127,9 +129,10 @@ export const api = {
   },
 
   createBoard(name: string, options: CreateBoardOptions = {}): Promise<{ board: Board }> {
-    const payload: { name: string; workspace?: string; visibility?: BoardVisibility } = { name };
+    const payload: { name: string; workspace?: string; visibility?: BoardVisibility; color?: string } = { name };
     if (options.workspace) payload.workspace = options.workspace;
     if (options.visibility) payload.visibility = options.visibility;
+    if (options.color !== undefined) payload.color = options.color;
     return request("/api/boards/", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -162,6 +165,13 @@ export const api = {
     return request(`/api/boards/${boardId}/`, {
       method: "PATCH",
       body: JSON.stringify(payload),
+    });
+  },
+
+  updateBoardColor(boardId: string, color: string): Promise<{ board: BoardSummary }> {
+    return request(`/api/boards/${boardId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ color }),
     });
   },
 
@@ -304,10 +314,20 @@ export const api = {
     return request(`/api/lists/${suffix}`);
   },
 
-  createList(title: string, boardId?: string): Promise<{ list: TodoList }> {
+  createList(title: string, boardId?: string, color?: string): Promise<{ list: TodoList }> {
+    const payload: { title: string; board_id?: string; color?: string } = { title };
+    if (boardId) payload.board_id = boardId;
+    if (color !== undefined) payload.color = color;
     return request("/api/lists/", {
       method: "POST",
-      body: JSON.stringify(boardId ? { title, board_id: boardId } : { title }),
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateListColor(listId: string, color: string): Promise<{ list: TodoList }> {
+    return request(`/api/lists/${listId}/`, {
+      method: "PATCH",
+      body: JSON.stringify({ color }),
     });
   },
 

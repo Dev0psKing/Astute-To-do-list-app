@@ -402,14 +402,14 @@ def _guest_payload(link, request):
                 for child in children.get(item.id, [])
             ]
             top_level.append(data)
-        payload_lists.append({"id": str(todo_list.id), "title": todo_list.title, "items": top_level})
+        payload_lists.append({"id": str(todo_list.id), "title": todo_list.title, "color": todo_list.color or "", "items": top_level})
     return {
         "link": {
             "role": link.role,
             "has_password": bool(link.password_hash),
             "expires_at": link.expires_at.isoformat() if link.expires_at else None,
         },
-        "board": {"id": str(board.id), "name": board.name},
+        "board": {"id": str(board.id), "name": board.name, "color": board.color or ""},
         "lists": payload_lists,
         "can_edit": link.role == GuestLink.ROLE_EDITOR and link.todo_list_id is not None,
         "target_list_id": str(link.todo_list_id) if link.todo_list_id else None,

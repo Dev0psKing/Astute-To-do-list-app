@@ -100,9 +100,37 @@ export interface PendingInvite {
   expires_at: string;
 }
 
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * Canonical accent colour: uppercase ``#RRGGBB`` for any valid hex value
+ * (preset or custom), or ``""`` for anything else / no accent. Only values
+ * passing this check may reach inline styles.
+ */
+export function normalizeAccentColor(value: unknown): string {
+  return typeof value === "string" && HEX_COLOR_RE.test(value)
+    ? value.toUpperCase()
+    : "";
+}
+
+/** Curated accent presets. Empty string means the default appearance. */
+export const COLUMN_COLORS = [
+  { name: "None", value: "" },
+  { name: "Red", value: "#E45858" },
+  { name: "Orange", value: "#E8853D" },
+  { name: "Amber", value: "#D5A323" },
+  { name: "Green", value: "#4FA886" },
+  { name: "Teal", value: "#3DA5A5" },
+  { name: "Blue", value: "#5B8DEF" },
+  { name: "Purple", value: "#9B7EDE" },
+  { name: "Pink", value: "#D4699E" },
+  { name: "Slate", value: "#7C9CB8" },
+] as const;
+
 export interface TodoList {
   id: string;
   title: string;
+  color: string;
   board_id: string;
   board_name: string;
   is_owner: boolean;
@@ -123,6 +151,7 @@ export interface TodoList {
 export interface BoardSummary {
   id: string;
   name: string;
+  color: string;
   owner_email: string;
   role: BoardRole | null;
   is_owner: boolean;
@@ -297,12 +326,14 @@ export interface TemplateItem {
 
 export interface TemplateList {
   title: string;
+  color?: string;
   items: TemplateItem[];
 }
 
 export interface TemplateStructure {
   labels?: TemplateLabel[];
   lists?: TemplateList[];
+  color?: string;
 }
 
 export interface BoardTemplate {

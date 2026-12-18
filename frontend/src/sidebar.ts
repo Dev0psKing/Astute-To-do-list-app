@@ -4,7 +4,7 @@ import { api } from "./api";
 import { lowDataMode } from "./flags";
 import { isNetworkOffline } from "./offline";
 import { state } from "./state";
-import { BoardSummary, Workspace } from "./types";
+import { BoardSummary, normalizeAccentColor, Workspace } from "./types";
 
 function boardItemHTML(board: BoardSummary): string {
   const guest = board.role === "guest";
@@ -12,8 +12,9 @@ function boardItemHTML(board: BoardSummary): string {
   const glyphClass = guest ? "guest" : shared ? "shared" : "";
   const active = board.id === state.activeBoardId;
   const count = board.open_count;
+  const color = normalizeAccentColor(board.color ?? "");
   return `
-    <button class="board-item" type="button" data-board-id="${esc(board.id)}" aria-current="${active}">
+    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}"${color ? ` style="--board-color:${esc(color)}"` : ""}>
       <span class="board-glyph ${glyphClass}" aria-hidden="true">${esc(
         board.name.slice(0, 1).toUpperCase()
       )}</span>

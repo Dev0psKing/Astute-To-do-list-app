@@ -60,6 +60,7 @@ from .models import (
     Workspace,
     WorkspaceMember,
     invitation_token,
+    normalize_accent_color,
 )
 from .notifications import (
     UNSUBSCRIBE_KIND_LABELS,
@@ -187,6 +188,34 @@ def _parse_priority(value, default=None):
     except (TypeError, ValueError):
         return default
     return priority if priority in VALID_PRIORITIES else default
+
+
+def _validate_accent_color(value, label="Color"):
+    """Returns (color, error_response) for an API-supplied accent colour.
+
+    The empty string (no accent) or any ``#RRGGBB`` hex — preset or custom —
+    is accepted and normalized to uppercase; anything else (non-strings,
+    arbitrary CSS/markup) is rejected outright.
+    """
+    normalized = normalize_accent_color(value)
+    if normalized is None:
+        return None, JsonResponse(
+            {"error": f"{label} must be a hex color like #E45858."}, status=400
+        )
+    return normalized, None
+
+
+def _validate_column_color(value):
+    return _validate_accent_color(value, label="Column color")
+
+
+def _safe_imported_column_color(value):
+    """Best-effort colour for imports: invalid values fall back to default."""
+    normalized = normalize_accent_color(value)
+    return normalized if normalized is not None else ""
+
+
+_safe_imported_accent_color = _safe_imported_column_color
 
 
 def _normalize_notes_text(raw, *, truncate=False):
@@ -577,6 +606,7 @@ def _serialize_list(todo_list, current_user, board_role=None):
     return {
         "id": str(todo_list.id),
         "title": todo_list.title,
+        "color": todo_list.color or "",
         "board_id": str(todo_list.board_id),
         "board_name": todo_list.board.name,
         "is_owner": is_board_owner,
@@ -664,6 +694,7 @@ def _serialize_board(board, current_user, role=None, include_lists=False):
         "can_manage": _can_manage_board(current_user, board, role),
         "workspace": workspace,
         "visibility": board.visibility,
+        "color": board.color or "",
         "member_count": len(members),
         "members": members,
         "pending_invites": _pending_board_invites(board) if is_owner else [],
@@ -958,6 +989,12 @@ def board_create_or_get(request):
             {"error": "Visibility must be private or workspace."}, status=400
         )
 
+    board_color = ""
+    if "color" in data:
+        board_color, error = _validate_accent_color(data.get("color"), label="Board color")
+        if error:
+            return error
+
     workspace_id = data.get("workspace")
     if workspace_id in (None, ""):
         workspace = default_workspace_for(request.user)
@@ -973,6 +1010,7 @@ def board_create_or_get(request):
             owner=request.user,
             workspace=workspace,
             visibility=visibility,
+            color=board_color,
         )
         for title in ("To do", "Doing", "Done"):
             todo_list = TodoList.objects.create(
@@ -1043,7 +1081,7 @@ def board_detail(request, board_id):
     data, error = _json_body(request)
     if error:
         return error
-    if "name" not in data and "visibility" not in data:
+    if "name" not in data and "visibility" not in data and "color" not in data:
         return JsonResponse(
             {"error": "Board name cannot be empty."}, status=400
         )
@@ -1066,6 +1104,14 @@ def board_detail(request, board_id):
             )
         board.visibility = visibility
         update_fields.append("visibility")
+    if "color" in data:
+        new_color, color_error = _validate_accent_color(
+            data.get("color"), label="Board color"
+        )
+        if color_error:
+            return color_error
+        board.color = new_color
+        update_fields.append("color")
     update_fields.append("updated_at")
     board.save(update_fields=update_fields)
     _bump_board_revision(board)
@@ -1075,7 +1121,11 @@ def board_detail(request, board_id):
         board=board,
         target_type="board",
         target_id=str(board.id),
-        detail={"name": board.name, "visibility": board.visibility},
+        detail={
+            "name": board.name,
+            "visibility": board.visibility,
+            "color": board.color or "",
+        },
     )
     return JsonResponse(
         {"board": _serialize_board(board, request.user, role)}
@@ -1419,9 +1469,15 @@ def list_create_or_get(request):
     if error:
         return error
 
-    title = (data.get("title") or "").strip()
+    title = (data.get("title") or "").strip() if isinstance(data.get("title"), str) else ""
     if not title:
         return JsonResponse({"error": "List name cannot be empty."}, status=400)
+
+    color = ""
+    if "color" in data:
+        color, error = _validate_column_color(data.get("color"))
+        if error:
+            return error
 
     board_id = data.get("board_id")
     if board_id:
@@ -1437,7 +1493,7 @@ def list_create_or_get(request):
         board = _default_board(request.user)
 
     todo_list = TodoList.objects.create(
-        title=title[:150], board=board, owner=request.user
+        title=title[:150], board=board, owner=request.user, color=color
     )
     _log(todo_list, request.user, "list.create", f'created the list "{todo_list.title}"')
     _bump_board_revision(board)
@@ -1467,25 +1523,56 @@ def list_detail_update_delete(request, list_id):
         _bump_board_revision(todo_list.board)
         return JsonResponse({"deleted": True, "type": "list", "id": str(todo_list.id)})
 
-    # PATCH: Rename the list
+    # PATCH: rename the list and/or change its column colour. Title stays
+    # required-when-present so colour-only updates keep working.
     data, error = _json_body(request)
     if error:
         return error
 
-    title = (data.get("title") or "").strip()
-    if not title:
+    if "title" not in data and "color" not in data:
         return JsonResponse({"error": "List name cannot be empty."}, status=400)
 
+    update_fields = []
     old_title = todo_list.title
-    todo_list.title = title[:150]
-    todo_list.save(update_fields=["title"])
-    if old_title != todo_list.title:
+    new_title = old_title
+    if "title" in data:
+        raw_title = data.get("title")
+        title = raw_title.strip() if isinstance(raw_title, str) else ""
+        if not title:
+            return JsonResponse({"error": "List name cannot be empty."}, status=400)
+        new_title = title[:150]
+
+    old_color = todo_list.color or ""
+    new_color = old_color
+    if "color" in data:
+        new_color, error = _validate_column_color(data.get("color"))
+        if error:
+            return error
+
+    if new_title != old_title:
+        todo_list.title = new_title
+        update_fields.append("title")
+    if new_color != old_color:
+        todo_list.color = new_color
+        update_fields.append("color")
+
+    if update_fields:
+        todo_list.save(update_fields=update_fields)
+    if "title" in update_fields:
         _log(
             todo_list,
             request.user,
             "list.rename",
             f'renamed the list from "{old_title}" to "{todo_list.title}"',
         )
+    if "color" in update_fields:
+        _log(
+            todo_list,
+            request.user,
+            "list.color",
+            f'set the list colour to {new_color or "none"}',
+        )
+    if update_fields:
         _bump_board_revision(todo_list.board)
     return JsonResponse({"list": _serialize_list(todo_list, request.user)})
 
@@ -2416,6 +2503,7 @@ def export_data(request):
         items, children = _active_items(todo_list)
         return {
             "title": todo_list.title,
+            "color": todo_list.color or "",
             "items": [
                 _export_item(item, children.get(item.id, []))
                 for item in items
@@ -2447,6 +2535,7 @@ def export_data(request):
                 "name": board.name,
                 "workspace": board.workspace.name if board.workspace_id else "",
                 "visibility": board.visibility,
+                "color": board.color or "",
                 "labels": board_labels,
                 "lists": serialized_lists,
             }
@@ -2512,6 +2601,7 @@ def import_data(request):
             raw_lists = raw_board.get("lists")
             if not isinstance(raw_lists, list):
                 raw_lists = []
+            board_color = _safe_imported_accent_color(raw_board.get("color"))
             sources.append(
                 (
                     board_name,
@@ -2519,6 +2609,7 @@ def import_data(request):
                     visibility,
                     raw_board_labels,
                     raw_lists,
+                    board_color,
                 )
             )
 
@@ -2528,7 +2619,7 @@ def import_data(request):
         # flat array so old clients never lose their data.
         raw_lists = data.get("lists")
         if isinstance(raw_lists, list) and raw_lists:
-            sources = [(None, None, None, [], raw_lists)]
+            sources = [(None, None, None, [], raw_lists, "")]
             total_lists = len(raw_lists)
 
     if total_lists == 0:
@@ -2547,6 +2638,7 @@ def import_data(request):
             visibility,
             raw_board_labels,
             raw_lists,
+            board_color,
         ) in sources:
             if board_name is None:
                 board = _default_board(request.user)
@@ -2559,6 +2651,7 @@ def import_data(request):
                     owner=request.user,
                     workspace=workspace,
                     visibility=visibility or Board.VISIBILITY_PRIVATE,
+                    color=board_color,
                 )
 
             labels_by_name = {
@@ -2639,7 +2732,10 @@ def import_data(request):
                     or "Imported list"
                 )
                 todo_list = TodoList.objects.create(
-                    title=title, board=board, owner=request.user
+                    title=title,
+                    board=board,
+                    owner=request.user,
+                    color=_safe_imported_column_color(raw_list.get("color")),
                 )
                 imported_lists += 1
                 raw_items = raw_list.get("items")

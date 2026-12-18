@@ -28,7 +28,7 @@ import { openCard } from "./drawer";
 import { openBoardActivity, openCardModal, openNewCardForCurrentList, openShareModal } from "./modals";
 import { state } from "./state";
 import { exportBoard } from "./transfer";
-import { Board, BoardVisibility, FilterMode, Priority, SortMode, TodoItem, TodoList } from "./types";
+import { Board, BoardVisibility, COLUMN_COLORS, FilterMode, normalizeAccentColor, Priority, SortMode, TodoItem, TodoList } from "./types";
 
 let sortables: Sortable[] = [];
 let boardRenameInput: HTMLInputElement | null = null;
@@ -102,6 +102,7 @@ function renderHeader(board: Board | null): void {
   const transferAction = $("#board-transfer-action");
 
   if (!board) {
+    clearBoardAccentDOM();
     if (openCount) openCount.textContent = "0";
     if (guestPill) guestPill.classList.add("hidden");
     if (title) title.textContent = "Boards";
@@ -258,6 +259,7 @@ function renderHeader(board: Board | null): void {
     sortButton.classList.toggle("is-active", state.sort !== "manual");
   }
 
+  applyBoardAccent(board);
   document.title = `${board.name} · Astute`;
 }
 
@@ -340,12 +342,227 @@ function quickAddHTML(list: TodoList): string {
     </form>`;
 }
 
+/** Only validated hex colours (preset or custom) ever reach the DOM. */
+function columnColor(list: TodoList): string {
+  return normalizeAccentColor(list.color ?? "");
+}
+
+function isPresetColor(value: string): boolean {
+  return COLUMN_COLORS.some((preset) => preset.value === value);
+}
+
+const CUSTOM_SWATCH_DEFAULT = "#5B8DEF";
+
+function customSwatchHTML(
+  attrs: string,
+  selected: string,
+  kind: "column" | "board"
+): string {
+  const isCustomSelected = Boolean(selected) && !isPresetColor(selected);
+  const value = selected || CUSTOM_SWATCH_DEFAULT;
+  const label = isCustomSelected
+    ? `Custom ${kind} color ${selected}, selected`
+    : `Custom ${kind} color`;
+  return `<input type="color" class="column-color-dot is-custom${isCustomSelected ? " is-selected" : ""}" style="--dot-color:${esc(value)}" ${attrs} value="${esc(value.toLowerCase())}" aria-label="${esc(label)}" title="${esc(isCustomSelected ? `Custom color: ${selected}` : "Custom color")}">`;
+}
+
+function columnColorPickerHTML(list: TodoList, selected: string): string {
+  const dots = COLUMN_COLORS.map((preset) => {
+    const isSelected = preset.value === selected;
+    const baseLabel =
+      preset.value === ""
+        ? "No color"
+        : `${preset.name} column color`;
+    const swatch =
+      preset.value === ""
+        ? `<span class="column-color-none" aria-hidden="true"></span>`
+        : "";
+    return `<button type="button" class="column-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-list-color="${esc(preset.value)}" data-color-label="${esc(baseLabel)}" data-list-id="${esc(list.id)}" aria-label="${esc(isSelected ? `${baseLabel}, selected` : baseLabel)}" aria-pressed="${isSelected}" title="${esc(preset.value === "" ? "No color" : preset.name)}">${swatch}</button>`;
+  }).join("");
+  const custom = customSwatchHTML(
+    `data-custom-list-color data-list-id="${esc(list.id)}"`,
+    selected,
+    "column"
+  );
+  return `
+          <div class="column-color-picker">
+            <span class="column-color-label" id="column-color-label-${esc(list.id)}">Column color</span>
+            <div class="column-color-dots" role="group" aria-labelledby="column-color-label-${esc(list.id)}">${dots}${custom}</div>
+          </div>`;
+}
+
+function boardColorPickerHTML(selected: string): string {
+  const dots = COLUMN_COLORS.map((preset) => {
+    const isSelected = preset.value === selected;
+    const baseLabel =
+      preset.value === "" ? "No color" : `${preset.name} board color`;
+    const swatch =
+      preset.value === ""
+        ? `<span class="column-color-none" aria-hidden="true"></span>`
+        : "";
+    return `<button type="button" class="column-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-board-color="${esc(preset.value)}" data-color-label="${esc(baseLabel)}" aria-label="${esc(isSelected ? `${baseLabel}, selected` : baseLabel)}" aria-pressed="${isSelected}" title="${esc(preset.value === "" ? "No color" : preset.name)}">${swatch}</button>`;
+  }).join("");
+  const custom = customSwatchHTML("data-board-custom-color", selected, "board");
+  return `
+          <div class="column-color-picker">
+            <span class="column-color-label" id="board-color-label">Board color</span>
+            <div class="column-color-dots" role="group" aria-labelledby="board-color-label">${dots}${custom}</div>
+          </div>`;
+}
+
+function applyColumnColor(column: HTMLElement | null, color: string): void {
+  if (!column) return;
+  const safe = normalizeAccentColor(color);
+  column.classList.toggle("has-color", Boolean(safe));
+  if (safe) {
+    column.style.setProperty("--column-color", safe);
+  } else {
+    column.style.removeProperty("--column-color");
+  }
+  column
+    .querySelectorAll<HTMLButtonElement>("[data-list-color]")
+    .forEach((dot) => {
+      const isSelected = (dot.dataset.listColor ?? "") === safe;
+      dot.classList.toggle("is-selected", isSelected);
+      dot.setAttribute("aria-pressed", String(isSelected));
+      const base = dot.dataset.colorLabel || dot.getAttribute("aria-label") || "";
+      dot.setAttribute("aria-label", isSelected ? `${base}, selected` : base);
+    });
+  column
+    .querySelectorAll<HTMLInputElement>("[data-custom-list-color]")
+    .forEach((input) => {
+      const value = safe || CUSTOM_SWATCH_DEFAULT;
+      const isCustomSelected = Boolean(safe) && !isPresetColor(safe);
+      input.value = value.toLowerCase();
+      input.style.setProperty("--dot-color", value);
+      input.classList.toggle("is-selected", isCustomSelected);
+      input.title = isCustomSelected ? `Custom color: ${safe}` : "Custom color";
+      input.setAttribute(
+        "aria-label",
+        isCustomSelected
+          ? `Custom column color ${safe}, selected`
+          : "Custom column color"
+      );
+    });
+}
+
+/** Applies a board accent to the header underline, sidebar item and picker. */
+function applyBoardAccent(board: Board, color?: string): void {
+  const safe = normalizeAccentColor(color ?? board.color ?? "");
+  const header = document.querySelector<HTMLElement>(".board-header");
+  if (header) {
+    header.classList.toggle("has-board-color", Boolean(safe));
+    if (safe) {
+      header.style.setProperty("--board-color", safe);
+    } else {
+      header.style.removeProperty("--board-color");
+    }
+  }
+  document
+    .querySelectorAll<HTMLElement>(`[data-board-id="${CSS.escape(board.id)}"]`)
+    .forEach((item) => {
+      item.classList.toggle("has-board-color", Boolean(safe));
+      if (safe) {
+        item.style.setProperty("--board-color", safe);
+      } else {
+        item.style.removeProperty("--board-color");
+      }
+    });
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-board-color]")
+    .forEach((dot) => {
+      const isSelected = (dot.dataset.boardColor ?? "") === safe;
+      dot.classList.toggle("is-selected", isSelected);
+      dot.setAttribute("aria-pressed", String(isSelected));
+      const base = dot.dataset.colorLabel || dot.getAttribute("aria-label") || "";
+      dot.setAttribute("aria-label", isSelected ? `${base}, selected` : base);
+    });
+  document
+    .querySelectorAll<HTMLInputElement>("[data-board-custom-color]")
+    .forEach((input) => {
+      const value = safe || CUSTOM_SWATCH_DEFAULT;
+      const isCustomSelected = Boolean(safe) && !isPresetColor(safe);
+      input.value = value.toLowerCase();
+      input.style.setProperty("--dot-color", value);
+      input.classList.toggle("is-selected", isCustomSelected);
+      input.title = isCustomSelected ? `Custom color: ${safe}` : "Custom color";
+      input.setAttribute(
+        "aria-label",
+        isCustomSelected
+          ? `Custom board color ${safe}, selected`
+          : "Custom board color"
+      );
+    });
+}
+
+function clearBoardAccentDOM(): void {
+  const header = document.querySelector<HTMLElement>(".board-header");
+  if (!header) return;
+  header.classList.remove("has-board-color");
+  header.style.removeProperty("--board-color");
+}
+
+async function setBoardColor(color: string): Promise<void> {
+  const board = state.board;
+  if (!board || !board.can_manage) return;
+  const previous = normalizeAccentColor(board.color ?? "");
+  const next = normalizeAccentColor(color);
+  const menu = document.querySelector<HTMLDetailsElement>("#board-menu");
+  const summary = menu?.querySelector<HTMLElement>("summary");
+  if (menu) menu.open = false;
+  summary?.focus({ preventScroll: true });
+  if (next === previous) return;
+
+  board.color = next;
+  applyBoardAccent(board, next);
+  try {
+    const { board: serverBoard } = await api.updateBoardColor(board.id, next);
+    board.color = normalizeAccentColor(serverBoard.color);
+    const listed = state.boards.find((item) => item.id === board.id);
+    if (listed) listed.color = board.color;
+    applyBoardAccent(board, board.color);
+  } catch (error) {
+    board.color = previous;
+    applyBoardAccent(board, previous);
+    showError(error);
+  }
+}
+
+async function setListColor(
+  list: TodoList,
+  color: string,
+  trigger: HTMLElement
+): Promise<void> {
+  const column = trigger.closest<HTMLElement>(".column");
+  const details = trigger.closest<HTMLDetailsElement>("details");
+  const previous = columnColor(list);
+  const next = normalizeAccentColor(color);
+  const summary = details?.querySelector<HTMLElement>("summary");
+  if (details) details.open = false;
+  summary?.focus({ preventScroll: true });
+  if (next === previous) return;
+
+  // Optimistic local update; rolled back to the server-backed value on failure.
+  list.color = next;
+  applyColumnColor(column, next);
+  try {
+    const { list: serverList } = await api.updateListColor(list.id, next);
+    list.color = normalizeAccentColor(serverList.color ?? next);
+    applyColumnColor(column, list.color);
+  } catch (error) {
+    list.color = previous;
+    applyColumnColor(column, previous);
+    showError(error);
+  }
+}
+
 function columnHTML(list: TodoList, _index: number): string {
   const cards = displayedCards(list);
   const total = list.items.length;
   const done = list.items.filter((item) => item.is_done).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
   const open = list.items.filter((item) => !item.is_done).length;
+  const color = columnColor(list);
 
   const menu = !canManageBoardLists(state.board)
     ? ""
@@ -355,6 +572,7 @@ function columnHTML(list: TodoList, _index: number): string {
           <button type="button" data-list-action="rename" data-list-id="${esc(list.id)}">Rename list</button>
           <button type="button" data-list-action="share" data-list-id="${esc(list.id)}">Share this list</button>
           <button type="button" data-list-action="clear-done" data-list-id="${esc(list.id)}">Clear done cards</button>
+          <div class="sep"></div>${columnColorPickerHTML(list, color)}
           <div class="sep"></div>
           <button type="button" class="danger" data-list-action="delete" data-list-id="${esc(list.id)}">Delete list</button>
         </div>
@@ -372,7 +590,7 @@ function columnHTML(list: TodoList, _index: number): string {
           )}">${ICONS.plus}Add a card</button>`;
 
   return `
-    <section class="column" data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
+    <section class="column${color ? " has-color" : ""}"${color ? ` style="--column-color:${esc(color)}"` : ""} data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
       <header class="column-head">
         <h2 data-column-title="${esc(list.title)}">${esc(list.title)}</h2>
         <span class="column-count" title="${open} open of ${total}">${cards.length}</span>
@@ -936,6 +1154,13 @@ async function moveCardByKeyboard(card: HTMLElement, direction: -1 | 1): Promise
 export function initBoardView(): void {
   const boardRoot = $("#board");
 
+  const boardColorSlot = $("#board-color-picker-slot");
+  if (boardColorSlot) {
+    boardColorSlot.innerHTML = boardColorPickerHTML(
+      normalizeAccentColor(state.board?.color ?? "")
+    );
+  }
+
   boardRoot?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
 
@@ -950,6 +1175,14 @@ export function initBoardView(): void {
     if (opener?.dataset.cardOpen) {
       event.stopPropagation();
       openCard(opener.dataset.cardOpen);
+      return;
+    }
+
+    const colorDot = target.closest<HTMLButtonElement>("[data-list-color]");
+    if (colorDot && colorDot.dataset.listId) {
+      const list = findList(colorDot.dataset.listId);
+      if (!list) return;
+      void setListColor(list, colorDot.dataset.listColor ?? "", colorDot);
       return;
     }
 
@@ -995,6 +1228,16 @@ export function initBoardView(): void {
     if (target.closest("button, a, input, select, textarea, summary")) return;
     const card = target.closest<HTMLElement>(".card");
     if (card?.dataset.cardId) openCard(card.dataset.cardId);
+  });
+
+  boardRoot?.addEventListener("change", (event) => {
+    const input = (event.target as HTMLElement).closest<HTMLInputElement>(
+      "[data-custom-list-color]"
+    );
+    if (!input?.dataset.listId) return;
+    const list = findList(input.dataset.listId);
+    if (!list) return;
+    void setListColor(list, input.value, input);
   });
 
   boardRoot?.addEventListener("input", (event) => {
@@ -1086,6 +1329,13 @@ export function initBoardView(): void {
   });
 
   $("#board-menu")?.addEventListener("click", (event) => {
+    const boardDot = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      "[data-board-color]"
+    );
+    if (boardDot) {
+      void setBoardColor(boardDot.dataset.boardColor ?? "");
+      return;
+    }
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-board-action]");
     if (!button?.dataset.boardAction) return;
     closeMenus();
@@ -1105,6 +1355,14 @@ export function initBoardView(): void {
     if (action === "audit") openBoardAudit();
     if (action === "transfer") openTransferModal();
     if (action === "archive") void archiveBoard();
+  });
+
+  $("#board-menu")?.addEventListener("change", (event) => {
+    const input = (event.target as HTMLElement).closest<HTMLInputElement>(
+      "[data-board-custom-color]"
+    );
+    if (!input) return;
+    void setBoardColor(input.value);
   });
 
   $("#touch-move-hint-dismiss")?.addEventListener("click", () => {

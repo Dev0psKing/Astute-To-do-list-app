@@ -32,6 +32,7 @@ from .models import (
     TodoItem,
     TodoList,
     Workspace,
+    normalize_accent_color,
 )
 from .permissions import (
     BOARD_MANAGER_ROLES,
@@ -208,6 +209,9 @@ def _clean_structure(raw):
         return None, "A template can define at most 100 labels."
     if len(raw_lists) > MAX_TEMPLATE_LISTS:
         return None, f"A template can define at most {MAX_TEMPLATE_LISTS} lists."
+    board_color = normalize_accent_color(raw.get("color", ""))
+    if board_color is None:
+        return None, "Board colors must be hex values like #E45858."
 
     labels = []
     label_names = set()
@@ -236,6 +240,9 @@ def _clean_structure(raw):
         if not isinstance(title, str) or not title.strip():
             return None, "List titles cannot be empty."
         title = title.strip()[:150]
+        list_color = normalize_accent_color(raw_list.get("color", ""))
+        if list_color is None:
+            return None, "List colors must be hex values like #E45858."
         raw_items = raw_list.get("items", [])
         if not isinstance(raw_items, list):
             return None, "List items must be an array."
@@ -285,8 +292,8 @@ def _clean_structure(raw):
                     "labels": clean_item_labels,
                 }
             )
-        lists.append({"title": title, "items": items})
-    return {"labels": labels, "lists": lists}, None
+        lists.append({"title": title, "color": list_color, "items": items})
+    return {"labels": labels, "lists": lists, "color": board_color}, None
 
 
 def snapshot_board(board):
@@ -322,10 +329,13 @@ def snapshot_board(board):
                     "labels": item_labels,
                 }
             )
-        lists.append({"title": todo_list.title, "items": items})
+        lists.append(
+            {"title": todo_list.title, "color": todo_list.color or "", "items": items}
+        )
     return {
         "labels": [{"name": label.name, "color": label.color} for label in labels],
         "lists": lists,
+        "color": board.color or "",
     }
 
 
@@ -353,10 +363,12 @@ def _apply_structure(board, structure, actor):
     items_created = 0
     today = timezone.localdate()
     for list_data in structure.get("lists", []):
+        list_color = normalize_accent_color(list_data.get("color", "")) or ""
         todo_list = TodoList.objects.create(
             title=list_data["title"],
             board=board,
             owner=board.owner,
+            color=list_color,
         )
         lists_created += 1
         for position, item_data in enumerate(list_data.get("items", [])):
@@ -540,6 +552,7 @@ def template_apply(request, template_id):
                 owner=request.user,
                 workspace=workspace,
                 visibility=visibility,
+                color=normalize_accent_color(structure.get("color", "")) or "",
             )
             created = True
         role = ROLE_OWNER

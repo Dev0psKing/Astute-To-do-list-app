@@ -1,9 +1,11 @@
 import calendar
+import re
 import secrets
 import uuid
 from datetime import date, timedelta
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -17,6 +19,21 @@ def invitation_token():
 def guest_link_token():
     """An unguessable, URL-safe token for a password-less guest link."""
     return secrets.token_urlsafe(24)
+
+
+ACCENT_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def normalize_accent_color(value):
+    """Returns the canonical (uppercase) accent hex, ``""`` for no accent,
+    or ``None`` when the value is not a valid ``#RRGGBB`` string."""
+    if not isinstance(value, str):
+        return None
+    if value == "":
+        return ""
+    if ACCENT_COLOR_RE.match(value):
+        return value.upper()
+    return None
 
 
 class Workspace(models.Model):
@@ -112,6 +129,9 @@ class Board(models.Model):
     visibility = models.CharField(
         max_length=10, choices=VISIBILITY_CHOICES, default=VISIBILITY_PRIVATE
     )
+    # Board accent colour — empty string means no accent. Any #RRGGBB hex
+    # (preset or custom) is stored normalized to uppercase.
+    color = models.CharField(max_length=7, default="", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     archived_at = models.DateTimeField(null=True, blank=True)
@@ -132,6 +152,11 @@ class Board(models.Model):
     @property
     def is_archived(self):
         return self.archived_at is not None
+
+    def clean(self):
+        super().clean()
+        if normalize_accent_color(self.color or "") is None:
+            raise ValidationError({"color": "Invalid board color."})
 
 
 class BoardMember(models.Model):
@@ -193,8 +218,27 @@ class BoardPresence(models.Model):
 
 
 class TodoList(models.Model):
+    # Column accent color — empty string means default (no color).
+    # Stores a 7-character hex value like "#E45858" (preset or custom,
+    # normalized to uppercase) or empty string.
+    PRESET_COLUMN_COLORS = {
+        "",
+        "#E45858",
+        "#E8853D",
+        "#D5A323",
+        "#4FA886",
+        "#3DA5A5",
+        "#5B8DEF",
+        "#9B7EDE",
+        "#D4699E",
+        "#7C9CB8",
+    }
+    # Backwards-compatible alias (custom hex values are also accepted).
+    VALID_COLUMN_COLORS = PRESET_COLUMN_COLORS
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=150)
+    color = models.CharField(max_length=7, default="", blank=True)
     board = models.ForeignKey(
         Board,
         on_delete=models.CASCADE,
@@ -214,6 +258,11 @@ class TodoList(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.owner.email})"
+
+    def clean(self):
+        super().clean()
+        if normalize_accent_color(self.color or "") is None:
+            raise ValidationError({"color": "Invalid column color."})
 
     @property
     def open_items_count(self):
