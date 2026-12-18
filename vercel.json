@@ -4,7 +4,20 @@
   "functions": {
     "config/wsgi.py": {
       "maxDuration": 60,
-      "region": "iad1"
+      "regions": ["iad1"],
+      "excludeFiles": [
+        "staticfiles/**",
+        "assets/**",
+        "docs/**",
+        "prototype/**",
+        "frontend/**",
+        "scripts/**",
+        ".github/**",
+        "tasks/tests*.py"
+      ],
+      "includeFiles": [
+        "staticfiles/staticfiles.json"
+      ]
     }
   },
   "crons": [
@@ -24,7 +37,25 @@
       ]
     },
     {
-      "source": "/static/js/app.js",
+      "source": "/static/js/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/static/icons/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/static/account/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
