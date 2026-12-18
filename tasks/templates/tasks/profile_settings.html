@@ -10,6 +10,74 @@
   <p class="settings-lede">Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead.</p>
 </header>
 
+<section class="panel" aria-labelledby="profile-picture-title">
+  <div class="panel-head">
+    <div>
+      <h2 id="profile-picture-title">Profile picture</h2>
+      <p>Shown next to your name on boards, cards and comments. Square crops are automatic.</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div class="profile-picture-row">
+      {% if avatar_profile %}
+        <img class="profile-picture-preview" src="{% url 'api_avatar' request.user.id %}?v={{ avatar_profile.updated_at|date:'U' }}" alt="Your current profile picture" width="72" height="72" />
+      {% else %}
+        <span class="profile-picture-preview profile-picture-initial" aria-hidden="true">{{ request.user.email|first|upper }}</span>
+      {% endif %}
+      <div class="profile-picture-actions">
+        <form method="post" action="{% url 'profile_settings' %}" enctype="multipart/form-data" id="avatar-upload-form">
+          {% csrf_token %}
+          <label class="field-label" for="avatar-upload">Upload a picture</label>
+          <input id="avatar-upload" class="field-control" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-hint" />
+          <p class="field-hint" id="avatar-hint">JPEG, PNG or WebP. Large phone photos are shrunk automatically.</p>
+          <button class="btn btn-primary" type="submit">Upload picture</button>
+        </form>
+        {% if avatar_profile %}
+          <form method="post" action="{% url 'profile_settings' %}">
+            {% csrf_token %}
+            <input type="hidden" name="remove_avatar" value="1" />
+            <button class="btn btn-line" type="submit">Remove picture</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function () {
+  var form = document.getElementById("avatar-upload-form");
+  var input = document.getElementById("avatar-upload");
+  if (!form || !input) return;
+  // Shrink oversized photos (typical phone shots are 3-10 MB) before upload
+  // so they arrive well under server limits; the server re-validates anyway.
+  var MAX_DIM = 1024;
+  var SUBMIT_OVER = 4 * 1024 * 1024;
+  form.addEventListener("submit", function (event) {
+    var file = input.files && input.files[0];
+    if (!file || file.size <= SUBMIT_OVER || !window.createImageBitmap) return;
+    event.preventDefault();
+    var button = form.querySelector('button[type="submit"]');
+    if (button) { button.disabled = true; button.textContent = "Preparing picture…"; }
+    createImageBitmap(file).then(function (bitmap) {
+      var scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
+      var w = Math.max(1, Math.round(bitmap.width * scale));
+      var h = Math.max(1, Math.round(bitmap.height * scale));
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+      canvas.toBlob(function (blob) {
+        if (!blob) { form.submit(); return; }
+        var resized = new File([blob], "profile-picture.jpg", { type: "image/jpeg" });
+        var transfer = new DataTransfer();
+        transfer.items.add(resized);
+        input.files = transfer.files;
+        form.submit();
+      }, "image/jpeg", 0.88);
+    }).catch(function () { form.submit(); });
+  });
+})();
+</script>
+
 <section class="panel" aria-labelledby="profile-name-title">
   <div class="panel-head">
     <div>

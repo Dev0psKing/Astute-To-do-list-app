@@ -78,10 +78,15 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
       </span>`
     : "";
 
+  const cover = item.cover_url
+    ? `<div class="card-cover"><img src="${esc(item.cover_url)}" alt="" loading="lazy" onerror="this.remove()"></div>`
+    : "";
+
   return `
     <article class="card ${item.is_done ? "done" : ""} prio-${item.priority} ${
       editable ? "" : "readonly"
     }" data-card-id="${esc(item.id)}" tabindex="0" aria-label="${esc(label)}">
+      ${cover}
       <div class="card-title-row">
         <button class="card-check" type="button" data-check-card="${esc(item.id)}"
           aria-pressed="${item.is_done}" aria-label="${

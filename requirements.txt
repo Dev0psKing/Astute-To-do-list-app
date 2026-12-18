@@ -12,6 +12,7 @@ gunicorn==27.0.1
 idna==3.22
 psycopg==3.3.10
 psycopg-binary==3.3.10
+Pillow==13.0.0
 pycparser==3.12
 PyJWT==2.15.1
 python-dotenv==1.2.4

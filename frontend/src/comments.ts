@@ -7,6 +7,7 @@ import {
   $,
   $$,
   ICONS,
+  avatarHTML,
   confirmAction,
   esc,
   initials,
@@ -102,9 +103,13 @@ function commentRowHTML(comment: CommentEntry, editing: boolean): string {
 
   return `
     <li class="comment-row" data-comment-id="${esc(comment.id)}">
-      <span class="avatar comment-avatar" aria-hidden="true">${esc(
-        initials(comment.author?.name || comment.author_name || comment.author_email)
-      )}</span>
+      ${avatarHTML(
+        comment.author ?? {
+          name: comment.author_name,
+          email: comment.author_email,
+        },
+        { className: "avatar comment-avatar", ariaHidden: true }
+      )}
       <div class="comment-main">
         <div class="comment-meta">
           <strong>${esc(comment.author_name)}</strong>

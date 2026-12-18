@@ -410,6 +410,33 @@ export const api = {
     });
   },
 
+  uploadCardCover(
+    itemId: string,
+    file: File
+  ): Promise<{ cover_url: string }> {
+    const formData = new FormData();
+    formData.append("cover", file);
+    return fetch(`/api/items/${itemId}/cover/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": getCsrfToken() },
+      credentials: "same-origin",
+      body: formData,
+    }).then(async (response) => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new ApiError(
+          data.error || `Request failed (${response.status})`,
+          response.status
+        );
+      }
+      return data as { cover_url: string };
+    });
+  },
+
+  removeCardCover(itemId: string): Promise<{ removed: boolean }> {
+    return request(`/api/items/${itemId}/cover/`, { method: "DELETE" });
+  },
+
   moveItem(
     itemId: string,
     listId: string,

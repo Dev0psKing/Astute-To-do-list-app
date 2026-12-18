@@ -38,6 +38,38 @@ export function initials(emailOrName: string): string {
   return (local.slice(0, 2) || emailOrName.slice(0, 1) || "?").toUpperCase();
 }
 
+export interface AvatarPerson {
+  name?: string | null;
+  email?: string | null;
+  avatar_url?: string | null;
+}
+
+/**
+ * Avatar markup: the person's picture when they have one (the initials
+ * underneath remain as the fallback if the image fails to load), otherwise
+ * initials. Decorative by default at call sites via ``ariaHidden``.
+ */
+export function avatarHTML(
+  person: AvatarPerson | null | undefined,
+  opts: {
+    className?: string;
+    title?: string;
+    ariaLabel?: string;
+    ariaHidden?: boolean;
+  } = {}
+): string {
+  const display = person?.name || person?.email || "?";
+  const className = opts.className ?? "avatar";
+  const img = person?.avatar_url
+    ? `<img class="avatar-img" src="${esc(person.avatar_url)}" alt="" loading="lazy" onerror="this.remove()">`
+    : "";
+  const attrs = opts.ariaHidden
+    ? ` aria-hidden="true"`
+    : ` role="img" aria-label="${esc(opts.ariaLabel ?? opts.title ?? display)}"`;
+  const title = opts.title ? ` title="${esc(opts.title)}"` : "";
+  return `<span class="${esc(className)}"${attrs}${title}>${esc(initials(display))}${img}</span>`;
+}
+
 // ---------------------------------------------------------------------------
 // Inline icon set (stroke inherits currentColor from board.css)
 // ---------------------------------------------------------------------------

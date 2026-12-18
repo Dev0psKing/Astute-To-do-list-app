@@ -16,6 +16,7 @@ import {
   closeMenus,
   confirmAction,
   esc,
+  avatarHTML,
   fmtDay,
   initials,
   isoInDays,
@@ -200,13 +201,11 @@ function renderHeader(board: Board | null): void {
     const rest = members.length - shown.length;
     people.innerHTML =
       shown
-        .map(
-          (member) =>
-            `<span class="avatar" title="${esc(member.name || member.email)} · ${esc(
-              member.role
-            )}" aria-label="${esc(member.name || member.email)} · ${esc(member.role)}">${esc(
-              initials(member.name || member.email)
-            )}</span>`
+        .map((member) =>
+          avatarHTML(member, {
+            title: `${member.name || member.email} · ${member.role}`,
+            ariaLabel: `${member.name || member.email} · ${member.role}`,
+          })
         )
         .join("") +
       (rest > 0 ? `<span class="avatar avatar-more" title="${rest} more">+${rest}</span>` : "");
@@ -291,11 +290,8 @@ export function renderPresence(): void {
   const extra = count - shown.length;
   const avatars =
     shown
-      .map(
-        (person) =>
-          `<span class="avatar presence-avatar" aria-hidden="true">${esc(
-            initials(person.name || person.email)
-          )}</span>`
+      .map((person) =>
+        avatarHTML(person, { className: "avatar presence-avatar", ariaHidden: true })
       )
       .join("") +
     (extra > 0

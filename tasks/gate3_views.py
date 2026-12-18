@@ -376,6 +376,7 @@ def _apply_structure(board, structure, actor):
             due_date = today + timedelta(days=offset) if offset is not None else None
             item = TodoItem.objects.create(
                 todo_list=todo_list,
+                created_by=actor,
                 text=item_data["text"][:500],
                 notes=item_data.get("notes", "")[:10000],
                 due_date=due_date,

@@ -18,6 +18,7 @@ import {
   $,
   $$,
   ICONS,
+  avatarHTML,
   esc,
   fmtDay,
   isoInDays,
@@ -259,6 +260,28 @@ function growTextarea(el: HTMLTextAreaElement, min = 42): void {
   el.style.height = `${Math.max(el.scrollHeight, min)}px`;
 }
 
+/** Shrinks oversized photos client-side; the server re-validates regardless. */
+async function prepareCoverFile(file: File): Promise<File> {
+  const MAX_DIM = 1600;
+  if (file.size <= 4 * 1024 * 1024 || typeof createImageBitmap !== "function") {
+    return file;
+  }
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85)
+    );
+    return blob ? new File([blob], "card-cover.jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file;
+  }
+}
+
 function drawerOpen(): boolean {
   return $("#card-drawer")?.classList.contains("open") ?? false;
 }
@@ -479,6 +502,49 @@ export function renderDrawer(): void {
           <span class="field-label" id="drawer-assignee-picker-label">Assignees</span>
           ${assigneePickerHTML(board?.members, assigneeIds, editable)}
         </div>
+
+        ${
+          item.creator
+            ? `<div class="field-group full">
+          <span class="field-label">Created by</span>
+          <span class="drawer-creator">${avatarHTML(item.creator, {
+            ariaLabel: `Created by ${item.creator.name || item.creator.email}`,
+          })}<span>${esc(item.creator.name || item.creator.email)}${
+                item.created_at ? ` · ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
+              }</span></span>
+        </div>`
+            : ""
+        }
+
+        ${
+          editable || item.cover_url
+            ? `<div class="field-group full">
+          <span class="field-label" id="drawer-cover-label">Cover image</span>
+          ${
+            item.cover_url
+              ? `<img class="drawer-cover-preview" src="${esc(
+                  item.cover_url
+                )}" alt="Card cover image" loading="lazy" onerror="this.remove()">`
+              : ""
+          }
+          ${
+            editable
+              ? `<div class="drawer-cover-actions">
+          <label class="btn btn-line btn-sm drawer-cover-upload">${
+            item.cover_url ? "Replace image" : "Add image"
+          }<input type="file" id="drawer-cover-input" class="sr-only" accept="image/jpeg,image/png,image/webp" aria-labelledby="drawer-cover-label" /></label>
+          ${
+            item.cover_url
+              ? `<button type="button" class="btn-text" data-cover-remove>Remove</button>`
+              : ""
+          }
+        </div>
+        <span class="field-hint">JPEG, PNG or WebP up to 10 MB. Large photos shrink automatically.</span>`
+              : ""
+          }
+        </div>`
+            : ""
+        }
       </div>
 
       ${
@@ -604,6 +670,43 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     const found = locateItem(itemId);
     if (found) updateCardElement(found.item, found.list.can_edit);
   };
+
+  const coverInput = content.querySelector<HTMLInputElement>("#drawer-cover-input");
+  coverInput?.addEventListener("change", () => {
+    const file = coverInput.files?.[0];
+    const located = locateItem(itemId);
+    if (!file || !located) return;
+    void (async () => {
+      try {
+        const prepared = await prepareCoverFile(file);
+        const { cover_url } = await api.uploadCardCover(itemId, prepared);
+        located.item.cover_url = cover_url;
+        paintCard();
+        renderDrawer();
+        toast("Cover image added");
+      } catch (error) {
+        showError(error);
+      }
+    })();
+  });
+
+  content
+    .querySelector<HTMLButtonElement>("[data-cover-remove]")
+    ?.addEventListener("click", () => {
+      const located = locateItem(itemId);
+      if (!located) return;
+      void (async () => {
+        try {
+          await api.removeCardCover(itemId);
+          located.item.cover_url = null;
+          paintCard();
+          renderDrawer();
+          toast("Cover removed");
+        } catch (error) {
+          showError(error);
+        }
+      })();
+    });
 
   content.querySelector<HTMLButtonElement>("[data-close-drawer]")?.addEventListener("click", () => {
     closeDrawer();

@@ -12,6 +12,7 @@ from django.views.decorators.http import require_http_methods
 
 from .accounts import user_display_name
 from .audit import record_audit
+from .avatars import avatar_url_for
 from .community_views import bump_board_revision, display_name, json_body
 from .events import notify_comment
 from .features import feature_required
@@ -50,6 +51,7 @@ def _user_payload(user):
         "id": user.id,
         "name": display_name(user),
         "email": user.email,
+        "avatar_url": avatar_url_for(user),
     }
 
 

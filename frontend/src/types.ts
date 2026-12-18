@@ -49,6 +49,14 @@ export interface ItemAssignee {
   id: number;
   name: string;
   email: string;
+  avatar_url?: string | null;
+}
+
+export interface CreatorSummary {
+  id: number;
+  name: string;
+  email: string;
+  avatar_url?: string | null;
 }
 
 export interface TodoItem {
@@ -64,6 +72,9 @@ export interface TodoItem {
   recurrence: Recurrence;
   recurrence_label: string;
   completed_at: string | null;
+  created_at?: string | null;
+  creator?: CreatorSummary | null;
+  cover_url?: string | null;
   parent_id: string | null;
   subtasks: TodoItem[];
   labels?: ItemLabel[];
@@ -73,6 +84,7 @@ export interface TodoItem {
 export interface SharedUser {
   id: number;
   email: string;
+  avatar_url?: string | null;
 }
 
 export interface BoardMember {
@@ -81,6 +93,7 @@ export interface BoardMember {
   email: string;
   name: string;
   role: BoardRole;
+  avatar_url?: string | null;
 }
 
 export interface PresenceUser {
@@ -89,6 +102,7 @@ export interface PresenceUser {
   name: string;
   email: string;
   is_self: boolean;
+  avatar_url?: string | null;
 }
 
 export interface PendingInvite {
@@ -253,6 +267,7 @@ export interface UserSummary {
   id: number;
   name: string;
   email: string;
+  avatar_url?: string | null;
 }
 
 export interface CommentEntry {

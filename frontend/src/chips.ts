@@ -1,7 +1,8 @@
-import { esc, initials } from "./dom";
+import { avatarHTML, esc, initials } from "./dom";
 import {
   Board,
   BoardMember,
+  CreatorSummary,
   ItemAssignee,
   ItemLabel,
   Label,
@@ -90,30 +91,46 @@ export function cardLabelHTML(label: ItemLabel): string {
 export function cardAssigneeHTML(assignee: ItemAssignee): string {
   const name = assignee.name || assignee.email;
   const text = `Assigned to ${name}`;
-  return `<span class="avatar card-assignee" role="img" title="${esc(
-    text
-  )}" aria-label="${esc(text)}">${esc(initials(name || assignee.email))}</span>`;
+  return avatarHTML(assignee, {
+    className: "avatar card-assignee",
+    title: text,
+    ariaLabel: text,
+  });
+}
+
+export function cardCreatorHTML(creator: CreatorSummary): string {
+  const name = creator.name || creator.email;
+  const text = `Created by ${name}`;
+  return avatarHTML(creator, {
+    className: "avatar card-assignee card-creator",
+    title: text,
+    ariaLabel: text,
+  });
 }
 
 /** Label pills + assignee avatars appended to the card's metadata row. */
 export function cardMetaHTML(
-  item: Pick<TodoItem, "labels" | "assignees"> | null | undefined
+  item: Pick<TodoItem, "labels" | "assignees" | "creator"> | null | undefined
 ): string {
   const labels = item?.labels ?? [];
   const assignees = item?.assignees ?? [];
-  if (!labels.length && !assignees.length) return "";
+  const creator = item?.creator ?? null;
+  if (!labels.length && !assignees.length && !creator) return "";
   const labelHTML = labels.length
     ? `<span class="card-labels">${labels.map(cardLabelHTML).join("")}</span>`
     : "";
   const assigneeHTML = assignees.length
     ? `<span class="card-assignees">${assignees.map(cardAssigneeHTML).join("")}</span>`
     : "";
-  return labelHTML + assigneeHTML;
+  const creatorHTML = creator
+    ? `<span class="card-assignees card-creator-wrap">${cardCreatorHTML(creator)}</span>`
+    : "";
+  return labelHTML + assigneeHTML + creatorHTML;
 }
 
 /** Screen-reader summary appended to the card's accessible name. */
 export function cardAriaMeta(
-  item: Pick<TodoItem, "labels" | "assignees"> | null | undefined
+  item: Pick<TodoItem, "labels" | "assignees" | "creator"> | null | undefined
 ): string {
   const labels = item?.labels ?? [];
   const assignees = item?.assignees ?? [];
@@ -124,6 +141,11 @@ export function cardAriaMeta(
       `Assigned to: ${assignees
         .map((assignee) => assignee.name || assignee.email)
         .join(", ")}.`
+    );
+  }
+  if (item?.creator) {
+    parts.push(
+      `Created by: ${item.creator.name || item.creator.email}.`
     );
   }
   return parts.join(" ");
@@ -188,9 +210,10 @@ export function assigneePickerHTML(
           <input id="${esc(id)}" type="checkbox" data-drawer-assignee="${esc(
             userId
           )}" ${selected.has(userId) ? "checked" : ""} ${editable ? "" : "disabled"} />
-          <span class="avatar picker-avatar" aria-hidden="true">${esc(
-            initials(name || member.email)
-          )}</span>
+          ${avatarHTML(member, {
+            className: "avatar picker-avatar",
+            ariaHidden: true,
+          })}
           <span class="picker-name">${esc(name)}</span>
           <span class="picker-role">${esc(member.role)}</span>
         </label>

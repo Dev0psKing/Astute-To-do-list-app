@@ -26,7 +26,7 @@
     <div class="topbar-right">
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">{% include "_theme_swatch.html" %}</button>
       <details class="menu user-menu">
-        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{{ request.user.email|first|upper }}</summary>
+        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</summary>
         <div class="menu-panel user-panel">
           <div class="user-id">
             <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>

@@ -20,6 +20,8 @@ from django.views.decorators.http import require_http_methods
 
 from .accounts import user_display_name
 from .audit import record_audit
+from .avatars import avatar_url_for
+from .covers import cover_url_for
 from .community_views import bump_board_revision, display_name, json_body
 from .events import notify_comment
 from .features import feature_enabled, feature_required
@@ -363,9 +365,22 @@ def _guest_serialize_item(item):
             {
                 "id": link.user_id,
                 "name": user_display_name(link.user) or link.user.email,
+                "avatar_url": avatar_url_for(link.user),
             }
             for link in item.assignee_links.all()
         ],
+        "creator": (
+            {
+                "id": item.created_by_id,
+                "name": user_display_name(item.created_by) or item.created_by.email,
+                "email": item.created_by.email,
+                "avatar_url": avatar_url_for(item.created_by),
+            }
+            if item.created_by_id
+            else None
+        ),
+        "created_at": item.created_at.isoformat() if item.created_at else None,
+        "cover_url": cover_url_for(item),
     }
 
 

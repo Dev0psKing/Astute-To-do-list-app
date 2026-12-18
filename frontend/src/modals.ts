@@ -4,6 +4,7 @@ import {
   $,
   $$,
   ICONS,
+  avatarHTML,
   closeModal,
   confirmAction,
   esc,
@@ -22,11 +23,9 @@ function emptyHTML(title: string, body: string): string {
   return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(body)}</div>`;
 }
 
-function avatarHTML(member: BoardMember): string {
-  const role = member.role ? ` · ${member.role}` : "";
-  return `<span class="avatar" title="${esc(member.name + role)}" aria-label="${esc(
-    member.name + role
-  )}">${esc(initials(member.name || member.email))}</span>`;
+function memberAvatarHTML(member: BoardMember): string {
+  const label = `${member.name || member.email}${member.role ? ` · ${member.role}` : ""}`;
+  return avatarHTML(member, { title: label, ariaLabel: label });
 }
 
 // ---------------------------------------------------------------------------
@@ -53,7 +52,7 @@ function memberRowHTML(member: BoardMember, canManage: boolean): string {
 
   return `
     <div class="member-row">
-      ${avatarHTML(member)}
+      ${memberAvatarHTML(member)}
       <div class="member-id">
         <strong>${esc(member.name || member.email)}</strong>
         <span>${esc(member.email)}</span>
@@ -65,7 +64,7 @@ function memberRowHTML(member: BoardMember, canManage: boolean): string {
 function pendingInviteRowHTML(invite: PendingInvite, detail: string): string {
   return `
     <div class="member-row">
-      <span class="avatar" aria-hidden="true">${esc(initials(invite.email))}</span>
+      ${avatarHTML({ email: invite.email }, { ariaHidden: true })}
       <div class="member-id">
         <strong>${esc(invite.email)}</strong>
         <span>${esc(detail)}</span>
@@ -183,7 +182,7 @@ function listPanelHTML(listId: string): string {
   const sharedRows = list.shared_users
     .map(
       (user) => `<div class="member-row">
-        <span class="avatar" aria-hidden="true">${esc(initials(user.email))}</span>
+        ${avatarHTML(user, { ariaHidden: true })}
         <div class="member-id">
           <strong>${esc(user.email)}</strong>
           <span>Can edit cards in this list</span>

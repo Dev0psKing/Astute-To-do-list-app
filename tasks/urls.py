@@ -191,6 +191,9 @@ urlpatterns = [
         name="api_board_member_detail",
     ),
 
+    # Profile pictures (signed-in only)
+    path("api/avatars/<int:user_id>/", views.avatar_image, name="api_avatar"),
+
     # List endpoints
     path("api/lists/", views.list_create_or_get, name="api_lists"),
     path("api/lists/<uuid:list_id>/", views.list_detail_update_delete, name="api_list_detail"),
@@ -209,6 +212,7 @@ urlpatterns = [
     path("api/lists/<uuid:list_id>/items/", views.item_create, name="api_item_create"),
     path("api/items/<uuid:item_id>/", views.item_update_delete, name="api_item_detail"),
     path("api/items/<uuid:item_id>/move/", views.item_move, name="api_item_move"),
+    path("api/items/<uuid:item_id>/cover/", views.item_cover, name="api_item_cover"),
     path("api/items/<uuid:item_id>/restore/", views.item_restore, name="api_item_restore"),
 
     # Cross-list features

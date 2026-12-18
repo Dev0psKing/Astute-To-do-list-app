@@ -1,6 +1,8 @@
 # Create your views here.
 
+import base64
 import hmac
+import io
 import json
 import uuid
 from datetime import date, timedelta
@@ -16,7 +18,7 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.validators import validate_email
 from django.db import connection, transaction
-from django.db.models import F, Max, Q
+from django.db.models import F, Max, Prefetch, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -57,11 +59,14 @@ from .models import (
     ListShare,
     TodoItem,
     TodoList,
+    UserProfile,
     Workspace,
     WorkspaceMember,
     invitation_token,
     normalize_accent_color,
 )
+from .avatars import AvatarError, avatar_url_for, get_profile_image, process_avatar_upload
+from .covers import CoverError, cover_url_for, process_cover_upload
 from .notifications import (
     UNSUBSCRIBE_KIND_LABELS,
     apply_unsubscribe,
@@ -218,6 +223,17 @@ def _safe_imported_column_color(value):
 _safe_imported_accent_color = _safe_imported_column_color
 
 
+def _imported_cover(raw_value):
+    """Decodes and re-validates an exported cover; ``(None, None)`` if unusable."""
+    if not isinstance(raw_value, str) or not raw_value:
+        return None, None
+    try:
+        decoded = base64.b64decode(raw_value, validate=True)
+        return process_cover_upload(io.BytesIO(decoded))
+    except Exception:
+        return None, None
+
+
 def _normalize_notes_text(raw, *, truncate=False):
     """Normalizes line endings and treats whitespace-only notes as empty."""
     if not isinstance(raw, str):
@@ -337,7 +353,25 @@ def _item_assignee_links(item):
 
 def _serialize_assignee(user):
     name = user.get_full_name().strip() or user.username or user.email
-    return {"id": user.id, "name": name, "email": user.email}
+    return {
+        "id": user.id,
+        "name": name,
+        "email": user.email,
+        "avatar_url": avatar_url_for(user),
+    }
+
+
+def _serialize_creator(item):
+    if not item.created_by_id:
+        return None
+    user = item.created_by
+    name = user.get_full_name().strip() or user.username or user.email
+    return {
+        "id": user.id,
+        "name": name,
+        "email": user.email,
+        "avatar_url": avatar_url_for(user),
+    }
 
 
 def _serialize_item(item, subtasks=None):
@@ -355,6 +389,9 @@ def _serialize_item(item, subtasks=None):
         "recurrence_label": item.recurrence_label,
         "completed_at": item.completed_at.isoformat() if item.completed_at else None,
         "parent_id": str(item.parent_id) if item.parent_id else None,
+        "created_at": item.created_at.isoformat() if item.created_at else None,
+        "creator": _serialize_creator(item),
+        "cover_url": cover_url_for(item),
         "labels": [
             serialize_label(link.label) for link in _item_label_links(item)
         ],
@@ -368,7 +405,14 @@ def _serialize_item(item, subtasks=None):
 def _active_items(todo_list):
     items = list(
         todo_list.items.filter(deleted_at__isnull=True)
-        .prefetch_related("label_links__label", "assignee_links__user")
+        .select_related("created_by__profile_image")
+        .prefetch_related(
+            "label_links__label",
+            Prefetch(
+                "assignee_links",
+                queryset=CardAssignee.objects.select_related("user__profile_image"),
+            ),
+        )
         .order_by("is_done", "position", "created_at")
     )
     children = {}
@@ -646,6 +690,7 @@ def _user_payload(user, role):
         "email": user.email,
         "name": name,
         "role": role,
+        "avatar_url": avatar_url_for(user),
     }
 
 
@@ -655,9 +700,15 @@ def _board_visible_lists(board, user, role):
         board.lists.filter(deleted_at__isnull=True)
         .select_related("board", "owner")
         .prefetch_related(
-            "items",
+            Prefetch(
+                "items",
+                queryset=TodoItem.objects.select_related("created_by__profile_image"),
+            ),
             "items__label_links__label",
-            "items__assignee_links__user",
+            Prefetch(
+                "items__assignee_links",
+                queryset=CardAssignee.objects.select_related("user__profile_image"),
+            ),
             "shares__user",
         )
         .order_by("created_at", "id")
@@ -681,7 +732,7 @@ def _serialize_board(board, current_user, role=None, include_lists=False):
         members.append(_user_payload(board.owner, ROLE_OWNER))
         members.extend(
             _user_payload(member.user, member.role)
-            for member in board.members.select_related("user")
+            for member in board.members.select_related("user__profile_image")
         )
 
     payload = {
@@ -864,6 +915,22 @@ def owner_insights(request):
 @require_http_methods(["GET", "POST"])
 def profile_settings(request):
     """Lets a signed-in user set the name shown on their invitations."""
+    if request.method == "POST" and request.FILES.get("avatar"):
+        try:
+            image_data, content_type = process_avatar_upload(request.FILES["avatar"])
+        except AvatarError as exc:
+            messages.error(request, str(exc))
+        else:
+            UserProfile.objects.update_or_create(
+                user=request.user,
+                defaults={"image_data": image_data, "content_type": content_type},
+            )
+            messages.success(request, "Profile picture saved.")
+        return redirect("profile_settings")
+    if request.method == "POST" and "remove_avatar" in request.POST:
+        UserProfile.objects.filter(user=request.user).delete()
+        messages.success(request, "Profile picture removed.")
+        return redirect("profile_settings")
     if request.method == "POST":
         form = ProfileNameForm(request.POST, user=request.user)
         if form.is_valid():
@@ -875,8 +942,21 @@ def profile_settings(request):
     return render(
         request,
         "tasks/profile_settings.html",
-        {"form": form},
+        {"form": form, "avatar_profile": get_profile_image(request.user)},
     )
+
+
+@login_required
+@require_http_methods(["GET"])
+def avatar_image(request, user_id):
+    """Serves a user's processed profile picture to signed-in users."""
+    profile = get_object_or_404(UserProfile, user_id=user_id)
+    if not profile.image_data:
+        raise Http404("No profile picture.")
+    response = HttpResponse(bytes(profile.image_data), content_type=profile.content_type)
+    response["Cache-Control"] = "private, max-age=86400"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @login_required
@@ -1851,6 +1931,7 @@ def item_create(request, list_id):
     with transaction.atomic():
         item = TodoItem.objects.create(
             todo_list=todo_list,
+            created_by=request.user,
             text=text[:500],
             notes=notes,
             due_date=due_date_val,
@@ -2022,6 +2103,10 @@ def item_update_delete(request, item_id):
         # Only a fresh completion creates the next occurrence, never a later edit.
         next_item = TodoItem.objects.create(
             todo_list=todo_list,
+            created_by=item.created_by,
+            cover_image=item.cover_image,
+            cover_content_type=item.cover_content_type,
+            cover_updated_at=item.cover_updated_at,
             text=item.text,
             notes=item.notes,
             due_date=item.next_due_date(),
@@ -2077,6 +2162,57 @@ def item_update_delete(request, item_id):
     if next_item is not None:
         payload["next_item"] = _serialize_item(next_item)
     return JsonResponse(payload)
+
+
+@login_required
+@require_http_methods(["GET", "POST", "DELETE"])
+def item_cover(request, item_id):
+    """Serves, sets or removes a card's cover photo (editors only to change)."""
+    item = _get_accessible_item(request.user, item_id, include_deleted=True)
+    if request.method == "GET":
+        if not item.cover_image:
+            raise Http404("No cover image.")
+        response = HttpResponse(
+            bytes(item.cover_image),
+            content_type=item.cover_content_type or "image/jpeg",
+        )
+        response["Cache-Control"] = "private, max-age=86400"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    todo_list = item.todo_list
+    if not _can_edit_list(request.user, todo_list):
+        return _read_only_response()
+
+    if request.method == "DELETE":
+        if item.cover_image:
+            item.cover_image = None
+            item.cover_updated_at = None
+            item.save(update_fields=["cover_image", "cover_updated_at"])
+            _log(todo_list, request.user, "item.cover", f'removed the cover from "{item.text}"')
+            _bump_board_revision(todo_list.board)
+        return JsonResponse({"removed": True})
+
+    uploaded = request.FILES.get("cover")
+    if not uploaded:
+        return JsonResponse({"error": "Choose an image file to upload."}, status=400)
+    try:
+        image_data, content_type = process_cover_upload(uploaded)
+    except CoverError as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+    had_cover = bool(item.cover_image)
+    item.cover_image = image_data
+    item.cover_content_type = content_type
+    item.cover_updated_at = timezone.now()
+    item.save(update_fields=["cover_image", "cover_content_type", "cover_updated_at"])
+    _log(
+        todo_list,
+        request.user,
+        "item.cover",
+        f'{"replaced" if had_cover else "added"} the cover on "{item.text}"',
+    )
+    _bump_board_revision(todo_list.board)
+    return JsonResponse({"cover_url": cover_url_for(item)})
 
 
 @login_required
@@ -2465,6 +2601,12 @@ def _export_item(item, subtasks):
         "recurrence": item.recurrence,
         "labels": labels,
         "assignees": assignees,
+        "creator_email": item.created_by.email if item.created_by_id else None,
+        "cover_base64": (
+            base64.b64encode(bytes(item.cover_image)).decode("ascii")
+            if item.cover_image
+            else None
+        ),
         "subtasks": [],
     }
     for child in subtasks:
@@ -2478,6 +2620,12 @@ def _export_item(item, subtasks):
                 "priority": child.priority,
                 "labels": child_labels,
                 "assignees": child_assignees,
+                "creator_email": child.created_by.email if child.created_by_id else None,
+                "cover_base64": (
+                    base64.b64encode(bytes(child.cover_image)).decode("ascii")
+                    if child.cover_image
+                    else None
+                ),
             }
         )
     return payload
@@ -2763,8 +2911,15 @@ def import_data(request):
                         except ValueError:
                             due_date_val = None
                     is_done = bool(raw_item.get("is_done"))
+                    creator_email = raw_item.get("creator_email")
+                    creator = (
+                        User.objects.filter(email__iexact=creator_email).first()
+                        if isinstance(creator_email, str) and creator_email.strip()
+                        else None
+                    ) or request.user
                     parent = TodoItem.objects.create(
                         todo_list=todo_list,
+                        created_by=creator,
                         text=text[:500],
                         notes=_normalize_notes_text(
                             raw_item.get("notes"), truncate=True
@@ -2778,6 +2933,18 @@ def import_data(request):
                     )
                     imported_items += 1
                     position += 1
+                    cover_data, cover_type = _imported_cover(raw_item.get("cover_base64"))
+                    if cover_data:
+                        parent.cover_image = cover_data
+                        parent.cover_content_type = cover_type
+                        parent.cover_updated_at = timezone.now()
+                        parent.save(
+                            update_fields=[
+                                "cover_image",
+                                "cover_content_type",
+                                "cover_updated_at",
+                            ]
+                        )
                     attach_card_links(parent, raw_item)
                     raw_subtasks = raw_item.get("subtasks")
                     if not isinstance(raw_subtasks, list):
@@ -2797,8 +2964,15 @@ def import_data(request):
                                 )
                             except ValueError:
                                 sub_due_date_val = None
+                        sub_creator_email = raw_sub.get("creator_email")
+                        sub_creator = (
+                            User.objects.filter(email__iexact=sub_creator_email).first()
+                            if isinstance(sub_creator_email, str) and sub_creator_email.strip()
+                            else None
+                        ) or request.user
                         child = TodoItem.objects.create(
                             todo_list=todo_list,
+                            created_by=sub_creator,
                             parent=parent,
                             text=sub_text[:500],
                             notes=_normalize_notes_text(
@@ -2813,6 +2987,20 @@ def import_data(request):
                             completed_at=timezone.now() if sub_done else None,
                         )
                         imported_items += 1
+                        sub_cover_data, sub_cover_type = _imported_cover(
+                            raw_sub.get("cover_base64")
+                        )
+                        if sub_cover_data:
+                            child.cover_image = sub_cover_data
+                            child.cover_content_type = sub_cover_type
+                            child.cover_updated_at = timezone.now()
+                            child.save(
+                                update_fields=[
+                                    "cover_image",
+                                    "cover_content_type",
+                                    "cover_updated_at",
+                                ]
+                            )
                         attach_card_links(child, raw_sub)
                 _log(
                     todo_list,

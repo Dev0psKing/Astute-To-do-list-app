@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import { api } from "./api";
-import { $, esc, initials, openModal, timeAgo } from "./dom";
+import { $, avatarHTML, esc, initials, openModal, timeAgo } from "./dom";
 import { featureOn } from "./flags";
 import { state } from "./state";
 import { AuditEventEntry } from "./types";
@@ -100,9 +100,10 @@ function auditEventHTML(event: AuditEventEntry): string {
   const boardPart = event.board ? ` in ${event.board.name}` : "";
   return `
     <li class="audit-row">
-      <span class="avatar audit-avatar" aria-hidden="true">${esc(
-        initials(event.actor?.name || event.actor?.email || "System")
-      )}</span>
+      ${avatarHTML(event.actor ?? { name: "System" }, {
+        className: "avatar audit-avatar",
+        ariaHidden: true,
+      })}
       <div class="audit-body">
         <p class="audit-line">
           <strong>${esc(actorName)}</strong>

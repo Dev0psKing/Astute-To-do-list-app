@@ -58,6 +58,20 @@
 .panel-head h2{font-size:1.02rem;letter-spacing:-.02em;line-height:1.2}
 .panel-head p{margin-top:3px;color:var(--muted);font-size:.8rem;line-height:1.5;text-wrap:pretty}
 .panel-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.profile-picture-row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.profile-picture-preview{
+  width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;
+  border:2px solid var(--line);background:var(--panel-2);
+}
+.profile-picture-initial{
+  display:inline-grid;place-items:center;
+  background:var(--yellow);color:var(--on-yellow);
+  border-color:var(--yellow);
+  font:700 1.5rem/1 var(--display);
+}
+.profile-picture-actions{display:flex;flex-direction:column;gap:10px;min-width:0}
+.profile-picture-actions form{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.profile-picture-actions input[type="file"]{max-width:100%}
 .panel-body>p{font-size:.84rem;line-height:1.55;color:var(--muted);text-wrap:pretty}
 .panel-body>p strong{color:var(--text);font-weight:600}
 .panel-foot{

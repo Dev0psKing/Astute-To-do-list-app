@@ -17,6 +17,7 @@ import {
   $$,
   ICONS,
   closeModal,
+  avatarHTML,
   confirmAction,
   esc,
   initials,
@@ -388,9 +389,7 @@ function memberRowHTML(member: WorkspaceMember, canManage: boolean): string {
 
   return `
     <div class="member-row">
-      <span class="avatar" aria-hidden="true">${esc(
-        initials(member.name || member.email)
-      )}</span>
+      ${avatarHTML(member, { ariaHidden: true })}
       <div class="member-id">
         <strong>${esc(member.name || member.email)}</strong>
         <span>${esc(member.email)}</span>

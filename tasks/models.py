@@ -414,7 +414,20 @@ class TodoItem(models.Model):
         on_delete=models.CASCADE,
         related_name="items",
     )
+    # Null for legacy cards, guest-created cards and deleted creators;
+    # the UI simply shows no creator avatar in those cases.
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="created_items",
+    )
     text = models.CharField(max_length=500)
+    # Optional cover photo, stored as processed JPEG bytes (see covers.py).
+    cover_image = models.BinaryField(null=True, blank=True)
+    cover_content_type = models.CharField(max_length=32, default="image/jpeg", blank=True)
+    cover_updated_at = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True, default="")
     is_done = models.BooleanField(default=False)
     due_date = models.DateField(null=True, blank=True)
@@ -865,6 +878,27 @@ class UserPreference(models.Model):
 
     def __str__(self):
         return f"Preferences for {self.user}"
+
+
+class UserProfile(models.Model):
+    """A user's uploaded profile picture, stored as processed image bytes.
+
+    Bytes (a small resized JPEG) live in the database rather than on disk
+    so uploads survive serverless deployments with ephemeral filesystems.
+    Absence of a row means the user shows initials instead of a picture.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile_image",
+    )
+    image_data = models.BinaryField()
+    content_type = models.CharField(max_length=32, default="image/jpeg")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Profile image for {self.user}"
 
 
 class GuestLink(models.Model):

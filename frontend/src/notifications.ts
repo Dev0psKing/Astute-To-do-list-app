@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 
 import { api } from "./api";
-import { $, $$, esc, initials, timeAgo, toast } from "./dom";
+import { $, $$, avatarHTML, esc, initials, timeAgo, toast } from "./dom";
 import { selectBoard } from "./controller";
 import { openCard } from "./drawer";
 import { featureOn, lowDataMode } from "./flags";
@@ -43,9 +43,10 @@ function notificationRowHTML(entry: NotificationEntry): string {
     <button type="button" class="notification-row ${
       entry.is_read ? "is-read" : "is-unread"
     }" data-notification-id="${entry.id}" role="listitem">
-      <span class="avatar notification-avatar" aria-hidden="true">${esc(
-        initials(actor || "Astute")
-      )}</span>
+      ${avatarHTML(entry.actor ?? { name: actor || "Astute" }, {
+        className: "avatar notification-avatar",
+        ariaHidden: true,
+      })}
       <span class="notification-copy">
         <span class="notification-message">${esc(entry.message)}</span>
         <span class="notification-meta">${esc(actor ? `${actor} · ` : "")}${esc(

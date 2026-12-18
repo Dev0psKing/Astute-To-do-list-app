@@ -196,6 +196,7 @@ html.light .search-box input::-webkit-search-cancel-button{filter:none}
 @media (hover:hover){.side-head .icon-btn.small:hover{background:var(--panel-2);color:var(--text);border-color:var(--edge)}}
 .mobile-menu{display:none}
 .avatar{
+  position:relative;overflow:hidden;
   width:28px;height:28px;flex:none;
   display:inline-grid;place-items:center;
   border-radius:50%;
@@ -204,6 +205,12 @@ html.light .search-box input::-webkit-search-cancel-button{filter:none}
   border:2px solid var(--bg);
   box-shadow:0 0 0 1px rgb(0 0 0 / .12);
 }
+.avatar-img,.avatar-top-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;border-radius:inherit;
+}
+/* Card creator avatar sits apart from assignees: dashed ring. */
+.avatar.card-creator{outline:1px dashed #8a97a3;outline-offset:1px}
 .avatar-top{width:32px;height:32px;font-size:13px;border-color:var(--nav)}
 @media (hover:hover){.avatar-top:hover{box-shadow:0 0 0 2px var(--yellow),0 0 0 5px rgb(245 184 20 / .12)}}
 .avatar-stack{display:flex;align-items:center;padding-left:6px}
@@ -635,6 +642,20 @@ html.light .column-empty{border-color:rgb(15 29 46 / .12)}
 .card-check:disabled{opacity:.4;cursor:default}
 @media (hover:hover){.card-check:disabled:hover{border-color:rgb(92 116 130 / .7)}}
 .card:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.card-cover{
+  margin:-11px -12px 10px;
+  border-radius:12px 12px 0 0;
+  overflow:hidden;line-height:0;
+  background:var(--panel-3);
+}
+.card-cover img{width:100%;height:124px;object-fit:cover;display:block}
+.card.done .card-cover img{opacity:.55;filter:saturate(.65)}
+.drawer-cover-preview{
+  width:100%;max-height:170px;object-fit:cover;display:block;
+  border-radius:8px;border:1px solid var(--line);margin-bottom:8px;
+}
+.drawer-cover-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.drawer-cover-upload{cursor:pointer}
 .card.is-dragging{opacity:.95;box-shadow:var(--shadow-drag);cursor:grabbing}
 @media (hover:hover){.card.is-dragging:hover{transform:none;box-shadow:var(--shadow-drag);border-color:var(--card-line)}}
 .card.just-done .card-title{animation:strike .32s ease-out}
@@ -714,6 +735,8 @@ html.light .card.done{background:#f3f0e8;border-color:#e4dece}
   min-height:18px;
 }
 .card-meta .card-assignees{margin-left:auto}
+.card-meta .card-creator-wrap{margin-left:5px}
+.drawer-creator{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem}
 .card-tag{
   display:inline-flex;align-items:center;gap:4px;
   padding:3px 7px;border-radius:999px;
