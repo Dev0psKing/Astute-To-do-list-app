@@ -183,6 +183,39 @@ class CardCreatorTests(TestCase):
             TodoItem.objects.get(id=item["id"]).created_by_id, self.owner.id
         )
 
+    def test_creator_auto_assigned_when_assignees_omitted(self):
+        item = self.create_item()
+        self.assertEqual([a["id"] for a in item["assignees"]], [self.owner.id])
+        self.assertTrue(
+            TodoItem.objects.get(id=item["id"])
+            .assignee_links.filter(user=self.owner)
+            .exists()
+        )
+
+    def test_explicit_empty_assignees_respected(self):
+        item = self.create_item(assignee_ids=[])
+        self.assertEqual(item["assignees"], [])
+
+    def test_explicit_other_assignee_not_auto_added(self):
+        from .models import BoardMember
+
+        BoardMember.objects.create(
+            board=self.board, user=self.other, role=BoardMember.ROLE_EDITOR
+        )
+        item = self.create_item(assignee_ids=[self.other.id])
+        self.assertEqual([a["id"] for a in item["assignees"]], [self.other.id])
+
+    def test_unchecking_self_removes_auto_assignment(self):
+        item = self.create_item()
+        self.assertEqual(len(item["assignees"]), 1)
+        res = self.patch_json(
+            self.client_owner,
+            reverse("api_item_detail", args=[item["id"]]),
+            {"assignee_ids": []},
+        )
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json()["item"]["assignees"], [])
+
     def test_legacy_item_without_creator_serializes_none(self):
         legacy = TodoItem.objects.create(todo_list=self.list, text="Legacy card")
         board = self.client_owner.get(

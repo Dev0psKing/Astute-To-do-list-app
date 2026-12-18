@@ -1927,6 +1927,12 @@ def item_create(request, list_id):
         )
         if assignee_error:
             return assignee_error
+    elif permissions.can_be_assigned(request.user, todo_list.board):
+        # Creators start assigned to their own cards so their avatar shows
+        # on the card face immediately; they can uncheck themselves in the
+        # drawer assignee picker afterwards. Explicit assignee_ids (even
+        # empty) always win.
+        assignees = [request.user]
 
     with transaction.atomic():
         item = TodoItem.objects.create(

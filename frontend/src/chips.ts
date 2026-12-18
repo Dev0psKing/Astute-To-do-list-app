@@ -2,7 +2,6 @@ import { avatarHTML, esc, initials } from "./dom";
 import {
   Board,
   BoardMember,
-  CreatorSummary,
   ItemAssignee,
   ItemLabel,
   Label,
@@ -98,34 +97,20 @@ export function cardAssigneeHTML(assignee: ItemAssignee): string {
   });
 }
 
-export function cardCreatorHTML(creator: CreatorSummary): string {
-  const name = creator.name || creator.email;
-  const text = `Created by ${name}`;
-  return avatarHTML(creator, {
-    className: "avatar card-assignee card-creator",
-    title: text,
-    ariaLabel: text,
-  });
-}
-
 /** Label pills + assignee avatars appended to the card's metadata row. */
 export function cardMetaHTML(
-  item: Pick<TodoItem, "labels" | "assignees" | "creator"> | null | undefined
+  item: Pick<TodoItem, "labels" | "assignees"> | null | undefined
 ): string {
   const labels = item?.labels ?? [];
   const assignees = item?.assignees ?? [];
-  const creator = item?.creator ?? null;
-  if (!labels.length && !assignees.length && !creator) return "";
+  if (!labels.length && !assignees.length) return "";
   const labelHTML = labels.length
     ? `<span class="card-labels">${labels.map(cardLabelHTML).join("")}</span>`
     : "";
   const assigneeHTML = assignees.length
     ? `<span class="card-assignees">${assignees.map(cardAssigneeHTML).join("")}</span>`
     : "";
-  const creatorHTML = creator
-    ? `<span class="card-assignees card-creator-wrap">${cardCreatorHTML(creator)}</span>`
-    : "";
-  return labelHTML + assigneeHTML + creatorHTML;
+  return labelHTML + assigneeHTML;
 }
 
 /** Screen-reader summary appended to the card's accessible name. */
@@ -143,7 +128,7 @@ export function cardAriaMeta(
         .join(", ")}.`
     );
   }
-  if (item?.creator) {
+  if (item?.creator && !assignees.some((a) => a.id === item.creator?.id)) {
     parts.push(
       `Created by: ${item.creator.name || item.creator.email}.`
     );
