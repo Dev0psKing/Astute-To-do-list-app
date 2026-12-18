@@ -4,9 +4,9 @@
 {% block title %}{% trans "Shared board" %} · Astute{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/board.css' %}" />
-<link rel="stylesheet" href="{% static 'css/settings.css' %}" />
-<link rel="stylesheet" href="{% static 'css/features.css' %}" />
+<link rel="stylesheet" href="{% static 'css/board.css' %}?v=gate7" />
+<link rel="stylesheet" href="{% static 'css/settings.css' %}?v=gate7" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}?v=gate7" />
 {% endblock %}
 
 {% block gate_head %}
@@ -56,6 +56,6 @@
   <div id="guest-app" class="guest-app" data-token="{{ token }}" data-role="{{ role }}">
     <p class="field-hint" role="status">{% trans "Loading shared board…" %}</p>
   </div>
-  <script src="{% static 'js/guest.js' %}" defer></script>
+  <script src="{% static 'js/guest.js' %}?v=gate7" defer></script>
 {% endif %}
 {% endblock %}

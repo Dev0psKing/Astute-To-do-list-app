@@ -56,6 +56,9 @@ SITE_ID = 1
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Compress HTML/JSON responses: dynamic pages bypass the edge static
+    # compression, and on hosted deploys every byte crosses the network.
+    "django.middleware.gzip.GZipMiddleware",
     # WhiteNoise serves compressed static JS/CSS directly in production without needing Nginx/S3
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

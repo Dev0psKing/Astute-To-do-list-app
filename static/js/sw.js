@@ -1,5 +1,5 @@
 /* Todo-List service worker: installable PWA + graceful offline reads. */
-const CACHE = "todo-shell-v12";
+const CACHE = "todo-shell-v13";
 const OFFLINE_URL = "/static/offline.html";
 
 self.addEventListener("install", (event) => {
