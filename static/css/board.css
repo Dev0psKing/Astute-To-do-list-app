@@ -565,6 +565,19 @@ html.light .menu-panel .column-color-dot{border-color:rgb(15 29 46 / .22)}
 .menu-panel input.column-color-dot.is-custom::-webkit-color-swatch{border:0;border-radius:50%}
 .menu-panel input.column-color-dot.is-custom::-moz-color-swatch{border:0;border-radius:50%}
 .board-menu .menu-panel{min-width:204px}
+/* Keep board/list menus inside the viewport and out of clipped columns. */
+.board-menu .menu-panel.is-floating,.column-menu .menu-panel.is-floating{
+  position:fixed;
+  top:var(--menu-top,0px);left:var(--menu-left,0px);right:auto;bottom:auto;
+  z-index:68;
+  max-height:var(--menu-max-height,calc(100dvh - 24px));
+  max-width:calc(100vw - 24px - var(--safe-left) - var(--safe-right));
+  overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+}
 @media (pointer:coarse){
   .menu-panel .column-color-dot{width:34px;height:34px}
   .column-color-dots{gap:9px}
@@ -1322,7 +1335,7 @@ html.light .toast-action{color:#7a5900}
   .board-actions .btn{padding:0 11px}
   .column{max-height:calc(100dvh - var(--topbar) - 172px)}
 }
-@media (max-width:920px){
+@media (max-width:1100px){
   .sidebar{
     position:fixed;top:var(--topbar);bottom:0;left:0;z-index:55;
     width:280px;
@@ -1342,7 +1355,7 @@ html.light .toast-action{color:#7a5900}
   .board-toolbar{flex-wrap:wrap}
   .board-toolbar .feature-filters{order:3;flex:1 1 100%;justify-content:flex-start}
 }
-@media (min-width:921px){
+@media (min-width:1101px){
   .mobile-menu{display:none}
 }
 @media (max-width:760px){
@@ -1573,8 +1586,8 @@ button,a,summary{touch-action:manipulation}
   }
 }
 
-/* ── Tablet drawer nav + horizontal board scroller (<920px) ────────────── */
-@media (max-width:920px){
+/* ── Tablet drawer nav (<=1100px) ────────────────────────────────────────── */
+@media (max-width:1100px){
   .sidebar{
     position:fixed;top:calc(var(--topbar) + var(--safe-top));bottom:0;left:0;z-index:55;
     width:min(84vw,280px);
@@ -1650,24 +1663,6 @@ button,a,summary{touch-action:manipulation}
     color:var(--text);font-size:.8rem;font-weight:600;
   }
   .side-foot-icon{display:block;width:16px;height:16px;flex:none}
-
-  /* Tablet board: two-up horizontal snap scroller */
-  .board-scroll{
-    -webkit-overflow-scrolling:touch;
-    scroll-snap-type:x proximity;
-    scroll-padding-inline:calc(18px + var(--safe-left));
-    overscroll-behavior-x:contain;
-    scrollbar-width:none;
-  }
-  .board-scroll::-webkit-scrollbar{display:none}
-  .board{height:auto;align-items:flex-start;gap:14px}
-  .column,.column-new{
-    flex:0 0 min(44vw,340px);width:auto;min-width:0;max-height:none;
-    scroll-snap-align:start;
-  }
-  .column-new{align-self:flex-start}
-  .cards{overflow:visible;max-height:none}
-  .column{overflow:hidden}
 }
 
 /* ── Touch devices (tablets and phones): 44px targets, rounded surfaces ── */
@@ -1784,8 +1779,8 @@ button,a,summary{touch-action:manipulation}
   .toast-action{min-height:44px;padding:8px 6px}
 }
 
-/* Touch tablets that keep the persistent sidebar (>920px): 44px nav targets */
-@media (pointer:coarse) and (min-width:921px){
+/* Touch tablets that keep the persistent sidebar (>1100px): 44px nav targets */
+@media (pointer:coarse) and (min-width:1101px){
   .board-item{min-height:44px;padding:9px 10px;border-radius:8px}
   .side-head .icon-btn.small{width:44px;height:44px}
   .inline-form input{height:44px}
@@ -2290,32 +2285,6 @@ button,a,summary{touch-action:manipulation}
   }
 }
 
-/* ── Phase 7: tablet band (761–1023px) ────────────────────────────────────
-   Keeps the existing drawer sidebar (overlay at <=920px) and gives the board
-   a compact multi-column scroller whose headers/footers stay pinned while
-   each list scrolls vertically. */
-@media (min-width:761px) and (max-width:1023px){
-  .board-header{padding-top:12px}
-  .board-toolbar{flex-wrap:wrap}
-  .board-toolbar .feature-filters{order:3;flex:1 1 100%;justify-content:flex-start}
-  .board-scroll{
-    scroll-snap-type:x proximity;
-    scroll-padding-inline-start:calc(18px + var(--safe-left));
-    padding-bottom:calc(20px + var(--safe-bottom));
-  }
-  .board{height:calc(100% - 34px);align-items:stretch;gap:14px}
-  .column{
-    flex:0 0 min(42vw,320px);min-width:272px;width:auto;max-width:320px;
-    height:100%;max-height:none;
-    display:flex;flex-direction:column;
-  }
-  .column-new{
-    flex:0 0 min(42vw,320px);min-width:272px;width:auto;max-width:320px;
-    align-self:flex-start;
-  }
-  .cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;max-height:none}
-}
-
 /* ── Phase 7: small phones (<=400px) ────────────────────────────────────── */
 @media (max-width:400px){
   .board-scroll{scroll-padding-inline-start:calc(12px + var(--safe-left))}
@@ -2440,6 +2409,139 @@ html.light .notes-count.is-near{color:#7a5900}
   }
   .touch-move-hint-icon{width:26px;height:26px}
   .touch-move-hint-dismiss{padding:0 11px}
+}
+
+/* ── Phase 7: tablet band (761–1100px) ────────────────────────────────────
+   Tablets use the full-width drawer shell and a content-height column grid:
+   two lists across in portrait, three in landscape, with the board area
+   scrolling vertically as one surface. Phones keep their single-column snap
+   scroller (<=760px) and desktop keeps its fixed-height kanban (>1100px). */
+@media (min-width:761px) and (max-width:1100px){
+  /* Header + toolbar density */
+  .board-header{padding:14px calc(20px + var(--safe-right)) 12px calc(20px + var(--safe-left))}
+  .board-tally{min-width:48px;height:48px;padding:5px 7px;border-radius:12px}
+  .board-tally strong{font-size:1.25rem}
+  .board-toolbar{
+    flex-wrap:wrap;row-gap:8px;
+    margin-top:10px;padding:5px 6px;border-radius:14px;
+  }
+  .filter-tabs{
+    height:auto;padding:2px;gap:2px;border-radius:999px;
+    background:var(--well);border:1px solid var(--line);
+  }
+  html.light .filter-tabs{background:var(--well)}
+  .filter-tabs button{
+    height:44px;min-height:44px;padding:0 12px;border-radius:999px;
+    font-size:.8rem;font-weight:600;
+  }
+  .filter-tabs button[aria-pressed="true"]{
+    background:var(--yellow);color:var(--on-yellow);box-shadow:none;font-weight:700;
+  }
+  html.light .filter-tabs button[aria-pressed="true"]{
+    background:var(--yellow);color:var(--on-yellow);box-shadow:none;
+  }
+  .filter-tabs button[aria-pressed="true"] span{
+    background:rgb(9 23 39 / .14);color:var(--on-yellow);
+  }
+  html.light .filter-tabs button[aria-pressed="true"] span{
+    background:rgb(9 23 39 / .14);color:var(--on-yellow);
+  }
+  .toolbar-right .btn-text{min-height:44px;padding:0 10px;font-size:.78rem}
+  .board-toolbar .feature-filters{
+    order:3;flex:1 1 100%;gap:8px;
+    justify-content:flex-start;flex-wrap:nowrap;
+  }
+  .board-toolbar .feature-filters .feature-filter-select{
+    height:44px;max-width:176px;padding:0 30px 0 12px;
+    border-radius:10px;font-size:16px;
+    background-position:calc(100% - 16px) 19px,calc(100% - 12px) 19px;
+  }
+  .board-toolbar .feature-filters .feature-filter-btn{
+    min-height:44px;padding:0 12px;border-radius:10px;
+    font-size:.78rem;
+  }
+  .touch-move-hint:not([hidden]){
+    margin:10px calc(20px + var(--safe-right)) 0 calc(20px + var(--safe-left));
+    padding:5px 7px 5px 10px;border-radius:12px;
+  }
+  .touch-move-hint-icon{width:32px;height:32px}
+
+  /* Board: a vertically scrolling grid of content-height lists */
+  .board-scroll{
+    overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:16px calc(20px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  }
+  .board{
+    display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;
+    gap:16px;width:100%;height:auto;
+  }
+  .column{
+    flex:0 0 calc((100% - 16px) / 2);
+    width:auto;min-width:0;max-width:none;
+    height:auto;max-height:none;
+    overflow:hidden;padding:12px;border-radius:16px;
+    scroll-snap-align:none;
+  }
+  .column-new{
+    flex:0 0 calc((100% - 16px) / 2);
+    width:auto;min-width:0;max-width:none;
+    align-self:flex-start;padding:12px;border-radius:16px;
+  }
+  .column-head{padding:2px 2px 8px;gap:8px}
+  .column-head h2{
+    font:700 1.06rem/1.2 var(--display);
+    letter-spacing:-.02em;color:var(--text);
+  }
+  .column-count{
+    background:var(--well);border:1px solid var(--line);
+    padding:2px 8px;font-size:.68rem;
+  }
+  .column-menu>summary{width:44px;height:44px;margin-right:-8px;border-radius:12px}
+  .column-menu .menu-panel{min-width:204px}
+  .column-progress{margin:0 2px 10px;background:var(--well-2);border-radius:999px}
+  .column-progress i{border-radius:999px}
+  .cards{
+    flex:none;min-height:0;max-height:none;gap:9px;
+    overflow:visible;padding:1px 1px 6px;
+  }
+  .card{border-radius:14px}
+  .quick-add-btn{
+    width:100%;min-height:44px;margin:2px 0 0;padding:0 12px;gap:8px;
+    border:1px solid var(--line);border-radius:12px;
+    background:rgb(255 255 255 / .03);
+    font-size:.84rem;font-weight:600;
+  }
+  html.light .quick-add-btn{background:rgb(255 255 255 / .4)}
+  .quick-add{padding:0;gap:8px}
+  .quick-add textarea{min-height:84px;border-radius:12px;font-size:16px}
+  .quick-add .btn-sm{height:44px;min-height:44px;padding:0 16px;border-radius:12px}
+  .quick-add .btn-text{min-height:44px}
+  .column-new-btn{
+    min-height:48px;padding:0 14px;border-radius:12px;
+    font-size:.86rem;font-weight:600;
+  }
+  .new-list-form input{height:48px;padding:0 12px;border-radius:10px;font-size:16px}
+  .new-list-form .btn-sm{height:44px;min-height:44px;padding:0 14px;border-radius:12px}
+  .new-list-form .btn-text{min-height:44px}
+}
+@media (min-width:761px) and (max-width:819px){
+  /* Narrow portrait tablets: filters take their own row under the status tabs. */
+  .board-toolbar .feature-filters .feature-filter-select{flex:1 1 0;min-width:0;max-width:none}
+  .board-toolbar .feature-filters .feature-filter-btn{flex:1 1 0;min-width:0;justify-content:center}
+}
+@media (min-width:820px) and (max-width:1100px){
+  .board-toolbar{flex-wrap:nowrap}
+  .board-toolbar .feature-filters{
+    order:0;flex:1 1 auto;min-width:0;
+    justify-content:center;
+  }
+  .board-toolbar .feature-filters .feature-filter-select{flex:0 1 auto;min-width:0}
+  .board-toolbar .feature-filters .feature-filter-btn{flex:none}
+}
+@media (min-width:960px) and (max-width:1100px){
+  .column,.column-new{flex-basis:calc((100% - 32px) / 3)}
 }
 
 /* Phase 4: reduced motion disables non-essential transforms (the global

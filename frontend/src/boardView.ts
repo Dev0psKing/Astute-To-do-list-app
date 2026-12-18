@@ -418,6 +418,125 @@ function isPresetColor(value: string): boolean {
 }
 
 const CUSTOM_SWATCH_DEFAULT = "#5B8DEF";
+const MENU_EDGE = 12;
+let menuRepositionRaf = 0;
+
+function safeAreaInsets(): { top: number; right: number; bottom: number; left: number } {
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+  document.body.appendChild(probe);
+  const style = getComputedStyle(probe);
+  const insets = {
+    top: parseFloat(style.paddingTop) || 0,
+    right: parseFloat(style.paddingRight) || 0,
+    bottom: parseFloat(style.paddingBottom) || 0,
+    left: parseFloat(style.paddingLeft) || 0,
+  };
+  probe.remove();
+  return insets;
+}
+
+function resetFloatingMenu(details: HTMLDetailsElement): void {
+  const panel = details.querySelector<HTMLElement>(".menu-panel");
+  if (!panel) return;
+  panel.classList.remove("is-floating");
+  panel.style.removeProperty("--menu-left");
+  panel.style.removeProperty("--menu-top");
+  panel.style.removeProperty("--menu-max-height");
+  panel.style.removeProperty("width");
+}
+
+function positionFloatingMenu(details: HTMLDetailsElement): void {
+  const panel = details.querySelector<HTMLElement>(".menu-panel");
+  if (!details.open || !panel) {
+    resetFloatingMenu(details);
+    return;
+  }
+  const summary = details.querySelector<HTMLElement>(":scope > summary");
+  if (!summary) return;
+
+  panel.classList.add("is-floating");
+  panel.style.removeProperty("width");
+  panel.style.setProperty("--menu-left", "0px");
+  panel.style.setProperty("--menu-top", "0px");
+  panel.style.setProperty("--menu-max-height", "none");
+
+  const trigger = summary.getBoundingClientRect();
+  const safe = safeAreaInsets();
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const minLeft = MENU_EDGE + safe.left;
+  const maxRight = viewportWidth - MENU_EDGE - safe.right;
+  const minTop = MENU_EDGE + safe.top;
+  const maxBottom = viewportHeight - MENU_EDGE - safe.bottom;
+  const maxWidth = Math.max(0, maxRight - minLeft);
+
+  let panelWidth = panel.getBoundingClientRect().width;
+  if (panelWidth > maxWidth) {
+    panel.style.width = `${Math.floor(maxWidth)}px`;
+    panelWidth = maxWidth;
+  }
+
+  const gap = details.classList.contains("board-menu") ? 6 : 4;
+  const below = trigger.bottom + gap;
+  const above = trigger.top - gap;
+  const naturalHeight = panel.offsetHeight;
+  const viewportHeightAvailable = Math.max(0, maxBottom - minTop);
+
+  let top: number;
+  let maxHeight: number;
+  if (naturalHeight <= viewportHeightAvailable) {
+    maxHeight = naturalHeight;
+    if (naturalHeight <= maxBottom - below) {
+      top = below;
+    } else if (naturalHeight <= above - minTop) {
+      top = above - naturalHeight;
+    } else {
+      top = Math.max(minTop, maxBottom - naturalHeight);
+    }
+  } else {
+    top = minTop;
+    maxHeight = viewportHeightAvailable;
+  }
+
+  const left = Math.min(
+    Math.max(minLeft, trigger.right - panelWidth),
+    Math.max(minLeft, maxRight - panelWidth)
+  );
+  panel.style.setProperty("--menu-left", `${Math.round(left)}px`);
+  panel.style.setProperty("--menu-top", `${Math.round(top)}px`);
+  panel.style.setProperty("--menu-max-height", `${Math.max(0, Math.floor(maxHeight))}px`);
+}
+
+function repositionOpenMenus(): void {
+  document
+    .querySelectorAll<HTMLDetailsElement>("#board-menu[open], .column-menu[open]")
+    .forEach((details) => positionFloatingMenu(details));
+}
+
+function scheduleMenuReposition(): void {
+  if (menuRepositionRaf) return;
+  menuRepositionRaf = window.requestAnimationFrame(() => {
+    menuRepositionRaf = 0;
+    repositionOpenMenus();
+  });
+}
+
+function handleMenuToggle(event: Event): void {
+  const target = event.target;
+  if (
+    !(target instanceof HTMLDetailsElement) ||
+    !target.matches("#board-menu, .column-menu")
+  ) {
+    return;
+  }
+  if (target.open) {
+    positionFloatingMenu(target);
+  } else {
+    resetFloatingMenu(target);
+  }
+}
 
 function customSwatchHTML(
   attrs: string,
@@ -1310,6 +1429,30 @@ async function moveCardByKeyboard(card: HTMLElement, direction: -1 | 1): Promise
 export function initBoardView(): void {
   const boardRoot = $("#board");
 
+  document.addEventListener("toggle", handleMenuToggle, true);
+  document.addEventListener(
+    "click",
+    (event) => {
+      const summary = (event.target as Element | null)?.closest?.("summary");
+      const details = summary?.parentElement;
+      if (
+        !(details instanceof HTMLDetailsElement) ||
+        !details.matches("#board-menu, .column-menu")
+      ) {
+        return;
+      }
+      // Position before the next paint so the menu never flashes clipped.
+      window.requestAnimationFrame(() => {
+        if (details.open) {
+          positionFloatingMenu(details);
+        } else {
+          resetFloatingMenu(details);
+        }
+      });
+    },
+    true
+  );
+
   const boardColorSlot = $("#board-color-picker-slot");
   if (boardColorSlot) {
     boardColorSlot.innerHTML = boardColorPickerHTML(
@@ -1541,7 +1684,20 @@ export function initBoardView(): void {
   $("#board-scroll")?.addEventListener("scroll", scheduleBoardDotsSync, {
     passive: true,
   });
+  $("#board-scroll")?.addEventListener(
+    "scroll",
+    () => {
+      if (document.querySelector("#board-menu[open], .column-menu[open]")) {
+        closeMenus();
+      }
+    },
+    { passive: true }
+  );
   window.addEventListener("resize", scheduleBoardDotsSync, { passive: true });
+  window.addEventListener("resize", scheduleMenuReposition, { passive: true });
+  window.visualViewport?.addEventListener("resize", scheduleMenuReposition, {
+    passive: true,
+  });
   syncBoardDots();
 
   if (typeof coarsePointer.addEventListener === "function") {
