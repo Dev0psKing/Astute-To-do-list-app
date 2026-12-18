@@ -212,11 +212,10 @@ textarea.field-control.codes{
 }
 
 @media (max-width:760px){
-  .settings-topbar-title{
-    display:block;flex:1;min-width:0;margin-left:4px;
-    text-align:left;text-transform:none;letter-spacing:-.01em;
-    font:600 .92rem/1.2 var(--body);color:var(--text);
-  }
+  /* Hidden on phones (see the earlier <=760px rule): re-showing it here
+     truncated "Account settings" to "Account se…" beside the brand and
+     topbar actions at 360-390px widths. */
+  .settings-topbar-title{display:none}
   .settings-shell{flex-direction:column}
   .settings-side{
     width:100%;flex:none;display:block;

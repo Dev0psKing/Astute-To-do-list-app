@@ -185,7 +185,7 @@
 .auth-pw-toggle{
   position:absolute;top:50%;right:6px;transform:translateY(-50%);
   display:inline-flex;align-items:center;gap:6px;
-  min-height:38px;padding:6px 10px;
+  min-height:44px;padding:6px 10px;
   border:0;border-radius:6px;background:transparent;cursor:pointer;
   color:var(--auth-text-2);font-size:13px;font-weight:600;
   transition:color .2s ease,background .2s ease;
