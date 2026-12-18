@@ -218,7 +218,10 @@ async function init(): Promise<void> {
     void refresh();
   });
 
-  await loadPreferencesBeforeBootstrap();
+  // Preferences (low-data, language, shared-device) apply when they land
+  // instead of gating first paint on an extra round-trip. A low-data
+  // change reschedules sync via the astute:low-data-change listener.
+  void loadPreferencesBeforeBootstrap();
   startSync();
   void bootstrap();
 }

@@ -174,22 +174,30 @@ function clearBoardQuery(): void {
 
 export async function bootstrap(): Promise<void> {
   try {
-    const [boards] = await Promise.all([loadBoards(), loadWorkspaces()]);
     const requested = requestedBoardId();
     const remembered = requested || state.activeBoardId || savedActiveBoard();
-    let id =
-      remembered && boards.some((board) => board.id === remembered)
-        ? remembered
-        : boards[0]?.id ?? null;
-
-    if (!id) {
-      const { board } = await api.createBoard("My board");
-      state.boards = [board];
-      id = board.id;
-      await loadWorkspaces();
+    // Fetch the remembered board concurrently with the board/workspace
+    // lists instead of after them: on hosted deploys each request is a
+    // separate round-trip, and this was a full serial step before first
+    // paint. Falls back to the first listed board when the remembered
+    // one is not usable (stale id, lost access, fetch failure).
+    const rememberedBoardPromise = remembered
+      ? fetchBoard(remembered).catch(() => null)
+      : null;
+    const [boards] = await Promise.all([loadBoards(), loadWorkspaces()]);
+    let board: Board | null = rememberedBoardPromise
+      ? await rememberedBoardPromise
+      : null;
+    if (!board || !boards.some((entry) => entry.id === board?.id)) {
+      let id = boards[0]?.id ?? null;
+      if (!id) {
+        const { board: created } = await api.createBoard("My board");
+        state.boards = [created];
+        id = created.id;
+        await loadWorkspaces();
+      }
+      board = await fetchBoard(id);
     }
-
-    const board = await fetchBoard(id);
     discardPendingRemote();
     state.board = board;
     state.activeBoardId = board.id;
@@ -210,8 +218,10 @@ export async function bootstrap(): Promise<void> {
 // Live sync + presence polling
 // ---------------------------------------------------------------------------
 
-const SYNC_INTERVAL_MS = 4000;
-const LOW_DATA_SYNC_INTERVAL_MS = 15000;
+// Each tick is a full serverless invocation + fresh DB connection on
+// hosted deploys, so poll at collaboration-friendly but not chatty rates.
+const SYNC_INTERVAL_MS = 10000;
+const LOW_DATA_SYNC_INTERVAL_MS = 30000;
 const PENDING_FLUSH_DELAY_MS = 180;
 
 function syncIntervalMs(): number {
