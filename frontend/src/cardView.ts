@@ -20,7 +20,33 @@ export function updateCardElement(item: TodoItem, editable: boolean): void {
     `.card[data-card-id="${item.id}"]`
   );
   if (!card) return;
+  // Replacing the card node would drop keyboard focus to <body> when the
+  // focused control (the card itself, its complete button, or its edit
+  // button) is inside it. Remember which one had focus and restore it on
+  // the replacement node.
+  const active = document.activeElement;
+  const restoreKind =
+    active instanceof HTMLElement && card.contains(active)
+      ? active.classList.contains("card-check")
+        ? "check"
+        : active.classList.contains("card-action-btn")
+          ? "action"
+          : active === card
+            ? "card"
+            : null
+      : null;
   card.outerHTML = cardHTML(item, editable).trim();
+  if (!restoreKind) return;
+  const next = document.querySelector<HTMLElement>(
+    `.card[data-card-id="${item.id}"]`
+  );
+  const target =
+    restoreKind === "card"
+      ? next
+      : next?.querySelector<HTMLElement>(
+          restoreKind === "check" ? ".card-check" : ".card-action-btn"
+        );
+  target?.focus({ preventScroll: true });
 }
 
 export function cardHTML(item: TodoItem, editable: boolean): string {

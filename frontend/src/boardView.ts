@@ -814,6 +814,30 @@ export function renderBoard(): void {
   sortables.forEach((instance) => instance.destroy());
   sortables = [];
 
+  // A wholesale board repaint destroys the focused card control. Remember
+  // a focused card / complete / edit button so focus can be restored on
+  // the replacement node instead of falling back to <body>. Form fields
+  // are excluded: quick-add and inline editors manage their own focus.
+  const activeBefore = document.activeElement;
+  let cardFocus: { cardId: string; kind: "card" | "check" | "action" } | null = null;
+  if (
+    activeBefore instanceof HTMLElement &&
+    root.contains(activeBefore) &&
+    !["TEXTAREA", "INPUT", "SELECT"].includes(activeBefore.tagName)
+  ) {
+    const cardEl = activeBefore.classList.contains("card")
+      ? activeBefore
+      : activeBefore.closest<HTMLElement>("[data-card-id]");
+    const cardId = cardEl?.getAttribute("data-card-id");
+    if (cardId) {
+      if (activeBefore.classList.contains("card-check")) cardFocus = { cardId, kind: "check" };
+      else if (activeBefore.classList.contains("card-action-btn"))
+        cardFocus = { cardId, kind: "action" };
+      else if (activeBefore.classList.contains("card"))
+        cardFocus = { cardId, kind: "card" };
+    }
+  }
+
   if (!board) {
     renderedBoardId = null;
     root.innerHTML = `<div class="no-board"><h2>No boards yet</h2><p>Create a board from the sidebar to start.</p></div>`;
@@ -832,6 +856,21 @@ export function renderBoard(): void {
   setupSortables();
   updateHint();
   syncBoardDots();
+
+  if (cardFocus) {
+    const nextCard = root.querySelector<HTMLElement>(
+      `[data-card-id="${cardFocus.cardId}"]`
+    );
+    const target =
+      cardFocus.kind === "card"
+        ? nextCard
+        : nextCard?.querySelector<HTMLElement>(
+            cardFocus.kind === "check" ? ".card-check" : ".card-action-btn"
+          );
+    if (target && !(document.activeElement instanceof HTMLElement && root.contains(document.activeElement))) {
+      target.focus({ preventScroll: true });
+    }
+  }
 
   window.requestAnimationFrame(() => {
     if (boardChanged) {

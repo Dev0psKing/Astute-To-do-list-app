@@ -288,6 +288,7 @@ function drawerOpen(): boolean {
 
 export function closeDrawer(restoreFocus = true): void {
   flushNotesNow(state.openCardId);
+  const closingCardId = state.openCardId;
   const drawer = $("#card-drawer");
   drawer?.classList.remove("open");
   drawer?.setAttribute("aria-hidden", "true");
@@ -295,6 +296,13 @@ export function closeDrawer(restoreFocus = true): void {
   state.openCardId = null;
   if (restoreFocus && lastFocused && document.contains(lastFocused)) {
     lastFocused.focus({ preventScroll: true });
+  } else if (restoreFocus && closingCardId) {
+    // The board repainted the originating card while the drawer was open
+    // (e.g. a priority change), disconnecting the stored element. Fall
+    // back to the current card node for this card.
+    document
+      .querySelector<HTMLElement>(`.card[data-card-id="${closingCardId}"]`)
+      ?.focus({ preventScroll: true });
   }
   lastFocused = null;
 }
@@ -400,6 +408,43 @@ export function renderDrawer(): void {
   if (notesUiItemId !== item.id) {
     notesUiItemId = item.id;
     notesExpanded = hasNotes;
+  }
+
+  // Rebuilding the drawer replaces every node, which drops keyboard focus
+  // to <body> on any re-render (autosave echoes, sync refreshes). When the
+  // drawer is already open and focus is inside it, remember the control
+  // (by id, else by its data attribute) and restore it after the rebuild.
+  const activeBefore =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  let focusRestore: { selector: string; start: number | null; end: number | null } | null =
+    null;
+  if (drawerOpen() && activeBefore && content.contains(activeBefore)) {
+    let selector: string | null = null;
+    if (activeBefore.id) {
+      selector = `[id="${activeBefore.id}"]`;
+    } else {
+      // Match on every data attribute so similarly-shaped controls (e.g.
+      // per-comment action buttons) restore to the same element, not the
+      // first one in the drawer.
+      const parts = Object.entries(activeBefore.dataset).map(([key, value]) => {
+        const attr = `data-${key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`)}`;
+        return value ? `[${attr}="${value}"]` : `[${attr}]`;
+      });
+      if (parts.length) selector = parts.join("");
+    }
+    if (selector) {
+      const start =
+        activeBefore instanceof HTMLInputElement ||
+        activeBefore instanceof HTMLTextAreaElement
+          ? activeBefore.selectionStart
+          : null;
+      const end =
+        activeBefore instanceof HTMLInputElement ||
+        activeBefore instanceof HTMLTextAreaElement
+          ? activeBefore.selectionEnd
+          : null;
+      focusRestore = { selector, start, end };
+    }
   }
 
   content.innerHTML = `
@@ -625,6 +670,32 @@ export function renderDrawer(): void {
 
   bindDrawer(item.id, list.id, editable);
   if (featureOn("comments")) mountComments(item.id);
+
+  if (focusRestore) {
+    const target = content.querySelector<HTMLElement>(focusRestore.selector);
+    const disabled =
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      target instanceof HTMLButtonElement
+        ? target.disabled
+        : false;
+    if (target && !disabled) {
+      target.focus({ preventScroll: true });
+      if (
+        (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) &&
+        focusRestore.start !== null &&
+        focusRestore.end !== null &&
+        focusRestore.end <= target.value.length
+      ) {
+        try {
+          target.setSelectionRange(focusRestore.start, focusRestore.end);
+        } catch {
+          // Selection ranges are unsupported for some input types.
+        }
+      }
+    }
+  }
 
   if (focusSubtaskInput) {
     focusSubtaskInput = false;
