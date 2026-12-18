@@ -5,19 +5,8 @@
     "config/wsgi.py": {
       "maxDuration": 60,
       "regions": ["iad1"],
-      "excludeFiles": [
-        "staticfiles/**",
-        "assets/**",
-        "docs/**",
-        "prototype/**",
-        "frontend/**",
-        "scripts/**",
-        ".github/**",
-        "tasks/tests*.py"
-      ],
-      "includeFiles": [
-        "staticfiles/staticfiles.json"
-      ]
+      "excludeFiles": "{staticfiles/**,assets/**,docs/**,prototype/**,frontend/**,scripts/**,.github/**,tasks/tests*.py}",
+      "includeFiles": "staticfiles/staticfiles.json"
     }
   },
   "crons": [
