@@ -187,8 +187,10 @@ html.light .search-box input::-webkit-search-cancel-button{filter:none}
   display:inline-grid;place-items:center;
   border-radius:6px;border:1px solid transparent;
   color:var(--muted);
-  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease),transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
+.icon-btn:active{transform:scale(0.93)}
+.icon-btn:disabled{pointer-events:none}
 .icon-btn svg{width:18px;height:18px}
 @media (hover:hover){.icon-btn:hover{background:var(--panel-2);color:var(--text)}}
 .icon-btn.small{width:24px;height:24px;border-color:var(--line);color:var(--faint)}
@@ -344,8 +346,11 @@ html.light .board-item[aria-current="true"] .board-item-count{color:#7a5900}
   height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   padding:0 14px;border:1px solid transparent;border-radius:3px;
   font-weight:600;font-size:.82rem;white-space:nowrap;
-  transition:background .15s ease-out,border-color .15s ease-out,color .15s ease-out;
+  transition:background .15s ease-out,border-color .15s ease-out,color .15s ease-out,transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
+.btn-primary:active{transform:scale(0.97);filter:brightness(0.95)}
+.btn-text:active,.btn-line:active{transform:scale(0.97)}
+.btn:disabled{pointer-events:none}
 .btn svg{width:15px;height:15px}
 .btn-primary{background:var(--yellow);color:var(--on-yellow);box-shadow:inset 0 -2px 0 rgb(0 0 0 / .12)}
 @media (hover:hover){.btn-primary:hover{background:var(--yellow-hi)}}
@@ -362,7 +367,9 @@ html.light .board-item[aria-current="true"] .board-item-count{color:#7a5900}
 .btn-text{
   display:inline-flex;align-items:center;gap:5px;
   padding:5px 2px;color:var(--muted);font-size:.78rem;white-space:nowrap;
+  transition:transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1),color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
 }
+.btn-text:disabled{pointer-events:none}
 .btn-text svg{width:15px;height:15px;flex:none}
 @media (hover:hover){.btn-text:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}}
 .board-menu{position:relative}
@@ -383,6 +390,23 @@ html.light .board-item[aria-current="true"] .board-item-count{color:#7a5900}
 .menu-panel .danger{color:#ff9a9d}
 html.light .menu-panel .danger{color:var(--red-deep)}
 .menu-panel .sep{height:1px;background:var(--line);margin:4px 6px}
+/* Phase 4: board and column menus only (user/auth menus keep their own rules). */
+.board-menu .menu-panel,.column-menu .menu-panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:6px;box-shadow:0 16px 48px rgba(0, 0, 0, 0.3);
+  animation:menu-in 140ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+@keyframes menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.board-menu .menu-panel>button,.column-menu .menu-panel>button{
+  width:100%;padding:8px 12px;border-radius:6px;
+  color:var(--text);background:transparent;
+}
+@media (hover:hover){
+  .board-menu .menu-panel>button:hover,.column-menu .menu-panel>button:hover{background:var(--panel-2)}
+}
+.board-menu .menu-panel>button:focus-visible,.column-menu .menu-panel>button:focus-visible{
+  outline:2px solid var(--yellow);outline-offset:-2px;background:var(--panel-2);
+}
 .board-toolbar{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   margin-top:11px;padding:6px 8px;
@@ -402,8 +426,10 @@ html.light .filter-tabs{background:rgb(15 29 46 / .06)}
   border-radius:6px;
   color:var(--muted);font-size:.8rem;font-weight:500;
   white-space:nowrap;
-  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
+  transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
+.filter-tabs button:active{transform:scale(0.97)}
+.filter-tabs button:disabled{pointer-events:none}
 .filter-tabs button span{
   font-size:.66rem;font-variant-numeric:tabular-nums;
   padding:1px 6px;border-radius:999px;background:var(--panel-2);color:var(--muted);
@@ -457,7 +483,13 @@ html.light .toolbar-right .btn-text:hover{background:rgb(15 29 46 / .06)}
   transition:border-color .15s ease-out,box-shadow .15s ease-out,background-color .15s ease-out;
 }
 @media (hover:hover){.column:hover{border-color:var(--column-border-hover)}}
-.column.drop-target{border-color:var(--yellow);box-shadow:0 0 0 1px rgb(245 184 20 / .45)}
+.column.drop-target{
+  border-color:rgba(245, 184, 20, 0.4);
+  box-shadow:
+    inset 0 0 0 1px rgba(245, 184, 20, 0.12),
+    0 0 20px rgba(245, 184, 20, 0.06);
+  background:rgba(245, 184, 20, 0.03);
+}
 .column-head{
   flex:none;
   display:flex;align-items:center;gap:8px;
@@ -586,7 +618,10 @@ html.light .column.has-color .column-count{
 .column.has-color .column-progress i{background:var(--column-color)}
 .column.has-color.drop-target{
   border-color:var(--column-color);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--column-color) 40%,transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb,var(--column-color) 35%,transparent),
+    0 0 20px color-mix(in srgb,var(--column-color) 18%,transparent);
+  background-color:color-mix(in srgb,var(--column-color) 8%,transparent);
 }
 .cards{
   flex:1;min-height:36px;
@@ -625,12 +660,19 @@ html.light .column-empty{border-color:rgb(15 29 46 / .12)}
   cursor:grab;
   touch-action:pan-y;
   user-select:none;
-  transition:transform .15s ease-out,box-shadow .15s ease-out,border-color .15s ease-out,opacity .15s ease-out;
+  transition:
+    transform 150ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    box-shadow 150ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    border-color 150ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 150ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 @media (hover:hover){
   .card:hover{
     transform:translateY(-2px);
-    box-shadow:var(--shadow-card-hover);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.15),
+      0 8px 24px rgba(0, 0, 0, 0.12);
     border-color:rgb(180 168 140 / .85);
   }
   html.light .card:hover{border-color:rgb(190 175 145 / .9)}
@@ -639,7 +681,12 @@ html.light .column-empty{border-color:rgb(15 29 46 / .12)}
 @media (hover:hover){.card.readonly:hover{transform:none;box-shadow:var(--shadow-card)}}
 .card-check:disabled{opacity:.4;cursor:default}
 @media (hover:hover){.card-check:disabled:hover{border-color:rgb(92 116 130 / .7)}}
-.card:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.card:focus-visible{
+  outline:2px solid var(--yellow);outline-offset:2px;
+  transform:translateY(-1px);
+  box-shadow:var(--shadow-card-hover);
+}
+.card.readonly:focus-visible{transform:none;box-shadow:var(--shadow-card)}
 .card-cover{
   margin:-11px -12px 10px;
   border-radius:12px 12px 0 0;
@@ -656,14 +703,46 @@ html.light .column-empty{border-color:rgb(15 29 46 / .12)}
 .drawer-cover-upload{cursor:pointer}
 .card.is-dragging{opacity:.95;box-shadow:var(--shadow-drag);cursor:grabbing}
 @media (hover:hover){.card.is-dragging:hover{transform:none;box-shadow:var(--shadow-drag);border-color:var(--card-line)}}
+/* Phase 4 drag states. In fallback mode SortableJS applies an inline
+   positioning transform to the floating clone, which intentionally wins
+   over the rotate/scale below; the shadow/opacity still apply. In native
+   mode the browser's drag image is a snapshot and .sortable-ghost styles
+   the placeholder left in the list. */
+.sortable-drag.card{
+  box-shadow:0 12px 28px rgba(0, 0, 0, 0.25);
+  transform:rotate(0.5deg) scale(1.03);
+  opacity:0.95;
+  z-index:1000;
+  cursor:grabbing;
+}
+.sortable-chosen.card{cursor:grabbing}
+.sortable-ghost.card{
+  background:rgba(245, 243, 234, 0.08);
+  border:1.5px dashed rgba(255, 255, 255, 0.12);
+  box-shadow:none;
+  opacity:0.5;
+  transform:none;
+}
+html.light .sortable-ghost.card{
+  background:rgba(23, 43, 64, 0.06);
+  border-color:rgba(23, 43, 64, 0.28);
+}
+.sortable-ghost.card .card-title,
+.sortable-ghost.card .card-notes,
+.sortable-ghost.card .card-check,
+.sortable-ghost.card .card-meta,
+.sortable-ghost.card .card-actions,
+.sortable-ghost.card .card-grip,
+.sortable-ghost.card .card-cover{visibility:hidden}
 .card.just-done .card-title{animation:strike .32s ease-out}
 @keyframes strike{from{background-size:0 1.5px}}
 .card.done{
-  background:#ece8db;
-  border-color:#ddd6c6;
+  background:#EAE6DA;
+  border-color:#DDD6C6;
   box-shadow:var(--shadow-card);
+  opacity:0.78;
 }
-html.light .card.done{background:#f3f0e8;border-color:#e4dece}
+html.light .card.done{background:#EAE6DA;border-color:#DDD6C6}
 .card.done .card-title{
   color:var(--card-muted);
   text-decoration:line-through;
@@ -671,7 +750,9 @@ html.light .card.done{background:#f3f0e8;border-color:#e4dece}
   text-decoration-color:rgb(12 42 58 / .45);
 }
 .card.done .card-notes{color:#5d7481}
+.card.done .card-meta{opacity:0.65}
 .card.done .card-tag{opacity:.85}
+.card.done .card-tag.prio-label{opacity:0.6}
 .card-title-row{display:flex;align-items:flex-start;gap:8px}
 .card-title{
   flex:1;min-width:0;margin:0;
@@ -693,31 +774,34 @@ html.light .card.done{background:#f3f0e8;border-color:#e4dece}
 .card-check svg{width:12px;height:12px;stroke-width:3}
 @media (hover:hover){.card-check:hover{border-color:var(--card-ink);background:#fff}}
 .card-check[aria-pressed="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
+.card-check.is-toggling{animation:check-bounce 200ms cubic-bezier(0.25, 0.1, 0.25, 1)}
+@keyframes check-bounce{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
 .card-actions{
   flex:none;display:inline-flex;align-items:center;gap:3px;
   opacity:0;pointer-events:none;
   transition:opacity .14s ease-out;
 }
 .card-action-btn{
-  width:26px;height:26px;display:grid;place-items:center;
-  pointer-events:auto;
-  border-radius:7px;
+  width:28px;height:28px;display:grid;place-items:center;
+  border:1px solid var(--card-line);
+  border-radius:6px;
+  background:#EDE8DA;
   color:#5b6b82;
   transition:background .12s ease-out,color .12s ease-out;
 }
 .card-action-btn svg{width:14px;height:14px}
 @media (hover:hover){
-  .card-action-btn:hover{background:rgb(23 43 64 / .08);color:var(--card-ink)}
+  .card-action-btn:hover{background:#E4DECE;color:var(--card-ink)}
 }
-.card-action-btn:focus-visible{background:rgb(23 43 64 / .1);color:var(--card-ink);outline:2px solid rgb(213 163 35 / .7);outline-offset:-1px}
+.card-action-btn:focus-visible{background:#E4DECE;color:var(--card-ink);outline:2px solid var(--yellow);outline-offset:1px}
 .card:hover .card-actions,.card:focus-within .card-actions{opacity:1;pointer-events:auto}
 @media (pointer:coarse){
-  .card-actions{opacity:.55;pointer-events:auto}
-  .card:active .card-actions,.card:focus-within .card-actions{opacity:1}
+  .card-actions{opacity:1;pointer-events:auto}
   .card-action-btn{width:32px;height:32px}
-  /* Touch keeps a single quiet Edit affordance beside the drag grip;
-     the full cluster is a desktop hover treatment. */
-  .card-actions .card-action-btn:last-child{display:none}
 }
 .card-notes{
   margin:5px 0 0 28px;
@@ -771,6 +855,10 @@ html.light .card.done{background:#f3f0e8;border-color:#e4dece}
 .drag-ghost .card-actions{opacity:0!important}
 body.is-dragging{cursor:grabbing}
 body.is-dragging *{cursor:grabbing!important}
+body.is-dragging .card{transition:none}
+body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.card .card-actions{
+  opacity:0;visibility:hidden;pointer-events:none;
+}
 
 /* ── Quick add + new list ─────────────────────────────────── */
 .quick-add-btn{
@@ -782,8 +870,10 @@ body.is-dragging *{cursor:grabbing!important}
   border:1px solid transparent;border-radius:8px;
   background:transparent;
   color:var(--muted);font-size:.78rem;text-align:left;
-  transition:background .15s ease-out,color .15s ease-out,border-color .15s ease-out;
+  transition:background .15s ease-out,color .15s ease-out,border-color .15s ease-out,transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
+.quick-add-btn:active{transform:scale(0.98)}
+.quick-add-btn:disabled{pointer-events:none}
 .quick-add-btn svg{width:14px;height:14px}
 @media (hover:hover){
   .quick-add-btn:hover{background:rgb(255 255 255 / .06);color:var(--text);border-color:rgb(245 184 20 / .35)}
@@ -821,8 +911,10 @@ html.light .column-new{border-color:rgb(15 29 46 / .12);background:rgb(255 255 2
   width:100%;display:flex;align-items:center;gap:8px;
   min-height:38px;padding:9px 11px;border-radius:8px;
   color:var(--muted);font-size:.82rem;text-align:left;
-  transition:background .15s ease-out,color .15s ease-out;
+  transition:background .15s ease-out,color .15s ease-out,transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
+.column-new-btn:active{transform:scale(0.98)}
+.column-new-btn:disabled{pointer-events:none}
 .column-new-btn:focus-visible{color:var(--text)}
 .column-new-btn svg{width:16px;height:16px}
 @media (hover:hover){
@@ -2200,4 +2292,16 @@ html.light .notes-count.is-near{color:#7a5900}
   }
   .touch-move-hint-icon{width:26px;height:26px}
   .touch-move-hint-dismiss{padding:0 11px}
+}
+
+/* Phase 4: reduced motion disables non-essential transforms (the global
+   rules above already remove animations/transitions). */
+@media (prefers-reduced-motion:reduce){
+  .card:hover,.card:focus-visible,.card:active,.sortable-drag.card,
+  .filter-tabs button:active,.btn-text:active,.btn-line:active,
+  .btn-primary:active,.icon-btn:active,.quick-add-btn:active,
+  .column-new-btn:active,.card-check.is-toggling{
+    transform:none;
+  }
+  .board-menu .menu-panel,.column-menu .menu-panel{animation:none}
 }

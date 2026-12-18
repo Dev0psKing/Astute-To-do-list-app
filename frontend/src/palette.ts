@@ -275,8 +275,12 @@ export function closePalette(): void {
   window.setTimeout(() => {
     if (!paletteOpen) root.classList.add("hidden");
   }, 160);
-  if (lastFocused && document.contains(lastFocused)) {
-    lastFocused.focus({ preventScroll: true });
+  const restoreTo =
+    lastFocused && document.contains(lastFocused)
+      ? lastFocused
+      : ($("#search-input") as HTMLInputElement | null);
+  if (restoreTo && restoreTo.getClientRects().length) {
+    restoreTo.focus({ preventScroll: true });
   }
   lastFocused = null;
 }
@@ -304,7 +308,28 @@ export function openPalette(): void {
   root.classList.add("open");
   root.setAttribute("aria-hidden", "false");
   $("#palette-overlay")?.classList.add("open");
-  window.requestAnimationFrame(() => inputEl.focus());
+
+  // The palette fades in via a visibility transition, so the input is
+  // still computed-hidden in the opening frame and focus() would be a
+  // no-op there. Retry on subsequent frames until it is actually visible.
+  const focusInput = (): boolean => {
+    if (!paletteOpen || !inputEl.isConnected) return true;
+    if (!root.classList.contains("open")) return true;
+    const style = window.getComputedStyle(inputEl);
+    if (style.visibility === "hidden" || style.display === "none") return false;
+    if (!inputEl.getClientRects().length) return false;
+    inputEl.focus();
+    return document.activeElement === inputEl;
+  };
+  if (!focusInput()) {
+    let attempts = 0;
+    const retry = (): void => {
+      if (focusInput()) return;
+      attempts += 1;
+      if (attempts < 20) window.requestAnimationFrame(retry);
+    };
+    window.requestAnimationFrame(retry);
+  }
 }
 
 export function togglePalette(): void {
@@ -319,6 +344,20 @@ export function initPalette(): void {
 
   $("#palette-hint-btn")?.addEventListener("click", togglePalette);
   $("#palette-overlay")?.addEventListener("click", closePalette);
+
+  // Capture phase: Escape must close the palette even if focus has not yet
+  // reached (or has moved away from) the palette input, where another
+  // control's handler could otherwise consume the key first.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !paletteOpen) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closePalette();
+    },
+    true
+  );
 
   inputEl.addEventListener("input", () => {
     activeIndex = 0;

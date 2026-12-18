@@ -710,6 +710,28 @@ function updateHint(): void {
   hint.innerHTML = `${esc(parts.join(" · "))} · <kbd>Ctrl K</kbd> for commands`;
 }
 
+function clearDragFeedback(): void {
+  document.body.classList.remove("is-dragging");
+  document
+    .querySelectorAll<HTMLElement>(".column.drop-target")
+    .forEach((column) => column.classList.remove("drop-target"));
+  document
+    .querySelectorAll<HTMLElement>(".card.is-dragging")
+    .forEach((card) => card.classList.remove("is-dragging"));
+}
+
+function highlightDropColumn(cardsEl: HTMLElement | null | undefined): void {
+  if (!cardsEl) return;
+  const column = cardsEl.closest<HTMLElement>(".column");
+  if (!column) return;
+  document
+    .querySelectorAll<HTMLElement>(".column.drop-target")
+    .forEach((el) => {
+      if (el !== column) el.classList.remove("drop-target");
+    });
+  column.classList.add("drop-target");
+}
+
 export function renderBoard(): void {
   const board = state.board;
   renderHeader(board);
@@ -718,6 +740,7 @@ export function renderBoard(): void {
   const root = $("#board");
   if (!root) return;
 
+  clearDragFeedback();
   sortables.forEach((instance) => instance.destroy());
   sortables = [];
 
@@ -780,6 +803,9 @@ function setupSortables(): void {
       animation: 150,
       draggable: ".card",
       disabled,
+      ghostClass: "sortable-ghost",
+      dragClass: "sortable-drag",
+      chosenClass: "sortable-chosen",
       // On touch, a short press scrolls the board or taps the card; a held
       // press picks the card up. This keeps horizontal column swipes natural.
       delay: 200,
@@ -787,9 +813,15 @@ function setupSortables(): void {
       touchStartThreshold: 5,
       onStart: (event) => {
         event.item.classList.add("is-dragging");
+        document.body.classList.add("is-dragging");
+        highlightDropColumn(event.from as HTMLElement);
+      },
+      onMove: (event) => {
+        highlightDropColumn(event.to as HTMLElement);
       },
       onEnd: (event) => {
         event.item.classList.remove("is-dragging");
+        clearDragFeedback();
         const itemId = (event.item as HTMLElement).dataset.cardId;
         const fromListId = (event.from as HTMLElement).dataset.cardsFor;
         const toListId = (event.to as HTMLElement).dataset.cardsFor;
@@ -825,6 +857,14 @@ async function toggleCard(itemId: string, currentlyDone: boolean): Promise<void>
     const result = await api.updateItem(itemId, { is_done: !currentlyDone });
     state.flashItemId = itemId;
     await refresh();
+
+    const check = document.querySelector<HTMLElement>(
+      `[data-check-card="${itemId}"]`
+    );
+    if (check) {
+      check.classList.add("is-toggling");
+      window.setTimeout(() => check.classList.remove("is-toggling"), 220);
+    }
 
     if (result.next_item?.due_date) {
       toast(`Completed - next occurrence ${fmtDay(result.next_item.due_date)}`);
@@ -1159,6 +1199,13 @@ export function initBoardView(): void {
 
   boardRoot?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
+
+    const cardAction = target.closest<HTMLButtonElement>('[data-card-action="edit"]');
+    if (cardAction?.dataset.cardId) {
+      event.stopPropagation();
+      openCard(cardAction.dataset.cardId);
+      return;
+    }
 
     const check = target.closest<HTMLButtonElement>("[data-check-card]");
     if (check?.dataset.checkCard) {

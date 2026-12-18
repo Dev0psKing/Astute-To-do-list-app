@@ -71,10 +71,8 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
     : "";
   const hoverActions = editable
     ? `<span class="card-actions">
-        <button class="card-action-btn" type="button" data-card-open="${esc(item.id)}"
+        <button class="card-action-btn" type="button" data-card-action="edit" data-card-id="${esc(item.id)}" data-card-open="${esc(item.id)}"
           aria-label="Edit card: ${esc(item.text)}" title="Edit card">${ICONS.edit}</button>
-        <button class="card-action-btn" type="button" data-card-open="${esc(item.id)}"
-          aria-label="More actions for card: ${esc(item.text)}" title="More actions">${ICONS.dots}</button>
       </span>`
     : "";
 
