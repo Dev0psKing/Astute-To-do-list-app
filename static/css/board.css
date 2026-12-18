@@ -936,6 +936,8 @@ html.light .column-new{border-color:rgb(15 29 46 / .12);background:rgb(255 255 2
   color:var(--faint);font-size:.68rem;
 }
 .board-hint kbd{font-size:.6rem;padding:2px 4px}
+/* Mobile column position indicator (visible only at <=760px; see phone layer) */
+.board-dots{display:none}
 .no-board{
   margin:48px auto;max-width:380px;padding:28px;
   text-align:center;border:1px dashed var(--edge);border-radius:4px;color:var(--muted);
@@ -1384,8 +1386,6 @@ html.light .toast-action{color:#7a5900}
 }
 @media (max-width:460px){
   .board-kicker{font-size:.58rem}
-  .column{flex-basis:86vw}
-  .column-new{flex-basis:86vw}
   .filter-tabs button{font-size:.74rem;padding:8px 3px;margin-right:3px}
   .toolbar-right .btn-text{font-size:.7rem}
   .drawer-title{font-size:1.3rem}
@@ -1948,7 +1948,7 @@ button,a,summary{touch-action:manipulation}
   #new-card-btn:not(.hidden){
     position:fixed;z-index:35;
     right:calc(16px + var(--safe-right));
-    bottom:calc(18px + var(--safe-bottom));
+    bottom:calc(33px + var(--safe-bottom));
     display:inline-flex;align-items:center;justify-content:center;
     height:52px;min-height:52px;padding:0 20px;
     border-radius:999px;font-size:.88rem;font-weight:700;letter-spacing:.01em;
@@ -1991,25 +1991,35 @@ button,a,summary{touch-action:manipulation}
   #sort-priority-btn.is-active{border-color:var(--edge);background:var(--panel)}
   #sort-priority-btn:active{background:var(--panel)}
 
-  /* Board: stacked full-width list sections, no horizontal panning */
+  /* Board: horizontal snap columns, one column per swipe, lists scroll vertically */
   .board-scroll{
-    scroll-snap-type:none;
-    overflow-x:hidden;overflow-y:auto;
-    padding:12px calc(16px + var(--safe-right)) calc(104px + var(--safe-bottom)) calc(16px + var(--safe-left));
-    scroll-padding-inline:0;
-    overscroll-behavior-y:contain;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    scroll-padding-inline-start:calc(16px + var(--safe-left));
+    padding:0;
+    overscroll-behavior-x:contain;overscroll-behavior-y:none;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
   }
+  .board-scroll::-webkit-scrollbar{display:none}
   .board{
-    flex-direction:column;align-items:stretch;gap:22px;
-    height:auto;width:100%;
+    display:flex;flex-direction:row;align-items:stretch;
+    width:max-content;min-width:100%;height:100%;
+    gap:12px;
+    padding:12px calc(16px + var(--safe-right)) 76px calc(16px + var(--safe-left));
   }
+  .board:has(> .no-board){width:100%}
+  .board > .no-board{flex:1 1 auto;margin:auto}
   .column,.column-new{
-    flex:none;width:100%;min-width:0;max-width:none;max-height:none;
-    scroll-snap-align:none;
+    flex:0 0 calc(100vw - 48px);width:calc(100vw - 48px);max-width:calc(100vw - 48px);
+    min-width:0;
+    scroll-snap-align:start;scroll-snap-stop:always;
   }
   .column{
-    background:transparent;border:0;border-radius:0;box-shadow:none;
-    overflow:visible;min-height:0;
+    display:flex;flex-direction:column;
+    height:100%;max-height:none;min-height:0;
+    padding:10px;overflow:hidden;
+    background:var(--column-surface);border:1px solid var(--column-border);border-radius:16px;
   }
   .column-head{padding:0 2px 8px;gap:8px;align-items:center}
   .column-head h2{
@@ -2025,7 +2035,23 @@ button,a,summary{touch-action:manipulation}
   .column-menu .menu-panel{right:0;min-width:184px}
   .column-progress{margin:0 2px 10px;height:3px;border-radius:999px;background:var(--well-2)}
   .column-progress i{border-radius:999px}
-  .cards{padding:0;gap:8px;overflow:visible;max-height:none}
+  .cards{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:1px 1px 6px;gap:9px;max-height:none;
+  }
+  /* Column position dots: sibling below the scroller, never inside .board */
+  .board-dots:not(.hidden){
+    display:flex;align-items:center;justify-content:center;gap:6px;flex:none;
+    padding:8px calc(16px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  }
+  .board-dot{
+    width:7px;height:7px;flex:none;border-radius:999px;
+    background:var(--faint);opacity:.55;
+    transition:width var(--t-normal) var(--ease),background var(--t-normal) var(--ease),opacity var(--t-normal) var(--ease);
+  }
+  .board-dot.is-active{width:20px;background:var(--yellow);opacity:1}
   .column-empty{
     margin:0;padding:11px 13px;
     border:1px dashed var(--edge);border-radius:12px;
@@ -2065,7 +2091,8 @@ button,a,summary{touch-action:manipulation}
   .quick-add .btn-sm{height:44px;min-height:44px;padding:0 18px;border-radius:12px;font-size:.82rem}
   .quick-add .btn-text{min-height:44px;padding:10px 8px;font-size:.8rem}
   .column-new{
-    padding:0;border:1px solid var(--line);border-radius:12px;
+    align-self:flex-start;height:auto;
+    padding:0;border:1px solid var(--line);border-radius:14px;
     background:rgb(255 255 255 / .03);
   }
   html.light .column-new{background:rgb(255 255 255 / .4)}
@@ -2261,6 +2288,51 @@ button,a,summary{touch-action:manipulation}
     width:calc(100vw - 24px - var(--safe-left) - var(--safe-right));
     justify-content:space-between;padding:12px 14px;border-radius:12px;
   }
+}
+
+/* ── Phase 7: tablet band (761–1023px) ────────────────────────────────────
+   Keeps the existing drawer sidebar (overlay at <=920px) and gives the board
+   a compact multi-column scroller whose headers/footers stay pinned while
+   each list scrolls vertically. */
+@media (min-width:761px) and (max-width:1023px){
+  .board-header{padding-top:12px}
+  .board-toolbar{flex-wrap:wrap}
+  .board-toolbar .feature-filters{order:3;flex:1 1 100%;justify-content:flex-start}
+  .board-scroll{
+    scroll-snap-type:x proximity;
+    scroll-padding-inline-start:calc(18px + var(--safe-left));
+    padding-bottom:calc(20px + var(--safe-bottom));
+  }
+  .board{height:calc(100% - 34px);align-items:stretch;gap:14px}
+  .column{
+    flex:0 0 min(42vw,320px);min-width:272px;width:auto;max-width:320px;
+    height:100%;max-height:none;
+    display:flex;flex-direction:column;
+  }
+  .column-new{
+    flex:0 0 min(42vw,320px);min-width:272px;width:auto;max-width:320px;
+    align-self:flex-start;
+  }
+  .cards{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;max-height:none}
+}
+
+/* ── Phase 7: small phones (<=400px) ────────────────────────────────────── */
+@media (max-width:400px){
+  .board-scroll{scroll-padding-inline-start:calc(12px + var(--safe-left))}
+  .board{
+    gap:12px;
+    padding:10px calc(12px + var(--safe-right)) 76px calc(12px + var(--safe-left));
+  }
+  .column,.column-new{
+    flex-basis:calc(100vw - 36px);width:calc(100vw - 36px);max-width:calc(100vw - 36px);
+  }
+  .board-dots:not(.hidden){
+    padding-left:calc(12px + var(--safe-left));
+    padding-right:calc(12px + var(--safe-right));
+  }
+  .board-toolbar{overflow-x:auto;scrollbar-width:none}
+  .board-toolbar::-webkit-scrollbar{display:none}
+  .card-title{font-size:.9rem}
 }
 
 @media (prefers-reduced-motion:reduce){

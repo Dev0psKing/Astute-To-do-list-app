@@ -33,6 +33,76 @@ import { Board, BoardVisibility, COLUMN_COLORS, FilterMode, normalizeAccentColor
 
 let sortables: Sortable[] = [];
 let boardRenameInput: HTMLInputElement | null = null;
+let renderedBoardId: string | null = null;
+
+// Column position dots: a mobile-only strip below the board scroller (a
+// sibling in .main, never inside the wide .board track). Dots are rebuilt
+// only when the column count changes; the active dot follows scroll offset.
+let boardDotsCount = -1;
+let boardDotsActive = -1;
+let boardDotsLabel = "";
+let boardDotsRaf = 0;
+
+function syncBoardDots(): void {
+  const dots = $("#board-dots");
+  const scroller = $("#board-scroll");
+  const root = $("#board");
+  if (!dots || !scroller || !root) return;
+
+  const columns = Array.from(root.querySelectorAll<HTMLElement>(".column"));
+  const count = columns.length;
+  if (count !== boardDotsCount) {
+    boardDotsCount = count;
+    boardDotsActive = -1;
+    boardDotsLabel = "";
+    dots.querySelectorAll(".board-dot").forEach((dot) => dot.remove());
+    columns.forEach(() => {
+      const dot = document.createElement("span");
+      dot.className = "board-dot";
+      dot.setAttribute("aria-hidden", "true");
+      dots.appendChild(dot);
+    });
+  }
+  dots.classList.toggle("hidden", count <= 1);
+  if (!count) return;
+
+  const scrollerRect = scroller.getBoundingClientRect();
+  const centre = scrollerRect.left + scrollerRect.width / 2;
+  let active = 0;
+  let best = Number.POSITIVE_INFINITY;
+  columns.forEach((column, index) => {
+    const rect = column.getBoundingClientRect();
+    const distance = Math.abs(rect.left + rect.width / 2 - centre);
+    if (distance < best) {
+      best = distance;
+      active = index;
+    }
+  });
+  if (active !== boardDotsActive) {
+    boardDotsActive = active;
+    dots.querySelectorAll(".board-dot").forEach((dot, index) => {
+      dot.classList.toggle("is-active", index === active);
+    });
+  }
+
+  const title =
+    columns[active]?.querySelector<HTMLElement>("[data-column-title]")
+      ?.textContent ?? "";
+  const label = `Column ${active + 1} of ${count}${title ? `: ${title}` : ""}`;
+  if (label !== boardDotsLabel) {
+    boardDotsLabel = label;
+    const labelEl = $("#board-dots-label");
+    if (labelEl && labelEl.textContent !== label) labelEl.textContent = label;
+  }
+}
+
+function scheduleBoardDotsSync(): void {
+  if (boardDotsRaf) return;
+  boardDotsRaf = window.requestAnimationFrame(() => {
+    boardDotsRaf = 0;
+    syncBoardDots();
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Header
@@ -745,8 +815,10 @@ export function renderBoard(): void {
   sortables = [];
 
   if (!board) {
+    renderedBoardId = null;
     root.innerHTML = `<div class="no-board"><h2>No boards yet</h2><p>Create a board from the sidebar to start.</p></div>`;
     updateHint();
+    syncBoardDots();
     return;
   }
 
@@ -754,10 +826,19 @@ export function renderBoard(): void {
     board.lists.map((list, index) => columnHTML(list, index)).join("") +
     (canManageBoardLists(board) ? newListHTML() : "");
 
+  const boardChanged = board.id !== renderedBoardId;
+  renderedBoardId = board.id;
+
   setupSortables();
   updateHint();
+  syncBoardDots();
 
   window.requestAnimationFrame(() => {
+    if (boardChanged) {
+      const scroller = $("#board-scroll");
+      if (scroller) scroller.scrollLeft = 0;
+    }
+    syncBoardDots();
     if (state.quickAddListId) {
       const form = root.querySelector<HTMLFormElement>(
         `[data-quick-list="${state.quickAddListId}"]`
@@ -1417,6 +1498,12 @@ export function initBoardView(): void {
     }
     updateTouchHint();
   });
+
+  $("#board-scroll")?.addEventListener("scroll", scheduleBoardDotsSync, {
+    passive: true,
+  });
+  window.addEventListener("resize", scheduleBoardDotsSync, { passive: true });
+  syncBoardDots();
 
   if (typeof coarsePointer.addEventListener === "function") {
     coarsePointer.addEventListener("change", updateTouchHint);
