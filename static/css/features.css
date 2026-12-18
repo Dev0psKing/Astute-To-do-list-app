@@ -191,8 +191,8 @@
 
 /* ── Modal error text ─────────────────────────────────────────────────── */
 .modal-body > .form-error{
-  margin:8px 0 0;padding:8px 10px;
-  border:1px solid rgb(228 88 88 / .35);border-radius:3px;
+  margin:10px 0 0;padding:10px 12px;
+  border:1px solid rgb(228 88 88 / .35);border-radius:10px;
   background:rgb(228 88 88 / .1);
   line-height:1.45;
 }
@@ -202,9 +202,9 @@
 .label-add-row{display:flex;align-items:center;gap:6px;min-width:0}
 .label-add-row .field-control{flex:1;min-width:0}
 .label-color-input{
-  flex:none;width:36px;height:36px;padding:2px;
+  flex:none;width:40px;height:40px;padding:2px;
   background:var(--well);
-  border:1px solid var(--edge);border-radius:2px;
+  border:1px solid var(--edge);border-radius:8px;
   cursor:pointer;
 }
 .label-color-input::-webkit-color-swatch-wrapper{padding:0}
@@ -241,8 +241,8 @@
 }
 .workspace-member-form{margin-top:12px}
 .workspace-danger-zone{
-  margin-top:22px;padding:12px 14px;
-  border:1px solid rgb(228 88 88 / .32);border-radius:3px;
+  margin-top:22px;padding:14px 16px;
+  border:1px solid rgb(228 88 88 / .32);border-radius:12px;
   background:rgb(228 88 88 / .08);
 }
 .workspace-danger-zone .modal-subhead{margin-top:0}
@@ -354,8 +354,8 @@
 .notifications-wrap{position:relative;display:flex;align-items:center;flex:none}
 #notifications-btn{position:relative}
 .notification-badge{
-  position:absolute;top:3px;right:3px;
-  min-width:16px;height:16px;padding:0 4px;
+  position:absolute;top:2px;right:2px;
+  min-width:18px;height:18px;padding:0 5px;
   display:grid;place-items:center;
   border-radius:999px;
   background:var(--red);color:#fff;
@@ -365,40 +365,41 @@
 }
 .notifications-panel{
   position:absolute;top:calc(100% + 6px);right:0;z-index:55;
-  width:min(320px,calc(100vw - 24px));
-  max-height:min(400px,70dvh);
+  width:min(340px,calc(100vw - 24px));
+  max-height:min(420px,70dvh);
   display:flex;flex-direction:column;
   background:var(--panel);color:var(--text);
-  border:1px solid var(--line);border-radius:12px;
+  border:1px solid var(--line);border-radius:16px;
   box-shadow:var(--shadow);
   overflow:hidden;
   animation:notification-in .16s ease-out;
 }
 .notifications-head{
   flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:14px 16px 10px;border-bottom:1px solid var(--line);
+  padding:16px 16px 12px;border-bottom:1px solid var(--line);
 }
-.notifications-head h2{font-size:1rem;letter-spacing:-.02em;margin:0}
-#notifications-mark-all{font-size:.74rem;flex:none}
+.notifications-head h2{font-size:1.05rem;letter-spacing:-.02em;margin:0}
+#notifications-mark-all{font-size:.76rem;font-weight:600;flex:none}
 .notifications-list{
   flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  padding:4px;display:flex;flex-direction:column;
+  padding:6px;display:flex;flex-direction:column;
 }
 .notification-row{
-  display:flex;align-items:flex-start;gap:9px;
-  width:100%;padding:9px 10px;text-align:left;
-  color:var(--muted);border-radius:6px;min-width:0;
+  display:flex;align-items:flex-start;gap:10px;
+  width:100%;padding:10px 11px;text-align:left;
+  color:var(--muted);border-radius:10px;min-width:0;
 }
-.notification-row.is-unread{color:var(--text);background:rgb(245 184 20 / .06)}
+.notification-row.is-unread{color:var(--text);background:rgb(245 184 20 / .07);box-shadow:inset 2px 0 0 var(--yellow)}
+html.light .notification-row.is-unread{background:rgb(213 163 35 / .10)}
 @media (hover:hover){
   .notification-row:hover{background:var(--panel-2)}
 }
 .notification-avatar{width:28px;height:28px;font-size:.56rem;flex:none;border-color:var(--panel)}
 .notification-row.is-unread .notification-avatar{border-color:var(--panel)}
 .notification-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.notification-message{font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+.notification-message{font-size:.84rem;line-height:1.45;overflow-wrap:anywhere}
 .notification-meta{
-  font-size:.68rem;line-height:1.35;color:var(--faint);
+  font-size:.72rem;line-height:1.4;color:var(--muted);
   overflow-wrap:anywhere;
 }
 .notification-dot{
@@ -459,10 +460,10 @@ html.light .comment-action.danger-text{color:var(--red-deep)!important}
   font-size:.76rem;line-height:1.5;
 }
 .comment-error{
-  list-style:none;margin:0 0 6px;padding:7px 9px;
-  border:1px solid rgb(228 88 88 / .35);border-radius:3px;
+  list-style:none;margin:0 0 6px;padding:8px 11px;
+  border:1px solid rgb(228 88 88 / .35);border-radius:10px;
   background:rgb(228 88 88 / .1);color:#ff9a9d;
-  font-size:.74rem;line-height:1.45;
+  font-size:.76rem;line-height:1.45;
 }
 html.light .comment-error{color:var(--red-deep)}
 .comment-edit-form{display:flex;flex-direction:column;gap:6px;margin-top:4px}
@@ -492,8 +493,8 @@ html.light .comment-error{color:var(--red-deep)}
   #templates-modal{width:min(620px,calc(100vw - 32px))}
 }
 .template-save-board{
-  margin-top:14px;padding:0 10px;
-  border:1px solid var(--line);border-radius:3px;background:var(--well);
+  margin-top:14px;padding:0 12px;
+  border:1px solid var(--line);border-radius:12px;background:var(--well);
 }
 .template-save-board>summary{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -511,7 +512,7 @@ html.light .comment-error{color:var(--red-deep)}
   display:flex;flex-direction:column;gap:10px;
 }
 .template-row{
-  padding:11px 12px;border:1px solid var(--line);border-radius:3px;
+  padding:12px 14px;border:1px solid var(--line);border-radius:12px;
   background:var(--well);min-width:0;
 }
 .template-row-head{
@@ -601,7 +602,7 @@ html.light .calendar-item.is-overdue .calendar-item-meta{color:var(--red-deep)}
   display:flex;flex-direction:column;gap:8px;
 }
 .guest-link-row{
-  padding:10px;border:1px solid var(--line);border-radius:3px;
+  padding:12px 14px;border:1px solid var(--line);border-radius:12px;
   background:var(--well);min-width:0;
 }
 .guest-link-row.is-new{
@@ -628,9 +629,9 @@ html.light .guest-link-status.is-active{color:#1b6a3b;border-color:rgb(27 106 59
 html.light .guest-link-status.is-expired,html.light .guest-link-status.is-revoked{color:var(--red-deep)}
 .guest-link-url-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
 .guest-link-url{
-  flex:1 1 170px;min-width:0;height:32px;
+  flex:1 1 170px;min-width:0;height:40px;
   background:var(--panel);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:.7rem;color:var(--muted);
+  font-size:.74rem;color:var(--muted);
 }
 .guest-link-url-row .btn{flex:none}
 .guest-link-meta{margin-top:6px;font-size:.68rem;line-height:1.4;color:var(--faint);overflow-wrap:anywhere}
@@ -651,9 +652,9 @@ html.light .guest-link-status.is-expired,html.light .guest-link-status.is-revoke
 .audit-line strong{color:var(--text);font-weight:600}
 .audit-line span{overflow-wrap:anywhere}
 .audit-detail{
-  margin-top:2px;padding:4px 6px;
-  background:var(--well);border:1px solid var(--line);border-radius:2px;
-  font-size:.72rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;
+  margin-top:2px;padding:6px 9px;
+  background:var(--well);border:1px solid var(--line);border-radius:8px;
+  font-size:.74rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere;
 }
 .audit-meta{
   display:flex;align-items:center;flex-wrap:wrap;gap:6px;
@@ -697,15 +698,15 @@ label.preference-row{cursor:pointer}
 
 /* ── Offline status banner ──────────────────────────────────────────── */
 .offline-banner{
-  flex:none;display:flex;align-items:center;gap:8px;
-  padding:7px 18px;
+  flex:none;display:flex;align-items:center;gap:9px;
+  padding:8px 18px;
   background:var(--panel-2);color:var(--muted);
   border-bottom:1px solid var(--line);
-  font-size:.76rem;line-height:1.4;
+  font-size:.8rem;line-height:1.45;
 }
 .offline-banner[hidden]{display:none!important}
 .offline-banner.is-offline{
-  background:rgb(228 88 88 / .12);border-bottom-color:rgb(228 88 88 / .32);color:var(--text);
+  background:rgb(228 88 88 / .12);border-bottom-color:rgb(228 88 88 / .32);color:var(--text);font-weight:600;
 }
 .offline-banner.is-pending{background:var(--panel-2);color:var(--muted)}
 .offline-banner-dot{

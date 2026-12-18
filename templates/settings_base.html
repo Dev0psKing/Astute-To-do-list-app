@@ -65,7 +65,7 @@
     <main class="settings-main">
       <div class="settings-wrap">
         {% for message in messages %}
-          <div class="notice{% if message.level_tag == 'error' %} notice-error{% endif %}" role="status">{{ message }}</div>
+          <div class="notice{% if message.level_tag == 'error' %} notice-error{% elif message.level_tag == 'success' %} notice-success{% endif %}" role="status">{{ message }}</div>
         {% endfor %}
         {% block settings_content %}{% endblock %}
       </div>

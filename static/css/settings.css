@@ -21,9 +21,9 @@
 }
 .settings-nav{display:flex;flex-direction:column;gap:1px}
 .settings-nav a{
-  display:flex;align-items:center;gap:9px;padding:8px;
-  border-left:3px solid transparent;border-radius:2px;
-  color:var(--muted);font-size:.84rem;text-decoration:none;
+  display:flex;align-items:center;gap:9px;padding:10px 12px;
+  border-left:3px solid transparent;border-radius:8px;
+  color:var(--muted);font-size:.86rem;text-decoration:none;
   transition:background .15s ease-out,color .15s ease-out;
 }
 @media (hover:hover){.settings-nav a:hover{background:var(--panel);color:var(--text)}}
@@ -49,15 +49,16 @@
 .settings-lede strong{color:var(--text);font-weight:600;overflow-wrap:anywhere}
 
 /* Panels */
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .panel-head{
   display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-  padding:14px 16px;border-bottom:1px solid var(--line);
+  padding:18px 20px 14px;border-bottom:1px solid var(--line);
 }
 .panel-head>div{min-width:0}
-.panel-head h2{font-size:1.02rem;letter-spacing:-.02em;line-height:1.2}
-.panel-head p{margin-top:3px;color:var(--muted);font-size:.8rem;line-height:1.5;text-wrap:pretty}
-.panel-body{padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel-head h2{font-size:1.05rem;letter-spacing:-.02em;line-height:1.2}
+.panel-head p{margin-top:3px;color:var(--muted);font-size:.82rem;line-height:1.5;text-wrap:pretty}
+.panel-body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel .btn,.gate-card .btn{border-radius:10px}
 .profile-picture-row{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
 .profile-picture-preview{
   width:72px;height:72px;flex:none;border-radius:50%;object-fit:cover;
@@ -76,38 +77,41 @@
 .panel-body>p strong{color:var(--text);font-weight:600}
 .panel-foot{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;
-  padding:12px 16px;border-top:1px solid var(--line);background:var(--well);
+  padding:14px 20px;border-top:1px solid var(--line);background:var(--well);
 }
 .panel-foot form{display:inline-flex;margin:0}
-.panel-note{color:var(--faint);font-size:.74rem;line-height:1.4}
+.panel-note{color:var(--muted);font-size:.76rem;line-height:1.45}
 a.btn,a.btn-text{text-decoration:none}
 
 .status{
   flex:none;display:inline-flex;align-items:center;
-  padding:4px 7px;border:1px solid var(--line);border-radius:2px;
-  font:600 .62rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 9px;border:1px solid var(--line);border-radius:999px;
+  font:600 .64rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;
   color:var(--muted);white-space:nowrap;
 }
-.status.on{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
+.status.on{background:rgb(79 168 134 / .16);border-color:rgb(79 168 134 / .45);color:#9fe3b8}
+html.light .status.on{background:rgb(61 139 110 / .12);border-color:rgb(61 139 110 / .4);color:#1b6a3b}
 .status.warn{border-color:var(--yellow);color:var(--yellow)}
+html.light .status.warn{color:#7a5900}
 
 .notice{
-  padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--yellow);
-  border-radius:3px;background:var(--panel);
-  font-size:.82rem;line-height:1.5;color:var(--text);overflow-wrap:anywhere;
+  padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--yellow);
+  border-radius:12px;background:var(--panel);
+  font-size:.84rem;line-height:1.5;color:var(--text);overflow-wrap:anywhere;
 }
 .notice-error{border-left-color:var(--red)}
+.notice-success{border-left-color:var(--success)}
 .notice p+p{margin-top:4px}
 
 /* Forms */
-.form-stack{display:flex;flex-direction:column;gap:13px}
-.field-hint{color:var(--faint);font-size:.72rem;line-height:1.45}
+.form-stack{display:flex;flex-direction:column;gap:14px}
+.field-hint{color:var(--muted);font-size:.76rem;line-height:1.5}
 .form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
 .field-control[aria-invalid="true"]{border-color:var(--red)}
 .field-control[readonly]{color:var(--muted)}
 
 textarea.field-control.codes{
-  height:auto;min-height:176px;padding:10px 12px;resize:vertical;
+  height:auto;min-height:176px;padding:10px 12px;border-radius:10px;resize:vertical;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   font-size:.84rem;line-height:1.7;letter-spacing:.03em;color:var(--text);
 }
@@ -115,8 +119,8 @@ textarea.field-control.codes{
 .totp-layout{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .totp-layout .form-stack{flex:1 1 240px;min-width:0}
 .totp-qr{
-  flex:none;width:200px;height:200px;padding:8px;background:#fff;
-  border:1px solid var(--line);border-radius:3px;display:block;
+  flex:none;width:200px;height:200px;padding:10px;background:#fff;
+  border:1px solid var(--edge);border-radius:12px;display:block;
 }
 
 .choice-list{display:flex;flex-direction:column;border:0;margin:0;padding:0;min-width:0}
@@ -127,7 +131,7 @@ textarea.field-control.codes{
 }
 .choice:first-of-type{padding-top:2px}
 .choice:last-of-type{border-bottom:0;padding-bottom:2px}
-.choice input{flex:none;width:16px;height:16px;margin:3px 0 0;accent-color:var(--yellow)}
+.choice input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--yellow)}
 .choice-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .choice-title{font-size:.86rem;font-weight:600;overflow-wrap:anywhere}
 .choice-tags{display:inline-flex;flex-wrap:wrap;gap:5px}
@@ -145,7 +149,7 @@ textarea.field-control.codes{
 }
 .gate-card{
   width:100%;max-width:430px;background:var(--panel);
-  border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);overflow:hidden;
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;
 }
 .gate-head{
   display:flex;flex-direction:column;gap:10px;
@@ -300,7 +304,7 @@ textarea.field-control.codes{
 
 /* Notification preference form */
 .pref-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.pref-copy .field-hint{color:var(--faint);font-size:.75rem;line-height:1.45;font-weight:400}
+.pref-copy .field-hint{color:var(--muted);font-size:.78rem;line-height:1.5;font-weight:400}
 .pref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 
 /* Honeypot field for bug report and feedback forms: hidden from people and

@@ -63,7 +63,7 @@ function memberRowHTML(member: BoardMember, canManage: boolean): string {
 
 function pendingInviteRowHTML(invite: PendingInvite, detail: string): string {
   return `
-    <div class="member-row">
+    <div class="member-row pending-invite">
       ${avatarHTML({ email: invite.email }, { ariaHidden: true })}
       <div class="member-id">
         <strong>${esc(invite.email)}</strong>

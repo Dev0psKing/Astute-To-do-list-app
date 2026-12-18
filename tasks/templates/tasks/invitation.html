@@ -25,7 +25,7 @@
 
 {% block gate_body %}
 {% for message in messages %}
-  <div class="notice{% if message.level_tag == 'error' %} notice-error{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+  <div class="notice{% if message.level_tag == 'error' %} notice-error{% elif message.level_tag == 'success' %} notice-success{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
 {% endfor %}
 
 {% if is_pending %}
