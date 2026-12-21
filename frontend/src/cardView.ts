@@ -16,6 +16,33 @@ export const RECURRENCE_LABEL: Record<string, string> = {
   monthly: "Monthly",
 };
 
+/**
+ * Stable signature of every field that affects cardHTML output (plus the
+ * pinned marker and editability). Keyed reconciliation compares it to skip
+ * rebuilding unchanged card nodes; JSON keeps text fields unambiguous.
+ */
+export function cardSignature(item: TodoItem, editable: boolean): string {
+  const pinned = state.pinnedIds.includes(item.id);
+  const doneSubtasks = item.subtasks.reduce((n, s) => n + (s.is_done ? 1 : 0), 0);
+  return JSON.stringify([
+    item.text,
+    item.notes ?? "",
+    item.is_done,
+    item.priority,
+    item.due_date,
+    item.recurrence,
+    item.subtasks.length,
+    doneSubtasks,
+    item.approval_status ?? "none",
+    item.cover_url ?? null,
+    editable,
+    pinned,
+    (item.labels ?? []).map((l) => [l.id, l.name, l.color]),
+    (item.assignees ?? []).map((a) => [a.id, a.name, a.email, a.avatar_url ?? null]),
+    item.creator ? [item.creator.id, item.creator.name, item.creator.email, item.creator.avatar_url ?? null] : null,
+  ]);
+}
+
 export function updateCardElement(item: TodoItem, editable: boolean): void {
   const card = document.querySelector<HTMLElement>(
     `.card[data-card-id="${item.id}"]`

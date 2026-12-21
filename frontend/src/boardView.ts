@@ -1,7 +1,7 @@
 import Sortable from "sortablejs";
 import { api } from "./api";
 import { openBoardAudit } from "./audit";
-import { cardHTML, PRIORITY_LABEL, updateCardElement } from "./cardView";
+import { cardHTML, cardSignature, PRIORITY_LABEL, updateCardElement } from "./cardView";
 import { canManageBoardLabels, canManageBoardLists } from "./chips";
 import {
   applyItemSnapshot,
@@ -43,8 +43,94 @@ import { exportBoard } from "./transfer";
 import { Board, BoardVisibility, COLUMN_COLORS, FilterMode, normalizeAccentColor, Priority, SortMode, TodoItem, TodoList } from "./types";
 
 let sortables: Sortable[] = [];
+// Sortables keyed by list id (Phase 3): ordinary same-board updates reuse the
+// instance bound to a container; only genuine container/board changes create
+// or destroy instances.
+const sortableByList = new Map<string, Sortable>();
 let boardRenameInput: HTMLInputElement | null = null;
 let renderedBoardId: string | null = null;
+// Shell facets that columnHTML bakes into the DOM. When any of them change,
+// keyed reconciliation is not a safe substitute for a rebuild.
+let renderedShellSignature = "";
+// Card signatures (cardSignature) for nodes we created, keyed by element so
+// reconciliation can skip rebuilding unchanged cards.
+const cardSignatures = new WeakMap<HTMLElement, string>();
+
+// ---------------------------------------------------------------------------
+// Progressive rendering (Phase 3)
+// ---------------------------------------------------------------------------
+// Boards with more than PROGRESSIVE_THRESHOLD displayed cards commit an
+// initial usable chunk synchronously (column shells + up to
+// INITIAL_CARD_BUDGET cards, round-robin across lists) and append the tail
+// in time-sliced idle batches. Every renderBoard call bumps the generation
+// token, so batches scheduled for a superseded board/view/state can never
+// commit. Batch appends additionally verify that the cards already in the
+// container still form a prefix of the live displayed order; if a local
+// mutation (check-ack reorder, move, create) broke that invariant, the
+// pending render is cancelled and a normal renderBoard reconciles instead.
+const PROGRESSIVE_THRESHOLD = 60;
+const INITIAL_CARD_BUDGET = 32;
+const CHUNK_CARDS_PER_LIST = 6;
+const CHUNK_TIME_BUDGET_MS = 8;
+// First chunk waits briefly so the initial paint, focus restoration and any
+// immediate revalidation render win the first frames uncontended (a changed
+// revision cancels these batches anyway); the tail still streams in shortly
+// after and flash/search flush it on demand.
+const PROGRESSIVE_START_DELAY_MS = 350;
+
+interface PendingRender {
+  token: number;
+  boardId: string;
+  listIds: Set<string>;
+  handle: number;
+  useIdle: boolean;
+}
+let pendingRender: PendingRender | null = null;
+let pendingRenderToken = 0;
+let pendingFocusRestore: { cardId: string; kind: "card" | "check" | "action" | "pin" } | null = null;
+
+function cancelPendingRender(): void {
+  pendingRenderToken += 1;
+  pendingFocusRestore = null;
+  if (!pendingRender) return;
+  if (pendingRender.useIdle) window.cancelIdleCallback?.(pendingRender.handle);
+  else window.clearTimeout(pendingRender.handle);
+  pendingRender = null;
+}
+
+function schedulePendingChunk(): void {
+  if (!pendingRender) return;
+  const token = pendingRender.token;
+  const run = () => {
+    if (!pendingRender || pendingRender.token !== token) return;
+    runPendingChunk(token);
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    pendingRender.useIdle = true;
+    pendingRender.handle = window.requestIdleCallback(run, { timeout: 300 });
+  } else {
+    pendingRender.useIdle = false;
+    pendingRender.handle = window.setTimeout(run, 16);
+  }
+}
+
+function shellSignature(board: Board): string {
+  return `${board.id}|${canManageBoardLists(board)}|${board.preset_type ?? "team"}`;
+}
+
+function boardDragDisabled(): boolean {
+  return (
+    state.sort !== "manual" ||
+    state.filter !== "all" ||
+    !!state.query.trim() ||
+    Boolean(state.labelFilter) ||
+    state.assignedToMe
+  );
+}
+
+function rememberCardSignature(el: HTMLElement, item: TodoItem, editable: boolean): void {
+  cardSignatures.set(el, cardSignature(item, editable));
+}
 
 // Column position dots: a mobile-only strip below the board scroller (a
 // sibling in .main, never inside the wide .board track). Dots are rebuilt
@@ -109,9 +195,16 @@ function syncBoardDots(): void {
 
 function scheduleBoardDotsSync(): void {
   if (boardDotsRaf) return;
+  // Defer the layout reads to after the next paint (Phase 3): reading column
+  // rects synchronously right after a board (re)build forces a full style +
+  // layout pass over every card before first paint (measured 72-150ms on a
+  // 300-card board). The dots are a passive indicator; one frame late is
+  // invisible, and scroll-triggered syncs still run on a clean layout.
   boardDotsRaf = window.requestAnimationFrame(() => {
-    boardDotsRaf = 0;
-    syncBoardDots();
+    boardDotsRaf = window.setTimeout(() => {
+      boardDotsRaf = 0;
+      syncBoardDots();
+    }, 0);
   });
 }
 
@@ -777,8 +870,14 @@ async function setListColor(
   }
 }
 
-function columnHTML(list: TodoList, _index: number): string {
-  const cards = displayedCards(list);
+function columnHTML(
+  list: TodoList,
+  _index: number,
+  displayedOverride?: TodoItem[],
+  renderCardsOverride?: TodoItem[]
+): string {
+  const cards = displayedOverride ?? displayedCards(list);
+  const renderCards = renderCardsOverride ?? cards;
   const total = list.items.length;
   const done = list.items.filter((item) => item.is_done).length;
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -799,7 +898,7 @@ function columnHTML(list: TodoList, _index: number): string {
         </div>
       </details>`;
 
-  const cardMarkup = cards.map((item) => cardHTML(item, list.can_edit)).join("");
+  const cardMarkup = renderCards.map((item) => cardHTML(item, list.can_edit)).join("");
   const addArea = !list.can_edit
     ? ""
     : state.quickAddListId === list.id
@@ -957,6 +1056,382 @@ function highlightDropColumn(cardsEl: HTMLElement | null | undefined): void {
   column.classList.add("drop-target");
 }
 
+type CardFocusKind = "card" | "check" | "action" | "pin";
+interface CardFocus {
+  cardId: string;
+  kind: CardFocusKind;
+}
+
+// A wholesale board repaint destroys the focused card control. Remember a
+// focused card / complete / pin / edit button so focus can be restored on
+// the replacement node instead of falling back to <body>. Form fields are
+// excluded: quick-add and inline editors manage their own focus.
+function captureCardFocus(root: HTMLElement): CardFocus | null {
+  const activeBefore = document.activeElement;
+  if (
+    !(activeBefore instanceof HTMLElement) ||
+    !root.contains(activeBefore) ||
+    ["TEXTAREA", "INPUT", "SELECT"].includes(activeBefore.tagName)
+  ) {
+    return null;
+  }
+  const cardEl = activeBefore.classList.contains("card")
+    ? activeBefore
+    : activeBefore.closest<HTMLElement>("[data-card-id]");
+  const cardId = cardEl?.getAttribute("data-card-id");
+  if (!cardId) return null;
+  if (activeBefore.classList.contains("card-check")) return { cardId, kind: "check" };
+  if (activeBefore.classList.contains("pin-btn")) return { cardId, kind: "pin" };
+  if (activeBefore.classList.contains("card-action-btn")) return { cardId, kind: "action" };
+  if (activeBefore.classList.contains("card")) return { cardId, kind: "card" };
+  return null;
+}
+
+function restoreCardFocus(root: HTMLElement, focus: CardFocus | null): void {
+  if (!focus) return;
+  const card = root.querySelector<HTMLElement>(`[data-card-id="${focus.cardId}"]`);
+  if (!card) {
+    // The card is in a deferred chunk: retry when its batch lands.
+    if (pendingRender) pendingFocusRestore = focus;
+    return;
+  }
+  const target =
+    focus.kind === "card"
+      ? card
+      : card.querySelector<HTMLElement>(
+          focus.kind === "check"
+            ? ".card-check"
+            : focus.kind === "pin"
+              ? ".pin-btn"
+              : ".card-action-btn"
+        );
+  if (target && !(document.activeElement instanceof HTMLElement && root.contains(document.activeElement))) {
+    target.focus({ preventScroll: true });
+  }
+}
+
+function applyPendingFocusRestore(): void {
+  const root = $("#board");
+  const focus = pendingFocusRestore;
+  if (!root || !focus) return;
+  pendingFocusRestore = null;
+  restoreCardFocus(root, focus);
+}
+
+function parseHTMLNode(html: string): HTMLElement | null {
+  const tpl = document.createElement("template");
+  tpl.innerHTML = html.trim();
+  const node = tpl.content.firstElementChild;
+  return node instanceof HTMLElement ? node : null;
+}
+
+function createCardElement(item: TodoItem, editable: boolean): HTMLElement | null {
+  return parseHTMLNode(cardHTML(item, editable));
+}
+
+function columnsStructureMatches(board: Board, root: HTMLElement): boolean {
+  const columns = $$<HTMLElement>(".column[data-list-id]", root);
+  if (columns.length !== board.lists.length) return false;
+  return columns.every(
+    (column, index) =>
+      column.dataset.listId === board.lists[index].id &&
+      !!root.querySelector(`.cards[data-cards-for="${board.lists[index].id}"]`)
+  );
+}
+
+function enableListSortable(listId: string): void {
+  sortableByList.get(listId)?.option("disabled", boardDragDisabled());
+}
+
+function finishPendingRender(): void {
+  const root = $("#board");
+  const boardId = pendingRender?.boardId;
+  pendingRender = null;
+  pendingRenderToken += 1;
+  if (root && state.board?.id === boardId) root.dataset.renderState = "complete";
+  applyPendingFocusRestore();
+}
+
+function runPendingChunk(token: number): void {
+  const pending = pendingRender;
+  if (!pending || pending.token !== token) return;
+  const board = state.board;
+  const root = $("#board");
+  if (!board || board.id !== pending.boardId || !root) {
+    cancelPendingRender();
+    return;
+  }
+  const deadline = performance.now() + CHUNK_TIME_BUDGET_MS;
+  let guardFailed = false;
+  for (const listId of [...pending.listIds]) {
+    const list = board.lists.find((entry) => entry.id === listId);
+    const container = root.querySelector<HTMLElement>(`.cards[data-cards-for="${listId}"]`);
+    if (!list || !container) {
+      guardFailed = true;
+      break;
+    }
+    const displayed = displayedCards(list);
+    const present = $$<HTMLElement>(".card", container);
+    let prefixOk = present.length <= displayed.length;
+    if (prefixOk) {
+      for (let i = 0; i < present.length; i++) {
+        if (present[i].dataset.cardId !== displayed[i].id) {
+          prefixOk = false;
+          break;
+        }
+      }
+    }
+    if (!prefixOk) {
+      guardFailed = true;
+      break;
+    }
+    const nextItems = displayed.slice(present.length, present.length + CHUNK_CARDS_PER_LIST);
+    if (!nextItems.length) {
+      pending.listIds.delete(listId);
+      enableListSortable(listId);
+      continue;
+    }
+    container.insertAdjacentHTML(
+      "beforeend",
+      nextItems.map((item) => cardHTML(item, list.can_edit)).join("")
+    );
+    const appended = container.querySelectorAll<HTMLElement>(".card");
+    for (let i = present.length; i < appended.length; i++) {
+      rememberCardSignature(appended[i], displayed[i], list.can_edit);
+    }
+    if (
+      pendingFocusRestore &&
+      nextItems.some((item) => item.id === pendingFocusRestore?.cardId)
+    ) {
+      applyPendingFocusRestore();
+    }
+    if (displayed.length <= present.length + nextItems.length) {
+      pending.listIds.delete(listId);
+      enableListSortable(listId);
+    }
+    if (performance.now() >= deadline) break;
+  }
+  if (guardFailed) {
+    // A local mutation changed order/membership under the pending batches.
+    // Cancel them and let a normal render reconcile from live state.
+    cancelPendingRender();
+    requestRender("board");
+    return;
+  }
+  if (pending.listIds.size === 0) finishPendingRender();
+  else schedulePendingChunk();
+}
+
+/** Synchronously commits every deferred card (used by flash-to-card). */
+function flushPendingRender(): void {
+  if (!pendingRender) return;
+  const focusToRestore = pendingFocusRestore;
+  cancelPendingRender();
+  const board = state.board;
+  const root = $("#board");
+  if (!board || !root) return;
+  reconcileColumns(board, root);
+  setupSortables();
+  root.dataset.renderState = "complete";
+  if (focusToRestore) {
+    pendingFocusRestore = null;
+    restoreCardFocus(root, focusToRestore);
+  }
+}
+
+function renderBoardProgressive(board: Board, root: HTMLElement): void {
+  destroyAllSortables();
+  const displayedByList = board.lists.map((list) => displayedCards(list));
+  const total = displayedByList.reduce((sum, cards) => sum + cards.length, 0);
+  const initialCounts = displayedByList.map((cards) => cards.length);
+  let pendingListIds: string[] = [];
+  if (total > PROGRESSIVE_THRESHOLD) {
+    initialCounts.fill(0);
+    let budget = INITIAL_CARD_BUDGET;
+    let progressed = true;
+    while (budget > 0 && progressed) {
+      progressed = false;
+      for (let i = 0; i < displayedByList.length && budget > 0; i++) {
+        if (initialCounts[i] < displayedByList[i].length) {
+          initialCounts[i] += 1;
+          budget -= 1;
+          progressed = true;
+        }
+      }
+    }
+    pendingListIds = board.lists
+      .filter((list, i) => initialCounts[i] < displayedByList[i].length)
+      .map((list) => list.id);
+  }
+  root.innerHTML =
+    board.lists
+      .map((list, index) =>
+        columnHTML(list, index, displayedByList[index], displayedByList[index].slice(0, initialCounts[index]))
+      )
+      .join("") +
+    (canManageBoardLists(board) ? newListHTML() : "");
+
+  const initialById = new Map<string, { item: TodoItem; editable: boolean }>();
+  board.lists.forEach((list, i) => {
+    displayedByList[i].slice(0, initialCounts[i]).forEach((item) => {
+      initialById.set(item.id, { item, editable: list.can_edit });
+    });
+  });
+  root.querySelectorAll<HTMLElement>(".card").forEach((el) => {
+    const hit = el.dataset.cardId ? initialById.get(el.dataset.cardId) : undefined;
+    if (hit) rememberCardSignature(el, hit.item, hit.editable);
+  });
+
+  if (pendingListIds.length) {
+    pendingRender = {
+      token: ++pendingRenderToken,
+      boardId: board.id,
+      listIds: new Set(pendingListIds),
+      handle: 0,
+      useIdle: false,
+    };
+    root.dataset.renderState = "initial";
+    const token = pendingRender.token;
+    pendingRender.handle = window.setTimeout(() => {
+      if (pendingRender?.token === token) schedulePendingChunk();
+    }, PROGRESSIVE_START_DELAY_MS);
+  } else {
+    root.dataset.renderState = "complete";
+  }
+}
+
+function reconcileAddArea(column: HTMLElement, list: TodoList): void {
+  const quickForm = column.querySelector<HTMLFormElement>(":scope > .quick-add");
+  const addBtn = column.querySelector<HTMLButtonElement>(":scope > .quick-add-btn");
+  if (!list.can_edit || state.filter === "done") {
+    quickForm?.remove();
+    addBtn?.remove();
+    return;
+  }
+  if (state.quickAddListId === list.id) {
+    if (!quickForm) {
+      const formNode = parseHTMLNode(quickAddHTML(list));
+      if (formNode) {
+        if (addBtn) addBtn.replaceWith(formNode);
+        else column.appendChild(formNode);
+      }
+    }
+    return;
+  }
+  if (quickForm) {
+    const btnNode = parseHTMLNode(
+      `<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a card</button>`
+    );
+    if (btnNode) quickForm.replaceWith(btnNode);
+  } else if (!addBtn) {
+    const btnNode = parseHTMLNode(
+      `<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a card</button>`
+    );
+    if (btnNode) column.appendChild(btnNode);
+  }
+}
+
+function reconcileNewListFooter(board: Board, root: HTMLElement): void {
+  const existing = root.querySelector<HTMLElement>("[data-new-list]");
+  if (!canManageBoardLists(board)) {
+    existing?.remove();
+    return;
+  }
+  if (existing) {
+    const hasForm = !!existing.querySelector("#new-list-form");
+    if (hasForm === state.newListOpen) return;
+    const node = parseHTMLNode(newListHTML());
+    if (node) existing.replaceWith(node);
+    return;
+  }
+  const node = parseHTMLNode(newListHTML());
+  if (node) root.appendChild(node);
+}
+
+function reconcileColumnHeader(column: HTMLElement, list: TodoList, displayed: TodoItem[]): void {
+  const titleEl = column.querySelector<HTMLElement>("[data-column-title]");
+  if (titleEl) {
+    if (titleEl.textContent !== list.title) titleEl.textContent = list.title;
+    if (titleEl.dataset.columnTitle !== list.title) titleEl.dataset.columnTitle = list.title;
+  }
+  const aria = `${list.title} list`;
+  if (column.getAttribute("aria-label") !== aria) column.setAttribute("aria-label", aria);
+  const total = list.items.length;
+  const open = total - list.items.filter((item) => item.is_done).length;
+  const countEl = column.querySelector<HTMLElement>(".column-count");
+  const countText = String(displayed.length);
+  if (countEl && countEl.textContent !== countText) countEl.textContent = countText;
+  if (countEl) {
+    const countTitle = `${open} open of ${total}`;
+    if (countEl.title !== countTitle) countEl.title = countTitle;
+  }
+  const progress = column.querySelector<HTMLElement>(".column-progress");
+  const done = total - open;
+  if (progress) {
+    const progressTitle = `${done} of ${total} done`;
+    if (progress.title !== progressTitle) progress.title = progressTitle;
+    const bar = progress.querySelector<HTMLElement>("i");
+    const width = `${total ? Math.round((done / total) * 100) : 0}%`;
+    if (bar && bar.style.width !== width) bar.style.width = width;
+  }
+  const color = columnColor(list);
+  if (column.style.getPropertyValue("--column-color").trim() !== color) {
+    applyColumnColor(column, color);
+  }
+}
+
+function reconcileCards(
+  container: HTMLElement,
+  list: TodoList,
+  displayed: TodoItem[]
+): void {
+  const existingById = new Map<string, HTMLElement>();
+  container.querySelectorAll<HTMLElement>(".card").forEach((el) => {
+    if (el.dataset.cardId) existingById.set(el.dataset.cardId, el);
+  });
+  const desiredIds = new Set(displayed.map((item) => item.id));
+  for (const [id, el] of existingById) {
+    if (!desiredIds.has(id)) {
+      el.remove();
+      existingById.delete(id);
+    }
+  }
+  if (displayed.length) container.querySelector(".column-empty")?.remove();
+  let cursor: HTMLElement | null = null;
+  for (const item of displayed) {
+    let el = existingById.get(item.id) ?? null;
+    const sig = cardSignature(item, list.can_edit);
+    if (el && cardSignatures.get(el) !== sig) {
+      updateCardElement(item, list.can_edit);
+      el = container.querySelector<HTMLElement>(`[data-card-id="${item.id}"]`);
+    } else if (!el) {
+      el = createCardElement(item, list.can_edit);
+    }
+    if (!el) continue;
+    cardSignatures.set(el, sig);
+    const next: Element | null = cursor ? cursor.nextElementSibling : container.firstElementChild;
+    if (el !== next) {
+      if (cursor) cursor.after(el);
+      else container.prepend(el);
+    }
+    cursor = el;
+  }
+  if (!displayed.length) ensureColumnEmptyState(list.id);
+}
+
+function reconcileColumns(board: Board, root: HTMLElement): void {
+  for (const list of board.lists) {
+    const column = root.querySelector<HTMLElement>(`.column[data-list-id="${list.id}"]`);
+    const container = root.querySelector<HTMLElement>(`.cards[data-cards-for="${list.id}"]`);
+    if (!column || !container) continue;
+    const displayed = displayedCards(list);
+    reconcileColumnHeader(column, list, displayed);
+    reconcileCards(container, list, displayed);
+    reconcileAddArea(column, list);
+  }
+  reconcileNewListFooter(board, root);
+}
+
 export function renderBoard(): void {
   const board = state.board;
   renderHeader(board);
@@ -965,74 +1440,54 @@ export function renderBoard(): void {
   const root = $("#board");
   if (!root) return;
 
+  // Every render supersedes previously scheduled deferred batches.
+  const wasPending = !!pendingRender;
+  cancelPendingRender();
   clearDragFeedback();
-  sortables.forEach((instance) => instance.destroy());
-  sortables = [];
-
-  // A wholesale board repaint destroys the focused card control. Remember
-  // a focused card / complete / edit button so focus can be restored on
-  // the replacement node instead of falling back to <body>. Form fields
-  // are excluded: quick-add and inline editors manage their own focus.
-  const activeBefore = document.activeElement;
-  let cardFocus: { cardId: string; kind: "card" | "check" | "action" } | null = null;
-  if (
-    activeBefore instanceof HTMLElement &&
-    root.contains(activeBefore) &&
-    !["TEXTAREA", "INPUT", "SELECT"].includes(activeBefore.tagName)
-  ) {
-    const cardEl = activeBefore.classList.contains("card")
-      ? activeBefore
-      : activeBefore.closest<HTMLElement>("[data-card-id]");
-    const cardId = cardEl?.getAttribute("data-card-id");
-    if (cardId) {
-      if (activeBefore.classList.contains("card-check")) cardFocus = { cardId, kind: "check" };
-      else if (activeBefore.classList.contains("card-action-btn"))
-        cardFocus = { cardId, kind: "action" };
-      else if (activeBefore.classList.contains("card"))
-        cardFocus = { cardId, kind: "card" };
-    }
-  }
+  const cardFocus = captureCardFocus(root);
 
   if (!board) {
+    destroyAllSortables();
     renderedBoardId = null;
+    renderedShellSignature = "";
     root.innerHTML = `<div class="no-board"><h2>No boards yet</h2><p>Create a board from the sidebar to start.</p></div>`;
+    root.dataset.renderState = "complete";
     updateHint();
-    syncBoardDots();
+    scheduleBoardDotsSync();
     return;
   }
 
-  root.innerHTML =
-    board.lists.map((list, index) => columnHTML(list, index)).join("") +
-    (canManageBoardLists(board) ? newListHTML() : "");
-
   const boardChanged = board.id !== renderedBoardId;
+  const sig = shellSignature(board);
+  const canReconcile =
+    !wasPending &&
+    !boardChanged &&
+    sig === renderedShellSignature &&
+    columnsStructureMatches(board, root);
+
+  if (canReconcile) {
+    reconcileColumns(board, root);
+    root.dataset.renderState = "complete";
+  } else {
+    renderBoardProgressive(board, root);
+  }
   renderedBoardId = board.id;
+  renderedShellSignature = sig;
 
   setupSortables();
+  restoreCardFocus(root, cardFocus);
   updateHint();
-  syncBoardDots();
 
-  if (cardFocus) {
-    const nextCard = root.querySelector<HTMLElement>(
-      `[data-card-id="${cardFocus.cardId}"]`
-    );
-    const target =
-      cardFocus.kind === "card"
-        ? nextCard
-        : nextCard?.querySelector<HTMLElement>(
-            cardFocus.kind === "check" ? ".card-check" : ".card-action-btn"
-          );
-    if (target && !(document.activeElement instanceof HTMLElement && root.contains(document.activeElement))) {
-      target.focus({ preventScroll: true });
-    }
-  }
+  schedulePostRenderTasks(root, boardChanged);
+}
 
+function schedulePostRenderTasks(root: HTMLElement, boardChanged: boolean): void {
   window.requestAnimationFrame(() => {
     if (boardChanged) {
       const scroller = $("#board-scroll");
       if (scroller) scroller.scrollLeft = 0;
     }
-    syncBoardDots();
+    scheduleBoardDotsSync();
     if (state.quickAddListId) {
       const form = root.querySelector<HTMLFormElement>(
         `[data-quick-list="${state.quickAddListId}"]`
@@ -1050,7 +1505,12 @@ export function renderBoard(): void {
     }
     if (state.flashItemId) {
       const id = state.flashItemId;
-      const card = root.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+      let card = root.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+      if (!card && pendingRender) {
+        // Jump/flash targets must not wait for idle batches.
+        flushPendingRender();
+        card = root.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+      }
       if (card) {
         card.classList.add("flash");
         card.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -1060,19 +1520,34 @@ export function renderBoard(): void {
   });
 }
 
+
+function destroyAllSortables(): void {
+  sortables.forEach((instance) => instance.destroy());
+  sortables = [];
+  sortableByList.clear();
+}
+
 function setupSortables(): void {
   const root = $("#board");
   if (!root || !state.board) return;
 
-  const disabled =
-    state.sort !== "manual" ||
-    state.filter !== "all" ||
-    !!state.query.trim() ||
-    Boolean(state.labelFilter) ||
-    state.assignedToMe;
-  root.classList.toggle("no-drag", disabled);
+  const boardDisabled = boardDragDisabled();
+  root.classList.toggle("no-drag", boardDisabled);
 
   $$<HTMLElement>(".cards[data-cards-for]", root).forEach((element) => {
+    const listId = element.dataset.cardsFor ?? "";
+    // A list whose tail is still streaming in stays non-draggable until its
+    // batches land: DOM indices would not map to full-list positions.
+    const pendingDisabled =
+      !!pendingRender &&
+      pendingRender.boardId === state.board?.id &&
+      pendingRender.listIds.has(listId);
+    const disabled = boardDisabled || pendingDisabled;
+    const existing = sortableByList.get(listId);
+    if (existing) {
+      existing.option("disabled", disabled);
+      return;
+    }
     const instance = new Sortable(element, {
       group: "astute-cards",
       animation: 150,
@@ -1120,6 +1595,7 @@ function setupSortables(): void {
         })();
       },
     });
+    sortableByList.set(listId, instance);
     sortables.push(instance);
   });
 }
@@ -1186,15 +1662,43 @@ function paintCountsAfterLocalChange(): void {
   if (openCount) openCount.textContent = String(board.open_count);
   const metaOpen = document.querySelector<HTMLElement>("#board-meta .meta-open");
   if (metaOpen) metaOpen.textContent = `${board.open_count} open`;
-  const cards = allCards(board);
-  const base = cards.filter(
-    (item) => matchesQuery(item, state.query.trim()) && itemMatchesFeatureFilters(item)
-  );
-  const counts: Record<FilterMode, number> = {
-    all: base.length,
-    open: base.filter((item) => !item.is_done).length,
-    done: base.filter((item) => item.is_done).length,
-  };
+  // Fast path (the common case): with no search/feature filters every card
+  // passes, so counts come from one pass instead of re-filtering the whole
+  // board and every list through displayedCards. Outputs are identical.
+  const noSearchFilters =
+    !state.query.trim() && !state.labelFilter && !state.assignedToMe;
+  let counts: Record<FilterMode, number>;
+  const perListCounts = new Map<string, { total: number; done: number; open: number }>();
+  if (noSearchFilters) {
+    let all = 0;
+    let open = 0;
+    let done = 0;
+    for (const list of board.lists) {
+      let listDone = 0;
+      for (const item of list.items) {
+        all += 1;
+        if (item.is_done) listDone += 1;
+      }
+      perListCounts.set(list.id, {
+        total: list.items.length,
+        done: listDone,
+        open: list.items.length - listDone,
+      });
+      done += listDone;
+      open += list.items.length - listDone;
+    }
+    counts = { all, open, done };
+  } else {
+    const cards = allCards(board);
+    const base = cards.filter(
+      (item) => matchesQuery(item, state.query.trim()) && itemMatchesFeatureFilters(item)
+    );
+    counts = {
+      all: base.length,
+      open: base.filter((item) => !item.is_done).length,
+      done: base.filter((item) => item.is_done).length,
+    };
+  }
   (Object.keys(counts) as FilterMode[]).forEach((mode) => {
     const el = document.getElementById(`filter-count-${mode}`);
     if (el) el.textContent = String(counts[mode]);
@@ -1203,9 +1707,21 @@ function paintCountsAfterLocalChange(): void {
     const column = document.querySelector<HTMLElement>(`.column[data-list-id="${list.id}"]`);
     if (!column) continue;
     const countEl = column.querySelector<HTMLElement>(".column-count");
-    if (countEl) countEl.textContent = String(displayedCards(list).length);
-    const total = list.items.length;
-    const done = list.items.filter((item) => item.is_done).length;
+    const fast = perListCounts.get(list.id);
+    let displayedCount: number;
+    let total: number;
+    let done: number;
+    if (fast) {
+      total = fast.total;
+      done = fast.done;
+      displayedCount =
+        state.filter === "open" ? fast.open : state.filter === "done" ? fast.done : fast.total;
+    } else {
+      displayedCount = displayedCards(list).length;
+      total = list.items.length;
+      done = list.items.filter((item) => item.is_done).length;
+    }
+    if (countEl) countEl.textContent = String(displayedCount);
     const bar = column.querySelector<HTMLElement>(".column-progress i");
     if (bar) bar.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
   }
@@ -1216,15 +1732,16 @@ function paintCountsAfterLocalChange(): void {
  * measured full-list re-append pushed 300-card move commit p95 to 11.2ms).
  * Sibling order is already correct after a move/toggle/create of one card.
  */
-function placeCardInListOrder(itemId: string): void {
+function placeCardInListOrder(itemId: string, knownEl?: HTMLElement | null): void {
   const located = locateItem(itemId);
   if (!located || located.parent) return;
   const container = document.querySelector<HTMLElement>(
     `.cards[data-cards-for="${located.list.id}"]`,
   );
-  const el = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+  const el = knownEl ?? document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
   if (!container || !el) return;
-  const ordered = displayedCards(located.list);
+  // Default view: displayed order is exactly the list array order.
+  const ordered = isDefaultBoardView() ? located.list.items : displayedCards(located.list);
   const idx = ordered.findIndex((entry) => entry.id === itemId);
   if (idx === -1) {
     el.remove();
@@ -1320,21 +1837,22 @@ function applyCheckLocal(itemId: string, done: boolean): void {
   paintCountsAfterLocalChange();
 }
 
-function insertCardElement(itemId: string): void {
+function insertCardElement(itemId: string): HTMLElement | null {
   const located = locateItem(itemId);
-  if (!located || located.parent) return;
+  if (!located || located.parent) return null;
   if (document.querySelector(`[data-card-id="${itemId}"]`)) {
     updateCardElement(located.item, located.list.can_edit);
-    return;
+    return document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
   }
   const container = document.querySelector<HTMLElement>(
     `.cards[data-cards-for="${located.list.id}"]`
   );
-  if (!container) return;
+  if (!container) return null;
   const tpl = document.createElement("template");
   tpl.innerHTML = cardHTML(located.item, located.list.can_edit).trim();
   const node = tpl.content.firstElementChild;
   if (node) container.appendChild(node);
+  return node instanceof HTMLElement ? node : null;
 }
 
 async function flushCheck(itemId: string, sync: DesiredSync): Promise<void> {
@@ -1353,8 +1871,8 @@ async function flushCheck(itemId: string, sync: DesiredSync): Promise<void> {
         const source = locateItem(itemId);
         insertServerItem(result.next_item, source?.list.id);
         if (isDefaultBoardView()) {
-          insertCardElement(result.next_item.id);
-          placeCardInListOrder(result.next_item.id);
+          const inserted = insertCardElement(result.next_item.id);
+          placeCardInListOrder(result.next_item.id, inserted);
         }
       }
       // Preserve a newer optimistic value queued during the flight.
@@ -1757,14 +2275,13 @@ export async function optimisticCreateCard(
   };
   insertServerItem(temp, listId);
   if (isDefaultBoardView()) {
-    insertCardElement(tempId);
-    const el = document.querySelector<HTMLElement>(`.card[data-card-id="${tempId}"]`);
+    const el = insertCardElement(tempId);
     el?.classList.add("is-pending");
     el?.setAttribute("aria-busy", "true");
     el?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
       b.disabled = true;
     });
-    placeCardInListOrder(tempId);
+    placeCardInListOrder(tempId, el);
     paintCountsAfterLocalChange();
   }
 
@@ -1780,9 +2297,8 @@ export async function optimisticCreateCard(
     document.querySelector(`[data-card-id="${tempId}"]`)?.remove();
     insertServerItem(item, listId);
     if (isDefaultBoardView()) {
-      insertCardElement(item.id);
-      placeCardInListOrder(item.id);
-      const el = document.querySelector<HTMLElement>(`.card[data-card-id="${item.id}"]`);
+      const el = insertCardElement(item.id);
+      placeCardInListOrder(item.id, el);
       el?.classList.add("flash");
       window.setTimeout(() => el?.classList.remove("flash"), 1200);
     } else {
@@ -2165,7 +2681,7 @@ export function initBoardView(): void {
   window.visualViewport?.addEventListener("resize", scheduleMenuReposition, {
     passive: true,
   });
-  syncBoardDots();
+  scheduleBoardDotsSync();
 
   if (typeof coarsePointer.addEventListener === "function") {
     coarsePointer.addEventListener("change", updateTouchHint);

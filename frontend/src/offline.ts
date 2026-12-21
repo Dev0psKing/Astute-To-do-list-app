@@ -298,6 +298,15 @@ export function persistSnapshotNow(): void {
   if (!snapshotEnabled()) return;
   const userId = currentUserId();
   if (userId === null || containsTempItem(state.board)) return;
+  // While a board is still streaming its deferred tail (Phase 3), wait for
+  // the next debounce instead of stringifying/writing the whole snapshot
+  // into the first-paint window. The DOM marker is the cross-module signal
+  // (this module must not import boardView); persistence resumes as soon
+  // as the render completes, at most one debounce later.
+  if ($("#board")?.dataset.renderState === "initial") {
+    scheduleSnapshotPersist();
+    return;
+  }
   const existing = readSnapshot();
   const boardsById: Record<string, Board> = { ...(existing?.boardsById ?? {}) };
   let recentIds = [...(existing?.recentIds ?? [])];
