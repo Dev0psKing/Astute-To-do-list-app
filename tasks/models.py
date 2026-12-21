@@ -129,6 +129,18 @@ class Board(models.Model):
     visibility = models.CharField(
         max_length=10, choices=VISIBILITY_CHOICES, default=VISIBILITY_PRIVATE
     )
+    # Experience preset (Phase 2): describes intended defaults only — never
+    # permissions. Existing boards default to team (conservative rule).
+    PRESET_PERSONAL = "personal"
+    PRESET_TEAM = "team"
+    PRESET_CHOICES = [
+        (PRESET_PERSONAL, "Personal"),
+        (PRESET_TEAM, "Team"),
+    ]
+    preset_type = models.CharField(
+        max_length=10, choices=PRESET_CHOICES, default=PRESET_TEAM, db_index=True
+    )
+    review_enabled = models.BooleanField(default=False)
     # Board accent colour — empty string means no accent. Any #RRGGBB hex
     # (preset or custom) is stored normalized to uppercase.
     color = models.CharField(max_length=7, default="", blank=True)

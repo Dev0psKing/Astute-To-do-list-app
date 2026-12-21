@@ -83,6 +83,7 @@ User = get_user_model()
 VALID_PRIORITIES = {TodoItem.PRIORITY_HIGH, TodoItem.PRIORITY_MEDIUM, TodoItem.PRIORITY_LOW}
 VALID_RECURRENCES = {choice[0] for choice in TodoItem.RECURRENCE_CHOICES}
 VALID_VISIBILITIES = {Board.VISIBILITY_PRIVATE, Board.VISIBILITY_WORKSPACE}
+VALID_PRESETS = {Board.PRESET_PERSONAL, Board.PRESET_TEAM}
 MAX_NOTES_LENGTH = 10000
 VALID_BOARD_ROLES = {
     BoardMember.ROLE_ADMIN,
@@ -745,6 +746,8 @@ def _serialize_board(board, current_user, role=None, include_lists=False):
         "can_manage": _can_manage_board(current_user, board, role),
         "workspace": workspace,
         "visibility": board.visibility,
+        "preset_type": board.preset_type,
+        "review_enabled": board.review_enabled,
         "color": board.color or "",
         "member_count": len(members),
         "members": members,
@@ -1069,6 +1072,16 @@ def board_create_or_get(request):
             {"error": "Visibility must be private or workspace."}, status=400
         )
 
+    preset_type = data.get("preset_type")
+    if preset_type in (None, ""):
+        preset_type = Board.PRESET_TEAM
+    elif isinstance(preset_type, str):
+        preset_type = preset_type.strip().lower()
+    if preset_type not in VALID_PRESETS:
+        return JsonResponse(
+            {"error": "Preset must be personal or team."}, status=400
+        )
+
     board_color = ""
     if "color" in data:
         board_color, error = _validate_accent_color(data.get("color"), label="Board color")
@@ -1090,6 +1103,7 @@ def board_create_or_get(request):
             owner=request.user,
             workspace=workspace,
             visibility=visibility,
+            preset_type=preset_type,
             color=board_color,
         )
         for title in ("To do", "Doing", "Done"):
@@ -1161,7 +1175,13 @@ def board_detail(request, board_id):
     data, error = _json_body(request)
     if error:
         return error
-    if "name" not in data and "visibility" not in data and "color" not in data:
+    if (
+        "name" not in data
+        and "visibility" not in data
+        and "color" not in data
+        and "preset_type" not in data
+        and "review_enabled" not in data
+    ):
         return JsonResponse(
             {"error": "Board name cannot be empty."}, status=400
         )
@@ -1192,6 +1212,39 @@ def board_detail(request, board_id):
             return color_error
         board.color = new_color
         update_fields.append("color")
+    effective_preset = board.preset_type
+    if "preset_type" in data:
+        if board.owner_id != request.user.id:
+            return _board_owner_only_response(
+                "Only the board owner can change the board preset."
+            )
+        preset_value = data.get("preset_type")
+        if isinstance(preset_value, str):
+            preset_value = preset_value.strip().lower()
+        if preset_value not in VALID_PRESETS:
+            return JsonResponse(
+                {"error": "Preset must be personal or team."}, status=400
+            )
+        effective_preset = preset_value
+        board.preset_type = preset_value
+        update_fields.append("preset_type")
+        if preset_value == Board.PRESET_PERSONAL:
+            # Review is team-only: switching to Personal makes review
+            # unavailable (stored approval states are preserved, inert).
+            board.review_enabled = False
+            update_fields.append("review_enabled")
+    if "review_enabled" in data:
+        review_value = data.get("review_enabled")
+        if not isinstance(review_value, bool):
+            return JsonResponse(
+                {"error": "review_enabled must be true or false."}, status=400
+            )
+        if review_value and effective_preset != Board.PRESET_TEAM:
+            return JsonResponse(
+                {"error": "Review is only available on team boards."}, status=400
+            )
+        board.review_enabled = review_value
+        update_fields.append("review_enabled")
     update_fields.append("updated_at")
     board.save(update_fields=update_fields)
     _bump_board_revision(board)
@@ -1205,6 +1258,8 @@ def board_detail(request, board_id):
             "name": board.name,
             "visibility": board.visibility,
             "color": board.color or "",
+            "preset_type": board.preset_type,
+            "review_enabled": board.review_enabled,
         },
     )
     return JsonResponse(
