@@ -525,6 +525,47 @@ packages were added beyond esbuild, sortablejs and TypeScript.
   browser's offline cache/queue and blocks future local offline persistence; it
   does not delete server data.
 
+### Phase 2/3 production release validation (2026-12-21)
+
+Release: PR #1 merged to `main` as `010379f` (Layer 2 baseline `afc16d1` +
+`33e6f6f` + `66b58fc`). CI on the PR head: `test` job **success**,
+Vercel Preview Comments success.
+
+Post-merge validation on the merged tree:
+
+- TypeScript `tsc --noEmit` PASS; `npm run build` PASS;
+  `makemigrations --check --dry-run` clean; Playwright harness
+  `npm run test:e2e` **S1–S5 PASS (31/31)**. Full Django suite (218 tests:
+  199 pre-existing + 19 new Layer 2 contract tests) passed pre-merge on the
+  identical code tree and in CI on the PR head.
+- Disposable PostgreSQL 18.4 (local cluster, **not staging** — staging access
+  remains unavailable): full `migrate` applies 0016–0018 cleanly;
+  information_schema audit confirms types/FKs/uniques/indexes (no DB CHECK
+  on choice fields — API-layer validation by design); EXPLAIN uses the pin
+  `(user,board)` index.
+- Backup/restore: `pg_dump -Fc` of the seeded disposable DB restored into a
+  fresh database reproduces identical state (users/boards/items/pins,
+  pin version, preset/review values, approval stamp).
+- Rollback: `migrate tasks 0015...` then re-forward to `0018` verified with
+  synthetic data — core rows intact, Phase 2 feature data reset to defaults
+  (`team`/review-off/`none`, pins empty), exactly as documented above.
+- Deployment: merging to `main` triggers the Vercel production build, whose
+  buildCommand runs `migrate --noinput` against production PostgreSQL.
+  Post-deploy, https://www.todo.uwabor.me/ serves the new bundle:
+  `/static/js/app.<hash>.js` is byte-identical to the locally built Layer 3
+  bundle and the served `features.css` contains the IDENT-4
+  `.card-assignees .avatar-more{pointer-events:none}` rule. Direct inspection
+  of the production database schema was not possible (no access); migration
+  success is evidenced by the completed production build. Authenticated
+  in-app verification (pins/presets/approval/drag/revocation against live
+  accounts) was not performed — no production test credentials available.
+
+Outstanding risks: staging PostgreSQL validation still pending (disposable
+PG18 used instead); `preset_type` and `(todo_list, approval_status)` indexes
+have no production query justifying them yet; production backup/restore must
+still be drill-tested against the real production database before any future
+destructive rollback.
+
 ## Verification
 
 Run before every gate merge:
