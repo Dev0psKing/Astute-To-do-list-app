@@ -13,12 +13,15 @@ function boardItemHTML(board: BoardSummary): string {
   const active = board.id === state.activeBoardId;
   const count = board.open_count;
   const color = normalizeAccentColor(board.color ?? "");
+  const presetLabel = board.preset_type === "personal" ? "Personal board" : "Team board";
+  const presetTag = board.preset_type === "personal" ? "Personal" : "Team";
   return `
-    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}"${color ? ` style="--board-color:${esc(color)}"` : ""}>
+    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}" aria-label="${esc(board.name)}, ${presetLabel}"${color ? ` style="--board-color:${esc(color)}"` : ""}>
       <span class="board-glyph ${glyphClass}" aria-hidden="true">${esc(
         board.name.slice(0, 1).toUpperCase()
       )}</span>
       <span class="board-item-name">${esc(board.name)}</span>
+      <span class="board-preset-tag" data-preset="${esc(board.preset_type ?? "team")}" aria-hidden="true">${presetTag}</span>
       <span class="board-item-count" title="${count} open ${count === 1 ? "card" : "cards"}">${count}</span>
     </button>`;
 }
@@ -58,9 +61,9 @@ function buildWorkspaceGroups(): WorkspaceGroup[] {
 
   if (personal.length) {
     groups.push({
-      key: "personal",
+      key: "no-workspace",
       workspace: null,
-      name: "Personal boards",
+      name: "No workspace",
       boards: personal,
     });
   }

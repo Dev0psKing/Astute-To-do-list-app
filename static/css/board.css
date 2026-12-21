@@ -242,7 +242,7 @@ html.light .avatar{border-color:var(--bg);box-shadow:0 0 0 1px rgb(1 42 64 / .1)
 .board-item{
   position:relative;
   height:36px;width:100%;
-  display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;
+  display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:7px;
   padding:0 10px;
   border-radius:6px;
   color:var(--muted);text-align:left;
@@ -259,6 +259,11 @@ html.light .avatar{border-color:var(--bg);box-shadow:0 0 0 1px rgb(1 42 64 / .1)
   border-radius:0 2px 2px 0;background:var(--board-color,var(--yellow));
 }
 .board-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-preset-tag{
+  flex:none;font-size:.58rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);white-space:nowrap;
+}
+.board-preset-tag[data-preset="team"]{color:var(--muted)}
 .board-item-count{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:18px;height:18px;padding:0 5px;border-radius:4px;
@@ -1637,7 +1642,7 @@ button,a,summary{touch-action:manipulation}
   .board-nav{gap:4px}
   .board-item{
     min-height:44px;padding:8px 12px;gap:10px;
-    grid-template-columns:26px minmax(0,1fr) auto;
+    grid-template-columns:26px minmax(0,1fr) auto auto;
     border-left:0;border-radius:8px;
     font-size:.92rem;
   }
@@ -1881,12 +1886,14 @@ button,a,summary{touch-action:manipulation}
   .board-head-main{
     display:grid;
     grid-template-columns:minmax(0,1fr) 44px 44px;
-    grid-template-areas:"title share menu" "context context context";
+    grid-template-areas:"title share menu" "preset preset preset" "context context context";
     column-gap:2px;row-gap:2px;align-items:center;
   }
   .board-tally{display:none}
   .board-title-block{display:contents}
-  .board-kicker{display:none}
+  /* Mobile keeps the preset pill legible; workspace/visibility stay desktop-only here */
+  .board-kicker{grid-area:preset;display:flex}
+  #board-workspace-name,.visibility-pill{display:none}
   #board-title,.board-title-block>.board-title-input{
     grid-area:title;align-self:center;min-width:0;
     font-size:1.46rem;line-height:1.12;letter-spacing:-.03em;
