@@ -56,8 +56,12 @@ try {
   const stillOpen = (await A1.locator('#card-drawer.open').count()) === 1;
   const titleAfter = await A1.evaluate(() => document.querySelector('#drawer-title, #card-drawer textarea')?.value ?? null);
   const appliedEarly = await A1.evaluate((id) => document.querySelector(`.card[data-card-id="${id}"]`)?.classList.contains('is-pinned') === true, creatorId);
+  const focusInfo = await A1.evaluate(() => {
+    const a = document.activeElement;
+    return a ? `${a.tagName}#${a.id || ''}.${(a.className || '').toString().split(' ')[0]}` : 'none';
+  });
   check('T-P4 drawer and draft untouched, pin deferred while editing', stillOpen && titleBefore === titleAfter && appliedEarly === false,
-    JSON.stringify({ stillOpen, titleBefore, titleAfter, appliedEarly }).slice(0, 200));
+    JSON.stringify({ stillOpen, titleBefore, titleAfter, appliedEarly, focusInfo }).slice(0, 220));
   await A1.keyboard.press('Escape');
   let appliedAfter = false;
   try {
@@ -80,11 +84,14 @@ try {
   const ctxAnon = await browser.newContext();
   const AN = await ctxAnon.newPage();
   await AN.goto(BASE + '/accounts/login/', { waitUntil: 'domcontentloaded' });
-  const anonStatus = await AN.evaluate(async (bid) => {
+  const anon = await AN.evaluate(async (bid) => {
     const res = await fetch(`/api/boards/${bid}/pins/`, { credentials: 'same-origin' });
-    return res.status;
+    const text = await res.text();
+    return { status: res.status, url: res.url, hasPins: text.includes('"pins"') };
   }, BID);
-  check('T-P7 unauthenticated pin fetch rejected (redirect/401/403)', [401, 403, 302].includes(anonStatus) || anonStatus >= 400, 'status=' + anonStatus);
+  check('T-P7 unauthenticated pin fetch rejected (redirect to login, no pin data)',
+    !anon.hasPins && (anon.url.includes('/accounts/login/') || anon.status >= 400),
+    JSON.stringify(anon).slice(0, 160));
 
   // T-P6 revocation (bob pins, alice removes, bob 404s)
   const bobPin = await api(B, 'POST', `/api/boards/${BID}/pins/`, { item_id: creatorId, pinned: true });
@@ -100,7 +107,9 @@ try {
   await login(A3, 'alice@e2e.local');
   await openBoard(A3, BID);
   const persisted = await A3.evaluate((id) => document.querySelector(`.card[data-card-id="${id}"]`)?.classList.contains('is-pinned') === true, creatorId);
-  check('T-P9 pins persist across fresh login/context', persisted === true);
+  const persistedDetail = await api(A3, 'GET', `/api/boards/${BID}/pins/`);
+  check('T-P9 pins persist across fresh login/context', persisted === true,
+    `apiPins=${JSON.stringify(persistedDetail.data).slice(0, 160)}`);
 } finally {
   await browser.close();
 }
