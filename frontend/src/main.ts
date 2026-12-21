@@ -17,7 +17,12 @@ import { initTemplates } from "./templates";
 import { initGuestLinks } from "./guestLinks";
 import { initOwnership } from "./ownership";
 import { closeNotificationsPanel, initNotifications } from "./notifications";
-import { initOffline, persistOfflineState, updateOfflineBanner } from "./offline";
+import {
+  initOffline,
+  persistOfflineState,
+  scheduleSnapshotPersist,
+  updateOfflineBanner,
+} from "./offline";
 import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palette";
 import { initPreferences, loadPreferencesBeforeBootstrap } from "./preferences";
 import { initModals } from "./modals";
@@ -184,6 +189,7 @@ async function init(): Promise<void> {
   onRender((scopes) => {
     renderAll(scopes);
     persistOfflineState();
+    scheduleSnapshotPersist();
   });
 
   const app = $("#app");

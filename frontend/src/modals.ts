@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { optimisticCreateCard } from "./boardView";
 import { refresh } from "./controller";
 import {
   $,
@@ -672,23 +673,34 @@ function initCardComposer(): void {
 
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submit) submit.disabled = true;
-    api
-      .createItem(listId, {
-        text,
-        due_date: due || null,
-        priority,
-        recurrence,
-      })
-      .then(async ({ item }) => {
-        lastComposerListId = listId;
-        state.flashItemId = item.id;
-        closeModal("card-modal");
-        await refresh();
+    // Optimistic composer (Phase 2): close now, temp card appears on the
+    // board immediately, server item reconciles on ack (no refresh). On
+    // failure the composer reopens with the submitted values restored.
+    lastComposerListId = listId;
+    closeModal("card-modal");
+    optimisticCreateCard(listId, {
+      text,
+      due_date: due || null,
+      priority,
+      recurrence,
+    })
+      .then(() => {
         toast(`Added “${text}”`);
       })
       .catch((error: unknown) => {
+        openCardModal(listId);
+        const restoreInput = $("#new-item-input") as HTMLInputElement | null;
+        const restoreDue = $("#new-item-due") as HTMLInputElement | null;
+        const restorePriority = $("#new-item-priority") as HTMLSelectElement | null;
+        const restoreRecurrence = $("#new-item-recurrence") as HTMLSelectElement | null;
+        if (restoreInput) restoreInput.value = text;
+        if (restoreDue) restoreDue.value = due;
+        if (restorePriority) restorePriority.value = String(priority);
+        if (restoreRecurrence) restoreRecurrence.value = recurrence;
+        const retry = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        if (retry) retry.disabled = false;
         showError(error);
-        if (submit) submit.disabled = false;
+        restoreInput?.focus();
       });
   });
 }

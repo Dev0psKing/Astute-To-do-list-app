@@ -243,6 +243,138 @@ export function clearOfflineData(): void {
   updateOfflineBanner();
 }
 
+// ---------------------------------------------------------------------------
+// Visit snapshot for instant paint (Phase 2). Deliberately separate from the
+// offline feature flag: this is a read-only paint optimisation, not offline
+// sync. It is keyed to the signed-in user, disabled on shared devices, and
+// purged on logout / 401. Snapshot data is NEVER treated as permission
+// state — Django revalidates every operation; a revoked board painted from
+// snapshot is purged as soon as the background revalidation returns 404.
+// ---------------------------------------------------------------------------
+
+const SNAPSHOT_KEY = "astute-snapshot-v1";
+const SNAPSHOT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const SNAPSHOT_MAX_BOARDS = 3;
+const SNAPSHOT_PERSIST_DEBOUNCE_MS = 400;
+
+interface VisitSnapshot {
+  userId: number;
+  boards: BoardSummary[];
+  workspaces: Workspace[];
+  activeBoardId: string | null;
+  boardsById: Record<string, Board>;
+  recentIds: string[];
+  pinsByBoard: Record<string, { pins: string[]; version: number | null }>;
+  savedAt: string;
+}
+
+let snapshotTimer: number | undefined;
+
+export function snapshotEnabled(): boolean {
+  return !isSharedDevice() && currentUserId() !== null;
+}
+
+export function scheduleSnapshotPersist(): void {
+  if (!snapshotEnabled()) return;
+  if (snapshotTimer !== undefined) window.clearTimeout(snapshotTimer);
+  snapshotTimer = window.setTimeout(() => {
+    snapshotTimer = undefined;
+    persistSnapshotNow();
+  }, SNAPSHOT_PERSIST_DEBOUNCE_MS);
+}
+
+function containsTempItem(board: Board | null): boolean {
+  if (!board) return false;
+  for (const list of board.lists) {
+    for (const item of list.items) {
+      if (item.id.startsWith("temp-")) return true;
+      if (item.subtasks.some((s) => s.id.startsWith("temp-"))) return true;
+    }
+  }
+  return false;
+}
+
+export function persistSnapshotNow(): void {
+  if (!snapshotEnabled()) return;
+  const userId = currentUserId();
+  if (userId === null || containsTempItem(state.board)) return;
+  const existing = readSnapshot();
+  const boardsById: Record<string, Board> = { ...(existing?.boardsById ?? {}) };
+  let recentIds = [...(existing?.recentIds ?? [])];
+  const pinsByBoard: Record<string, VisitSnapshot["pinsByBoard"][string]> = {
+    ...(existing?.pinsByBoard ?? {}),
+  };
+  if (state.board) {
+    boardsById[state.board.id] = state.board;
+    recentIds = [state.board.id, ...recentIds.filter((id) => id !== state.board?.id)];
+    pinsByBoard[state.board.id] = {
+      pins: [...state.pinnedIds],
+      version: state.pinVersion,
+    };
+  }
+  recentIds = recentIds.slice(0, SNAPSHOT_MAX_BOARDS);
+  for (const id of Object.keys(boardsById)) {
+    if (!recentIds.includes(id)) delete boardsById[id];
+  }
+  const snapshot: VisitSnapshot = {
+    userId,
+    boards: state.boards,
+    workspaces: state.workspaces,
+    activeBoardId: state.activeBoardId,
+    boardsById,
+    recentIds,
+    pinsByBoard,
+    savedAt: new Date().toISOString(),
+  };
+  storageSet(SNAPSHOT_KEY, JSON.stringify(snapshot));
+}
+
+export function readSnapshot(): VisitSnapshot | null {
+  if (isSharedDevice()) return null;
+  const raw = storageGet(SNAPSHOT_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<VisitSnapshot>;
+    if (!parsed || typeof parsed !== "object") return null;
+    const userId = currentUserId();
+    if (userId !== null && typeof parsed.userId === "number" && parsed.userId !== userId) {
+      return null;
+    }
+    const savedAt = Date.parse(parsed.savedAt || "");
+    if (!Number.isFinite(savedAt) || Date.now() - savedAt > SNAPSHOT_MAX_AGE_MS) {
+      storageRemove(SNAPSHOT_KEY);
+      return null;
+    }
+    return {
+      userId: typeof parsed.userId === "number" ? parsed.userId : (userId ?? 0),
+      boards: Array.isArray(parsed.boards) ? parsed.boards : [],
+      workspaces: Array.isArray(parsed.workspaces) ? parsed.workspaces : [],
+      activeBoardId: typeof parsed.activeBoardId === "string" ? parsed.activeBoardId : null,
+      boardsById: parsed.boardsById && typeof parsed.boardsById === "object" ? parsed.boardsById : {},
+      recentIds: Array.isArray(parsed.recentIds) ? parsed.recentIds : [],
+      pinsByBoard: parsed.pinsByBoard && typeof parsed.pinsByBoard === "object" ? parsed.pinsByBoard : {},
+      savedAt: parsed.savedAt || "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearSnapshot(): void {
+  storageRemove(SNAPSHOT_KEY);
+}
+
+export function clearSnapshotBoard(boardId: string): void {
+  const snap = readSnapshot();
+  if (!snap || !(boardId in snap.boardsById)) return;
+  delete snap.boardsById[boardId];
+  delete snap.pinsByBoard[boardId];
+  snap.recentIds = snap.recentIds.filter((id) => id !== boardId);
+  if (snap.activeBoardId === boardId) snap.activeBoardId = snap.recentIds[0] ?? null;
+  snap.savedAt = new Date().toISOString();
+  storageSet(SNAPSHOT_KEY, JSON.stringify(snap));
+}
+
 export function setSharedDevicePreference(enabled: boolean): void {
   if (enabled) {
     storageSet(SHARED_DEVICE_KEY, "1");
@@ -488,4 +620,20 @@ export function initOffline(): void {
   });
   window.addEventListener("offline", updateOfflineBanner);
   if (!isNetworkOffline()) void flushOfflineQueue();
+  // Purge paint snapshots on logout / session loss so a later user of this
+  // browser profile can never paint the previous user's boards.
+  document.addEventListener(
+    "submit",
+    (event) => {
+      const form = event.target as HTMLFormElement | null;
+      if (form && typeof form.action === "string" && form.action.includes("/accounts/logout")) {
+        clearSnapshot();
+        clearOfflineData();
+      }
+    },
+    true,
+  );
+  window.addEventListener("astute:unauthorized", () => {
+    clearSnapshot();
+  });
 }

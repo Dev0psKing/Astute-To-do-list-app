@@ -271,5 +271,10 @@
       },
       "reload_first_card_median": 1117
     }
-  ]
+  ],
+  "phase2Budgets": {
+    "warm_switch_commit_p95_max_ms": 50,
+    "warm_switch_requests_median_max": 4,
+    "reload2g_first_card_p95_max_ms": 600
+  }
 }

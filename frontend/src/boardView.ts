@@ -1713,34 +1713,37 @@ function parseQuickAdd(raw: string): QuickAddResult {
   };
 }
 
-async function createQuickCard(listId: string, form: HTMLFormElement): Promise<void> {
-  const input = form.querySelector<HTMLTextAreaElement>(".quick-add-input");
-  if (!input) return;
-  const parsed = parseQuickAdd(input.value);
-  if (!parsed.text) {
-    toast("Write a card title first.", undefined, true);
-    input.focus();
-    return;
-  }
+export interface OptimisticCreatePayload {
+  text: string;
+  priority: Priority;
+  due_date: string | null;
+  recurrence?: TodoItem["recurrence"];
+}
 
-  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-  if (submit) submit.disabled = true;
-
-  // Optimistic temp card (in-memory only, never persisted): shown pending
-  // with controls disabled, then replaced by the authoritative server item.
+/**
+ * Shared optimistic create (Phase 2): inserts an in-memory temp card
+ * (controls disabled, aria-busy, never persisted), then replaces it with
+ * the authoritative server item on ack — no board refresh. On failure the
+ * temp card is rolled back and the error rethrown for caller handling.
+ * Used by quick-add and the modal composer. Existing server contract only.
+ */
+export async function optimisticCreateCard(
+  listId: string,
+  payload: OptimisticCreatePayload,
+): Promise<TodoItem> {
   const tempId = `temp-${crypto.randomUUID()}`;
   const list = findList(listId);
   const temp: TodoItem = {
     id: tempId,
-    text: parsed.text,
+    text: payload.text,
     notes: "",
     is_done: false,
-    due_date: parsed.due_date,
+    due_date: payload.due_date,
     is_overdue: false,
     position: list ? list.items.length + 1 : 0,
-    priority: parsed.priority,
-    priority_label: PRIORITY_LABEL[parsed.priority],
-    recurrence: "none",
+    priority: payload.priority,
+    priority_label: PRIORITY_LABEL[payload.priority],
+    recurrence: payload.recurrence ?? "none",
     recurrence_label: "Never",
     completed_at: null,
     created_at: null,
@@ -1753,8 +1756,6 @@ async function createQuickCard(listId: string, form: HTMLFormElement): Promise<v
     approval_status: "none",
   };
   insertServerItem(temp, listId);
-  input.value = "";
-  input.style.height = "auto";
   if (isDefaultBoardView()) {
     insertCardElement(tempId);
     const el = document.querySelector<HTMLElement>(`.card[data-card-id="${tempId}"]`);
@@ -1769,9 +1770,10 @@ async function createQuickCard(listId: string, form: HTMLFormElement): Promise<v
 
   try {
     const { item } = await api.createItem(listId, {
-      text: parsed.text,
-      priority: parsed.priority,
-      due_date: parsed.due_date,
+      text: payload.text,
+      priority: payload.priority,
+      due_date: payload.due_date,
+      recurrence: payload.recurrence,
     });
     bumpLocalRevision();
     removeItemLocal(tempId);
@@ -1787,15 +1789,42 @@ async function createQuickCard(listId: string, form: HTMLFormElement): Promise<v
       requestRender("board");
     }
     paintCountsAfterLocalChange();
-    if (submit) submit.disabled = false;
-    input.focus({ preventScroll: true });
+    return item;
   } catch (error) {
     removeItemLocal(tempId);
     document.querySelector(`[data-card-id="${tempId}"]`)?.remove();
     if (isDefaultBoardView()) ensureColumnEmptyState(listId);
     else requestRender("board");
     paintCountsAfterLocalChange();
-    input.value = parsed.text;
+    throw error;
+  }
+}
+
+async function createQuickCard(listId: string, form: HTMLFormElement): Promise<void> {
+  const input = form.querySelector<HTMLTextAreaElement>(".quick-add-input");
+  if (!input) return;
+  const parsed = parseQuickAdd(input.value);
+  if (!parsed.text) {
+    toast("Write a card title first.", undefined, true);
+    input.focus();
+    return;
+  }
+
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (submit) submit.disabled = true;
+  const submittedText = input.value;
+  input.value = "";
+  input.style.height = "auto";
+  try {
+    await optimisticCreateCard(listId, {
+      text: parsed.text,
+      priority: parsed.priority,
+      due_date: parsed.due_date,
+    });
+    if (submit) submit.disabled = false;
+    input.focus({ preventScroll: true });
+  } catch (error) {
+    input.value = submittedText;
     if (submit) submit.disabled = false;
     showError(error);
   }

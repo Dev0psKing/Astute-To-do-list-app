@@ -31,6 +31,40 @@ function baseOp(size, viewport, op) {
   return c?.ops?.[op] || null;
 }
 
+if (MODE === 'phase2') {
+  const budgets = baseline.phase2Budgets || {};
+  for (const cfg of results.configs) {
+    const where = `${cfg.viewport}/size${cfg.size}`;
+    const ownDest = cfg.size === 300 ? cfg.warmSwitch?.byDestSize?.to300 : cfg.warmSwitch?.byDestSize?.to30;
+    check(`${where} warm-switch commit p95 < ${budgets.warm_switch_commit_p95_max_ms}ms`,
+      ownDest?.commitMs?.p95 != null && ownDest.commitMs.p95 < budgets.warm_switch_commit_p95_max_ms,
+      `own-dest p95=${ownDest?.commitMs?.p95} median=${ownDest?.commitMs?.median} pooledP95=${cfg.warmSwitch?.commitMs?.p95}`);
+    if (cfg.modalCreate) {
+      check(`${where} modal-create commit p95 <10ms`, cfg.modalCreate.commitMs.p95 != null && cfg.modalCreate.commitMs.p95 < 10,
+        `p95=${cfg.modalCreate.commitMs.p95} median=${cfg.modalCreate.commitMs.median}`);
+      check(`${where} modal-create requests median <=1`, cfg.modalCreate.requests.median <= 1,
+        `median=${cfg.modalCreate.requests.median} max=${cfg.modalCreate.requests.max}`);
+    }
+    check(`${where} warm-switch requests median <= ${budgets.warm_switch_requests_median_max}`,
+      cfg.warmSwitch?.requests?.median <= budgets.warm_switch_requests_median_max,
+      `median=${cfg.warmSwitch?.requests?.median} max=${cfg.warmSwitch?.requests?.max}`);
+    check(`${where} warm-switch no errors`, cfg.warmSwitch?.errors === 0, `errors=${cfg.warmSwitch?.errors}`);
+    if (cfg.reload2g) {
+      check(`${where} reload-2G first-card p95 < ${budgets.reload2g_first_card_p95_max_ms}ms`,
+        cfg.reload2g.firstCardWallMs.p95 != null && cfg.reload2g.firstCardWallMs.p95 < budgets.reload2g_first_card_p95_max_ms,
+        `p95=${cfg.reload2g.firstCardWallMs.p95} median=${cfg.reload2g.firstCardWallMs.median} max=${cfg.reload2g.firstCardWallMs.max}`);
+    }
+  }
+  if (results.accountSwitch) {
+    check('account-switch snapshot cleared on logout', results.accountSwitch.snapshotClearedOnLogout === true,
+      `presentBefore=${results.accountSwitch.snapshotPresentBeforeLogout}`);
+    check('account-switch no cross-user paint', results.accountSwitch.crossUserPaintObserved === false,
+      `titles=${(results.accountSwitch.titlesSeen || []).join(',')}`);
+  }
+  console.log(failures === 0 ? `\nGATES phase2 PASS` : `\nGATES phase2 FAIL (${failures})`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
 for (const cfg of results.configs) {
   for (const [op, r] of Object.entries(cfg.ops)) {
     const where = `${cfg.viewport}/size${cfg.size} ${op}`;

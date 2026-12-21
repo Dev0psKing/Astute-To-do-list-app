@@ -7,8 +7,12 @@ import {
   cachedBoard,
   cachedBoards,
   cachedWorkspaces,
+  clearSnapshot,
+  clearSnapshotBoard,
   isNetworkOffline,
   persistOfflineState,
+  readSnapshot,
+  scheduleSnapshotPersist,
 } from "./offline";
 import {
   savedActiveBoard,
@@ -85,21 +89,76 @@ async function fetchBoard(id: string): Promise<Board> {
   }
 }
 
-async function loadPins(boardId: string): Promise<void> {
+async function loadPins(boardId: string, keepOnError = false): Promise<void> {
   try {
     const res = await api.getPins(boardId);
     state.pinnedIds = res.pins;
     state.pinVersion = res.pin_version;
-  } catch {
+  } catch (error) {
+    // With a painted snapshot, a transient pin fetch failure must not wipe
+    // the painted pins; authoritative errors (404 revocation) still clear
+    // via the caller's board-fetch path.
+    if (keepOnError && !(error instanceof ApiError)) return;
+    if (keepOnError && error instanceof ApiError && error.status !== 404) return;
     state.pinnedIds = [];
     state.pinVersion = null;
   }
 }
 
+interface PaintedSnapshot {
+  boardId: string;
+  revision: number;
+  pinVersion: number | null;
+}
+
+/**
+ * Paints a user-scoped visit snapshot immediately (Phase 2 instant
+ * restoration). Display only: every server operation still revalidates
+ * session/permissions in Django, and background revalidation replaces or
+ * purges this state. Returns revision/pin-version markers for change
+ * detection, or null when no usable snapshot exists for this user/board.
+ */
+function paintCachedBoard(boardId: string | null): PaintedSnapshot | null {
+  const snap = readSnapshot();
+  if (!snap) return null;
+  const targetId = boardId ?? snap.activeBoardId ?? snap.recentIds[0] ?? null;
+  if (!targetId) return null;
+  const board = snap.boardsById[targetId];
+  if (!board) return null;
+  discardPendingRemote();
+  if (snap.boards.length) state.boards = snap.boards;
+  if (snap.workspaces.length) state.workspaces = snap.workspaces;
+  state.board = board;
+  state.activeBoardId = board.id;
+  state.openCardId = null;
+  state.quickAddListId = null;
+  state.newListOpen = false;
+  resetBoardViewFilters();
+  state.presence = [];
+  const pins = snap.pinsByBoard[board.id];
+  state.pinnedIds = pins ? [...pins.pins] : [];
+  state.pinVersion = pins ? pins.version : null;
+  saveActiveBoard(board.id);
+  requestRender();
+  return { boardId: board.id, revision: board.revision, pinVersion: state.pinVersion };
+}
+
 export async function selectBoard(id: string, notify = true): Promise<void> {
+  const previous = {
+    board: state.board,
+    activeBoardId: state.activeBoardId,
+    pinnedIds: [...state.pinnedIds],
+    pinVersion: state.pinVersion,
+  };
+  const painted = paintCachedBoard(id);
   try {
+    // Board and pins fetch in parallel (previously serial board->pins).
+    const pinsPromise = loadPins(id, !!painted);
     const board = await fetchBoard(id);
+    await pinsPromise;
     discardPendingRemote();
+    const unchanged =
+      !!painted && board.id === painted.boardId && board.revision === painted.revision && state.pinVersion === painted.pinVersion;
     state.board = board;
     state.activeBoardId = board.id;
     state.openCardId = null;
@@ -107,12 +166,35 @@ export async function selectBoard(id: string, notify = true): Promise<void> {
     state.newListOpen = false;
     resetBoardViewFilters();
     state.presence = [];
-    await loadPins(board.id);
     saveActiveBoard(board.id);
     persistOfflineState();
-    if (notify) requestRender();
+    scheduleSnapshotPersist();
+    if (notify && !unchanged) requestRender();
     startSync();
   } catch (error) {
+    if (error instanceof ApiError) {
+      // Authoritative refusal (revoked/404, forbidden): purge the snapshot
+      // slice and restore the previously displayed board.
+      clearSnapshotBoard(id);
+      if (painted) {
+        state.board = previous.board;
+        state.activeBoardId = previous.activeBoardId;
+        state.pinnedIds = previous.pinnedIds;
+        state.pinVersion = previous.pinVersion;
+        if (previous.board) saveActiveBoard(previous.board.id);
+        if (notify) requestRender();
+      }
+      showError(error);
+      return;
+    }
+    if (painted) {
+      // Network failure with a painted snapshot: keep the cached board
+      // usable; sync retries in the background when connectivity returns.
+      saveActiveBoard(id);
+      scheduleSnapshotPersist();
+      startSync();
+      return;
+    }
     showError(error);
   }
 }
@@ -185,17 +267,27 @@ function clearBoardQuery(): void {
 }
 
 export async function bootstrap(): Promise<void> {
+  let painted: PaintedSnapshot | null = null;
+  let suppressBoardRender = false;
   try {
     const requested = requestedBoardId();
-    const remembered = requested || state.activeBoardId || savedActiveBoard();
+    const rememberedBeforePaint =
+      requested || state.activeBoardId || savedActiveBoard();
+    // Instant paint from the user-scoped visit snapshot (Phase 2), before
+    // any network work. Background fetches below revalidate authoritatively
+    // and replace/purge this state; if revisions match, no repaint occurs.
+    painted = paintCachedBoard(rememberedBeforePaint);
+    const remembered =
+      rememberedBeforePaint ?? painted?.boardId ?? null;
     // Fetch the remembered board concurrently with the board/workspace
-    // lists instead of after them: on hosted deploys each request is a
-    // separate round-trip, and this was a full serial step before first
-    // paint. Falls back to the first listed board when the remembered
-    // one is not usable (stale id, lost access, fetch failure).
+    // lists and pins instead of after them: on hosted deploys each request
+    // is a separate round-trip, and serial steps delayed first paint.
+    // Falls back to the first listed board when the remembered one is not
+    // usable (stale id, lost access, fetch failure).
     const rememberedBoardPromise = remembered
       ? fetchBoard(remembered).catch(() => null)
       : null;
+    const pinsPromise = remembered ? loadPins(remembered, !!painted) : null;
     const [boards] = await Promise.all([loadBoards(), loadWorkspaces()]);
     let board: Board | null = rememberedBoardPromise
       ? await rememberedBoardPromise
@@ -209,20 +301,37 @@ export async function bootstrap(): Promise<void> {
         await loadWorkspaces();
       }
       board = await fetchBoard(id);
+      if (pinsPromise) await pinsPromise;
+      await loadPins(board.id, !!painted);
+    } else if (pinsPromise) {
+      await pinsPromise;
     }
     discardPendingRemote();
+    const unchanged =
+      !!painted &&
+      board.id === painted.boardId &&
+      board.revision === painted.revision &&
+      state.pinVersion === painted.pinVersion;
     state.board = board;
     state.activeBoardId = board.id;
     state.presence = [];
-    await loadPins(board.id);
+    suppressBoardRender = unchanged;
     saveActiveBoard(board.id);
     if (requested) clearBoardQuery();
   } catch (error) {
-    showError(error);
+    if (painted && !(error instanceof ApiError)) {
+      // Offline with a painted snapshot: keep it usable, sync retries later.
+      suppressBoardRender = true;
+    } else {
+      if (error instanceof ApiError) clearSnapshot();
+      showError(error);
+    }
   } finally {
     state.loading = false;
     persistOfflineState();
-    requestRender();
+    scheduleSnapshotPersist();
+    if (suppressBoardRender) requestRender("sidebar", "presence");
+    else requestRender();
     startSync();
   }
 }
