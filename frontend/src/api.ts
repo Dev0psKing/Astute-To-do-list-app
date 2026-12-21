@@ -87,6 +87,7 @@ export async function request<T>(
 }
 
 export interface UpdateItemPayload {
+  approval_status?: "none" | "pending" | "approved";
   text?: string;
   notes?: string;
   is_done?: boolean;

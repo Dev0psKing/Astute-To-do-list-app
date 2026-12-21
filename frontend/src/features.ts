@@ -42,7 +42,7 @@ import {
 function errorText(error: unknown): string {
   return error instanceof Error && error.message
     ? error.message
-    : "Something went wrong. Please try again.";
+    : "We couldn't save that change. Check your connection and try again.";
 }
 
 function setRegionError(id: string, message: string): void {

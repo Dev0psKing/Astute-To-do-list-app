@@ -527,7 +527,7 @@ async function renderTrash(): Promise<void> {
             (entry) => `<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(entry.text)}</strong>
-                <span>${esc(entry.board_name)} · ${esc(entry.list_title)} · deleted ${esc(
+                <span><span class="trash-meta-board">${esc(entry.board_name)}</span>, <span>${esc(entry.list_title)}</span>, deleted ${esc(
                   timeAgo(entry.deleted_at)
                 )}</span>
               </div>

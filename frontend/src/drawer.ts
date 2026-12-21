@@ -210,6 +210,27 @@ function paintPriority(itemId: string, priority: Priority): void {
   });
 }
 
+function paintApproval(itemId: string, status: string): void {
+  if (state.openCardId !== itemId) return;
+  const content = $("#drawer-content");
+  if (!content) return;
+  $$<HTMLButtonElement>("[data-approval-status]", content).forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.approvalStatus === status)
+    );
+  });
+  const current = content.querySelector<HTMLElement>("[data-approval-current]");
+  if (current) {
+    current.textContent =
+      status === "approved"
+        ? "Approved"
+        : status === "pending"
+          ? "Awaiting approval"
+          : "Not submitted for approval";
+  }
+}
+
 function queuePriority(itemId: string, priority: Priority): void {
   const located = locateItem(itemId);
   if (!located) return;
@@ -555,8 +576,38 @@ export function renderDrawer(): void {
           <span class="drawer-creator">${avatarHTML(item.creator, {
             ariaLabel: `Created by ${item.creator.name || item.creator.email}`,
           })}<span>${esc(item.creator.name || item.creator.email)}${
-                item.created_at ? ` · ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
+                item.created_at ? `, ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
               }</span></span>
+        </div>`
+            : ""
+        }
+
+        ${
+          board?.preset_type === "team" && board?.review_enabled && !item.parent_id
+            ? `<div class="field-group full" role="group" aria-labelledby="drawer-approval-label">
+          <span class="field-label" id="drawer-approval-label">Approval</span>
+          <span class="field-hint" data-approval-current>${
+            item.approval_status === "approved"
+              ? `Approved${
+                  item.approval_by
+                    ? ` by ${esc(item.approval_by.name || item.approval_by.email)}`
+                    : ""
+                }`
+              : item.approval_status === "pending"
+                ? "Awaiting approval"
+                : "Not submitted for approval"
+          }</span>
+          <div class="seg" role="group" aria-label="Set approval status">
+            <button type="button" data-approval-status="pending" aria-pressed="${
+              item.approval_status === "pending"
+            }" ${editable ? "" : "disabled"}>Awaiting approval</button>
+            <button type="button" data-approval-status="approved" aria-pressed="${
+              item.approval_status === "approved"
+            }" ${editable ? "" : "disabled"}>Approve</button>
+            <button type="button" data-approval-status="none" aria-pressed="${
+              !item.approval_status || item.approval_status === "none"
+            }" ${editable ? "" : "disabled"}>Clear</button>
+          </div>
         </div>`
             : ""
         }
@@ -934,6 +985,24 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       if (priority !== 1 && priority !== 2 && priority !== 3) return;
       if (locateItem(itemId)?.item.priority === priority) return;
       queuePriority(itemId, priority);
+    });
+  });
+
+  $$<HTMLButtonElement>("[data-approval-status]", content).forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!editable) return;
+      const value = button.dataset.approvalStatus;
+      if (value !== "pending" && value !== "approved" && value !== "none") return;
+      api
+        .updateItem(itemId, { approval_status: value })
+        .then((result) => {
+          applyServerSnapshot(result.item);
+          paintApproval(itemId, result.item.approval_status ?? "none");
+          requestRender("board");
+        })
+        .catch((error: unknown) => {
+          showError(error);
+        });
     });
   });
 

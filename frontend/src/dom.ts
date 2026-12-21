@@ -116,7 +116,7 @@ export function showError(error: unknown): void {
   const message =
     error instanceof Error && error.message
       ? error.message
-      : "Something went wrong. Please try again.";
+      : "We couldn't save that change. Check your connection and try again.";
   toast(message, undefined, true);
 }
 
