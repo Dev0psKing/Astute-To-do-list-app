@@ -13,6 +13,9 @@ export type MemberRole = "admin" | "editor" | "viewer";
 export type WorkspaceRole = "owner" | "admin" | "member";
 export type BoardVisibility = "private" | "workspace";
 
+/** Experience preset (D1): never a permission. */
+export type BoardPreset = "personal" | "team";
+
 export interface WorkspaceMember {
   id: number;
   user_id: number;
@@ -183,7 +186,7 @@ export interface BoardSummary {
   created_at: string;
   updated_at: string;
   archived_at: string | null;
-  preset_type?: "personal" | "team";
+  preset_type?: BoardPreset;
   review_enabled?: boolean;
   workspace?: { id: string; name: string } | null;
   visibility?: BoardVisibility;

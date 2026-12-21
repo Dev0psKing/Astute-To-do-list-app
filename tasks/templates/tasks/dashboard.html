@@ -127,6 +127,11 @@
               <option value="private" selected>Private board</option>
               <option value="workspace">Share with workspace</option>
             </select>
+            <label class="sr-only" for="new-board-preset">Board type</label>
+            <select id="new-board-preset" class="inline-select">
+              <option value="team" selected>Team board</option>
+              <option value="personal">Personal board</option>
+            </select>
             <div class="form-actions">
               <button type="submit" class="btn btn-primary btn-sm">Create</button>
               <button type="button" class="btn-text" id="cancel-board">Cancel</button>
@@ -197,6 +202,8 @@
               <div class="menu-panel">
                 <button type="button" data-board-action="rename">Rename board</button>
                 <button type="button" data-board-action="visibility" id="board-visibility-action">Share with workspace</button>
+                <button type="button" data-board-action="preset" id="board-preset-action" class="hidden">Make personal board</button>
+                <button type="button" data-board-action="review" id="board-review-action" class="hidden">Turn review on</button>
                 <button type="button" data-board-action="labels" id="board-labels-action">Manage labels</button>
                 <button type="button" data-board-action="people">People</button>
                 <button type="button" data-board-action="activity">Activity</button>

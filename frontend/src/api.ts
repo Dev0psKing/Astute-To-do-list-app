@@ -5,6 +5,7 @@ import {
   Board,
   BoardMember,
   BoardSummary,
+  BoardPreset,
   BoardTemplate,
   BoardVisibility,
   CalendarResponse,
@@ -102,12 +103,15 @@ export interface CreateBoardOptions {
   workspace?: string;
   visibility?: BoardVisibility;
   color?: string;
+  preset_type?: BoardPreset;
 }
 
 export interface UpdateBoardPayload {
   name?: string;
   visibility?: BoardVisibility;
   color?: string;
+  preset_type?: BoardPreset;
+  review_enabled?: boolean;
 }
 
 export interface UpdateLabelPayload {
@@ -130,10 +134,17 @@ export const api = {
   },
 
   createBoard(name: string, options: CreateBoardOptions = {}): Promise<{ board: Board }> {
-    const payload: { name: string; workspace?: string; visibility?: BoardVisibility; color?: string } = { name };
+    const payload: {
+      name: string;
+      workspace?: string;
+      visibility?: BoardVisibility;
+      color?: string;
+      preset_type?: BoardPreset;
+    } = { name };
     if (options.workspace) payload.workspace = options.workspace;
     if (options.visibility) payload.visibility = options.visibility;
     if (options.color !== undefined) payload.color = options.color;
+    if (options.preset_type) payload.preset_type = options.preset_type;
     return request("/api/boards/", {
       method: "POST",
       body: JSON.stringify(payload),
