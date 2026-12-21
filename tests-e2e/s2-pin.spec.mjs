@@ -21,6 +21,11 @@ try {
   await api(A1, 'POST', `/api/boards/${BID}/pins/`, { item_id: harnessId, pinned: false });
   await api(A1, 'POST', `/api/boards/${BID}/pins/`, { item_id: creatorId, pinned: false });
   await A1.waitForTimeout(500);
+  // Let A1's next sync tick converge its DOM with the server baseline
+  // (a stale is-pinned class from a previous spec would linger until then).
+  try {
+    await A1.waitForFunction((id) => document.querySelector(`.card[data-card-id="${id}"]`)?.classList.contains('is-pinned') !== true, creatorId, { timeout: 9000 });
+  } catch { /* T-P1 click below still disambiguates via aria-pressed */ }
 
   // T-P1 + T-P9 (persistence across contexts)
   await A1.locator(`.card[data-card-id="${harnessId}"]`).hover();
