@@ -566,6 +566,57 @@ class CardAssignee(models.Model):
         return f"{self.user.email} assigned to {self.item.text}"
 
 
+class ItemPin(models.Model):
+    """One user's pin on one card. Personal view state only: pins never
+    affect shared order, priority, status, or any other user's payload."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="item_pins",
+    )
+    item = models.ForeignKey(
+        TodoItem,
+        on_delete=models.CASCADE,
+        related_name="pin_links",
+    )
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="pin_links",
+    )
+    pinned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "item")
+        ordering = ["pinned_at", "id"]
+        indexes = [
+            models.Index(fields=["user", "board"]),
+        ]
+
+
+class BoardPinVersion(models.Model):
+    """Self-scoped monotonic pin version per (user, board), carried on the
+    sync payload so a user's other sessions notice pin changes WITHOUT any
+    shared Board.revision bump."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="board_pin_versions",
+    )
+    board = models.ForeignKey(
+        Board,
+        on_delete=models.CASCADE,
+        related_name="pin_versions",
+    )
+    version = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("user", "board")
+
+
 class ActivityLog(models.Model):
     """Human-readable audit trail shown inside each list."""
 

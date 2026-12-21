@@ -1459,8 +1459,13 @@ def board_sync(request, board_id):
         .distinct()
     )
     roles = _board_roles_map(request.user, {item.id for item in boards})
+    from .pin_views import pin_version_for
+
     payload = {
         "revision": board.revision,
+        # Self-scoped pin version: only ever the caller's own, so pin changes
+        # propagate to their other sessions without a shared revision bump.
+        "pin_version": pin_version_for(request.user, board),
         "changed": False,
         "boards": [
             _serialize_board(item, request.user, roles.get(item.id))

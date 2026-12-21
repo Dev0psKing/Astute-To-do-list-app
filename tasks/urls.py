@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import community_views, gate2_views, gate3_views, gate4_views, views
+from . import community_views, gate2_views, gate3_views, gate4_views, pin_views, views
 
 urlpatterns = [
     # Main app shell (redirects to /accounts/login/ if signed out)
@@ -184,6 +184,7 @@ urlpatterns = [
     path("api/boards/<uuid:board_id>/restore/", views.board_restore, name="api_board_restore"),
     path("api/boards/<uuid:board_id>/activity/", views.board_activity, name="api_board_activity"),
     path("api/boards/<uuid:board_id>/sync/", views.board_sync, name="api_board_sync"),
+    path("api/boards/<uuid:board_id>/pins/", pin_views.pin_slice, name="api_board_pins"),
     path("api/boards/<uuid:board_id>/members/", views.board_member_create, name="api_board_members"),
     path(
         "api/boards/<uuid:board_id>/members/<int:user_id>/",
