@@ -375,8 +375,13 @@ def _serialize_creator(item):
     }
 
 
-def _serialize_item(item, subtasks=None):
-    return {
+def _review_active(board):
+    """Review is available only on team boards that opted in."""
+    return board.preset_type == Board.PRESET_TEAM and board.review_enabled
+
+
+def _serialize_item(item, subtasks=None, include_approval=False):
+    payload = {
         "id": str(item.id),
         "text": item.text,
         "notes": item.notes or "",
@@ -401,6 +406,15 @@ def _serialize_item(item, subtasks=None):
         ],
         "subtasks": [_serialize_item(child) for child in (subtasks or [])],
     }
+    if include_approval:
+        payload["approval_status"] = item.approval_status
+        payload["approval_by"] = (
+            _serialize_assignee(item.approval_by) if item.approval_by_id else None
+        )
+        payload["approval_at"] = (
+            item.approval_at.isoformat() if item.approval_at else None
+        )
+    return payload
 
 
 def _active_items(todo_list):
@@ -678,7 +692,12 @@ def _serialize_list(todo_list, current_user, board_role=None):
         ),
         "open_count": open_count,
         "items": [
-            _serialize_item(item, children.get(item.id)) for item in top_level
+            _serialize_item(
+                item,
+                children.get(item.id),
+                include_approval=_review_active(todo_list.board),
+            )
+            for item in top_level
         ],
     }
 
@@ -2037,7 +2056,9 @@ def item_create(request, list_id):
     )
     return JsonResponse(
         {
-            "item": _serialize_item(item),
+            "item": _serialize_item(
+                item, include_approval=_review_active(todo_list.board)
+            ),
             "open_count": todo_list.open_items_count,
         },
         status=201,
@@ -2163,6 +2184,34 @@ def item_update_delete(request, item_id):
             item.completed_at = None
             changes.append(f'reopened "{item.text}"')
 
+    if "approval_status" in data:
+        approval_value = data.get("approval_status")
+        if approval_value not in (
+            TodoItem.APPROVAL_NONE,
+            TodoItem.APPROVAL_PENDING,
+            TodoItem.APPROVAL_APPROVED,
+        ):
+            return JsonResponse({"error": "Invalid approval status."}, status=400)
+        if item.parent_id is not None:
+            return JsonResponse(
+                {"error": "Subtasks cannot be approved."}, status=400
+            )
+        if not _review_active(todo_list.board):
+            return JsonResponse(
+                {"error": "Review is not enabled on this board."}, status=400
+            )
+        if approval_value != item.approval_status:
+            item.approval_status = approval_value
+            if approval_value == TodoItem.APPROVAL_APPROVED:
+                item.approval_by = request.user
+                item.approval_at = timezone.now()
+            else:
+                item.approval_by = None
+                item.approval_at = None
+            changes.append(
+                f'set approval to "{approval_value}" on "{item.text}"'
+            )
+
     item.save()
 
     if became_done and item.recurrence != "none" and item.parent_id is None:
@@ -2221,12 +2270,13 @@ def item_update_delete(request, item_id):
             "label_links__label", "assignee_links__user"
         )
     )
+    review_on = _review_active(todo_list.board)
     payload = {
-        "item": _serialize_item(item, subtasks),
+        "item": _serialize_item(item, subtasks, include_approval=review_on),
         "open_count": todo_list.open_items_count,
     }
     if next_item is not None:
-        payload["next_item"] = _serialize_item(next_item)
+        payload["next_item"] = _serialize_item(next_item, include_approval=review_on)
     return JsonResponse(payload)
 
 
@@ -2386,7 +2436,9 @@ def item_move(request, item_id):
         {
             "moved": True,
             "item": _serialize_item(
-                item, item.subtasks.filter(deleted_at__isnull=True)
+                item,
+                item.subtasks.filter(deleted_at__isnull=True),
+                include_approval=_review_active(target_list.board),
             ),
             "from_list_id": str(source_list.id),
             "to_list_id": str(target_list.id),
@@ -2411,7 +2463,9 @@ def item_restore(request, item_id):
     return JsonResponse(
         {
             "item": _serialize_item(
-                item, item.subtasks.filter(deleted_at__isnull=True)
+                item,
+                item.subtasks.filter(deleted_at__isnull=True),
+                include_approval=_review_active(item.todo_list.board),
             ),
             "open_count": item.todo_list.open_items_count,
         }

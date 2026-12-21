@@ -458,12 +458,37 @@ class TodoItem(models.Model):
     recurrence = models.CharField(
         max_length=10, choices=RECURRENCE_CHOICES, default="none"
     )
+    # Optional review marker (Phase 2): additive and neutral by default.
+    # Only meaningful on team boards with review enabled; never gates
+    # completion, moves, or visibility.
+    APPROVAL_NONE = "none"
+    APPROVAL_PENDING = "pending"
+    APPROVAL_APPROVED = "approved"
+    APPROVAL_CHOICES = [
+        (APPROVAL_NONE, "None"),
+        (APPROVAL_PENDING, "Pending"),
+        (APPROVAL_APPROVED, "Approved"),
+    ]
+    approval_status = models.CharField(
+        max_length=12, choices=APPROVAL_CHOICES, default=APPROVAL_NONE
+    )
+    approval_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="item_approvals",
+    )
+    approval_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["is_done", "position", "created_at"]
+        indexes = [
+            models.Index(fields=["todo_list", "approval_status"]),
+        ]
 
     @property
     def is_overdue(self):
