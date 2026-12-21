@@ -737,6 +737,9 @@ function copyItemFields(target: TodoItem, server: TodoItem): void {
   target.parent_id = server.parent_id;
   target.labels = (server.labels ?? []).map((label) => ({ ...label }));
   target.assignees = (server.assignees ?? []).map((assignee) => ({ ...assignee }));
+  target.approval_status = server.approval_status;
+  target.approval_by = server.approval_by ?? null;
+  target.approval_at = server.approval_at ?? null;
 }
 
 function mergeSubtasks(target: TodoItem, incoming: TodoItem[]): void {
