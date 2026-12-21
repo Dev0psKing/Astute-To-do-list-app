@@ -6,6 +6,7 @@ node_modules/
 static/js/app.js
 staticfiles/
 db.sqlite3
+tests-e2e/e2e.sqlite3
 .vercel
 .env*
 # Generated locally by `vercel build` from requirements.txt; never commit.
