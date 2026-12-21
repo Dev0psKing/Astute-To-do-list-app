@@ -72,7 +72,7 @@ Astute looks like a well-kept desk: deep navy surfaces, recessed wells, cream pa
 | Yellow | `#f2b50d` | Rails, active highlights, focus rings and primary accents |
 | Red | `#e14b4f` | Overdue dates, high-priority rails and destructive actions |
 
-- **Typography:** `Bricolage Grotesque` for headings and display labels, `Instrument Sans` for body and UI text, loaded from Google Fonts with system fallbacks.
+- **Typography:** `Bricolage Grotesque` for headings and display labels, `Instrument Sans` for body and UI text, self-hosted as WOFF2 from `static/fonts/` with system fallbacks.
 - **Motifs:** a subtle dot-grid surface, cream paper cards with priority rails, compact board columns, small keyboard hints and rounded panels.
 - **Themes:** navy is the default. A light theme is available from the top bar, the settings shell, the Help & FAQ hub and the command palette, and the choice is saved in `localStorage` under `theme`. See [19 · Themes and accessibility](#feature-19).
 - **Feature visuals:** each of the 19 feature sections below embeds its own SVG from [`assets/features/`](assets/features/). The SVGs include `role="img"`, a `<title>` and a `<desc>` for assistive technology.

@@ -482,13 +482,15 @@ Ranked by user-perceived impact and strength of evidence. Impact estimates are m
 
 ---
 
-## 12. Remediation Sequence (Proposed; No Changes Made)
+## 12. Remediation Sequence (Proposed; Phase 0 item 1 implemented)
+
+> Status update (2026-12-21): Phase 0 item 1 (self-hosted brand fonts) has been implemented and verified locally; see [`performance-remediation-p0-fonts.md`](performance-remediation-p0-fonts.md). All other items below remain proposed and unimplemented.
 
 Ordered by user impact per unit of risk. Each item preserves existing focus, sync, and permission safeguards. Do not implement until architect sign-off.
 
 ### Phase 0 - Remove the worst failure mode and serial waits
 
-1. **Unblock Google Fonts (`templates/base.html`).** Self-host Bricolage Grotesque and Instrument Sans, or load the stylesheet non-blockingly with a short timeout/fallback stack. Keep preconnect only if self-hosting or non-blocking. Acceptance: fonts blocked/unreachable no longer delays FCP beyond ~500 ms; login-to-card and reload unaffected by font host.
+1. **Unblock Google Fonts (`templates/base.html`).** Self-host Bricolage Grotesque and Instrument Sans, or load the stylesheet non-blockingly with a short timeout/fallback stack. Keep preconnect only if self-hosting or non-blocking. Acceptance: fonts blocked/unreachable no longer delays FCP beyond ~500 ms; login-to-card and reload unaffected by font host. **Status: implemented via self-hosting (WOFF2 in `static/fonts/`, local `@font-face` with `font-display: swap`, external preconnects/stylesheet removed); acceptance met in local controlled runs - see the P0 font report.**
 2. **Fetch pins concurrently with the board (`controller.ts`).** In `bootstrap()` and `selectBoard()`, start `loadPins(board.id)` in parallel with `fetchBoard(id)` (e.g. `Promise.all`) instead of awaiting board then pins; keep the pin slice separate and keep version handling. Acceptance: board switch/return issue 2 requests in parallel, local p95 back to <= baseline+small margin, production switch ~0.4-0.5 s if region/network permits.
 3. **Stop full refresh after mutations (`boardView.ts` / `controller.ts`).** Patch the changed card/list locally from the mutation response, or fetch only the board detail when a full refresh is genuinely needed; skip `/api/boards/` and `/api/workspaces/` for item edits/moves/creates. Preserve `pendingLocalRequests`, revision checks, focus restore, and the editing deferral. Acceptance: create/drag requests <= 2; local median <= 180 ms; production write path measured <= 700-800 ms; no focus or sync regressions.
 4. **Move login alert email off the request path (`tasks/notifications.py`).** Ensure an unseen-device login cannot block on Resend/HTTPS up to `EMAIL_TIMEOUT=10`; queue or defer after response, or confirm provider latency. Acceptance: fresh-device login POST p95 within ~100 ms of known-device login with email enabled.

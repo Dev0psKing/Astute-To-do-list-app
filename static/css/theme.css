@@ -1,5 +1,24 @@
 /* Todo-List theme. Plain CSS, no build step. Phase 1 token refresh:
    deep-navy dark palette + warm gold, soft coherent light palette. */
+
+/* Self-hosted brand typography (SIL Open Font License 1.1; see
+   static/fonts/OFL-*.txt). Bricolage Grotesque is the 96pt display cut at the
+   weights the UI uses; Instrument Sans covers the body/UI weight range. */
+@font-face{
+  font-family:"Bricolage Grotesque";
+  font-style:normal;
+  font-weight:700 800;
+  font-display:swap;
+  src:url("../fonts/bricolage-grotesque-var.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Instrument Sans";
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+  src:url("../fonts/instrument-sans-var.woff2") format("woff2");
+}
+
 :root{
   --bg:#091727; --panel:#10243A; --workspace:#0E2238; --panel-2:#142B43; --panel-3:#19344F; --well:#081A2C; --nav:#0B1D31;
   --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.12);
