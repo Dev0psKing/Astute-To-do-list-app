@@ -44,6 +44,7 @@ def make_board(name, list_count, cards_per_list):
 
 
 b30, l30 = make_board("PerfBoard30", 5, 6)
+b100, l100 = make_board("PerfBoard100", 5, 20)
 b300, l300 = make_board("PerfBoard300", 10, 30)
 
 # Second user for account-switch cache-isolation checks (Phase 2 harness).
@@ -54,6 +55,6 @@ pb2, _ = Board.objects.get_or_create(name="Perf2Board", owner=user2, defaults={"
 pl2, _ = TodoList.objects.get_or_create(title="List 1", board=pb2, owner=user2)
 TodoItem.objects.get_or_create(text="Perf2Card L1 C1", todo_list=pl2, defaults={"created_by": user2, "position": 0})
 TodoItem.objects.get_or_create(text="Perf2Card L1 C2", todo_list=pl2, defaults={"created_by": user2, "position": 1})
-print("SEED_PERF_OK", b30.id, b300.id)
+print("SEED_PERF_OK", b30.id, b300.id, b100.id)
 print("LISTS30", ",".join(str(x.id) for x in l30))
 print("LISTS300", ",".join(str(x.id) for x in l300))

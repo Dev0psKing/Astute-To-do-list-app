@@ -128,11 +128,11 @@ jobs:
           python -B tests-perf/query_probe.py > ${{ runner.temp }}/perf-queries.json
           node tests-perf/check-gates.mjs --mode baseline --results ${{ runner.temp }}/perf-results.json --baseline tests-perf/baseline.json --queries ${{ runner.temp }}/perf-queries.json
 
-      - name: Run Phase 2 restoration harness (CI subset) and gates
+      - name: Run Phase 3 restoration harness (CI subset) and gates
         env:
           DEBUG: "True"
           SECRET_KEY: "ci-perf"
           ALLOWED_HOSTS: "127.0.0.1,localhost"
         run: |
           node tests-perf/restoration.spec.mjs --ci --out ${{ runner.temp }}/restoration-results.json
-          node tests-perf/check-gates.mjs --mode phase2 --results ${{ runner.temp }}/restoration-results.json --baseline tests-perf/baseline.json
+          node tests-perf/check-gates.mjs --mode phase3 --results ${{ runner.temp }}/restoration-results.json --baseline tests-perf/baseline.json

@@ -33,6 +33,7 @@ const ALL_CONFIGS = CI_MODE
   ? [{ size: 30, viewport: 'desktop', nSwitch: 7, nReload: 3 }]
   : [
       { size: 30, viewport: 'desktop', nSwitch: 20, nReload: 7 },
+      { size: 100, viewport: 'desktop', nSwitch: 10, nReload: 3 },
       { size: 300, viewport: 'desktop', nSwitch: 20, nReload: 5 },
       { size: 30, viewport: 'mobile', nSwitch: 20, nReload: 5 },
       { size: 300, viewport: 'mobile', nSwitch: 10, nReload: 3 },
@@ -101,6 +102,38 @@ const INIT_SCRIPT = () => {
     try { if (check()) { commitT = performance.now(); finish(); return; } } catch { /* MO fallback */ }
     setTimeout(() => { if (!done) { obs.disconnect(); resolve({ commitMs: null, presentMs: null, ackMs: null, error: 'commit-timeout' }); } }, 15000);
   });
+  // Phase 3: same methodology, but timestamps the initial usable commit and
+  // full board completion separately from a single trigger. Sync check in
+  // the handler task first (no rAF polling), MutationObserver fallback.
+  window.__perfMeasureSwitch = (trigger, checkInitial, checkFull, ackSubstr) => new Promise((resolve) => {
+    const t0 = performance.now();
+    let initialT = null; let fullT = null; let done = false;
+    const finish = () => {
+      if (done) return; done = true; obs.disconnect();
+      if (!ackSubstr) return resolve({ initialMs: initialT != null ? initialT - t0 : null, commitMs: fullT != null ? fullT - t0 : null, ackMs: null });
+      const a0 = performance.now();
+      (function pollAck() {
+        const cands = performance.getEntriesByType('resource')
+          .filter((r) => r.startTime >= t0 - 1 && r.name.includes(ackSubstr))
+          .sort((a, b) => b.responseEnd - a.responseEnd);
+        if (cands.length) return resolve({ initialMs: initialT != null ? initialT - t0 : null, commitMs: fullT != null ? fullT - t0 : null, ackMs: cands[0].responseEnd - t0 });
+        if (performance.now() - a0 > 8000) return resolve({ initialMs: initialT != null ? initialT - t0 : null, commitMs: fullT != null ? fullT - t0 : null, ackMs: null });
+        setTimeout(pollAck, 5);
+      })();
+    };
+    const probe = () => {
+      try {
+        if (initialT === null && checkInitial()) initialT = performance.now();
+        if (fullT === null && checkFull()) fullT = performance.now();
+      } catch { /* keep waiting */ }
+      if (initialT !== null && fullT !== null) finish();
+    };
+    const obs = new MutationObserver(probe);
+    obs.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    trigger();
+    probe();
+    setTimeout(() => { if (!done) { probe(); if (!(initialT !== null && fullT !== null)) { obs.disconnect(); resolve({ initialMs: initialT != null ? initialT - t0 : null, commitMs: fullT != null ? fullT - t0 : null, ackMs: null, error: 'commit-timeout' }); } } }, 15000);
+  });
 };
 
 async function settleRequests(page, log, timeoutMs = 6000) {
@@ -120,8 +153,8 @@ async function main() {
   {
     const r = spawnSync(python, ['-B', 'tests-perf/seed_perf.py'], { cwd: root, env, encoding: 'utf8' });
     if (r.status !== 0) throw new Error('seed_perf failed: ' + r.stderr);
-    const m = r.stdout.match(/SEED_PERF_OK (\S+) (\S+)/);
-    ids = { b30: m[1], b300: m[2] };
+    const m = r.stdout.match(/SEED_PERF_OK (\S+) (\S+) (\S+)/);
+    ids = { b30: m[1], b300: m[2], b100: m[3] };
     console.log(r.stdout.trim().split('\n')[0]);
   }
   const server = spawn(python, ['-B', 'manage.py', 'runserver', '127.0.0.1:8798', '--noreload'], { cwd: root, env, stdio: 'ignore' });
@@ -130,14 +163,15 @@ async function main() {
     generatedAt: new Date().toISOString(), mode: CI_MODE ? 'ci' : 'full',
     env: { platform: process.platform, node: process.version, browser: await browser.version() },
     notes: [
-      'Warm switch = snapshot-primed boards (both visited, debounce-persisted). Cold switch clears astute-snapshot-v1 before every rep.',
-      '2G reload: CDP Network.emulateNetworkConditions latency=150ms, throughput=400kbps both ways; SW warm (assets cache-first).',
-      'commitMs methodology identical to perf.spec.mjs (sync check first, MO fallback).',
+      'Warm switch = snapshot-primed boards (all visited, debounce-persisted). Cold switch clears astute-snapshot-v1 before every rep.',
+      '2G reload: CDP Network.emulateNetworkConditions latency=150ms, throughput=400kbps both ways; SW warm.',
+      'commitMs = FULL board completion (Phase 1/2 meaning). initialMs = initial usable commit (renderState set + >=min(30,total) cards). Both sync-first/MO-fallback, no rAF polling.',
+      'Reload initialUsableWallMs uses the same initial check after first-card selection; firstCardWallMs preserved for Phase 2 comparability.',
     ],
     configs: [], accountSwitch: null,
   };
-  const idOf = (size) => (size === 300 ? ids.b300 : ids.b30);
-  const nameOf = (size) => (size === 300 ? 'PerfBoard300' : 'PerfBoard30');
+  const idOf = (size) => (size === 300 ? ids.b300 : size === 100 ? ids.b100 : ids.b30);
+  const nameOf = (size) => (size === 300 ? 'PerfBoard300' : size === 100 ? 'PerfBoard100' : 'PerfBoard30');
   const countOf = (size) => size;
   try {
     await waitForPort(BASE + '/accounts/login/');
@@ -164,8 +198,17 @@ async function main() {
       contexts[viewport] = { ctx, page, reqLog };
     }
 
+    // Phase 3 definitions: initialMs = trigger -> initial usable board
+    // commit (title matches, #board renderState set by the app, at least
+    // min(30,total) cards present — the app commits column shells plus the
+    // first card chunk synchronously, the rest streams in afterwards).
+    // commitMs keeps its Phase 1/2 meaning: trigger -> FULL board (all
+    // cards + renderState=complete). Both are reported; neither is derived
+    // from the other.
+    const DEST_SIZES = [30, 100, 300];
     async function measureSwitch(page, reqLog, targetSize, n, label) {
-      const buckets = { 30: { commit: [], ack: [], req: [] }, 300: { commit: [], ack: [], req: [] } };
+      const buckets = {};
+      for (const s of DEST_SIZES) buckets[s] = { commit: [], initial: [], ack: [], req: [] };
       const samples = [];
       let errors = 0;
       for (let i = 0; i < n; i++) {
@@ -177,30 +220,44 @@ async function main() {
         }
         const before = reqLog.length;
         const res = await page.evaluate(async (arg) => {
-          return window.__perfMeasure(
+          const titleOk = (name) => document.querySelector('#board-title')?.textContent === name;
+          return window.__perfMeasureSwitch(
             () => { const el = [...document.querySelectorAll('[data-board-id]')].find((e) => e.dataset.boardId === arg.targetId); el?.click(); },
-            () => document.querySelector('#board-title')?.textContent === arg.targetName && document.querySelectorAll('.card').length >= arg.minCards,
+            () => {
+              const board = document.querySelector('#board');
+              return titleOk(arg.targetName) && !!board?.dataset.renderState && document.querySelectorAll('.card').length >= arg.minInitialCards;
+            },
+            () => {
+              const board = document.querySelector('#board');
+              return titleOk(arg.targetName) && board?.dataset.renderState === 'complete' && document.querySelectorAll('.card').length >= arg.minCards;
+            },
             '/api/boards/',
           );
-        }, { targetId: idOf(destSize), targetName: nameOf(destSize), minCards: countOf(destSize) }).catch((e) => ({ error: String(e) }));
+        }, { targetId: idOf(destSize), targetName: nameOf(destSize), minCards: countOf(destSize), minInitialCards: Math.min(30, countOf(destSize)) }).catch((e) => ({ error: String(e) }));
         await settleRequests(page, reqLog);
         const opReqs = reqLog.slice(before);
         buckets[destSize].req.push(opReqs.length);
         if (samples.length < 2) samples.push(opReqs);
-        if (!res || res.commitMs == null) { errors++; console.log(`  ${label} switch rep${i} ERROR`); }
-        else { buckets[destSize].commit.push(res.commitMs); if (res.ackMs != null) buckets[destSize].ack.push(res.ackMs); }
+        if (!res || res.commitMs == null || res.initialMs == null) { errors++; console.log(`  ${label} switch rep${i} ERROR ${JSON.stringify(res)}`); }
+        else {
+          buckets[destSize].commit.push(res.commitMs);
+          buckets[destSize].initial.push(res.initialMs);
+          if (res.ackMs != null) buckets[destSize].ack.push(res.ackMs);
+        }
         await sleep(200);
       }
       const pooled = {
-        commit: [...buckets[30].commit, ...buckets[300].commit],
-        ack: [...buckets[30].ack, ...buckets[300].ack],
-        req: [...buckets[30].req, ...buckets[300].req],
+        commit: DEST_SIZES.flatMap((s) => buckets[s].commit),
+        initial: DEST_SIZES.flatMap((s) => buckets[s].initial),
+        ack: DEST_SIZES.flatMap((s) => buckets[s].ack),
+        req: DEST_SIZES.flatMap((s) => buckets[s].req),
       };
       return {
-        commitMs: stats(pooled.commit), ackMs: stats(pooled.ack), requests: stats(pooled.req), errors, requestSamples: samples,
+        commitMs: stats(pooled.commit), initialMs: stats(pooled.initial), ackMs: stats(pooled.ack), requests: stats(pooled.req), errors, requestSamples: samples,
         byDestSize: {
-          to30: { commitMs: stats(buckets[30].commit), requests: stats(buckets[30].req) },
-          to300: { commitMs: stats(buckets[300].commit), requests: stats(buckets[300].req) },
+          to30: { commitMs: stats(buckets[30].commit), initialMs: stats(buckets[30].initial), requests: stats(buckets[30].req) },
+          to100: { commitMs: stats(buckets[100].commit), initialMs: stats(buckets[100].initial), requests: stats(buckets[100].req) },
+          to300: { commitMs: stats(buckets[300].commit), initialMs: stats(buckets[300].initial), requests: stats(buckets[300].req) },
         },
       };
     }
@@ -237,15 +294,24 @@ async function main() {
     for (const cfg of CONFIGS) {
       const { page, reqLog, ctx } = contexts[cfg.viewport];
       const cfgResult = { size: cfg.size, viewport: cfg.viewport };
-      // Prime both boards into the snapshot.
-      for (const s of [30, 300]) {
+      // Prime all boards into the snapshot (max 3 recent boards kept).
+      for (const s of [30, 100, 300]) {
         await page.evaluate((id) => { [...document.querySelectorAll('[data-board-id]')].find((e) => e.dataset.boardId === id)?.click(); }, idOf(s));
         await page.waitForFunction((n) => document.querySelectorAll('.card').length >= n, countOf(s), { timeout: 30000 });
         await page.waitForTimeout(1100);
         await settleRequests(page, reqLog);
       }
+      // Start warm measurement from the OTHER board so rep 0 (dest =
+      // cfg.size) is a genuine switch, not a same-board re-click.
+      {
+        const other = cfg.size === 300 ? 30 : 300;
+        await page.evaluate((id) => { [...document.querySelectorAll('[data-board-id]')].find((e) => e.dataset.boardId === id)?.click(); }, idOf(other));
+        await page.waitForFunction((n) => document.querySelectorAll('.card').length >= n, countOf(other), { timeout: 30000 });
+        await page.waitForTimeout(900);
+        await settleRequests(page, reqLog);
+      }
       cfgResult.warmSwitch = await measureSwitch(page, reqLog, cfg.size, cfg.nSwitch, 'warm');
-      console.log(`${cfg.viewport} size=${cfg.size} WARM switch: commit p95=${cfgResult.warmSwitch.commitMs.p95} median=${cfgResult.warmSwitch.commitMs.median} reqMed=${cfgResult.warmSwitch.requests.median} errors=${cfgResult.warmSwitch.errors}`);
+      console.log(`${cfg.viewport} size=${cfg.size} WARM switch: initial p95=${cfgResult.warmSwitch.initialMs.p95} median=${cfgResult.warmSwitch.initialMs.median} full p95=${cfgResult.warmSwitch.commitMs.p95} median=${cfgResult.warmSwitch.commitMs.median} reqMed=${cfgResult.warmSwitch.requests.median} errors=${cfgResult.warmSwitch.errors}`);
       // Activate this config's own board (alternating switches end on the
       // other board) and let the snapshot persist before modal/reload.
       await page.evaluate((id) => { [...document.querySelectorAll('[data-board-id]')].find((e) => e.dataset.boardId === id)?.click(); }, idOf(cfg.size));
@@ -258,7 +324,7 @@ async function main() {
       }
       if (!CI_MODE) {
         cfgResult.coldSwitch = await measureSwitch(page, reqLog, cfg.size, Math.min(10, cfg.nSwitch), 'cold');
-        console.log(`${cfg.viewport} size=${cfg.size} COLD switch: commit p95=${cfgResult.coldSwitch.commitMs.p95} median=${cfgResult.coldSwitch.commitMs.median} reqMed=${cfgResult.coldSwitch.requests.median}`);
+        console.log(`${cfg.viewport} size=${cfg.size} COLD switch: initial p95=${cfgResult.coldSwitch.initialMs.p95} median=${cfgResult.coldSwitch.initialMs.median} full p95=${cfgResult.coldSwitch.commitMs.p95} median=${cfgResult.coldSwitch.commitMs.median} reqMed=${cfgResult.coldSwitch.requests.median}`);
       }
       // Throttled-2G reload to first usable cached board. Activate own-size
       // board and let the snapshot persist first.
@@ -270,13 +336,19 @@ async function main() {
         const cdp = await ctx.newCDPSession(page);
         await cdp.send('Network.enable');
         await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (400 * 1024) / 8, uploadThroughput: (400 * 1024) / 8 });
-        const walls = [], fcps = [];
+        const walls = [], fcps = [], initialWalls = [];
+        const initialMin = Math.min(30, countOf(cfg.size));
         for (let i = 0; i < cfg.nReload; i++) {
           const t0 = Date.now();
           await page.reload({ waitUntil: 'domcontentloaded' });
           await page.waitForSelector('.card', { timeout: 30000 });
+          await page.waitForFunction((min) => {
+            const board = document.querySelector('#board');
+            return !!board?.dataset.renderState && document.querySelectorAll('.card').length >= min;
+          }, initialMin, { timeout: 30000, polling: 20 });
           await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
           walls.push(Date.now() - t0);
+          initialWalls.push(Date.now() - t0);
           const fcp = await page.evaluate(() => {
             const e = performance.getEntriesByType('paint').find((p) => p.name === 'first-contentful-paint');
             return e ? e.startTime : null;
@@ -285,8 +357,8 @@ async function main() {
           await page.waitForTimeout(700);
         }
         await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-        cfgResult.reload2g = { firstCardWallMs: stats(walls), fcpMs: stats(fcps) };
-        console.log(`${cfg.viewport} size=${cfg.size} RELOAD2G: median=${cfgResult.reload2g.firstCardWallMs.median} p95=${cfgResult.reload2g.firstCardWallMs.p95} max=${cfgResult.reload2g.firstCardWallMs.max}`);
+        cfgResult.reload2g = { firstCardWallMs: stats(walls), initialUsableWallMs: stats(initialWalls), fcpMs: stats(fcps) };
+        console.log(`${cfg.viewport} size=${cfg.size} RELOAD2G: initial median=${cfgResult.reload2g.initialUsableWallMs.median} p95=${cfgResult.reload2g.initialUsableWallMs.p95} max=${cfgResult.reload2g.initialUsableWallMs.max} (firstCard median=${cfgResult.reload2g.firstCardWallMs.median})`);
       }
       results.configs.push(cfgResult);
     }

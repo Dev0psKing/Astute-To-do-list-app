@@ -31,6 +31,47 @@ function baseOp(size, viewport, op) {
   return c?.ops?.[op] || null;
 }
 
+if (MODE === 'phase3') {
+  // Phase 3 acceptance (docs/performance-phase3-report.md): warm switch and
+  // throttled-2G reload budgets are the SAME numeric thresholds as Phase 2
+  // (50ms / 600ms from baseline.phase2Budgets), applied to the initial
+  // usable board commit. Full board completion is measured and reported
+  // alongside, but is not the gated metric — that is the authorised Phase 3
+  // definition, stated here rather than silently re-pointing 'phase2'.
+  const budgets = baseline.phase2Budgets || {};
+  for (const cfg of results.configs) {
+    const where = `${cfg.viewport}/size${cfg.size}`;
+    const ownDest = cfg.size === 300 ? cfg.warmSwitch?.byDestSize?.to300 : cfg.size === 100 ? cfg.warmSwitch?.byDestSize?.to100 : cfg.warmSwitch?.byDestSize?.to30;
+    check(`${where} warm-switch INITIAL commit p95 < ${budgets.warm_switch_commit_p95_max_ms}ms`,
+      ownDest?.initialMs?.p95 != null && ownDest.initialMs.p95 < budgets.warm_switch_commit_p95_max_ms,
+      `own-dest initial p95=${ownDest?.initialMs?.p95} median=${ownDest?.initialMs?.median} fullP95=${ownDest?.commitMs?.p95} fullMedian=${ownDest?.commitMs?.median}`);
+    if (cfg.modalCreate) {
+      check(`${where} modal-create commit p95 <10ms`, cfg.modalCreate.commitMs.p95 != null && cfg.modalCreate.commitMs.p95 < 10,
+        `p95=${cfg.modalCreate.commitMs.p95} median=${cfg.modalCreate.commitMs.median}`);
+      check(`${where} modal-create requests median <=1`, cfg.modalCreate.requests.median <= 1,
+        `median=${cfg.modalCreate.requests.median} max=${cfg.modalCreate.requests.max}`);
+    }
+    check(`${where} warm-switch requests median <= ${budgets.warm_switch_requests_median_max}`,
+      cfg.warmSwitch?.requests?.median <= budgets.warm_switch_requests_median_max,
+      `median=${cfg.warmSwitch?.requests?.median} max=${cfg.warmSwitch?.requests?.max}`);
+    check(`${where} warm-switch no errors`, cfg.warmSwitch?.errors === 0, `errors=${cfg.warmSwitch?.errors}`);
+    if (cfg.reload2g) {
+      const init = cfg.reload2g.initialUsableWallMs || cfg.reload2g.firstCardWallMs;
+      check(`${where} reload-2G initial-usable p95 < ${budgets.reload2g_first_card_p95_max_ms}ms`,
+        init?.p95 != null && init.p95 < budgets.reload2g_first_card_p95_max_ms,
+        `p95=${init?.p95} median=${init?.median} max=${init?.max} firstCardP95=${cfg.reload2g.firstCardWallMs?.p95}`);
+    }
+  }
+  if (results.accountSwitch) {
+    check('account-switch snapshot cleared on logout', results.accountSwitch.snapshotClearedOnLogout === true,
+      `presentBefore=${results.accountSwitch.snapshotPresentBeforeLogout}`);
+    check('account-switch no cross-user paint', results.accountSwitch.crossUserPaintObserved === false,
+      `titles=${(results.accountSwitch.titlesSeen || []).join(',')}`);
+  }
+  console.log(failures === 0 ? `\nGATES phase3 PASS` : `\nGATES phase3 FAIL (${failures})`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
 if (MODE === 'phase2') {
   const budgets = baseline.phase2Budgets || {};
   for (const cfg of results.configs) {

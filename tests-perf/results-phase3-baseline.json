@@ -1,0 +1,436 @@
+{
+  "generatedAt": "2026-12-21T17:38:07.202Z",
+  "mode": "full",
+  "env": {
+    "platform": "win32",
+    "node": "v24.16.0",
+    "browser": "146.0.3856.109"
+  },
+  "notes": [
+    "Warm switch = snapshot-primed boards (both visited, debounce-persisted). Cold switch clears astute-snapshot-v1 before every rep.",
+    "2G reload: CDP Network.emulateNetworkConditions latency=150ms, throughput=400kbps both ways; SW warm (assets cache-first).",
+    "commitMs methodology identical to perf.spec.mjs (sync check first, MO fallback)."
+  ],
+  "configs": [
+    {
+      "size": 300,
+      "viewport": "desktop",
+      "warmSwitch": {
+        "commitMs": {
+          "n": 20,
+          "median": 19.8,
+          "p95": 116.8,
+          "max": 120.9,
+          "min": 14.4,
+          "all": [
+            14.4,
+            16,
+            16.3,
+            17.3,
+            17.5,
+            17.8,
+            17.8,
+            18.5,
+            18.8,
+            19.8,
+            77.9,
+            88.7,
+            92.4,
+            92.9,
+            98.5,
+            100,
+            105.5,
+            112.1,
+            116.8,
+            120.9
+          ]
+        },
+        "ackMs": {
+          "n": 20,
+          "median": 46.1,
+          "p95": 135.9,
+          "max": 136,
+          "min": 29.5,
+          "all": [
+            29.5,
+            34.9,
+            37.1,
+            37.6,
+            38.2,
+            38.4,
+            40.4,
+            40.6,
+            43.7,
+            46.1,
+            96.1,
+            101.7,
+            109,
+            111.4,
+            115.3,
+            120.5,
+            126.9,
+            132.3,
+            135.9,
+            136
+          ]
+        },
+        "requests": {
+          "n": 20,
+          "median": 3,
+          "p95": 3,
+          "max": 3,
+          "min": 1,
+          "all": [
+            1,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "errors": 0,
+        "requestSamples": [
+          [
+            "GET /api/boards/a1fb6c61-498c-4608-bff6-1d0d4e5f0fbe/pins/",
+            "GET /api/boards/a1fb6c61-498c-4608-bff6-1d0d4e5f0fbe/",
+            "GET /api/boards/a1fb6c61-498c-4608-bff6-1d0d4e5f0fbe/sync/"
+          ],
+          [
+            "GET /api/boards/a9df5f98-9d2d-4bd4-b4ac-5f8b92c0c079/pins/",
+            "GET /api/boards/a9df5f98-9d2d-4bd4-b4ac-5f8b92c0c079/",
+            "GET /api/boards/a9df5f98-9d2d-4bd4-b4ac-5f8b92c0c079/sync/"
+          ]
+        ],
+        "byDestSize": {
+          "to30": {
+            "commitMs": {
+              "n": 10,
+              "median": 17.5,
+              "p95": 19.8,
+              "max": 19.8,
+              "min": 14.4,
+              "all": [
+                14.4,
+                16,
+                16.3,
+                17.3,
+                17.5,
+                17.8,
+                17.8,
+                18.5,
+                18.8,
+                19.8
+              ]
+            },
+            "requests": {
+              "n": 10,
+              "median": 3,
+              "p95": 3,
+              "max": 3,
+              "min": 3,
+              "all": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            }
+          },
+          "to300": {
+            "commitMs": {
+              "n": 10,
+              "median": 98.5,
+              "p95": 120.9,
+              "max": 120.9,
+              "min": 77.9,
+              "all": [
+                77.9,
+                88.7,
+                92.4,
+                92.9,
+                98.5,
+                100,
+                105.5,
+                112.1,
+                116.8,
+                120.9
+              ]
+            },
+            "requests": {
+              "n": 10,
+              "median": 3,
+              "p95": 3,
+              "max": 3,
+              "min": 1,
+              "all": [
+                1,
+                1,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            }
+          }
+        }
+      },
+      "modalCreate": {
+        "commitMs": {
+          "n": 10,
+          "median": 8,
+          "p95": 17.2,
+          "max": 17.2,
+          "min": 4.9,
+          "all": [
+            4.9,
+            5.1,
+            5.4,
+            5.4,
+            8,
+            8.1,
+            8.2,
+            8.3,
+            11,
+            17.2
+          ]
+        },
+        "ackMs": {
+          "n": 10,
+          "median": 65.7,
+          "p95": 96.6,
+          "max": 96.6,
+          "min": 53.1,
+          "all": [
+            53.1,
+            56.1,
+            58.8,
+            59.8,
+            65.7,
+            65.9,
+            68.7,
+            71.7,
+            81.5,
+            96.6
+          ]
+        },
+        "requests": {
+          "n": 10,
+          "median": 1,
+          "p95": 1,
+          "max": 1,
+          "min": 1,
+          "all": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "errors": 0
+      },
+      "coldSwitch": {
+        "commitMs": {
+          "n": 10,
+          "median": 71.4,
+          "p95": 511.6,
+          "max": 511.6,
+          "min": 2.2,
+          "all": [
+            2.2,
+            57.9,
+            65.8,
+            67.5,
+            71.4,
+            104,
+            356.6,
+            382.2,
+            491.2,
+            511.6
+          ]
+        },
+        "ackMs": {
+          "n": 10,
+          "median": 58.3,
+          "p95": 340.6,
+          "max": 340.6,
+          "min": 21.2,
+          "all": [
+            21.2,
+            45.7,
+            49.7,
+            51.6,
+            58.3,
+            89.8,
+            246.5,
+            278.3,
+            305.8,
+            340.6
+          ]
+        },
+        "requests": {
+          "n": 10,
+          "median": 3,
+          "p95": 3,
+          "max": 3,
+          "min": 1,
+          "all": [
+            1,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "errors": 0,
+        "requestSamples": [
+          [
+            "GET /api/boards/a1fb6c61-498c-4608-bff6-1d0d4e5f0fbe/pins/"
+          ],
+          [
+            "GET /api/boards/a9df5f98-9d2d-4bd4-b4ac-5f8b92c0c079/pins/",
+            "GET /api/boards/a9df5f98-9d2d-4bd4-b4ac-5f8b92c0c079/",
+            "GET /api/boards/a9df5f98-9d2d-4bd4-b4ac-5f8b92c0c079/sync/"
+          ]
+        ],
+        "byDestSize": {
+          "to30": {
+            "commitMs": {
+              "n": 5,
+              "median": 67.5,
+              "p95": 104,
+              "max": 104,
+              "min": 57.9,
+              "all": [
+                57.9,
+                65.8,
+                67.5,
+                71.4,
+                104
+              ]
+            },
+            "requests": {
+              "n": 5,
+              "median": 3,
+              "p95": 3,
+              "max": 3,
+              "min": 3,
+              "all": [
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            }
+          },
+          "to300": {
+            "commitMs": {
+              "n": 5,
+              "median": 382.2,
+              "p95": 511.6,
+              "max": 511.6,
+              "min": 2.2,
+              "all": [
+                2.2,
+                356.6,
+                382.2,
+                491.2,
+                511.6
+              ]
+            },
+            "requests": {
+              "n": 5,
+              "median": 3,
+              "p95": 3,
+              "max": 3,
+              "min": 1,
+              "all": [
+                1,
+                3,
+                3,
+                3,
+                3
+              ]
+            }
+          }
+        }
+      },
+      "reload2g": {
+        "firstCardWallMs": {
+          "n": 5,
+          "median": 850,
+          "p95": 935,
+          "max": 935,
+          "min": 834,
+          "all": [
+            834,
+            836,
+            850,
+            921,
+            935
+          ]
+        },
+        "fcpMs": {
+          "n": 5,
+          "median": 272,
+          "p95": 288,
+          "max": 288,
+          "min": 220,
+          "all": [
+            220,
+            224,
+            272,
+            276,
+            288
+          ]
+        }
+      }
+    }
+  ],
+  "accountSwitch": {
+    "snapshotPresentBeforeLogout": true,
+    "snapshotClearedOnLogout": true,
+    "crossUserPaintObserved": false,
+    "titlesSeen": [
+      "Boards",
+      "Perf2Board"
+    ],
+    "finalTitle": "Perf2Board"
+  }
+}

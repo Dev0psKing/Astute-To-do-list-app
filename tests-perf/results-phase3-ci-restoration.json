@@ -1,0 +1,255 @@
+{
+  "generatedAt": "2026-12-21T18:39:17.136Z",
+  "mode": "ci",
+  "env": {
+    "platform": "win32",
+    "node": "v24.16.0",
+    "browser": "146.0.3856.109"
+  },
+  "notes": [
+    "Warm switch = snapshot-primed boards (all visited, debounce-persisted). Cold switch clears astute-snapshot-v1 before every rep.",
+    "2G reload: CDP Network.emulateNetworkConditions latency=150ms, throughput=400kbps both ways; SW warm.",
+    "commitMs = FULL board completion (Phase 1/2 meaning). initialMs = initial usable commit (renderState set + >=min(30,total) cards). Both sync-first/MO-fallback, no rAF polling.",
+    "Reload initialUsableWallMs uses the same initial check after first-card selection; firstCardWallMs preserved for Phase 2 comparability."
+  ],
+  "configs": [
+    {
+      "size": 30,
+      "viewport": "desktop",
+      "warmSwitch": {
+        "commitMs": {
+          "n": 7,
+          "median": 15.9,
+          "p95": 665,
+          "max": 665,
+          "min": 11.9,
+          "all": [
+            11.9,
+            14.4,
+            14.4,
+            15.9,
+            593.9,
+            613.8,
+            665
+          ]
+        },
+        "initialMs": {
+          "n": 7,
+          "median": 13.7,
+          "p95": 15.9,
+          "max": 15.9,
+          "min": 9.9,
+          "all": [
+            9.9,
+            11.9,
+            12.1,
+            13.7,
+            14.4,
+            14.4,
+            15.9
+          ]
+        },
+        "ackMs": {
+          "n": 7,
+          "median": 34.8,
+          "p95": 362.9,
+          "max": 362.9,
+          "min": 30.5,
+          "all": [
+            30.5,
+            32.7,
+            33.1,
+            34.8,
+            355.7,
+            358.9,
+            362.9
+          ]
+        },
+        "requests": {
+          "n": 7,
+          "median": 3,
+          "p95": 3,
+          "max": 3,
+          "min": 3,
+          "all": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        "errors": 0,
+        "requestSamples": [
+          [
+            "GET /api/boards/1dd6e581-6bc3-4125-9995-3f1362e23672/pins/",
+            "GET /api/boards/1dd6e581-6bc3-4125-9995-3f1362e23672/",
+            "GET /api/boards/1dd6e581-6bc3-4125-9995-3f1362e23672/sync/"
+          ],
+          [
+            "GET /api/boards/c4de6361-00de-4b18-9bdd-c8bbcbdbba56/pins/",
+            "GET /api/boards/c4de6361-00de-4b18-9bdd-c8bbcbdbba56/",
+            "GET /api/boards/c4de6361-00de-4b18-9bdd-c8bbcbdbba56/sync/"
+          ]
+        ],
+        "byDestSize": {
+          "to30": {
+            "commitMs": {
+              "n": 4,
+              "median": 14.4,
+              "p95": 15.9,
+              "max": 15.9,
+              "min": 11.9,
+              "all": [
+                11.9,
+                14.4,
+                14.4,
+                15.9
+              ]
+            },
+            "initialMs": {
+              "n": 4,
+              "median": 14.4,
+              "p95": 15.9,
+              "max": 15.9,
+              "min": 11.9,
+              "all": [
+                11.9,
+                14.4,
+                14.4,
+                15.9
+              ]
+            },
+            "requests": {
+              "n": 4,
+              "median": 3,
+              "p95": 3,
+              "max": 3,
+              "min": 3,
+              "all": [
+                3,
+                3,
+                3,
+                3
+              ]
+            }
+          },
+          "to100": {
+            "commitMs": {
+              "n": 0,
+              "median": null,
+              "p95": null,
+              "max": null,
+              "min": null,
+              "all": []
+            },
+            "initialMs": {
+              "n": 0,
+              "median": null,
+              "p95": null,
+              "max": null,
+              "min": null,
+              "all": []
+            },
+            "requests": {
+              "n": 0,
+              "median": null,
+              "p95": null,
+              "max": null,
+              "min": null,
+              "all": []
+            }
+          },
+          "to300": {
+            "commitMs": {
+              "n": 3,
+              "median": 613.8,
+              "p95": 665,
+              "max": 665,
+              "min": 593.9,
+              "all": [
+                593.9,
+                613.8,
+                665
+              ]
+            },
+            "initialMs": {
+              "n": 3,
+              "median": 12.1,
+              "p95": 13.7,
+              "max": 13.7,
+              "min": 9.9,
+              "all": [
+                9.9,
+                12.1,
+                13.7
+              ]
+            },
+            "requests": {
+              "n": 3,
+              "median": 3,
+              "p95": 3,
+              "max": 3,
+              "min": 3,
+              "all": [
+                3,
+                3,
+                3
+              ]
+            }
+          }
+        }
+      },
+      "reload2g": {
+        "firstCardWallMs": {
+          "n": 3,
+          "median": 360,
+          "p95": 487,
+          "max": 487,
+          "min": 306,
+          "all": [
+            306,
+            360,
+            487
+          ]
+        },
+        "initialUsableWallMs": {
+          "n": 3,
+          "median": 360,
+          "p95": 487,
+          "max": 487,
+          "min": 306,
+          "all": [
+            306,
+            360,
+            487
+          ]
+        },
+        "fcpMs": {
+          "n": 3,
+          "median": 112,
+          "p95": 156,
+          "max": 156,
+          "min": 112,
+          "all": [
+            112,
+            112,
+            156
+          ]
+        }
+      }
+    }
+  ],
+  "accountSwitch": {
+    "snapshotPresentBeforeLogout": true,
+    "snapshotClearedOnLogout": true,
+    "crossUserPaintObserved": false,
+    "titlesSeen": [
+      "Boards",
+      "Perf2Board"
+    ],
+    "finalTitle": "Perf2Board"
+  }
+}
