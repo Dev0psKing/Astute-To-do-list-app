@@ -28,6 +28,7 @@ import {
 import { featureOn } from "./flags";
 import { state } from "./state";
 import {
+  BoardPreset,
   BoardVisibility,
   Label,
   TodoItem,
@@ -170,6 +171,60 @@ export async function setBoardVisibility(
     );
   } catch (error) {
     showError(error);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Board preset + review (Phase 2 §2.2; preset is owner-only, review needs
+// can_manage and a team board — the server enforces both, UI mirrors the
+// backend-supplied fields only)
+// ---------------------------------------------------------------------------
+
+export async function setBoardPreset(preset: BoardPreset): Promise<void> {
+  const board = state.board;
+  if (!board || !(board.is_board_owner || board.is_owner || board.role === "owner")) return;
+  if ((board.preset_type ?? "team") === preset) return;
+
+  try {
+    const { board: updated } = await api.updateBoard(board.id, { preset_type: preset });
+    if (state.board?.id === board.id) {
+      state.board.preset_type = updated.preset_type ?? preset;
+      state.board.review_enabled = updated.review_enabled ?? false;
+      state.board.updated_at = updated.updated_at;
+    }
+    requestRender("board", "sidebar");
+    await refresh();
+    toast(
+      preset === "personal"
+        ? "Personal board — review is unavailable, approvals are kept"
+        : "Team board — review can be turned on in board settings"
+    );
+  } catch (error) {
+    showError(error, "the board settings change");
+  }
+}
+
+export async function setBoardReview(enabled: boolean): Promise<void> {
+  const board = state.board;
+  if (!board || !board.can_manage) return;
+  if (board.preset_type !== "team") return;
+  if (Boolean(board.review_enabled) === enabled) return;
+
+  try {
+    const { board: updated } = await api.updateBoard(board.id, { review_enabled: enabled });
+    if (state.board?.id === board.id) {
+      state.board.review_enabled = updated.review_enabled ?? enabled;
+      state.board.updated_at = updated.updated_at;
+    }
+    requestRender("board", "sidebar");
+    await refresh();
+    toast(
+      enabled
+        ? "Review on — cards can be marked awaiting approval"
+        : "Review hidden — existing approval states are kept"
+    );
+  } catch (error) {
+    showError(error, "the board settings change");
   }
 }
 

@@ -83,6 +83,7 @@ function initBoardsSidebar(): void {
   const newBoardBtn = $("#new-board-btn");
   const workspaceSelect = $("#new-board-workspace") as HTMLSelectElement | null;
   const visibilitySelect = $("#new-board-visibility") as HTMLSelectElement | null;
+  const presetSelect = $("#new-board-preset") as HTMLSelectElement | null;
 
   const setBoardFormOpen = (open: boolean): void => {
     wrap?.classList.toggle("hidden", !open);
@@ -111,12 +112,16 @@ function initBoardsSidebar(): void {
       visibilitySelect?.value === "workspace"
         ? ("workspace" as BoardVisibility)
         : ("private" as BoardVisibility);
+    const preset_type =
+      presetSelect?.value === "personal" ? ("personal" as const) : ("team" as const);
     api
       .createBoard(name, {
         workspace: workspaceSelect?.value || undefined,
         visibility,
+        preset_type,
       })
       .then(async ({ board }) => {
+        if (submit) submit.disabled = false;
         form.reset();
         setBoardFormOpen(false);
         closeSidebar();

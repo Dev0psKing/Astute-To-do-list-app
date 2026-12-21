@@ -4,7 +4,7 @@ import { openBoardAudit } from "./audit";
 import { cardHTML, updateCardElement } from "./cardView";
 import { canManageBoardLabels, canManageBoardLists } from "./chips";
 import { findList, refresh, requestRender } from "./controller";
-import { itemMatchesFeatureFilters, openLabelManager, renderBoardFeatureFilters, setBoardVisibility } from "./features";
+import { itemMatchesFeatureFilters, openLabelManager, renderBoardFeatureFilters, setBoardPreset, setBoardReview, setBoardVisibility } from "./features";
 import { openGuestLinksModal } from "./guestLinks";
 import { featureOn } from "./flags";
 import { openTransferModal } from "./ownership";
@@ -166,6 +166,8 @@ function renderHeader(board: Board | null): void {
   const workspaceName = $("#board-workspace-name");
   const visibilityPill = $("#board-visibility-pill");
   const visibilityAction = $("#board-visibility-action");
+  const presetAction = $("#board-preset-action");
+  const reviewAction = $("#board-review-action");
   const labelsAction = $("#board-labels-action");
   const templatesAction = $("#board-templates-action");
   const guestLinksAction = $("#board-guest-links-action");
@@ -186,6 +188,8 @@ function renderHeader(board: Board | null): void {
     if (workspaceName) workspaceName.textContent = "";
     visibilityPill?.classList.add("hidden");
     visibilityAction?.classList.add("hidden");
+    presetAction?.classList.add("hidden");
+    reviewAction?.classList.add("hidden");
     labelsAction?.classList.add("hidden");
     templatesAction?.classList.add("hidden");
     guestLinksAction?.classList.add("hidden");
@@ -224,6 +228,19 @@ function renderHeader(board: Board | null): void {
     const shared = board.visibility === "workspace";
     visibilityAction.textContent = shared ? "Make board private" : "Share with workspace";
     visibilityAction.classList.toggle("hidden", !board.can_manage);
+  }
+  const isBoardOwner = board.is_board_owner || board.is_owner || board.role === "owner";
+  if (presetAction) {
+    presetAction.textContent =
+      board.preset_type === "personal" ? "Make team board" : "Make personal board";
+    presetAction.classList.toggle("hidden", !isBoardOwner);
+  }
+  if (reviewAction) {
+    reviewAction.textContent = board.review_enabled ? "Turn review off" : "Turn review on";
+    reviewAction.classList.toggle(
+      "hidden",
+      !(board.can_manage && board.preset_type === "team")
+    );
   }
   labelsAction?.classList.toggle("hidden", !canManageBoardLabels(board));
   templatesAction?.classList.toggle("hidden", !featureOn("templates"));
@@ -1688,6 +1705,12 @@ export function initBoardView(): void {
       const next: BoardVisibility =
         state.board?.visibility === "workspace" ? "private" : "workspace";
       void setBoardVisibility(next);
+    }
+    if (action === "preset") {
+      void setBoardPreset(state.board?.preset_type === "personal" ? "team" : "personal");
+    }
+    if (action === "review") {
+      void setBoardReview(!state.board?.review_enabled);
     }
     if (action === "labels") openLabelManager();
     if (action === "templates") openTemplatesModal();
