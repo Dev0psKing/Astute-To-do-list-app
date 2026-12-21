@@ -112,11 +112,26 @@ type ToastAction = {
 let toastTimer: number | undefined;
 let pendingToastAction: (() => void | Promise<void>) | null = null;
 
-export function showError(error: unknown): void {
-  const message =
-    error instanceof Error && error.message
-      ? error.message
-      : "We couldn't save that change. Check your connection and try again.";
+export function showError(error: unknown, actionLabel?: string): void {
+  // COPY-1: errors name the failed action and the recovery. Server errors
+  // already carry specific copy in Error.message (ApiError); offline/network
+  // failures and unknown errors get action-aware fallbacks, never a bare
+  // generic message.
+  let message: string;
+  if (error instanceof Error && error.message) {
+    message = error.message;
+  } else if (
+    navigator.onLine === false ||
+    (error instanceof TypeError && /fetch|network/i.test(error.message || ""))
+  ) {
+    message = `You appear to be offline. ${
+      actionLabel ? `Your ${actionLabel} was not sent.` : "The change was not sent."
+    } Reconnect and try again.`;
+  } else {
+    message = `${
+      actionLabel ? `Couldn't finish ${actionLabel}.` : "That change didn't go through."
+    } Check your connection and try again — reload the board if it keeps failing.`;
+  }
   toast(message, undefined, true);
 }
 
