@@ -59,7 +59,11 @@ try {
   exitCode = 2;
 } finally {
   if (server) server.kill();
-  fs.rmSync(dbPath, { force: true });
+  await new Promise((r) => setTimeout(r, 800));
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try { fs.rmSync(dbPath, { force: true }); break; }
+    catch { await new Promise((r) => setTimeout(r, 500)); }
+  }
 }
 console.log(`\nE2E_HARNESS ${exitCode === 0 ? 'PASS' : 'FAIL'} (exit ${exitCode})`);
 process.exit(exitCode);

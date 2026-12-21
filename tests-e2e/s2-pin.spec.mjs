@@ -1,5 +1,5 @@
 // S2: pin isolation/persistence/revocation (T-P1..P9 subset; T-P7/P8 in s2b notes).
-import { launchBrowser, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
+import { BASE, launchBrowser, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
 
 const { check, finish } = makeChecks();
 const browser = await launchBrowser();
@@ -56,7 +56,8 @@ try {
   const stillOpen = (await A1.locator('#card-drawer.open').count()) === 1;
   const titleAfter = await A1.evaluate(() => document.querySelector('#drawer-title, #card-drawer textarea')?.value ?? null);
   const appliedEarly = await A1.evaluate((id) => document.querySelector(`.card[data-card-id="${id}"]`)?.classList.contains('is-pinned') === true, creatorId);
-  check('T-P4 drawer and draft untouched, pin deferred while editing', stillOpen && titleBefore === titleAfter && appliedEarly === false);
+  check('T-P4 drawer and draft untouched, pin deferred while editing', stillOpen && titleBefore === titleAfter && appliedEarly === false,
+    JSON.stringify({ stillOpen, titleBefore, titleAfter, appliedEarly }).slice(0, 200));
   await A1.keyboard.press('Escape');
   let appliedAfter = false;
   try {
@@ -78,6 +79,7 @@ try {
   // T-P7 unauthenticated
   const ctxAnon = await browser.newContext();
   const AN = await ctxAnon.newPage();
+  await AN.goto(BASE + '/accounts/login/', { waitUntil: 'domcontentloaded' });
   const anonStatus = await AN.evaluate(async (bid) => {
     const res = await fetch(`/api/boards/${bid}/pins/`, { credentials: 'same-origin' });
     return res.status;
