@@ -1,0 +1,275 @@
+{
+  "stage": "stage1-baseline",
+  "generatedAt": "2026-12-21T15:35:47.681Z",
+  "policy": "CI gate (--mode baseline): fail if commit p95 > baseline*2+15ms, if request median increases, or longtasks>2/op. Stage2/3 absolute budgets enforced via --mode stage2/stage3 (see report).",
+  "queryCeilings": {
+    "boards_list": 22,
+    "workspaces": 5,
+    "board_detail_30": 50,
+    "board_detail_300": 82,
+    "sync_unchanged_30": 34,
+    "pins_30": 8,
+    "search": 133,
+    "item_create": 22,
+    "item_update": 17,
+    "item_move": 28
+  },
+  "queriesMeasured": {
+    "boards_list": {
+      "queries": 17,
+      "median_ms": 18.35,
+      "bytes": 1253
+    },
+    "workspaces": {
+      "queries": 4,
+      "median_ms": 4.39,
+      "bytes": 18
+    },
+    "board_detail_30": {
+      "queries": 40,
+      "median_ms": 57.47,
+      "bytes": 18223
+    },
+    "board_detail_300": {
+      "queries": 65,
+      "median_ms": 163.56,
+      "bytes": 159857
+    },
+    "sync_unchanged_30": {
+      "queries": 27,
+      "median_ms": 34.98,
+      "bytes": 1427
+    },
+    "pins_30": {
+      "queries": 6,
+      "median_ms": 9.32,
+      "bytes": 30
+    },
+    "search": {
+      "queries": 106,
+      "median_ms": 94.49,
+      "bytes": 34275
+    },
+    "item_create": {
+      "queries": 17,
+      "median_ms": 65.24,
+      "bytes": 615
+    },
+    "item_update": {
+      "queries": 13,
+      "median_ms": 41.93,
+      "bytes": 545
+    },
+    "item_move": {
+      "queries": 22,
+      "median_ms": 39.33,
+      "bytes": 667
+    }
+  },
+  "configs": [
+    {
+      "size": 30,
+      "viewport": "desktop",
+      "ops": {
+        "check": {
+          "commit_p95": 226.9,
+          "commit_median": 176.6,
+          "requests_median": 4,
+          "requests_max": 5,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "pin": {
+          "commit_p95": 27.8,
+          "commit_median": 22.1,
+          "requests_median": 1,
+          "requests_max": 1,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "drawer_open": {
+          "commit_p95": 13,
+          "commit_median": 6.5,
+          "requests_median": 0,
+          "requests_max": 1,
+          "longtasks_total": 1,
+          "errors": 0
+        },
+        "board_switch": {
+          "commit_p95": 519.1,
+          "commit_median": 413.9,
+          "requests_median": 3,
+          "requests_max": 3,
+          "longtasks_total": 40,
+          "errors": 0
+        },
+        "create": {
+          "commit_p95": 309.9,
+          "commit_median": 264.1,
+          "requests_median": 4,
+          "requests_max": 4,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "move_keyboard": {
+          "commit_p95": 282.3,
+          "commit_median": 171.1,
+          "requests_median": 5,
+          "requests_max": 6,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "search_filter": {
+          "commit_p95": 14.5,
+          "commit_median": 6.4,
+          "requests_median": 0,
+          "requests_max": 1,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "search_results": {
+          "commit_p95": 272.1,
+          "commit_median": 266.6,
+          "requests_median": 2,
+          "requests_max": 4,
+          "longtasks_total": 0,
+          "errors": 0
+        }
+      },
+      "reload_first_card_median": 518
+    },
+    {
+      "size": 300,
+      "viewport": "desktop",
+      "ops": {
+        "check": {
+          "commit_p95": 948.4,
+          "commit_median": 798,
+          "requests_median": 4,
+          "requests_max": 5,
+          "longtasks_total": 40,
+          "errors": 0
+        },
+        "pin": {
+          "commit_p95": 47.2,
+          "commit_median": 43,
+          "requests_median": 1,
+          "requests_max": 1,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "drawer_open": {
+          "commit_p95": 24.7,
+          "commit_median": 16.5,
+          "requests_median": 0,
+          "requests_max": 1,
+          "longtasks_total": 3,
+          "errors": 0
+        },
+        "board_switch": {
+          "commit_p95": 231.9,
+          "commit_median": 156.8,
+          "requests_median": 3,
+          "requests_max": 3,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "create": {
+          "commit_p95": 877.3,
+          "commit_median": 631.8,
+          "requests_median": 5,
+          "requests_max": 7,
+          "longtasks_total": 16,
+          "errors": 0
+        },
+        "move_keyboard": {
+          "commit_p95": 713,
+          "commit_median": 675,
+          "requests_median": 5,
+          "requests_max": 7,
+          "longtasks_total": 20,
+          "errors": 0
+        },
+        "search_filter": {
+          "commit_p95": 31.6,
+          "commit_median": 24.8,
+          "requests_median": 0,
+          "requests_max": 0,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "search_results": {
+          "commit_p95": 333.9,
+          "commit_median": 298.2,
+          "requests_median": 2,
+          "requests_max": 4,
+          "longtasks_total": 0,
+          "errors": 0
+        }
+      },
+      "reload_first_card_median": 1399
+    },
+    {
+      "size": 30,
+      "viewport": "mobile",
+      "ops": {
+        "check": {
+          "commit_p95": 299.6,
+          "commit_median": 258.7,
+          "requests_median": 4,
+          "requests_max": 5,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "pin": {
+          "commit_p95": 49.7,
+          "commit_median": 39.7,
+          "requests_median": 1,
+          "requests_max": 1,
+          "longtasks_total": 0,
+          "errors": 0
+        },
+        "drawer_open": {
+          "commit_p95": 14.4,
+          "commit_median": 7.8,
+          "requests_median": 0,
+          "requests_max": 1,
+          "longtasks_total": 1,
+          "errors": 0
+        },
+        "board_switch": {
+          "commit_p95": 580.8,
+          "commit_median": 486.2,
+          "requests_median": 3,
+          "requests_max": 3,
+          "longtasks_total": 33,
+          "errors": 0
+        }
+      },
+      "reload_first_card_median": 484
+    },
+    {
+      "size": 300,
+      "viewport": "mobile",
+      "ops": {
+        "check": {
+          "commit_p95": 739.6,
+          "commit_median": 629.9,
+          "requests_median": 4,
+          "requests_max": 5,
+          "longtasks_total": 15,
+          "errors": 0
+        },
+        "pin": {
+          "commit_p95": 47,
+          "commit_median": 37.1,
+          "requests_median": 1,
+          "requests_max": 1,
+          "longtasks_total": 0,
+          "errors": 0
+        }
+      },
+      "reload_first_card_median": 1117
+    }
+  ]
+}

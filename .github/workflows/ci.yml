@@ -52,7 +52,7 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Django checks and test suite
+      - name: Run Django checks and test suite (includes perf query budgets)
         env:
           DEBUG: "True"
           SECRET_KEY: "ci-test-secret-key"
@@ -61,3 +61,69 @@ jobs:
         run: |
           python manage.py check
           python manage.py test
+
+  perf:
+    # Phase 1 performance gates: reduced harness (desktop+mobile 30-card core
+    # ops) compared against tests-perf/baseline.json. Timing thresholds are
+    # generous multipliers (see tests-perf/check-gates.mjs) to avoid CI flake;
+    # request-count and query-count budgets are deterministic hard gates.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install frontend dependencies & build TS
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Phase 1 perf harness (CI subset)
+        env:
+          DEBUG: "True"
+          SECRET_KEY: "ci-perf"
+          ALLOWED_HOSTS: "127.0.0.1,localhost"
+        run: node tests-perf/perf.spec.mjs --ci --out ${{ runner.temp }}/perf-results.json
+
+      - name: Upload perf results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-results
+          path: ${{ runner.temp }}/perf-results.json
+
+      - name: Check perf gates against baseline
+        run: node tests-perf/check-gates.mjs --mode baseline --results ${{ runner.temp }}/perf-results.json --baseline tests-perf/baseline.json
+
+      - name: Probe Django query counts and check ceilings
+        env:
+          DEBUG: "True"
+          SECRET_KEY: "ci-perf"
+          DATABASE_URL: "sqlite:///${{ runner.temp }}/perf-probe.sqlite3"
+          ALLOWED_HOSTS: "127.0.0.1,localhost,testserver"
+        run: |
+          python -B manage.py migrate --run-syncdb --verbosity=0
+          python -B tests-perf/seed_perf.py
+          python -B tests-perf/query_probe.py > ${{ runner.temp }}/perf-queries.json
+          node tests-perf/check-gates.mjs --mode baseline --results ${{ runner.temp }}/perf-results.json --baseline tests-perf/baseline.json --queries ${{ runner.temp }}/perf-queries.json
