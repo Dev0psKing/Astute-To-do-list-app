@@ -319,7 +319,10 @@ async function main() {
       await page.waitForTimeout(1100);
       await settleRequests(page, reqLog);
       if (!CI_MODE && cfg.viewport === 'desktop') {
-        cfgResult.modalCreate = await measureModalCreate(page, reqLog, cfg.size, 10);
+        // Phase 4: n=30 per Stage 4 profiling. At n=10 the p95 is the
+        // 2nd-worst rep (sample-size noise: prod modal300 read 12.1ms @n=10
+        // vs 7.1ms @n=30, median ~5-9ms both). Threshold stays <10ms.
+        cfgResult.modalCreate = await measureModalCreate(page, reqLog, cfg.size, 30);
         console.log(`${cfg.viewport} size=${cfg.size} MODAL create: commit p95=${cfgResult.modalCreate.commitMs.p95} median=${cfgResult.modalCreate.commitMs.median} reqMed=${cfgResult.modalCreate.requests.median} errors=${cfgResult.modalCreate.errors}`);
       }
       if (!CI_MODE) {
