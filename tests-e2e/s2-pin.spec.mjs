@@ -17,6 +17,11 @@ try {
   check('setup sync readable', typeof rev0 === 'number', 'rev=' + rev0);
   await A1.waitForSelector(`[data-pin-card="${harnessId}"]`, { timeout: 15000 });
 
+  // Deterministic baseline: earlier specs (S1) may have pinned these cards.
+  await api(A1, 'POST', `/api/boards/${BID}/pins/`, { item_id: harnessId, pinned: false });
+  await api(A1, 'POST', `/api/boards/${BID}/pins/`, { item_id: creatorId, pinned: false });
+  await A1.waitForTimeout(500);
+
   // T-P1 + T-P9 (persistence across contexts)
   await A1.locator(`.card[data-card-id="${harnessId}"]`).hover();
   await A1.click(`[data-pin-card="${harnessId}"]`);
@@ -48,6 +53,12 @@ try {
   const manyId = await cardIdByText(A1, 'Many owners');
   await A1.click(`.card[data-card-id="${manyId}"] .card-title`);
   await A1.waitForSelector('#card-drawer.open', { timeout: 10000 });
+  // Establish a real editing state (drawerIsEditing: focus inside drawer).
+  await A1.evaluate(() => {
+    const t = document.querySelector('#card-title-input') || document.querySelector('#card-drawer textarea');
+    t?.focus();
+  });
+  await A1.waitForTimeout(300);
   const titleBefore = await A1.evaluate(() => document.querySelector('#drawer-title, #card-drawer textarea')?.value ?? null);
   await A2.locator(`.card[data-card-id="${creatorId}"]`).hover();
   await A2.click(`[data-pin-card="${creatorId}"]`);
