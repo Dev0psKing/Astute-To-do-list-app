@@ -1,8 +1,8 @@
 # Phase 6 — Performance Budget Reassessment & Cold-Start Investigation
 
-**Date:** 2026-12-22 · **Recommendation: ratify the revised contract in §3**
-(conditional PASS for the deployed Phase 3 under it; see §8). No code, config,
-or threshold in the harness was changed by this phase. Committed locally only.
+**Date:** 2026-12-22 · **Status: CONDITIONAL PASS / OWNER RATIFIED** — the revised
+contract in §3 was ratified by the owner on 2026-12-22 (recorded in §8). No code,
+config, or threshold in the harness was changed by this phase. Committed locally only.
 
 ---
 
@@ -16,7 +16,7 @@ Option 2 from `docs/performance-phase5-report.md` is accepted and locked:
   shared-device behaviour. The Phase 5 prototype remains reverted; the tree
   contains no Phase 5 code.
 - The universal 600 ms cached-reload gate is superseded by the segmented contract
-  in §3 (owner ratification requested there). This is a measurement-contract
+  in §3 (ratified by the owner 2026-12-22; see §8). This is a measurement-contract
   correction based on evidence, not a PASS-by-decree: every former failure is
   carried into the revised table with its status under the new definitions.
 
@@ -191,23 +191,38 @@ UNVERIFIED (masked credentials; backend identical to local, inference only).
   on identical code — local reload/modal marginals are dev-server-bound and
   should not be read as regressions without production corroboration.
 
-## 8. Final recommendation and release status
+## 8. Final recommendation and release status — OWNER RATIFIED (2026-12-22)
 
-**Release status: CONDITIONAL PASS under the revised contract (§3), pending owner
-ratification of §3.** Under the revised contract: all app-controlled gates pass
-in production (G-A…G-H; G-C by n=30 production evidence); field reload segments
-are within their monitoring bands (G-J/K/L/M achieved); the retained universal
-600 ms gate survives only as the reference-vantage gate **G-I (UNVERIFIED — no
-iad1-proximate measurement exists)**.
+**Release status: CONDITIONAL PASS / OWNER RATIFIED.** The owner ratified the
+revised contract in §3 on 2026-12-22, with these qualifications, which are part
+of the ratification:
 
-If the owner does not ratify §3, the status reverts to **REMEDIATE** with exactly
-two scoped options: (a) approve the Performance CPU tier (§4.2, owner/infra action,
-tail-only benefit — insufficient alone for the old universal gate at UK vantage),
-or (b) revisit Phase 5 option A with an explicit security-posture acceptance
-(recorded risk acceptance, not an agent decision). There is no remaining
-client-code remediation with material expected effect within the locked
-security model.
+- The iad1-proximate <600 ms p95 target (G-I) is preserved as **UNVERIFIED**.
+  It has not passed; no claim is made for it until a proximate-vantage
+  measurement exists.
+- The measured UK→iad1 field monitoring bands (G-J/K/L/M) and all
+  app-controlled hard gates (G-A…G-H) are retained as defined in §3.
+- **No acceptance of private-data staleness or identity-before-paint risk**
+  (Phase 5 lock in §1 stands in full).
+- **No Vercel tier upgrade or production configuration change is authorised**
+  by this ratification (§4.2 remains an unapproved proposal; Hobby-tier
+  limits stand).
+- Existing CI budgets are **not weakened** and performance regression
+  enforcement is not removed; the committed harness gates continue to apply
+  as written until/unless a separately approved harness change encodes §3.
 
-No code, config, threshold, or production state was changed by this phase.
-Local commits only (`9835882` from Phase 4, this report); nothing pushed,
-merged, or deployed. Awaiting owner approval of §3 (and §4.2 if pursued).
+Under the ratified contract: all app-controlled gates pass in production
+(G-A…G-H; G-C by n=30 production evidence); field reload segments are within
+their monitoring bands (G-J/K/L/M achieved); G-I remains UNVERIFIED.
+
+**Performance remediation is closed.** The visual redesign may begin when
+instructed, with this constitution — retained hard gates G-A…G-H, field
+monitoring G-J…G-M, and reference-vantage gate G-I tracked as unverified —
+applying to every redesign phase. No further optimisation work is authorised
+by this ratification beyond preserving these gates.
+
+No code, config, threshold, or production state was changed by this phase or
+by this ratification amendment (documentation only). Local commits only
+(`9835882` Phase 4 harness, `dd268c6` this report, and this amendment);
+nothing pushed, merged, or deployed. Awaiting further instructions before
+starting redesign implementation.
