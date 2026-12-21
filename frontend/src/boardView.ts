@@ -1,9 +1,20 @@
 import Sortable from "sortablejs";
 import { api } from "./api";
 import { openBoardAudit } from "./audit";
-import { cardHTML, updateCardElement } from "./cardView";
+import { cardHTML, PRIORITY_LABEL, updateCardElement } from "./cardView";
 import { canManageBoardLabels, canManageBoardLists } from "./chips";
-import { findList, refresh, requestRender } from "./controller";
+import {
+  applyItemSnapshot,
+  applyMoveLocal,
+  findList,
+  insertServerItem,
+  locateItem,
+  moveItemLocal,
+  recomputeOpenCounts,
+  refresh,
+  removeItemLocal,
+  requestRender,
+} from "./controller";
 import { itemMatchesFeatureFilters, openLabelManager, renderBoardFeatureFilters, setBoardPreset, setBoardReview, setBoardVisibility } from "./features";
 import { openGuestLinksModal } from "./guestLinks";
 import { featureOn } from "./flags";
@@ -1100,16 +1111,11 @@ function setupSortables(): void {
         const targetName = findList(toListId)?.title ?? "list";
 
         void (async () => {
-          try {
-            await api.moveItem(itemId, toListId, event.newIndex ?? null);
-            state.flashItemId = itemId;
-            await refresh();
+          const ok = await moveCardOptimistic(itemId, toListId, event.newIndex ?? null);
+          if (ok) {
             toast(
               fromListId === toListId ? "Card reordered" : `Moved to ${targetName}`
             );
-          } catch (error) {
-            showError(error);
-            await refresh();
           }
         })();
       },
@@ -1122,58 +1128,369 @@ function setupSortables(): void {
 // Card and list actions
 // ---------------------------------------------------------------------------
 
-// Absolute-state pin toggle: patches the one card in place (never a board
-// refresh), so focus and any open drawer are untouched.
-async function togglePin(itemId: string): Promise<void> {
-  if (!state.board) return;
-  const currently = state.pinnedIds.includes(itemId);
-  try {
-    const res = await api.setPin(state.board.id, itemId, !currently);
-    state.pinnedIds = res.pins;
-    state.pinVersion = res.pin_version;
-    for (const l of state.board.lists) {
-      const it = l.items.find((i) => i.id === itemId);
-      if (it) {
-        updateCardElement(it, !l.read_only);
-        break;
-      }
-    }
-  } catch (error) {
-    showError(error);
+// ---------------------------------------------------------------------------
+// Optimistic check / pin (Phase 1 Stage 2)
+//
+// Local state and the one affected card paint synchronously in the click
+// handler; the network request runs after. Server snapshots reconcile ids
+// and fields without a board refresh; failures roll that card back. Focus
+// is preserved by updateCardElement. Rapid clicks on the same card coalesce
+// into a desired/confirmed loop (same pattern as drawer priority sync), so
+// duplicate clicks cannot corrupt state. Pins stay in their separate
+// self-scoped slice/endpoint (chart rule A1) — only the timing changes.
+// ---------------------------------------------------------------------------
+
+interface DesiredSync {
+  desired: boolean;
+  confirmed: boolean;
+  saving: boolean;
+}
+const checkSync = new Map<string, DesiredSync>();
+const pinSync = new Map<string, DesiredSync>();
+
+function isDefaultBoardView(): boolean {
+  return (
+    state.sort === "manual" &&
+    state.filter === "all" &&
+    !state.query.trim() &&
+    !state.labelFilter &&
+    !state.assignedToMe
+  );
+}
+
+/**
+ * The server bumps Board.revision exactly once per successful item
+ * create/update/move (verified in tasks/views.py). Mirroring that +1 on ack
+ * keeps the next sync poll "unchanged" instead of repainting the whole
+ * board ~10s after every optimistic edit. If another user edited in
+ * between, the incremented value simply mismatches once and the following
+ * sync resynchronises — it can never make stale data look fresh.
+ */
+function bumpLocalRevision(): void {
+  if (state.board) state.board.revision += 1;
+}
+
+function setCardBusy(itemId: string, busy: boolean): void {
+  const card = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+  if (!card) return;
+  if (busy) card.setAttribute("aria-busy", "true");
+  else card.removeAttribute("aria-busy");
+}
+
+/** Repaints header/column counts from local state without a board render. */
+function paintCountsAfterLocalChange(): void {
+  const board = state.board;
+  if (!board) return;
+  recomputeOpenCounts();
+  const openCount = $("#board-open-count");
+  if (openCount) openCount.textContent = String(board.open_count);
+  const metaOpen = document.querySelector<HTMLElement>("#board-meta .meta-open");
+  if (metaOpen) metaOpen.textContent = `${board.open_count} open`;
+  const cards = allCards(board);
+  const base = cards.filter(
+    (item) => matchesQuery(item, state.query.trim()) && itemMatchesFeatureFilters(item)
+  );
+  const counts: Record<FilterMode, number> = {
+    all: base.length,
+    open: base.filter((item) => !item.is_done).length,
+    done: base.filter((item) => item.is_done).length,
+  };
+  (Object.keys(counts) as FilterMode[]).forEach((mode) => {
+    const el = document.getElementById(`filter-count-${mode}`);
+    if (el) el.textContent = String(counts[mode]);
+  });
+  for (const list of board.lists) {
+    const column = document.querySelector<HTMLElement>(`.column[data-list-id="${list.id}"]`);
+    if (!column) continue;
+    const countEl = column.querySelector<HTMLElement>(".column-count");
+    if (countEl) countEl.textContent = String(displayedCards(list).length);
+    const total = list.items.length;
+    const done = list.items.filter((item) => item.is_done).length;
+    const bar = column.querySelector<HTMLElement>(".column-progress i");
+    if (bar) bar.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
   }
 }
 
-async function toggleCard(itemId: string, currentlyDone: boolean): Promise<void> {
-  try {
-    const result = await api.updateItem(itemId, { is_done: !currentlyDone });
-    state.flashItemId = itemId;
-    await refresh();
+/**
+ * Places ONE card node at its correct sibling position (Stage 3 optimisation:
+ * measured full-list re-append pushed 300-card move commit p95 to 11.2ms).
+ * Sibling order is already correct after a move/toggle/create of one card.
+ */
+function placeCardInListOrder(itemId: string): void {
+  const located = locateItem(itemId);
+  if (!located || located.parent) return;
+  const container = document.querySelector<HTMLElement>(
+    `.cards[data-cards-for="${located.list.id}"]`,
+  );
+  const el = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+  if (!container || !el) return;
+  const ordered = displayedCards(located.list);
+  const idx = ordered.findIndex((entry) => entry.id === itemId);
+  if (idx === -1) {
+    el.remove();
+    ensureColumnEmptyState(located.list.id);
+    return;
+  }
+  if (ordered.length) container.querySelector(".column-empty")?.remove();
+  const nextItem = ordered[idx + 1];
+  const ref = nextItem
+    ? container.querySelector<HTMLElement>(`[data-card-id="${nextItem.id}"]`)
+    : null;
+  if (ref) container.insertBefore(el, ref);
+  else container.appendChild(el);
+}
 
-    const check = document.querySelector<HTMLElement>(
-      `[data-check-card="${itemId}"]`
-    );
-    if (check) {
-      check.classList.add("is-toggling");
-      window.setTimeout(() => check.classList.remove("is-toggling"), 220);
-    }
+function ensureColumnEmptyState(listId: string): void {
+  const list = findList(listId);
+  const container = document.querySelector<HTMLElement>(
+    `.cards[data-cards-for="${listId}"]`,
+  );
+  if (!list || !container) return;
+  if (displayedCards(list).length || container.querySelector(".column-empty")) return;
+  const empty = document.createElement("div");
+  empty.className = "column-empty";
+  empty.innerHTML = `<span class="column-empty-icon" aria-hidden="true">${ICONS.plus}</span><span>${emptyMessage()}</span>`;
+  container.appendChild(empty);
+}
 
-    if (result.next_item?.due_date) {
-      toast(`Completed - next occurrence ${fmtDay(result.next_item.due_date)}`);
+function paintPinCard(itemId: string): void {
+  const located = locateItem(itemId);
+  if (located) updateCardElement(located.item, located.list.can_edit);
+}
+
+function applyPinLocal(itemId: string, pinned: boolean): void {
+  const at = state.pinnedIds.indexOf(itemId);
+  if (pinned && at === -1) state.pinnedIds.push(itemId);
+  if (!pinned && at !== -1) state.pinnedIds.splice(at, 1);
+  paintPinCard(itemId);
+  setCardBusy(itemId, pinSync.get(itemId)?.saving ?? false);
+}
+
+async function flushPin(itemId: string, sync: DesiredSync): Promise<void> {
+  if (!state.board) return;
+  sync.saving = true;
+  setCardBusy(itemId, true);
+  while (sync.desired !== sync.confirmed) {
+    const target = sync.desired;
+    try {
+      const res = await api.setPin(state.board.id, itemId, target);
+      state.pinnedIds = [...res.pins];
+      state.pinVersion = res.pin_version;
+      sync.confirmed = target;
+      // Fold the authoritative slice in, then re-apply a newer desired value
+      // queued while the request was in flight.
+      if (sync.desired !== target) applyPinLocal(itemId, sync.desired);
+      else paintPinCard(itemId);
+    } catch (error) {
+      pinSync.delete(itemId);
+      sync.saving = false;
+      applyPinLocal(itemId, sync.confirmed);
+      setCardBusy(itemId, false);
+      showError(error);
       return;
     }
-    if (currentlyDone) {
-      toast("Card reopened");
-    } else {
-      toast("Card completed", {
-        label: "Undo",
-        run: async () => {
-          await api.updateItem(itemId, { is_done: false });
-          await refresh();
-        },
-      });
+  }
+  sync.saving = false;
+  pinSync.delete(itemId);
+  setCardBusy(itemId, false);
+  paintPinCard(itemId);
+}
+
+function togglePin(itemId: string): void {
+  if (!state.board) return;
+  const desired = !state.pinnedIds.includes(itemId);
+  let sync = pinSync.get(itemId);
+  if (!sync) {
+    sync = { desired, confirmed: !desired, saving: false };
+    pinSync.set(itemId, sync);
+  } else {
+    sync.desired = desired;
+  }
+  applyPinLocal(itemId, desired);
+  if (!sync.saving) void flushPin(itemId, sync);
+}
+
+function applyCheckLocal(itemId: string, done: boolean): void {
+  const located = locateItem(itemId);
+  if (!located || located.parent) return;
+  located.item.is_done = done;
+  located.item.completed_at = done ? new Date().toISOString() : null;
+  updateCardElement(located.item, located.list.can_edit);
+  setCardBusy(itemId, checkSync.get(itemId)?.saving ?? false);
+  paintCountsAfterLocalChange();
+}
+
+function insertCardElement(itemId: string): void {
+  const located = locateItem(itemId);
+  if (!located || located.parent) return;
+  if (document.querySelector(`[data-card-id="${itemId}"]`)) {
+    updateCardElement(located.item, located.list.can_edit);
+    return;
+  }
+  const container = document.querySelector<HTMLElement>(
+    `.cards[data-cards-for="${located.list.id}"]`
+  );
+  if (!container) return;
+  const tpl = document.createElement("template");
+  tpl.innerHTML = cardHTML(located.item, located.list.can_edit).trim();
+  const node = tpl.content.firstElementChild;
+  if (node) container.appendChild(node);
+}
+
+async function flushCheck(itemId: string, sync: DesiredSync): Promise<void> {
+  sync.saving = true;
+  setCardBusy(itemId, true);
+  let lastNextDue: string | null = null;
+  while (sync.desired !== sync.confirmed) {
+    const target = sync.desired;
+    try {
+      const result = await api.updateItem(itemId, { is_done: target });
+      bumpLocalRevision();
+      sync.confirmed = result.item.is_done;
+      lastNextDue = result.next_item?.due_date ?? null;
+      applyItemSnapshot(result.item);
+      if (result.next_item) {
+        const source = locateItem(itemId);
+        insertServerItem(result.next_item, source?.list.id);
+        if (isDefaultBoardView()) {
+          insertCardElement(result.next_item.id);
+          placeCardInListOrder(result.next_item.id);
+        }
+      }
+      // Preserve a newer optimistic value queued during the flight.
+      if (sync.desired !== target) applyCheckLocal(itemId, sync.desired);
+      else {
+        const located = locateItem(itemId);
+        if (located) updateCardElement(located.item, located.list.can_edit);
+      }
+    } catch (error) {
+      checkSync.delete(itemId);
+      sync.saving = false;
+      applyCheckLocal(itemId, sync.confirmed);
+      setCardBusy(itemId, false);
+      paintCountsAfterLocalChange();
+      showError(error);
+      return;
     }
+  }
+  sync.saving = false;
+  checkSync.delete(itemId);
+  setCardBusy(itemId, false);
+  const located = locateItem(itemId);
+  if (located) {
+    if (isDefaultBoardView()) {
+      // Server order is (is_done, position): mirror it locally after ack so
+      // the completed/open card settles without a board-wide repaint.
+      located.list.items.sort((a, b) =>
+        a.is_done !== b.is_done ? (a.is_done ? 1 : -1) : a.position - b.position,
+      );
+      placeCardInListOrder(itemId);
+    } else {
+      requestRender("board");
+    }
+    paintCountsAfterLocalChange();
+  }
+  if (lastNextDue) {
+    toast(`Completed - next occurrence ${fmtDay(lastNextDue)}`);
+  } else if (sync.desired) {
+    toast("Card completed", {
+      label: "Undo",
+      run: async () => {
+        setCardDone(itemId, false);
+      },
+    });
+  } else {
+    toast("Card reopened");
+  }
+}
+
+function setCardDone(itemId: string, done: boolean): void {
+  const located = locateItem(itemId);
+  if (!located || located.parent) return;
+  let sync = checkSync.get(itemId);
+  if (!sync) {
+    sync = { desired: done, confirmed: located.item.is_done, saving: false };
+    checkSync.set(itemId, sync);
+  } else {
+    sync.desired = done;
+  }
+  applyCheckLocal(itemId, done);
+  if (!sync.saving) void flushCheck(itemId, sync);
+}
+
+function toggleCard(itemId: string, currentlyDone: boolean): void {
+  setCardDone(itemId, !currentlyDone);
+}
+
+// ---------------------------------------------------------------------------
+// Optimistic move (Phase 1 Stage 3): drag and keyboard moves commit locally
+// first (Sortable has already moved the DOM node for drags), then reconcile
+// from the server snapshot. Failures move the card back locally. Uses the
+// existing move endpoint/contract — no client-generated persistent IDs.
+// ---------------------------------------------------------------------------
+
+const movingCards = new Set<string>();
+
+async function moveCardOptimistic(
+  itemId: string,
+  toListId: string,
+  index: number | null,
+): Promise<boolean> {
+  if (movingCards.has(itemId)) return false;
+  const before = locateItem(itemId);
+  if (!before || before.parent) return false;
+  const fromListId = before.list.id;
+  const fromIndex = before.list.items.indexOf(before.item);
+  const moved = moveItemLocal(itemId, toListId, index);
+  if (!moved) return false;
+  movingCards.add(itemId);
+  setCardBusy(itemId, true);
+  if (isDefaultBoardView()) {
+    const el = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+    const targetContainer = document.querySelector<HTMLElement>(
+      `.cards[data-cards-for="${toListId}"]`,
+    );
+    if (el && targetContainer) targetContainer.appendChild(el);
+    placeCardInListOrder(itemId);
+    ensureColumnEmptyState(fromListId);
+    paintCountsAfterLocalChange();
+  }
+  try {
+    const result = await api.moveItem(itemId, toListId, index);
+    bumpLocalRevision();
+    applyMoveLocal(result);
+    if (isDefaultBoardView()) {
+      const located = locateItem(itemId);
+      if (located) updateCardElement(located.item, located.list.can_edit);
+      placeCardInListOrder(itemId);
+      ensureColumnEmptyState(fromListId);
+    } else {
+      requestRender("board");
+    }
+    paintCountsAfterLocalChange();
+    movingCards.delete(itemId);
+    setCardBusy(itemId, false);
+    return true;
   } catch (error) {
+    moveItemLocal(itemId, fromListId, fromIndex);
+    if (isDefaultBoardView()) {
+      const el = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+      const sourceContainer = document.querySelector<HTMLElement>(
+        `.cards[data-cards-for="${fromListId}"]`,
+      );
+      if (el && sourceContainer) sourceContainer.appendChild(el);
+      const located = locateItem(itemId);
+      if (located) updateCardElement(located.item, located.list.can_edit);
+      placeCardInListOrder(itemId);
+      ensureColumnEmptyState(toListId);
+    } else {
+      requestRender("board");
+    }
+    paintCountsAfterLocalChange();
+    movingCards.delete(itemId);
+    setCardBusy(itemId, false);
     showError(error);
+    return false;
   }
 }
 
@@ -1408,19 +1725,79 @@ async function createQuickCard(listId: string, form: HTMLFormElement): Promise<v
 
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   if (submit) submit.disabled = true;
+
+  // Optimistic temp card (in-memory only, never persisted): shown pending
+  // with controls disabled, then replaced by the authoritative server item.
+  const tempId = `temp-${crypto.randomUUID()}`;
+  const list = findList(listId);
+  const temp: TodoItem = {
+    id: tempId,
+    text: parsed.text,
+    notes: "",
+    is_done: false,
+    due_date: parsed.due_date,
+    is_overdue: false,
+    position: list ? list.items.length + 1 : 0,
+    priority: parsed.priority,
+    priority_label: PRIORITY_LABEL[parsed.priority],
+    recurrence: "none",
+    recurrence_label: "Never",
+    completed_at: null,
+    created_at: null,
+    creator: null,
+    cover_url: null,
+    parent_id: null,
+    subtasks: [],
+    labels: [],
+    assignees: [],
+    approval_status: "none",
+  };
+  insertServerItem(temp, listId);
+  input.value = "";
+  input.style.height = "auto";
+  if (isDefaultBoardView()) {
+    insertCardElement(tempId);
+    const el = document.querySelector<HTMLElement>(`.card[data-card-id="${tempId}"]`);
+    el?.classList.add("is-pending");
+    el?.setAttribute("aria-busy", "true");
+    el?.querySelectorAll<HTMLButtonElement>("button").forEach((b) => {
+      b.disabled = true;
+    });
+    placeCardInListOrder(tempId);
+    paintCountsAfterLocalChange();
+  }
+
   try {
     const { item } = await api.createItem(listId, {
       text: parsed.text,
       priority: parsed.priority,
       due_date: parsed.due_date,
     });
-    input.value = "";
-    state.flashItemId = item.id;
-    await refresh();
-  } catch (error) {
-    showError(error);
-  } finally {
+    bumpLocalRevision();
+    removeItemLocal(tempId);
+    document.querySelector(`[data-card-id="${tempId}"]`)?.remove();
+    insertServerItem(item, listId);
+    if (isDefaultBoardView()) {
+      insertCardElement(item.id);
+      placeCardInListOrder(item.id);
+      const el = document.querySelector<HTMLElement>(`.card[data-card-id="${item.id}"]`);
+      el?.classList.add("flash");
+      window.setTimeout(() => el?.classList.remove("flash"), 1200);
+    } else {
+      requestRender("board");
+    }
+    paintCountsAfterLocalChange();
     if (submit) submit.disabled = false;
+    input.focus({ preventScroll: true });
+  } catch (error) {
+    removeItemLocal(tempId);
+    document.querySelector(`[data-card-id="${tempId}"]`)?.remove();
+    if (isDefaultBoardView()) ensureColumnEmptyState(listId);
+    else requestRender("board");
+    paintCountsAfterLocalChange();
+    input.value = parsed.text;
+    if (submit) submit.disabled = false;
+    showError(error);
   }
 }
 
@@ -1461,16 +1838,12 @@ async function moveCardByKeyboard(card: HTMLElement, direction: -1 | 1): Promise
     return;
   }
 
-  try {
-    await api.moveItem(itemId, target.id, null);
-    state.flashItemId = itemId;
-    await refresh();
+  const ok = await moveCardOptimistic(itemId, target.id, null);
+  if (ok) {
     toast(`Moved to ${target.title}`);
     window.requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>(`[data-card-id="${itemId}"]`)?.focus();
+      document.querySelector<HTMLElement>(`[data-card-id="${itemId}"]`)?.focus({ preventScroll: true });
     });
-  } catch (error) {
-    showError(error);
   }
 }
 

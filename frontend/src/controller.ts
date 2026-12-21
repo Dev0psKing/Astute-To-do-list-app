@@ -923,9 +923,14 @@ export function applyMoveLocal(
     if (result.from_list_id !== result.to_list_id) {
       const sourceIndex = source.items.indexOf(item);
       if (sourceIndex !== -1) source.items.splice(sourceIndex, 1);
-    } else {
-      const existingIndex = target.items.indexOf(item);
-      if (existingIndex !== -1) target.items.splice(existingIndex, 1);
+    }
+    // Always drop any existing copy in the target before re-inserting: with
+    // optimistic moves the item is already in the target when the ack lands,
+    // and insertOrdered would otherwise duplicate it (Phase 1 Stage 3 fix).
+    let existingIndex = target.items.indexOf(item);
+    while (existingIndex !== -1) {
+      target.items.splice(existingIndex, 1);
+      existingIndex = target.items.indexOf(item);
     }
     copyItemFields(item, result.item);
     mergeSubtasks(item, result.item.subtasks ?? []);
@@ -939,6 +944,45 @@ export function applyMoveLocal(
     insertOrdered(target.items, item);
   }
   return recomputeOpenCounts();
+}
+
+export interface LocalMove {
+  fromListId: string;
+  fromIndex: number;
+  toListId: string;
+  index: number;
+}
+
+/**
+ * Optimistically moves a top-level item in local state (Phase 1 Stage 3).
+ * The server assigns authoritative positions on ack (applyMoveLocal); this
+ * only mirrors the intended order so the UI can commit immediately.
+ * Returns null for subtasks / unknown lists.
+ */
+export function moveItemLocal(
+  itemId: string,
+  toListId: string,
+  index: number | null,
+): LocalMove | null {
+  discardPendingRemote();
+  const board = state.board;
+  if (!board) return null;
+  const found = locateItem(itemId);
+  if (!found || found.parent) return null;
+  const target = board.lists.find((list) => list.id === toListId);
+  if (!target) return null;
+  const fromList = found.list;
+  const fromIndex = fromList.items.indexOf(found.item);
+  if (fromIndex === -1) return null;
+  fromList.items.splice(fromIndex, 1);
+  const at =
+    index === null
+      ? target.items.length
+      : Math.max(0, Math.min(index, target.items.length));
+  found.item.position = at;
+  target.items.splice(at, 0, found.item);
+  recomputeOpenCounts();
+  return { fromListId: fromList.id, fromIndex, toListId: target.id, index: at };
 }
 
 /**

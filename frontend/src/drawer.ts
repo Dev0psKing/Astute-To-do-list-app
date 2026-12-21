@@ -9,6 +9,7 @@ import {
   findCard,
   insertServerItem,
   locateItem,
+  moveItemLocal,
   recomputeOpenCounts,
   removeItemLocal,
   requestRender,
@@ -1055,6 +1056,18 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   move?.addEventListener("change", () => {
     const targetId = move.value;
     if (!targetId || targetId === activeListId) return;
+    // Optimistic local move (Stage 3): state + drawer kicker update now;
+    // the board behind the drawer reconciles on ack via applyMoveLocal.
+    const previousListId = activeListId;
+    const previousIndex =
+      locateItem(itemId)?.list.items.findIndex((entry) => entry.id === itemId) ?? 0;
+    const moved = moveItemLocal(itemId, targetId, null);
+    if (moved) {
+      activeListId = targetId;
+      const targetList = state.board?.lists.find((entry) => entry.id === targetId);
+      const kicker = content.querySelector<HTMLElement>(".drawer-kicker strong");
+      if (kicker && targetList) kicker.textContent = targetList.title;
+    }
     move.disabled = true;
     api
       .moveItem(itemId, targetId, null)
@@ -1075,6 +1088,8 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         toast("Card moved");
       })
       .catch((error: unknown) => {
+        if (moved) moveItemLocal(itemId, previousListId, previousIndex);
+        activeListId = previousListId;
         showError(error);
         move.value = activeListId;
         move.disabled = false;
