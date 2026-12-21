@@ -505,6 +505,22 @@ packages were added beyond esbuild, sortablejs and TypeScript.
   `python manage.py migrate tasks 0010_backfill_workspaces`. This reverses
   migration `0011` and **drops** the Gate 2-5 tables/fields and their data. Do not
   use this for a normal incident when a flag can be turned off instead.
+- **Phase 2 (0016–0018) schema rollback — PostgreSQL-verified procedure:**
+  verified 2026-12-21 on a disposable local PostgreSQL 18 cluster (not
+  staging) with synthetic pin/approval data. Steps: (1) take and test-restore
+  a database backup — required, rollback is destructive; (2) export
+  `tasks_itempin`/`tasks_boardpinversion` rows plus each board's
+  `preset_type`/`review_enabled` and each item's
+  `approval_status`/`approval_by_id`/`approval_at` if the data must survive;
+  (3) run `python manage.py migrate tasks 0015_todoitem_cover_content_type_todoitem_cover_image_and_more`
+  (Django reversal only — never hand-written SQL); (4) verify core board/list/
+  item rows are intact; (5) to re-enable, run
+  `python manage.py migrate tasks 0018_phase2_approval_state` and restore the
+  exported values via ORM/API. Expected loss without step 2 (verified):
+  all pins and pin versions, board preset/review assignments (reset to
+  `team`/off), and approval states (reset to `none`). Core task data is
+  unaffected. Production release remains blocked until this procedure is
+  re-verified against the staging PostgreSQL database with a tested restore.
 - Shared-device mode is a user-controlled privacy action: enabling it clears the
   browser's offline cache/queue and blocks future local offline persistence; it
   does not delete server data.

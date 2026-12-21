@@ -144,6 +144,9 @@
 }
 .card-assignee:first-child{margin-left:0}
 .card.done .card-assignee{opacity:.78}
+/* Overflow "+N" badge is informational only: never an interaction target,
+   never a drag initiator, never an open trigger (IDENT-4). */
+.card-assignees .avatar-more{pointer-events:none}
 
 /* ── Drawer: label + assignee pickers ─────────────────────────────────── */
 .drawer-picker{gap:6px}

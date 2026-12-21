@@ -1041,6 +1041,12 @@ function setupSortables(): void {
       group: "astute-cards",
       animation: 150,
       draggable: ".card",
+      // Drag initiation only from the card body: buttons, form controls,
+      // links and the informational overflow badge never start a drag.
+      // preventOnFilter stays false so taps/clicks on filtered controls
+      // (pin toggle, completion check) keep working normally.
+      filter: ".pin-btn, .card-check, .card-action-btn, button, input, textarea, select, a, .avatar-more",
+      preventOnFilter: false,
       disabled,
       ghostClass: "sortable-ghost",
       dragClass: "sortable-drag",

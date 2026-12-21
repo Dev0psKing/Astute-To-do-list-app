@@ -94,8 +94,8 @@ try {
     pin.dispatchEvent(new PointerEvent('pointerup', opts(x0, y0)));
     return dragging ? 'drag-started' : 'no-drag';
   }, harnessId);
-  check('T-D2b hold on pin button: drag discrimination recorded', ['drag-started', 'no-drag'].includes(holdResult), holdResult);
-  // Informational: record whether hold started a drag; tap behaviour already proven above.
+  // Layer 3: drag must never initiate from the pin button (Sortable filter).
+  check('T-D2b hold on pin button does not start a drag', holdResult === 'no-drag', holdResult);
   console.log(`INFO  T-D2b hold-from-pin outcome: ${holdResult}`);
 } finally {
   await browser.close();

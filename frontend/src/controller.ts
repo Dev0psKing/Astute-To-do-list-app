@@ -602,6 +602,10 @@ async function handleLostBoardAccess(lostBoardId: string): Promise<void> {
   syncQueued = false;
   clearSyncTimer();
   discardPendingRemote();
+  // Confirmed revocation: purge the lost board's self-scoped pin slice so
+  // stale markers can never render on the replacement board.
+  state.pinnedIds = [];
+  state.pinVersion = null;
   state.presence = [];
   requestRender("presence");
   toast("You no longer have access to this board.", undefined, true);
@@ -640,6 +644,7 @@ async function handleLostBoardAccess(lostBoardId: string): Promise<void> {
       resetBoardViewFilters();
       state.presence = [];
       saveActiveBoard(nextBoard.id);
+      await loadPins(nextBoard.id);
       requestRender();
       startSync();
     } else {
