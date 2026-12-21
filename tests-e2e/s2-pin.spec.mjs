@@ -1,10 +1,10 @@
 // S2: pin isolation/persistence/revocation (T-P1..P9 subset; T-P7/P8 in s2b notes).
-import { BASE, launchBrowser, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
+import { BASE, launchBrowser, newAppContext, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
 
 const { check, finish } = makeChecks();
 const browser = await launchBrowser();
 try {
-  const ctxA1 = await browser.newContext();
+  const ctxA1 = await newAppContext(browser, );
   const A1 = await ctxA1.newPage();
   await login(A1, 'alice@e2e.local');
   const board = await findBoard(A1, 'HarnessBoard');
@@ -26,7 +26,7 @@ try {
   await A1.locator(`.card[data-card-id="${harnessId}"]`).hover();
   await A1.click(`[data-pin-card="${harnessId}"]`);
   await A1.waitForFunction((id) => document.querySelector(`[data-pin-card="${id}"]`)?.getAttribute('aria-pressed') === 'true', harnessId, { timeout: 10000 });
-  const ctxA2 = await browser.newContext();
+  const ctxA2 = await newAppContext(browser, );
   const A2 = await ctxA2.newPage();
   await login(A2, 'alice@e2e.local');
   await openBoard(A2, BID);
@@ -42,7 +42,7 @@ try {
   check('T-P2 zero revision bump from pin', sA.data.changed === false && sA.data.revision === rev0, `now=${sA.data.revision} pinv=${sA.data.pin_version}`);
 
   // T-P3 other-user isolation
-  const ctxB = await browser.newContext();
+  const ctxB = await newAppContext(browser, );
   const B = await ctxB.newPage();
   await login(B, 'bob@e2e.local');
   await openBoard(B, BID);
@@ -92,7 +92,7 @@ try {
   check('T-P5 absolute replay idempotent', idem, JSON.stringify(seq));
 
   // T-P7 unauthenticated
-  const ctxAnon = await browser.newContext();
+  const ctxAnon = await newAppContext(browser, );
   const AN = await ctxAnon.newPage();
   await AN.goto(BASE + '/accounts/login/', { waitUntil: 'domcontentloaded' });
   const anon = await AN.evaluate(async (bid) => {
@@ -113,7 +113,7 @@ try {
   check('T-P6 revocation purges (pins 404 after removal)', bobPin.status === 200 && del.status === 200 && bobAfter.status === 404, `del=${del.status} after=${bobAfter.status}`);
 
   // T-P9 persistence: fresh context, same user still sees alice pins (Harness unpinned by replay seq; Creator still pinned from A2)
-  const ctxA3 = await browser.newContext();
+  const ctxA3 = await newAppContext(browser, );
   const A3 = await ctxA3.newPage();
   await login(A3, 'alice@e2e.local');
   await openBoard(A3, BID);

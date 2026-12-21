@@ -39,6 +39,20 @@ export async function launchBrowser() {
   }
 }
 
+// Context with external network blocked: the app's Google Fonts stylesheet
+// is parser-blocking, so a slow/unreachable font CDN would stall every page
+// (observed: fonts.googleapis.com timeout -> document.body never parsed).
+// Hermetic tests: only the local app server may be contacted.
+export async function newAppContext(browser, opts = {}) {
+  const ctx = await browser.newContext(opts);
+  await ctx.route('**/*', (route) => {
+    const url = route.request().url();
+    if (url.startsWith(BASE) || !/^https?:/i.test(url)) return route.continue();
+    return route.abort();
+  });
+  return ctx;
+}
+
 export async function login(page, email) {
   await page.goto(BASE + '/accounts/login/', { waitUntil: 'domcontentloaded' });
   await page.fill('#id_login', email);

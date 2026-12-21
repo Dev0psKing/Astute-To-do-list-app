@@ -1,10 +1,10 @@
 // S4: drag-and-drop, touch, keyboard (T-D1..D4 incl. hold-from-pin residual).
-import { launchBrowser, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
+import { launchBrowser, newAppContext, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
 
 const { check, finish } = makeChecks();
 const browser = await launchBrowser();
 try {
-  const ctx = await browser.newContext();
+  const ctx = await newAppContext(browser, );
   const page = await ctx.newPage();
   await login(page, 'alice@e2e.local');
   const board = await findBoard(page, 'HarnessBoard');
@@ -65,7 +65,7 @@ try {
   await page.waitForTimeout(600);
 
   // T-D2 touch: tap pin toggles without drawer; hold-drag attempt from pin button
-  const ctxT = await browser.newContext({ hasTouch: true, viewport: { width: 900, height: 700 } });
+  const ctxT = await newAppContext(browser, { hasTouch: true, viewport: { width: 900, height: 700 } });
   const T = await ctxT.newPage();
   await login(T, 'alice@e2e.local');
   await openBoard(T, BID);

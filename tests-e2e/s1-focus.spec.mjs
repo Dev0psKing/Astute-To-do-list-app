@@ -1,10 +1,10 @@
 // S1: focus retention (T-F1/F2/F3) - explicit pin branch in updateCardElement.
-import { BASE, launchBrowser, login, openBoard, cardIdByText, findBoard, makeChecks } from './harness.mjs';
+import { launchBrowser, newAppContext, login, openBoard, cardIdByText, findBoard, makeChecks } from './harness.mjs';
 
 const { check, finish } = makeChecks();
 const browser = await launchBrowser();
 try {
-  const ctx = await browser.newContext();
+  const ctx = await newAppContext(browser, );
   const page = await ctx.newPage();
   await login(page, 'alice@e2e.local');
   const board = await findBoard(page, 'HarnessBoard');

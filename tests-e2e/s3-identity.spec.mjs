@@ -1,10 +1,10 @@
 // S3: identity hierarchy, overflow, densities, approval badge+drawer (T-I1..I4, T-R1 partial).
-import { launchBrowser, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
+import { launchBrowser, newAppContext, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
 
 const { check, finish } = makeChecks();
 const browser = await launchBrowser();
 try {
-  const ctx = await browser.newContext();
+  const ctx = await newAppContext(browser, );
   const page = await ctx.newPage();
   await login(page, 'alice@e2e.local');
   const board = await findBoard(page, 'HarnessBoard');
