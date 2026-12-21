@@ -4,6 +4,9 @@ Users: alice (owner), bob (viewer), carol/dave/erin (editors).
 Boards: HarnessBoard (team, review on), PersonalBoard (personal).
 """
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import django
 
