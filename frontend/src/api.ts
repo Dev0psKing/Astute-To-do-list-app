@@ -151,6 +151,21 @@ export const api = {
     return request(`/api/boards/${boardId}/sync/${suffix}`, {}, false);
   },
 
+  getPins(boardId: string): Promise<{ pins: string[]; pin_version: number }> {
+    return request(`/api/boards/${boardId}/pins/`);
+  },
+
+  setPin(
+    boardId: string,
+    itemId: string,
+    pinned: boolean
+  ): Promise<{ pins: string[]; pin_version: number; changed: boolean }> {
+    return request(`/api/boards/${boardId}/pins/`, {
+      method: "POST",
+      body: JSON.stringify({ item_id: itemId, pinned }),
+    });
+  },
+
   renameBoard(boardId: string, name: string): Promise<{ board: BoardSummary }> {
     return request(`/api/boards/${boardId}/`, {
       method: "PATCH",

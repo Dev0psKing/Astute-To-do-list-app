@@ -85,6 +85,17 @@ async function fetchBoard(id: string): Promise<Board> {
   }
 }
 
+async function loadPins(boardId: string): Promise<void> {
+  try {
+    const res = await api.getPins(boardId);
+    state.pinnedIds = res.pins;
+    state.pinVersion = res.pin_version;
+  } catch {
+    state.pinnedIds = [];
+    state.pinVersion = null;
+  }
+}
+
 export async function selectBoard(id: string, notify = true): Promise<void> {
   try {
     const board = await fetchBoard(id);
@@ -96,6 +107,7 @@ export async function selectBoard(id: string, notify = true): Promise<void> {
     state.newListOpen = false;
     resetBoardViewFilters();
     state.presence = [];
+    await loadPins(board.id);
     saveActiveBoard(board.id);
     persistOfflineState();
     if (notify) requestRender();
@@ -202,6 +214,7 @@ export async function bootstrap(): Promise<void> {
     state.board = board;
     state.activeBoardId = board.id;
     state.presence = [];
+    await loadPins(board.id);
     saveActiveBoard(board.id);
     if (requested) clearBoardQuery();
   } catch (error) {
@@ -530,6 +543,26 @@ async function runSyncTick(token: number): Promise<void> {
     requestRender("presence");
     state.boards = resp.boards;
     requestRender("sidebar");
+
+    // Self-scoped pin slice: refresh only on the caller's own version
+    // change, and never while editing (mismatch retries next tick).
+    if (
+      typeof resp.pin_version === "number" &&
+      resp.pin_version !== state.pinVersion &&
+      !isEditingBoard() &&
+      !hasPendingLocalRequests()
+    ) {
+      try {
+        const pinResp = await api.getPins(boardId);
+        if (state.board?.id === boardId) {
+          state.pinnedIds = pinResp.pins;
+          state.pinVersion = pinResp.pin_version;
+          requestRender("board");
+        }
+      } catch {
+        // Next tick retries; lost access is handled by the sync path below.
+      }
+    }
 
     if (resp.changed && resp.board && resp.board.id === boardId) {
       if (isEditingBoard() || hasPendingLocalRequests()) {

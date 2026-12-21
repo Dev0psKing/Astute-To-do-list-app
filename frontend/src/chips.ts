@@ -97,20 +97,41 @@ export function cardAssigneeHTML(assignee: ItemAssignee): string {
   });
 }
 
-/** Label pills + assignee avatars appended to the card's metadata row. */
+export type IdentityDensity = "standard" | "compact";
+
+/** Label pills + identity cluster appended to the card's metadata row.
+ * Hierarchy: assignees first, then creator, then explicit Unassigned.
+ * Density only changes how many avatars show; the logic is identical. */
 export function cardMetaHTML(
-  item: Pick<TodoItem, "labels" | "assignees"> | null | undefined
+  item: Pick<TodoItem, "labels" | "assignees" | "creator"> | null | undefined,
+  density: IdentityDensity = "standard"
 ): string {
   const labels = item?.labels ?? [];
   const assignees = item?.assignees ?? [];
-  if (!labels.length && !assignees.length) return "";
   const labelHTML = labels.length
     ? `<span class="card-labels">${labels.map(cardLabelHTML).join("")}</span>`
     : "";
-  const assigneeHTML = assignees.length
-    ? `<span class="card-assignees">${assignees.map(cardAssigneeHTML).join("")}</span>`
-    : "";
-  return labelHTML + assigneeHTML;
+  let identityHTML = "";
+  if (assignees.length) {
+    const cap = density === "compact" ? 1 : 3;
+    const shown = assignees.slice(0, cap);
+    const overflow = assignees.length - shown.length;
+    identityHTML = `<span class="card-assignees">${shown.map(cardAssigneeHTML).join("")}${
+      overflow > 0
+        ? `<span class="avatar card-assignee avatar-more" aria-hidden="true">+${overflow}</span>`
+        : ""
+    }</span>`;
+  } else if (item?.creator) {
+    const creatorName = item.creator.name || item.creator.email;
+    identityHTML = `<span class="card-assignees">${avatarHTML(item.creator, {
+      className: "avatar card-assignee",
+      title: `Created by ${creatorName}`,
+      ariaLabel: `Created by ${creatorName}`,
+    })}</span>`;
+  } else {
+    identityHTML = `<span class="card-assignees"><span class="card-tag" aria-hidden="true">? Unassigned</span></span>`;
+  }
+  return labelHTML + identityHTML;
 }
 
 /** Screen-reader summary appended to the card's accessible name. */
@@ -132,6 +153,8 @@ export function cardAriaMeta(
     parts.push(
       `Created by: ${item.creator.name || item.creator.email}.`
     );
+  } else if (!item?.creator && !assignees.length) {
+    parts.push("Unassigned.");
   }
   return parts.join(" ");
 }

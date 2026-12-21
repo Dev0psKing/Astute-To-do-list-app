@@ -1,7 +1,7 @@
 import Sortable from "sortablejs";
 import { api } from "./api";
 import { openBoardAudit } from "./audit";
-import { cardHTML } from "./cardView";
+import { cardHTML, updateCardElement } from "./cardView";
 import { canManageBoardLabels, canManageBoardLists } from "./chips";
 import { findList, refresh, requestRender } from "./controller";
 import { itemMatchesFeatureFilters, openLabelManager, renderBoardFeatureFilters, setBoardVisibility } from "./features";
@@ -1091,6 +1091,27 @@ function setupSortables(): void {
 // Card and list actions
 // ---------------------------------------------------------------------------
 
+// Absolute-state pin toggle: patches the one card in place (never a board
+// refresh), so focus and any open drawer are untouched.
+async function togglePin(itemId: string): Promise<void> {
+  if (!state.board) return;
+  const currently = state.pinnedIds.includes(itemId);
+  try {
+    const res = await api.setPin(state.board.id, itemId, !currently);
+    state.pinnedIds = res.pins;
+    state.pinVersion = res.pin_version;
+    for (const l of state.board.lists) {
+      const it = l.items.find((i) => i.id === itemId);
+      if (it) {
+        updateCardElement(it, !l.read_only);
+        break;
+      }
+    }
+  } catch (error) {
+    showError(error);
+  }
+}
+
 async function toggleCard(itemId: string, currentlyDone: boolean): Promise<void> {
   try {
     const result = await api.updateItem(itemId, { is_done: !currentlyDone });
@@ -1462,6 +1483,13 @@ export function initBoardView(): void {
 
   boardRoot?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
+
+    const pinBtn = target.closest<HTMLButtonElement>("[data-pin-card]");
+    if (pinBtn?.dataset.pinCard) {
+      event.stopPropagation();
+      void togglePin(pinBtn.dataset.pinCard);
+      return;
+    }
 
     const cardAction = target.closest<HTMLButtonElement>('[data-card-action="edit"]');
     if (cardAction?.dataset.cardId) {

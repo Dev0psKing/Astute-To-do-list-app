@@ -1,5 +1,6 @@
 import { cardAriaMeta, cardMetaHTML } from "./chips";
 import { ICONS, dueInfo, esc, recurrenceShort } from "./dom";
+import { state } from "./state";
 import { TodoItem } from "./types";
 
 export const PRIORITY_LABEL: Record<number, string> = {
@@ -29,6 +30,8 @@ export function updateCardElement(item: TodoItem, editable: boolean): void {
     active instanceof HTMLElement && card.contains(active)
       ? active.classList.contains("card-check")
         ? "check"
+        : active.classList.contains("pin-btn")
+          ? "pin"
         : active.classList.contains("card-action-btn")
           ? "action"
           : active === card
@@ -44,7 +47,11 @@ export function updateCardElement(item: TodoItem, editable: boolean): void {
     restoreKind === "card"
       ? next
       : next?.querySelector<HTMLElement>(
-          restoreKind === "check" ? ".card-check" : ".card-action-btn"
+          restoreKind === "check"
+            ? ".card-check"
+            : restoreKind === "pin"
+              ? ".pin-btn"
+              : ".card-action-btn"
         );
   target?.focus({ preventScroll: true });
 }
@@ -78,6 +85,11 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
       `<span class="card-tag subtasks ${doneSubtasks === total ? "is-complete" : ""}" title="${doneSubtasks} of ${total} subtasks done">${ICONS.subtasks}${doneSubtasks}/${total}</span>`
     );
   }
+  if (item.approval_status === "pending") {
+    tags.push(`<span class="card-tag approval-pending">Awaiting approval</span>`);
+  } else if (item.approval_status === "approved") {
+    tags.push(`<span class="card-tag approval-approved">Approved</span>`);
+  }
 
   const label = [
     item.text,
@@ -87,6 +99,11 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
     item.recurrence !== "none" ? `Repeats ${RECURRENCE_LABEL[item.recurrence]}.` : "",
     total ? `${doneSubtasks} of ${total} subtasks done.` : "",
     hasNotes ? "Has notes." : "",
+    item.approval_status === "pending"
+      ? "Awaiting approval."
+      : item.approval_status === "approved"
+        ? "Approved."
+        : "",
     cardAriaMeta(item),
   ]
     .filter(Boolean)
@@ -95,19 +112,24 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
   const notesPreview = hasNotes
     ? `<p class="card-notes">${esc(item.notes.trim())}</p>`
     : "";
-  const hoverActions = editable
-    ? `<span class="card-actions">
-        <button class="card-action-btn" type="button" data-card-action="edit" data-card-id="${esc(item.id)}" data-card-open="${esc(item.id)}"
-          aria-label="Edit card: ${esc(item.text)}" title="Edit card">${ICONS.edit}</button>
-      </span>`
-    : "";
+  const isPinned = state.pinnedIds.includes(item.id);
+  const hoverActions = `<span class="card-actions">
+        <button class="pin-btn" type="button" data-pin-card="${esc(item.id)}" data-card-id="${esc(item.id)}" aria-pressed="${isPinned}"
+          aria-label="${isPinned ? "Unpin" : "Pin"} card: ${esc(item.text)}" title="${isPinned ? "Unpin" : "Pin"} (only you see this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v7M8 9h8l-1 5H9L8 9zM11 14h2v8h-2z"/></svg></button>
+        ${
+          editable
+            ? `<button class="card-action-btn" type="button" data-card-action="edit" data-card-id="${esc(item.id)}" data-card-open="${esc(item.id)}"
+          aria-label="Edit card: ${esc(item.text)}" title="Edit card">${ICONS.edit}</button>`
+            : ""
+        }
+      </span>`;
 
   const cover = item.cover_url
     ? `<div class="card-cover"><img src="${esc(item.cover_url)}" alt="" loading="lazy" onerror="this.remove()"></div>`
     : "";
 
   return `
-    <article class="card ${item.is_done ? "done" : ""} prio-${item.priority} ${
+    <article class="card ${item.is_done ? "done" : ""} ${state.pinnedIds.includes(item.id) ? "is-pinned" : ""} prio-${item.priority} ${
       editable ? "" : "readonly"
     }" data-card-id="${esc(item.id)}" tabindex="0" aria-label="${esc(label)}">
       ${cover}
@@ -123,6 +145,6 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
         ${hoverActions}
       </div>
       ${notesPreview}
-      <div class="card-meta">${tags.join("")}${cardMetaHTML(item)}</div>
+      <div class="card-meta">${tags.join("")}${cardMetaHTML(item, state.board?.preset_type === "personal" ? "compact" : "standard")}</div>
     </article>`;
 }

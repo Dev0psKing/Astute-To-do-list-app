@@ -79,6 +79,9 @@ export interface TodoItem {
   subtasks: TodoItem[];
   labels?: ItemLabel[];
   assignees?: ItemAssignee[];
+  approval_status?: "none" | "pending" | "approved";
+  approval_by?: ItemAssignee | null;
+  approval_at?: string | null;
 }
 
 export interface SharedUser {
@@ -180,6 +183,8 @@ export interface BoardSummary {
   created_at: string;
   updated_at: string;
   archived_at: string | null;
+  preset_type?: "personal" | "team";
+  review_enabled?: boolean;
   workspace?: { id: string; name: string } | null;
   visibility?: BoardVisibility;
   labels?: Label[];
@@ -192,6 +197,7 @@ export interface Board extends BoardSummary {
 export interface SyncResponse {
   changed: boolean;
   revision: number;
+  pin_version?: number;
   boards: BoardSummary[];
   presence: PresenceUser[];
   self_id: number;

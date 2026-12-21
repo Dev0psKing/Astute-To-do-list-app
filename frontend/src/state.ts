@@ -24,6 +24,8 @@ export interface AppState {
   flashItemId: string | null;
   presence: PresenceUser[];
   loading: boolean;
+  pinnedIds: string[];
+  pinVersion: number | null;
 }
 
 export const state: AppState = {
@@ -43,6 +45,8 @@ export const state: AppState = {
   flashItemId: null,
   presence: [],
   loading: true,
+  pinnedIds: [],
+  pinVersion: null,
 };
 
 export const BOARD_STORAGE_KEY = "astute-active-board";

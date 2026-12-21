@@ -811,6 +811,15 @@ html.light .card.done{background:#EAE6DA;border-color:#DDD6C6}
   .card-action-btn:hover{background:#E4DECE;color:var(--card-ink)}
 }
 .card-action-btn:focus-visible{background:#E4DECE;color:var(--card-ink);outline:2px solid var(--yellow);outline-offset:1px}
+.pin-btn{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--card-line);border-radius:6px;background:color-mix(in srgb,var(--card-ink) 6%,transparent);color:var(--card-muted);transition:background .12s ease-out,color .12s ease-out}
+.pin-btn svg{width:14px;height:14px}
+@media (hover:hover){.pin-btn:hover{background:color-mix(in srgb,var(--card-ink) 12%,transparent);color:var(--card-ink)}}
+.pin-btn:focus-visible{background:color-mix(in srgb,var(--card-ink) 12%,transparent);color:var(--card-ink);outline:2px solid var(--yellow);outline-offset:1px}
+.pin-btn[aria-pressed="true"]{background:var(--yellow);color:var(--on-yellow);border-color:var(--yellow)}
+@media (pointer:coarse){.pin-btn{width:32px;height:32px}}
+.card.is-pinned{border-left:4px solid var(--yellow)}
+.card-tag.approval-pending{background:color-mix(in srgb,var(--yellow) 22%,transparent);color:var(--card-ink);border-color:var(--yellow);font-weight:600}
+.card-tag.approval-approved{background:color-mix(in srgb,var(--success) 20%,transparent);color:var(--card-ink);border-color:var(--success);font-weight:600}
 .card:hover .card-actions,.card:focus-within .card-actions{opacity:1;pointer-events:auto}
 @media (pointer:coarse){
   .card-actions{opacity:1;pointer-events:auto}
