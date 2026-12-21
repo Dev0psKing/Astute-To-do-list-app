@@ -61,13 +61,13 @@ function memberRowHTML(member: BoardMember, canManage: boolean): string {
     </div>`;
 }
 
-function pendingInviteRowHTML(invite: PendingInvite, detail: string): string {
+function pendingInviteRowHTML(invite: PendingInvite, detailParts: string[]): string {
   return `
     <div class="member-row pending-invite">
       ${avatarHTML({ email: invite.email }, { ariaHidden: true })}
       <div class="member-id">
         <strong>${esc(invite.email)}</strong>
-        <span>${esc(detail)}</span>
+        ${detailParts.map((part) => `<span>${esc(part)}</span>`).join("")}
       </div>
       <span class="role-tag">Pending</span>
       <button class="icon-plain" type="button" data-revoke-invite="${esc(
@@ -95,7 +95,7 @@ function boardPanelHTML(): string {
   const memberRows = [
     ...members.map((member) => memberRowHTML(member, canManage)),
     ...(canManage ? board.pending_invites || [] : []).map((invite) =>
-      pendingInviteRowHTML(invite, `Invited as ${invite.role} · awaiting acceptance`)
+      pendingInviteRowHTML(invite, [`Invited as ${invite.role}`, "Awaiting acceptance"])
     ),
   ].join("");
 
@@ -122,13 +122,13 @@ function boardPanelHTML(): string {
         .map((list) => {
           const shared = list.shared_users.length;
           const pending = (list.pending_invites || []).length;
-          const meta =
-            [
-              shared ? `${shared} ${shared === 1 ? "person" : "people"}` : "",
-              pending ? `${pending} pending` : "",
-            ]
-              .filter(Boolean)
-              .join(" · ") || "Board only";
+          const metaParts = [
+            shared ? `${shared} ${shared === 1 ? "person" : "people"}` : "",
+            pending ? `${pending} pending` : "",
+          ].filter(Boolean);
+          const meta = (metaParts.length ? metaParts : ["Board only"])
+            .map((part) => `<span>${esc(part)}</span>`)
+            .join("");
           return `<div class="list-share-row">
             <span class="list-share-name">${esc(list.title)}</span>
             <span class="list-share-meta">${meta}</span>
@@ -142,7 +142,7 @@ function boardPanelHTML(): string {
     ? board.lists
         .flatMap((list) =>
           (list.pending_invites || []).map((invite) =>
-            pendingInviteRowHTML(invite, `Invited to edit ${list.title} · awaiting acceptance`)
+            pendingInviteRowHTML(invite, [`Invited to edit ${list.title}`, "Awaiting acceptance"])
           )
         )
         .join("")
@@ -194,7 +194,7 @@ function listPanelHTML(listId: string): string {
     )
     .join("");
   const pendingRows = (list.pending_invites || [])
-    .map((invite) => pendingInviteRowHTML(invite, "Invited to edit this list"))
+    .map((invite) => pendingInviteRowHTML(invite, ["Invited to edit this list", "Awaiting acceptance"]))
     .join("");
   const rows =
     sharedRows || pendingRows
@@ -465,9 +465,9 @@ export async function openBoardActivity(): Promise<void> {
           <span class="activity-dot" aria-hidden="true"></span>
           <div class="activity-body">
             <strong>${esc(entry.actor_email)}</strong> ${esc(entry.detail)}
-            <span class="activity-when">${esc(timeAgo(entry.created_at))}${
-              entry.list_title ? ` · ${esc(entry.list_title)}` : ""
-            }</span>
+            <span class="activity-when">${esc(timeAgo(entry.created_at))}</span>${
+              entry.list_title ? `<span class="activity-when">in ${esc(entry.list_title)}</span>` : ""
+            }
           </div>
         </div>`
       )
@@ -497,9 +497,8 @@ async function renderTrash(): Promise<void> {
             (board) => `<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(board.name)}</strong>
-                <span>${board.list_count} ${board.list_count === 1 ? "list" : "lists"} · archived ${esc(
-                  timeAgo(board.archived_at)
-                )}</span>
+                <span>${board.list_count} ${board.list_count === 1 ? "list" : "lists"}</span>
+                <span>Archived ${esc(timeAgo(board.archived_at))}</span>
               </div>
               <button class="btn-text" type="button" data-restore-board="${esc(board.id)}">Restore</button>
             </div>`
@@ -513,7 +512,8 @@ async function renderTrash(): Promise<void> {
             (entry) => `<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(entry.title)}</strong>
-                <span>on ${esc(entry.board_name)} · deleted ${esc(timeAgo(entry.deleted_at))}</span>
+                <span>Board: ${esc(entry.board_name)}</span>
+                <span>Deleted ${esc(timeAgo(entry.deleted_at))}</span>
               </div>
               <button class="btn-text" type="button" data-restore-list="${esc(entry.id)}">Restore</button>
             </div>`
@@ -527,9 +527,9 @@ async function renderTrash(): Promise<void> {
             (entry) => `<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(entry.text)}</strong>
-                <span><span class="trash-meta-board">${esc(entry.board_name)}</span>, <span>${esc(entry.list_title)}</span>, deleted ${esc(
-                  timeAgo(entry.deleted_at)
-                )}</span>
+                <span class="trash-meta-board">Board: ${esc(entry.board_name)}</span>
+                <span>List: ${esc(entry.list_title)}</span>
+                <span>Deleted ${esc(timeAgo(entry.deleted_at))}</span>
               </div>
               <button class="btn-text" type="button" data-restore-item="${esc(entry.id)}">Restore</button>
             </div>`

@@ -1213,7 +1213,8 @@ html.light .drawer .picker-check:has(input:checked){background:rgb(213 163 35 / 
   display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0;
 }
 .list-share-name{flex:1;min-width:0;font-size:.86rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list-share-meta{flex:none;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.list-share-meta{flex:none;display:flex;gap:8px;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.list-share-meta span{white-space:nowrap}
 .list-share-row .btn-text{flex:none;font-size:.76rem;font-weight:600}
 .empty-state{
   padding:36px 16px;text-align:center;color:var(--muted);font-size:.84rem;line-height:1.5;

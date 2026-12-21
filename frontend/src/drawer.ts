@@ -1001,7 +1001,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
           requestRender("board");
         })
         .catch((error: unknown) => {
-          showError(error);
+          showError(error, "the approval change");
         });
     });
   });
