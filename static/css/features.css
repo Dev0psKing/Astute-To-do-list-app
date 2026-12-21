@@ -82,6 +82,17 @@
 .visibility-pill[data-visibility="workspace"]{
   border-color:var(--edge);background:var(--panel);color:var(--text);
 }
+/* Board experience preset (Personal/Team) — distinct axis from visibility above.
+   Text carries the meaning; colour is secondary. */
+.preset-pill{
+  flex:none;
+  padding:2px 8px;border:1px solid var(--line);border-radius:999px;
+  color:var(--muted);
+  font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+}
+.preset-pill[data-preset="team"]{
+  border-color:var(--yellow);color:var(--yellow);
+}
 
 /* ── Toolbar: label + assignee filters ────────────────────────────────── */
 .feature-filters{

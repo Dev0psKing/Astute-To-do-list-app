@@ -165,6 +165,7 @@ function renderHeader(board: Board | null): void {
   const sortButton = $("#sort-priority-btn");
   const workspaceName = $("#board-workspace-name");
   const visibilityPill = $("#board-visibility-pill");
+  const presetPill = $("#board-preset-pill");
   const visibilityAction = $("#board-visibility-action");
   const presetAction = $("#board-preset-action");
   const reviewAction = $("#board-review-action");
@@ -187,6 +188,7 @@ function renderHeader(board: Board | null): void {
     menu?.classList.add("hidden");
     if (workspaceName) workspaceName.textContent = "";
     visibilityPill?.classList.add("hidden");
+    presetPill?.classList.add("hidden");
     visibilityAction?.classList.add("hidden");
     presetAction?.classList.add("hidden");
     reviewAction?.classList.add("hidden");
@@ -217,7 +219,13 @@ function renderHeader(board: Board | null): void {
   if (openCount) openCount.textContent = String(open);
   if (title) title.textContent = board.name;
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
-  if (workspaceName) workspaceName.textContent = board.workspace?.name || "Personal";
+  if (workspaceName) workspaceName.textContent = board.workspace?.name || "No workspace";
+  if (presetPill) {
+    const preset = board.preset_type ?? "team";
+    presetPill.textContent = preset === "personal" ? "Personal board" : "Team board";
+    presetPill.dataset.preset = preset;
+    presetPill.classList.remove("hidden");
+  }
   if (visibilityPill) {
     const shared = board.visibility === "workspace";
     visibilityPill.textContent = shared ? "Workspace" : "Private";
