@@ -26,6 +26,7 @@ import {
   isoToday,
   showError,
   toast,
+  trapFocus,
 } from "./dom";
 import { bindDrawerPickers } from "./features";
 import { featureOn } from "./flags";
@@ -209,6 +210,10 @@ function paintPriority(itemId: string, priority: Priority): void {
     const value = Number(button.dataset.cardPriority);
     button.setAttribute("aria-pressed", String(value === priority));
   });
+  const metaPill = content.querySelector<HTMLElement>("#drawer-meta-priority");
+  const metaText = content.querySelector<HTMLElement>("#drawer-meta-priority-text");
+  if (metaPill) metaPill.dataset.priority = String(priority);
+  if (metaText) metaText.textContent = `${PRIORITY_LABEL[priority]} priority`;
 }
 
 function paintApproval(itemId: string, status: string): void {
@@ -253,6 +258,14 @@ function paintDueState(input: HTMLInputElement | null, value: string, isDone: bo
   const isToday = Boolean(value) && !isDone && value === today;
   input.classList.toggle("is-overdue", overdue);
   input.classList.toggle("is-today", isToday);
+
+  const metaPill = document.getElementById("drawer-meta-due");
+  const metaText = document.getElementById("drawer-meta-due-text");
+  if (metaText) metaText.textContent = value ? `Due ${fmtDay(value)}` : "No due date";
+  if (metaPill) {
+    metaPill.classList.toggle("is-overdue", overdue);
+    metaPill.classList.toggle("is-today", isToday);
+  }
 
   const helper =
     input.closest(".field-group")?.querySelector<HTMLElement>(".due-state") ??
@@ -419,6 +432,14 @@ export function openCard(itemId: string): void {
 
 export function initDrawer(): void {
   $("#drawer-overlay")?.addEventListener("click", () => closeDrawer());
+  // Keep Tab cycling inside the open card dialog (aria-modal); confirmation
+  // dialogs opened from inside own the trap while they are up.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    if (document.querySelector(".modal.open")) return;
+    const drawer = $("#card-drawer");
+    if (drawer?.classList.contains("open")) trapFocus(event, drawer);
+  });
 }
 
 export function renderDrawer(): void {
@@ -490,6 +511,29 @@ export function renderDrawer(): void {
   const showNotesSection = editable || hasNotes;
   const labelIds = (item.labels ?? []).map((label) => label.id);
   const assigneeIds = (item.assignees ?? []).map((assignee) => assignee.id);
+  // Read-only summary pills in the main column (the sidebar controls stay
+  // authoritative); kept in sync by paintPriority/paintDueState/the repeat
+  // handler and paintDrawerPickerInputs for assignees.
+  const metaAssignees = item.assignees ?? [];
+  const metaAssigneesHTML = metaAssignees.length
+    ? metaAssignees
+        .slice(0, 3)
+        .map((assignee) =>
+          avatarHTML(assignee, {
+            className: "avatar drawer-meta-avatar",
+            ariaLabel: `Assigned to ${assignee.name || assignee.email}`,
+          })
+        )
+        .join("") +
+      (metaAssignees.length > 3
+        ? `<span class="avatar drawer-meta-avatar avatar-more" aria-hidden="true">+${metaAssignees.length - 3}</span>`
+        : "")
+    : `<span class="drawer-meta-empty">Unassigned</span>`;
+  const metaDueText = item.due_date ? `Due ${fmtDay(item.due_date.slice(0, 10))}` : "No due date";
+  const metaRepeatText =
+    item.recurrence && item.recurrence !== "none"
+      ? RECURRENCE_LABEL[item.recurrence]
+      : "No repeat";
   const notesStatus = notesSync.has(item.id) ? "Saving…" : "";
   if (notesUiItemId !== item.id) {
     notesUiItemId = item.id;
@@ -534,154 +578,86 @@ export function renderDrawer(): void {
   }
 
   content.innerHTML = `
-    <div class="drawer-scroll">
-      <div class="drawer-top">
-        <span class="drawer-kicker">Card in <strong class="drawer-list-pill${list.color ? " has-color" : ""}"${!list.color && stage ? ` data-stage="${stage}"` : ""}${list.color ? ` style="--column-color:${esc(list.color)}"` : ""}>${esc(list.title)}</strong></span>
-        <button class="icon-btn" type="button" data-close-drawer aria-label="Close card">${ICONS.close}</button>
+    <div class="drawer-head">
+        <span class="drawer-head-icon" aria-hidden="true">${ICONS.check}</span>
+        <div class="drawer-head-text">
+          <span class="drawer-head-title" id="drawer-title-label">${esc(item.text)}</span>
+          <span class="drawer-head-sub">Card in <strong class="drawer-list-pill${list.color ? " has-color" : ""}"${!list.color && stage ? ` data-stage="${stage}"` : ""}${list.color ? ` style="--column-color:${esc(list.color)}"` : ""}>${esc(list.title)}</strong>${item.creator ? `<span class="drawer-head-creator">Created by ${esc(item.creator.name || item.creator.email)}</span>` : ""}</span>
+        </div>
+        <button class="icon-btn drawer-close-btn" type="button" data-close-drawer aria-label="Close card">${ICONS.close}</button>
       </div>
 
-      <textarea class="drawer-title" id="card-title-input" rows="1" aria-label="Card title" ${
-        editable ? "" : "readonly"
-      }>${esc(item.text)}</textarea>
-
-      <div class="drawer-status">
-        <label class="check-toggle">
-          <input type="checkbox" id="drawer-done" ${item.is_done ? "checked" : ""} ${
+      <div class="drawer-scroll">
+      <div class="drawer-layout">
+      <div class="drawer-main">
+      <div class="drawer-title-row">
+        <label class="check-toggle drawer-done-toggle">
+          <input type="checkbox" id="drawer-done" aria-label="Mark complete" ${item.is_done ? "checked" : ""} ${
             editable ? "" : "disabled"
           } />
-          Mark complete
+          <span class="sr-only">Mark complete</span>
         </label>
+        <textarea class="drawer-title" id="card-title-input" rows="1" aria-label="Card title" ${
+          editable ? "" : "readonly"
+        }>${esc(item.text)}</textarea>
+      </div>
+      <div class="drawer-statusline">
         <span class="drawer-updated">${esc(completedLabel)}</span>
       </div>
 
-      <div class="field-grid">
-        ${
-          board?.preset_type === "team" && board?.review_enabled && !item.parent_id
-            ? `<div class="field-group full" role="group" aria-labelledby="drawer-approval-label">
-          <span class="field-label" id="drawer-approval-label">Approval</span>
-          <span class="field-hint" data-approval-current>${
-            item.approval_status === "approved"
-              ? `Approved${
-                  item.approval_by
-                    ? ` by ${esc(item.approval_by.name || item.approval_by.email)}`
-                    : ""
-                }`
-              : item.approval_status === "pending"
-                ? "Awaiting approval"
-                : "Not submitted for approval"
-          }</span>
-          <div class="seg" role="group" aria-label="Set approval status">
-            <button type="button" data-approval-status="pending" aria-pressed="${
-              item.approval_status === "pending"
-            }" ${editable ? "" : "disabled"}>Awaiting approval</button>
-            <button type="button" data-approval-status="approved" aria-pressed="${
-              item.approval_status === "approved"
-            }" ${editable ? "" : "disabled"}>Approve</button>
-            <button type="button" data-approval-status="none" aria-pressed="${
-              !item.approval_status || item.approval_status === "none"
-            }" ${editable ? "" : "disabled"}>Clear</button>
-          </div>
-        </div>`
-            : ""
-        }
+      <div class="drawer-meta-row" aria-hidden="true">
+        <span class="drawer-meta-pill" id="drawer-meta-priority" data-priority="${item.priority}">${ICONS.flag}<span id="drawer-meta-priority-text">${esc(PRIORITY_LABEL[item.priority])} priority</span></span>
+        <span class="drawer-meta-pill${dueStateClass}" id="drawer-meta-due">${ICONS.calendar}<span id="drawer-meta-due-text">${esc(metaDueText)}</span></span>
+        <span class="drawer-meta-pill" id="drawer-meta-repeat">${ICONS.repeat}<span id="drawer-meta-repeat-text">${esc(metaRepeatText)}</span></span>
+        <span class="drawer-meta-pill" id="drawer-meta-assignees">${metaAssigneesHTML}</span>
+      </div>
 
-        <div class="field-group full">
-          <span class="field-label" id="priority-label">Priority</span>
-          <div class="seg" role="group" aria-labelledby="priority-label">
-            ${[1, 2, 3]
-              .map(
-                (value) =>
-                  `<button type="button" data-card-priority="${value}" aria-pressed="${
-                    item.priority === value
-                  }" ${editable ? "" : "disabled"}>${PRIORITY_LABEL[value]}</button>`
-              )
-              .join("")}
-          </div>
+      ${
+        showNotesSection
+          ? `<div class="drawer-section notes-section">
+               <div class="drawer-section-head notes-head">
+                 <h3 id="notes-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.note}</span>Description</h3>
+                 <div class="notes-head-actions">
+                   <span class="notes-status" id="notes-status" role="status" aria-live="polite">${esc(
+                     notesStatus
+                   )}</span>
+                   <button type="button" class="notes-toggle" data-notes-toggle aria-expanded="${notesExpanded}" aria-controls="notes-panel">${
+                     notesExpanded ? "Hide description" : "Show description"
+                   }</button>
+                 </div>
+               </div>
+               <div class="notes-panel ${notesExpanded ? "" : "is-collapsed"}" id="notes-panel">
+                 <textarea class="field-control notes-input" id="card-notes" rows="4" maxlength="${MAX_NOTES_LENGTH}" placeholder="Add a description (optional)..." aria-labelledby="notes-label" aria-describedby="notes-hint notes-count" ${
+                   editable ? "" : "readonly"
+                 }>${esc(notes)}</textarea>
+                 <div class="notes-meta">
+                   <span class="notes-hint" id="notes-hint">${
+                     editable
+                       ? "Plain text. Line breaks are kept; notes save with the card."
+                       : "View only"
+                   }</span>
+                   <span class="notes-count" id="notes-count">${notes.length.toLocaleString()}/${MAX_NOTES_LENGTH.toLocaleString()}</span>
+                 </div>
+               </div>
+             </div>`
+          : ""
+      }
+
+      <div class="drawer-section drawer-labels-section">
+        <div class="drawer-section-head">
+          <h3 id="drawer-label-picker-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.tag}</span>Labels</h3>
         </div>
-
-        <div class="field-group">
-          <label class="field-label" for="drawer-due">Due date</label>
-          <input class="field-control${dueStateClass}" id="drawer-due" type="date" value="${esc(
-            item.due_date || ""
-          )}" ${editable ? "" : "disabled"} />
-          <p class="due-state" id="drawer-due-state" aria-live="polite"></p>
-          ${
-            editable
-              ? `<div class="due-quick">
-                   <button type="button" data-due-quick="0">Today</button>
-                   <button type="button" data-due-quick="1">Tomorrow</button>
-                   <button type="button" data-due-quick="clear">Clear date</button>
-                 </div>`
-              : ""
-          }
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="drawer-repeat">Repeat</label>
-          <select class="field-control" id="drawer-repeat" ${editable ? "" : "disabled"}>
-            ${repeatOptions}
-          </select>
-        </div>
-
-        <div class="field-group drawer-list-group">
-          <label class="field-label" for="drawer-list">Move to list</label>
-          <select class="field-control" id="drawer-list" ${
-            targetLists.length < 2 || !editable ? "disabled" : ""
-          }>
-            ${targetLists
-              .map(
-                (entry) =>
-                  `<option value="${esc(entry.id)}" ${
-                    entry.id === list.id ? "selected" : ""
-                  }>${esc(entry.title)}</option>`
-              )
-              .join("")}
-          </select>
-          ${
-            !editable
-              ? ""
-              : `<p class="drawer-move-hint">${
-                  targetLists.length >= 2
-                    ? "Pick a list to move this card, or press and hold it on the board to drag."
-                    : "This is the only list you can edit on this board."
-                }</p>`
-          }
-        </div>
-
-        <div class="field-group move-quick-group">
-          <span class="field-label">Move quickly</span>
-          <span class="field-control move-quick-hint">${
-            editable ? "Ctrl ← / → on a focused card" : "View only"
-          }</span>
-        </div>
-
         <div class="field-group full drawer-picker" id="drawer-label-picker" role="group" aria-labelledby="drawer-label-picker-label">
-          <span class="field-label" id="drawer-label-picker-label">Labels</span>
           ${labelPickerHTML(board?.labels, labelIds, editable)}
         </div>
+      </div>
 
-        <div class="field-group full drawer-picker" id="drawer-assignee-picker" role="group" aria-labelledby="drawer-assignee-picker-label">
-          <span class="field-label" id="drawer-assignee-picker-label">Assignees</span>
-          ${assigneePickerHTML(board?.members, assigneeIds, editable)}
-        </div>
-
-        ${
-          item.creator
-            ? `<div class="field-group full">
-          <span class="field-label">Created by</span>
-          <span class="drawer-creator">${avatarHTML(item.creator, {
-            ariaLabel: `Created by ${item.creator.name || item.creator.email}`,
-          })}<span>${esc(item.creator.name || item.creator.email)}${
-                item.created_at ? `, ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
-              }</span></span>
-        </div>`
-            : ""
-        }
-
-        ${
-          editable || item.cover_url
-            ? `<div class="field-group full">
-          <span class="field-label" id="drawer-cover-label">Cover image</span>
+      ${
+        editable || item.cover_url
+          ? `<div class="drawer-section">
+          <div class="drawer-section-head">
+            <h3 id="drawer-cover-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.image}</span>Cover image</h3>
+          </div>
           ${
             item.cover_url
               ? `<img class="drawer-cover-preview" src="${esc(
@@ -705,44 +681,12 @@ export function renderDrawer(): void {
               : ""
           }
         </div>`
-            : ""
-        }
-      </div>
-
-      ${
-        showNotesSection
-          ? `<div class="drawer-section notes-section">
-               <div class="drawer-section-head notes-head">
-                 <h3 id="notes-label">Notes</h3>
-                 <div class="notes-head-actions">
-                   <span class="notes-status" id="notes-status" role="status" aria-live="polite">${esc(
-                     notesStatus
-                   )}</span>
-                   <button type="button" class="notes-toggle" data-notes-toggle aria-expanded="${notesExpanded}" aria-controls="notes-panel">${
-                     notesExpanded ? "Hide notes" : "Show notes"
-                   }</button>
-                 </div>
-               </div>
-               <div class="notes-panel ${notesExpanded ? "" : "is-collapsed"}" id="notes-panel">
-                 <textarea class="field-control notes-input" id="card-notes" rows="4" maxlength="${MAX_NOTES_LENGTH}" placeholder="Add context, links or details…" aria-labelledby="notes-label" aria-describedby="notes-hint notes-count" ${
-                   editable ? "" : "readonly"
-                 }>${esc(notes)}</textarea>
-                 <div class="notes-meta">
-                   <span class="notes-hint" id="notes-hint">${
-                     editable
-                       ? "Plain text. Line breaks are kept; notes save with the card."
-                       : "View only"
-                   }</span>
-                   <span class="notes-count" id="notes-count">${notes.length.toLocaleString()}/${MAX_NOTES_LENGTH.toLocaleString()}</span>
-                 </div>
-               </div>
-             </div>`
           : ""
       }
 
       <div class="drawer-section">
         <div class="drawer-section-head">
-          <h3 id="subtask-label">Subtasks</h3>
+          <h3 id="subtask-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.subtasks}</span>Subtasks</h3>
           <span class="subtask-count" id="subtask-count">${subtaskDone}/${subtaskTotal}</span>
         </div>
         <div class="subtask-meter" aria-hidden="true"><i id="subtask-meter" style="width:${subtaskPct}%"></i></div>
@@ -762,7 +706,7 @@ export function renderDrawer(): void {
         featureOn("comments")
           ? `<section class="drawer-section comments-section" id="comments-section" aria-labelledby="comments-label">
                <div class="drawer-section-head">
-                 <h2 id="comments-label">Comments</h2>
+                 <h2 id="comments-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.comment}</span>Comments</h2>
                  <span class="comments-count" id="comments-count"></span>
                </div>
                <ul class="comments-list" id="comments-list" aria-live="polite"></ul>
@@ -770,6 +714,135 @@ export function renderDrawer(): void {
              </section>`
           : ""
       }
+      </div>
+
+      <aside class="drawer-props">
+        ${
+          board?.preset_type === "team" && board?.review_enabled && !item.parent_id
+            ? `<section class="drawer-prop field-group" aria-labelledby="drawer-approval-label">
+          <span class="drawer-prop-label field-label" id="drawer-approval-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.check}</span>Approval</span>
+          <span class="field-hint" data-approval-current>${
+            item.approval_status === "approved"
+              ? `Approved${
+                  item.approval_by
+                    ? ` by ${esc(item.approval_by.name || item.approval_by.email)}`
+                    : ""
+                }`
+              : item.approval_status === "pending"
+                ? "Awaiting approval"
+                : "Not submitted for approval"
+          }</span>
+          <div class="seg" role="group" aria-label="Set approval status">
+            <button type="button" data-approval-status="pending" aria-pressed="${
+              item.approval_status === "pending"
+            }" ${editable ? "" : "disabled"}>Awaiting approval</button>
+            <button type="button" data-approval-status="approved" aria-pressed="${
+              item.approval_status === "approved"
+            }" ${editable ? "" : "disabled"}>Approve</button>
+            <button type="button" data-approval-status="none" aria-pressed="${
+              !item.approval_status || item.approval_status === "none"
+            }" ${editable ? "" : "disabled"}>Clear</button>
+          </div>
+        </section>`
+            : ""
+        }
+
+        <section class="drawer-prop" aria-labelledby="drawer-board-label">
+          <span class="drawer-prop-label field-label" id="drawer-board-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.board}</span>Board</span>
+          <div class="drawer-prop-control drawer-board-name" title="${esc(board?.name || "")}">${esc(board?.name || "—")}</div>
+        </section>
+
+        <section class="drawer-prop" aria-labelledby="drawer-assignee-picker-label">
+          <span class="drawer-prop-label field-label" id="drawer-assignee-picker-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.users}</span>Assignee(s)</span>
+          <div class="field-group full drawer-picker" id="drawer-assignee-picker" role="group" aria-labelledby="drawer-assignee-picker-label">
+            ${assigneePickerHTML(board?.members, assigneeIds, editable)}
+          </div>
+        </section>
+
+        <section class="drawer-prop" aria-labelledby="priority-label">
+          <span class="drawer-prop-label field-label" id="priority-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.flag}</span>Priority</span>
+          <div class="seg" role="group" aria-labelledby="priority-label">
+            ${[1, 2, 3]
+              .map(
+                (value) =>
+                  `<button type="button" data-card-priority="${value}" aria-pressed="${
+                    item.priority === value
+                  }" ${editable ? "" : "disabled"}>${PRIORITY_LABEL[value]}</button>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <section class="drawer-prop field-group" aria-labelledby="drawer-due-label">
+          <label class="drawer-prop-label field-label" id="drawer-due-label" for="drawer-due"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.calendar}</span>Due date</label>
+          <input class="field-control${dueStateClass}" id="drawer-due" type="date" value="${esc(
+            item.due_date || ""
+          )}" ${editable ? "" : "disabled"} />
+          <p class="due-state" id="drawer-due-state" aria-live="polite"></p>
+          ${
+            editable
+              ? `<div class="due-quick">
+                   <button type="button" data-due-quick="0">Today</button>
+                   <button type="button" data-due-quick="1">Tomorrow</button>
+                   <button type="button" data-due-quick="clear">Clear date</button>
+                 </div>`
+              : ""
+          }
+        </section>
+
+        <section class="drawer-prop" aria-labelledby="drawer-repeat-label">
+          <label class="drawer-prop-label field-label" id="drawer-repeat-label" for="drawer-repeat"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.repeat}</span>Repeat</label>
+          <select class="field-control" id="drawer-repeat" ${editable ? "" : "disabled"}>
+            ${repeatOptions}
+          </select>
+        </section>
+
+        <section class="drawer-prop field-group drawer-list-group" aria-labelledby="drawer-list-label">
+          <label class="drawer-prop-label field-label" id="drawer-list-label" for="drawer-list"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.list}</span>Move to list</label>
+          <select class="field-control" id="drawer-list" ${
+            targetLists.length < 2 || !editable ? "disabled" : ""
+          }>
+            ${targetLists
+              .map(
+                (entry) =>
+                  `<option value="${esc(entry.id)}" ${
+                    entry.id === list.id ? "selected" : ""
+                  }>${esc(entry.title)}</option>`
+              )
+              .join("")}
+          </select>
+          ${
+            !editable
+              ? ""
+              : `<p class="drawer-move-hint">${
+                  targetLists.length >= 2
+                    ? "Pick a list to move this card, or press and hold it on the board to drag."
+                    : "This is the only list you can edit on this board."
+                }</p>`
+          }
+        </section>
+
+        <section class="drawer-prop move-quick-group" aria-labelledby="move-quick-label">
+          <span class="drawer-prop-label field-label" id="move-quick-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.bolt}</span>Move quickly</span>
+          <span class="field-control move-quick-hint drawer-move-quick-box">${
+            editable ? "Ctrl ← / → on a focused card" : "View only"
+          }</span>
+        </section>
+
+        ${
+          item.creator
+            ? `<section class="drawer-prop" aria-labelledby="drawer-creator-label">
+          <span class="drawer-prop-label field-label" id="drawer-creator-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.user}</span>Created by</span>
+          <span class="drawer-creator">${avatarHTML(item.creator, {
+            ariaLabel: `Created by ${item.creator.name || item.creator.email}`,
+          })}<span>${esc(item.creator.name || item.creator.email)}${
+                item.created_at ? `, ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
+              }</span></span>
+        </section>`
+            : ""
+        }
+      </aside>
+      </div>
 
       <div class="drawer-foot">
         ${
@@ -779,7 +852,8 @@ export function renderDrawer(): void {
             : `<span class="btn-text">${ICONS.lock} View only: ask the board owner for edit access</span>`
         }
       </div>
-    </div>`;
+      </div>
+`;
 
   // Restore before paint so rebuilding the drawer never flashes at the top.
   const nextScroll = content.querySelector<HTMLElement>(".drawer-scroll");
@@ -912,7 +986,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       notesExpanded = !notesExpanded;
       notesUiItemId = itemId;
       notesToggle.setAttribute("aria-expanded", String(notesExpanded));
-      notesToggle.textContent = notesExpanded ? "Hide notes" : "Show notes";
+      notesToggle.textContent = notesExpanded ? "Hide description" : "Show description";
       notesPanel.classList.toggle("is-collapsed", !notesExpanded);
     });
   }
@@ -965,7 +1039,11 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   if (title) {
     growTextarea(title);
     let saved = title.value;
-    title.addEventListener("input", () => growTextarea(title));
+    title.addEventListener("input", () => {
+      growTextarea(title);
+      const headTitle = content.querySelector<HTMLElement>("#drawer-title-label");
+      if (headTitle) headTitle.textContent = title.value;
+    });
     title.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
@@ -1115,6 +1193,13 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       .then((result) => {
         applyServerSnapshot(result.item);
         if (repeat.value !== result.item.recurrence) repeat.value = result.item.recurrence;
+        const metaRepeat = content.querySelector<HTMLElement>("#drawer-meta-repeat-text");
+        if (metaRepeat) {
+          metaRepeat.textContent =
+            result.item.recurrence && result.item.recurrence !== "none"
+              ? RECURRENCE_LABEL[result.item.recurrence]
+              : "No repeat";
+        }
         requestRender("board");
       })
       .catch((error: unknown) => {

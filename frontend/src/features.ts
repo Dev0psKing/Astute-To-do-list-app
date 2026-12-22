@@ -796,6 +796,27 @@ function paintDrawerPickerInputs(
     const id = Number(input.dataset.drawerAssignee);
     if (Number.isFinite(id)) input.checked = assigneeIds.has(id);
   });
+
+  // Keep the read-only summary pill in the main column in sync with the
+  // sidebar picker (sidebar control stays authoritative).
+  const metaAssignees = content.querySelector<HTMLElement>("#drawer-meta-assignees");
+  if (metaAssignees) {
+    const assigned = current?.assignees ?? [];
+    metaAssignees.innerHTML = assigned.length
+      ? assigned
+          .slice(0, 3)
+          .map((assignee) =>
+            avatarHTML(assignee, {
+              className: "avatar drawer-meta-avatar",
+              ariaLabel: `Assigned to ${assignee.name || assignee.email}`,
+            })
+          )
+          .join("") +
+        (assigned.length > 3
+          ? `<span class="avatar drawer-meta-avatar avatar-more" aria-hidden="true">+${assigned.length - 3}</span>`
+          : "")
+      : `<span class="drawer-meta-empty">Unassigned</span>`;
+  }
 }
 
 async function flushPickerSync(itemId: string, sync: PickerSync): Promise<void> {

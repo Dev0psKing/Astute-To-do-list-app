@@ -975,7 +975,9 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
 }
 .overlay.open{opacity:1;visibility:visible}
 #drawer-overlay{background:color-mix(in srgb,var(--frame-bg) 45%,transparent)}
-/* Drawer: paper sheet over the navy shell; flat scrim, no blur. */
+/* Card detail modal: centered cream workspace over the navy shell; flat
+   scrim, no blur. Markup keeps the legacy .drawer hooks (ids, classes,
+   handlers) — only the presentation layer changed. */
 .drawer{
   --text:var(--ink); --muted:var(--ink-2); --faint:var(--ink-3);
   --line:var(--surface-line); --edge:var(--surface-line-strong);
@@ -983,39 +985,70 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
   --danger-text:var(--bad-ink); --success-text:var(--ok-ink); --link:var(--accent-text); --focus:var(--ink);
   --yellow:var(--accent); --yellow-hi:var(--accent-hi); --on-yellow:var(--accent-ink);
   color:var(--ink);
-  position:fixed;top:0;right:0;bottom:auto;z-index:70;
-  height:100vh;height:100dvh;
-  width:min(480px,100vw);
+  position:fixed;top:50%;left:50%;z-index:70;
+  width:min(1200px,calc(100vw - 64px));
+  max-height:calc(100dvh - 64px);
   display:flex;flex-direction:column;
-  background:var(--panel);
-  border-left:1px solid var(--line);
-  border-radius:var(--r-xl) 0 0 var(--r-xl);
+  background:var(--canvas);
+  border:1px solid var(--surface-line-strong);
+  border-radius:22px;
   overflow:hidden;
-  box-shadow:-18px 0 44px -24px color-mix(in srgb,var(--ink) 28%,transparent);
-  transform:translateX(101%);
+  box-shadow:var(--shadow-paper-panel);
+  opacity:0;
+  transform:translate(-50%,-47%);
   visibility:hidden;
-  transition:transform .26s cubic-bezier(.22,.75,.25,1),visibility .26s;
+  transition:transform .22s cubic-bezier(.22,.75,.25,1),opacity .22s ease-out,visibility .22s;
   overscroll-behavior:contain;
 }
 .drawer :focus-visible{outline-color:var(--ink)}
 .drawer input[type="date"].field-control{color-scheme:light}
-.drawer.open{transform:none;visibility:visible}
+.drawer.open{opacity:1;transform:translate(-50%,-50%);visibility:visible}
 #drawer-content{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
 .drawer-scroll{
   flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  padding:20px 26px 30px;
+  padding:26px 30px 30px;
+  background:var(--canvas);
 }
-.drawer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
-.drawer-kicker{
-  font:500 .8rem/1.4 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);
+.drawer-layout{
+  display:grid;grid-template-columns:minmax(0,1fr) 324px;
+  gap:26px;align-items:start;
 }
-.drawer-kicker strong{color:var(--text);font-weight:600}
+.drawer-main{min-width:0}
+/* Navy modal header: yellow task mark, title clamp, list/creator context. */
+.drawer-head{
+  flex:none;display:flex;align-items:center;gap:16px;
+  padding:22px 26px;min-height:100px;
+  background:var(--fixed-navy);color:var(--card);
+}
+.drawer-head-icon{
+  flex:none;width:58px;height:58px;display:grid;place-items:center;
+  border-radius:14px;background:var(--accent);color:var(--fixed-navy);
+}
+.drawer-head-icon svg{width:30px;height:30px}
+.drawer-head-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.drawer-head-title{
+  font:700 1.85rem/1.15 var(--display);letter-spacing:-.02em;color:var(--card);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.drawer-head-sub{font-size:.9rem;color:var(--frame-muted)}
+.drawer-head-sub .drawer-list-pill{margin:0 2px}
+.drawer-head-creator{margin-left:10px}
+.drawer-close-btn{
+  flex:none;width:48px;height:48px;border-radius:999px;
+  display:grid;place-items:center;
+  background:var(--frame-active);border:1px solid var(--frame-line);color:var(--card);
+}
+.drawer-close-btn svg{width:20px;height:20px}
+@media (hover:hover){.drawer-close-btn:hover{background:var(--panel-3);color:var(--card)}}
+.drawer-close-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Current-list context pill (Phase 5): Phase 4 stage tints for starter
-   stage titles, user colour tint for customised columns. */
+   stage titles, user colour tint for customised columns. Pale tints stay
+   readable on the navy header. */
 .drawer-list-pill{
-  display:inline-block;padding:2px 8px;border-radius:999px;
-  border:1px solid var(--line);background:var(--well);color:var(--text);font-weight:700;
+  display:inline-block;padding:2px 10px;border-radius:999px;
+  border:1px solid var(--frame-line);background:var(--frame-active);color:var(--card);font-weight:700;
 }
 .drawer-list-pill[data-stage="todo"]{background:var(--column-todo)}
 .drawer-list-pill[data-stage="doing"]{background:var(--column-doing)}
@@ -1025,30 +1058,27 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
   background:color-mix(in srgb,var(--column-color) 16%,var(--surface));
   border-color:color-mix(in srgb,var(--column-color) 38%,var(--line));
 }
-.drawer-top .icon-btn{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--well);color:var(--muted)}
-@media (hover:hover){.drawer-top .icon-btn:hover{border-color:var(--edge);background:var(--panel-2);color:var(--text)}}
+.drawer-head .drawer-list-pill[data-stage]{color:var(--card-ink);border-color:transparent}
+.drawer-title-row{display:flex;align-items:flex-start;gap:10px}
+.drawer-done-toggle{
+  flex:none;width:44px;height:44px;justify-content:center;color:var(--text);
+}
+.drawer .drawer-done-toggle input{width:26px;height:26px;border-radius:8px}
 .drawer-title{
-  width:100%;margin:2px -8px 6px;padding:8px;
+  flex:1;min-width:0;width:100%;margin:0;padding:6px 10px 8px;
   background:transparent;border:1px solid transparent;border-bottom:1px solid var(--line);
   border-radius:var(--r-lg);
   color:var(--text);
-  font:700 1.5rem/1.18 var(--display);letter-spacing:-.025em;text-wrap:pretty;
+  font:700 1.65rem/1.18 var(--display);letter-spacing:-.025em;text-wrap:pretty;
   resize:none;overflow:hidden;outline:2px solid transparent;outline-offset:1px;
   transition:background .15s ease-out,border-color .15s ease-out,box-shadow .15s ease-out;
 }
 @media (hover:hover){.drawer-title:hover{border-bottom-color:var(--edge)}}
-.drawer-title:focus{background:var(--well);border-color:var(--edge);border-bottom-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+.drawer-title:focus{background:var(--surface);border-color:var(--edge);border-bottom-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
 .drawer-title:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .drawer-title[readonly]{cursor:default;border-bottom-color:transparent}
 .drawer-scroll:has(#drawer-done:checked) .drawer-title{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--accent) 65%,transparent);text-decoration-thickness:2px}
-.drawer-status{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin-top:6px;padding:10px 12px;
-  background:var(--well);border:1px solid var(--line);border-radius:var(--r-lg);
-  transition:border-color .15s ease-out,background .15s ease-out;
-}
-.drawer-status:has(#drawer-done:checked){border-color:var(--surface-line-strong);background:var(--surface-2)}
-.drawer-status .check-toggle{color:var(--text);font-size:.85rem;font-weight:600}
+.drawer-statusline{display:flex;justify-content:flex-end;margin:4px 2px 14px}
 .check-toggle{display:inline-flex;align-items:center;gap:9px;font-size:.82rem;color:var(--muted);cursor:pointer}
 .check-toggle input{
   appearance:none;width:20px;height:20px;margin:0;
@@ -1074,13 +1104,17 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
   font-size:.85rem;outline:2px solid transparent;outline-offset:1px;
   transition:border-color .15s ease-out,box-shadow .15s ease-out;
 }
-.drawer .field-control:not(textarea){height:40px;padding:0 12px;border-radius:var(--r-lg);font-size:.85rem}
+.drawer .field-control:not(textarea){height:46px;padding:0 14px;border-radius:14px;font-size:.95rem;background:var(--surface)}
 .drawer .field-control:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
 .drawer textarea.field-control{padding:10px 12px;border-radius:var(--r-lg)}
 .field-control:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
 .field-control:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .field-control:disabled{cursor:not-allowed;opacity:.62}
-.drawer .move-quick-group .field-control{height:auto;padding:4px 2px;background:transparent;border:0}
+.drawer .drawer-move-quick-box{
+  height:auto;min-height:46px;padding:10px 14px;display:flex;align-items:center;
+  background:var(--panel-2);border:1px solid var(--line);border-radius:14px;
+  font-size:.88rem;font-weight:600;color:var(--ink-2);
+}
 .seg button:disabled{cursor:not-allowed;opacity:.4}
 .check-toggle input:disabled{cursor:not-allowed;opacity:.6}
 select.field-control{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) calc(50% - 2px),calc(100% - 11px) calc(50% - 2px);background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:32px}
@@ -1089,11 +1123,11 @@ textarea.field-control{height:auto;min-height:112px;padding:10px 12px;border-rad
 input[type="date"].field-control{color-scheme:dark}
 html.light input[type="date"].field-control{color-scheme:light}
 /* Scoped: analytics.css uses .seg for chart bars on the Insights page. */
-.drawer .seg{display:flex;gap:3px;padding:3px;background:var(--well);border:1px solid var(--line);border-radius:999px}
+.drawer .seg{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
 .drawer .seg button{
-  flex:1;min-width:0;height:34px;padding:0 6px;
-  border-radius:999px;
-  font-size:.74rem;font-weight:600;color:var(--muted);
+  flex:1;min-width:0;height:40px;padding:0 6px;
+  border-radius:10px;
+  font-size:.88rem;font-weight:600;color:var(--muted);
   transition:background .15s ease-out,color .15s ease-out;
 }
 @media (hover:hover){.drawer .seg button:hover{background:var(--panel-2);color:var(--text)}}
@@ -1101,9 +1135,48 @@ html.light input[type="date"].field-control{color-scheme:light}
 /* Priority seg tints mirror the board priority pill (Phase 3B values);
    the text label keeps priority readable without colour alone. Approval
    seg buttons (no data-card-priority) keep the yellow pressed state. */
-.drawer .seg button[data-card-priority="1"][aria-pressed="true"]{background:color-mix(in srgb,var(--prio-high) 18%,transparent);color:var(--prio-high-ink)}
+.drawer .seg button[data-card-priority="1"][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .drawer .seg button[data-card-priority="2"][aria-pressed="true"]{background:color-mix(in srgb,var(--prio-medium) 20%,transparent);color:var(--prio-medium-ink)}
 .drawer .seg button[data-card-priority="3"][aria-pressed="true"]{background:color-mix(in srgb,var(--prio-low) 22%,transparent);color:var(--prio-low-ink)}
+/* Read-only summary pills under the title (sidebar controls stay
+   authoritative); synced from the real fields, aria-hidden as duplicates. */
+.drawer-meta-row{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+.drawer-meta-pill{
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;
+  border-radius:999px;background:var(--surface);border:1px solid var(--line);
+  color:var(--ink-2);font-size:.88rem;font-weight:600;
+}
+.drawer-meta-pill svg{width:18px;height:18px;flex:none}
+.drawer-meta-pill[data-priority="1"]{color:var(--prio-high-ink);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.drawer-meta-pill[data-priority="2"]{color:var(--prio-medium-ink)}
+.drawer-meta-pill[data-priority="3"]{color:var(--prio-low-ink)}
+.drawer-meta-pill.is-overdue{color:var(--bad-ink);border-color:color-mix(in srgb,var(--bad-ink) 40%,transparent);background:color-mix(in srgb,var(--bad-ink) 8%,var(--surface))}
+.drawer-meta-pill.is-today{color:var(--accent-text)}
+.drawer-meta-avatar{width:26px;height:26px;margin-left:-6px;font-size:.55rem;border:2px solid var(--surface);box-shadow:none}
+.drawer-meta-avatar:first-child{margin-left:0}
+.drawer-meta-pill .avatar-more{pointer-events:none}
+.drawer-meta-empty{color:var(--ink-3);font-weight:500}
+/* Right property sidebar: compact editor panel, slightly deeper cream. */
+.drawer-props{
+  display:flex;flex-direction:column;gap:20px;min-width:0;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:16px;
+  padding:22px;
+}
+.drawer-prop{display:flex;flex-direction:column;gap:8px;min-width:0}
+.drawer .drawer-prop-label{
+  display:flex;align-items:center;gap:9px;
+  font:600 .98rem/1.3 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);
+}
+.drawer-prop-icon{display:inline-flex;color:var(--ink)}
+.drawer-prop-icon svg{width:20px;height:20px}
+.drawer-prop-control{
+  height:46px;padding:0 14px;border-radius:14px;
+  display:flex;align-items:center;min-width:0;
+  background:var(--surface);border:1px solid var(--edge);
+  font-size:.95rem;font-weight:600;color:var(--text);
+}
+.drawer-board-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.drawer-move-hint{margin:0;font-size:.8rem;line-height:1.45;color:var(--muted)}
 .due-state{
   display:none;margin:0;align-items:center;gap:6px;
   font:600 .78rem/1.35 var(--body);color:var(--muted);
@@ -1121,9 +1194,22 @@ html.light input[type="date"].field-control{color-scheme:light}
   transition:border-color .15s ease-out,color .15s ease-out,background .15s ease-out;
 }
 @media (hover:hover){.due-quick button:hover{border-color:var(--edge);color:var(--text)}}
-.drawer-section{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
-.drawer-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
-.drawer-section h3{font:600 .9rem/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--text)}
+.drawer-section{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.drawer-section:first-child{margin-top:0;padding-top:0;border-top:0}
+.drawer-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.drawer-section h3,.drawer .comments-section h2{
+  display:flex;align-items:center;gap:9px;margin:0;
+  font:600 1.08rem/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--text);
+}
+.drawer-section-icon{display:inline-flex;color:var(--ink)}
+.drawer-section-icon svg{width:20px;height:20px}
+.drawer .notes-input{
+  background:var(--surface);border-radius:16px;padding:16px 18px;
+  font-size:1rem;line-height:1.55;min-height:124px;
+}
+.drawer .notes-input:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* Notes meta/toggle/collapsed rules live with the card-notes block below. */
+.field-hint{font-size:.8rem;line-height:1.45;color:var(--muted)}
 .subtask-count{font-size:.72rem;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 .subtask-meter{height:5px;background:var(--panel-3);border-radius:999px;overflow:hidden;margin-bottom:10px}
 .subtask-meter i{display:block;height:100%;border-radius:999px;background:var(--accent);width:0}
@@ -1141,7 +1227,7 @@ html.light input[type="date"].field-control{color-scheme:light}
 @media (hover:hover){.subtask-del:hover{background:var(--well);color:var(--danger-text)}}
 .subtask-form{display:flex;gap:8px;margin-top:12px}
 .subtask-form .field-control{flex:1}
-.subtask-form .btn-sm{height:40px;padding:0 14px}
+.subtask-form .btn-sm{height:46px;padding:0 16px}
 .subtask-empty{padding:10px 2px;color:var(--muted);font-size:.8rem;line-height:1.5}
 .drawer-cover-actions .btn-sm{height:36px;padding:0 12px}
 .drawer-foot{
@@ -1162,13 +1248,28 @@ html.light .drawer-foot .danger-text{border-color:color-mix(in srgb,var(--bad-in
 
 /* Drawer pickers + comments (markup in chips.ts/comments.ts; base rules in
    features.css, refined here under .drawer so drawer rules stay together). */
-.drawer .picker-list{padding:6px;gap:3px;max-height:204px;background:var(--well);border-color:var(--line);border-radius:12px}
-.drawer .picker-check{min-height:36px;padding:6px 8px;border-radius:8px;font-size:.8rem}
+.drawer .picker-list{padding:6px;gap:3px;max-height:196px;background:var(--surface);border-color:var(--line);border-radius:14px}
+.drawer .picker-check{min-height:40px;padding:6px 8px;border-radius:10px;font-size:.88rem}
 .drawer .picker-check:has(input:checked){background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 42%,transparent)}
-.drawer .picker-empty{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--well)}
-.drawer .comments-section h2{font:600 .9rem/1.25 var(--body);letter-spacing:0;text-transform:none;color:var(--text)}
+.drawer .picker-empty{padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+/* Labels in the main column read as wrapping pills; the checkbox stays the
+   control, the saved label colour fills the selected pill only. */
+.drawer-main .picker-list{
+  flex-direction:row;flex-wrap:wrap;gap:8px;padding:0;
+  background:transparent;border:0;border-radius:0;max-height:none;overflow:visible;
+}
+.drawer-main .picker-row{flex:0 1 auto;min-width:0}
+.drawer-main .picker-check{
+  width:auto;min-height:44px;padding:6px 12px 6px 9px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+}
+.drawer-main .picker-check:has(input:checked){background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+.drawer-main .picker-check:not(:has(input:checked)) .label-pill{background:var(--surface-3)!important;color:var(--ink-2)!important}
+.drawer-main .picker-check input{flex:none}
 .drawer .comment-row{padding:12px 0}
-.drawer .comment-body{font-size:.85rem}
+.drawer .comment-body{font-size:.92rem}
+.drawer .comment-input,.drawer .comment-edit-input{background:var(--surface);border-radius:14px;padding:12px 14px;font-size:1rem}
+.drawer .comment-input:focus,.drawer .comment-edit-input:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 
 /* Floating paper surfaces (modals, palette, menus, search results,
    notifications, toast) share the canonical paper tokens in both themes. */
@@ -1418,6 +1519,18 @@ html.light .toast-action{color:var(--gold-ink)}
 @media (min-width:1101px){
   .mobile-menu{display:none}
 }
+/* Card detail modal: keep two columns while both stay usable, then stack
+   properties below the content instead of squeezing the sidebar. */
+@media (max-width:1199px) and (min-width:901px){
+  .drawer{width:min(1200px,calc(100vw - 40px))}
+  .drawer-layout{grid-template-columns:minmax(0,1fr) 300px;gap:22px}
+  .drawer-scroll{padding:22px 24px 26px}
+  .drawer-head{padding:20px 24px}
+}
+@media (max-width:900px){
+  .drawer-layout{grid-template-columns:1fr;gap:24px}
+  .drawer-props{border-top:1px solid var(--line)}
+}
 @media (max-width:760px){
   .topbar{gap:6px;padding:0 12px}
   .brand span:last-child{display:none}
@@ -1445,6 +1558,19 @@ html.light .toast-action{color:var(--gold-ink)}
   .board-hint{display:none}
   .drawer{width:100vw;border-left:0}
   .drawer-scroll{padding:16px 18px 26px}
+  /* Card detail modal goes full-screen on phones (stacked layout below). */
+  .drawer{top:0;left:0;width:100vw;height:100dvh;max-height:none;border:0;border-radius:0;opacity:0;transform:translateY(14px)}
+  .drawer.open{transform:none}
+  .drawer-scroll{padding:18px 18px 28px}
+  .drawer-head{padding:calc(16px + var(--safe-top)) calc(18px + var(--safe-right)) 16px calc(18px + var(--safe-left));min-height:0;gap:12px}
+  .drawer-head-icon{width:44px;height:44px;border-radius:11px}
+  .drawer-head-icon svg{width:24px;height:24px}
+  .drawer-head-title{font-size:1.3rem}
+  .drawer-head-sub{font-size:.82rem}
+  .drawer-close-btn{width:44px;height:44px}
+  .drawer-layout{grid-template-columns:1fr;gap:22px}
+  .drawer-props{padding:18px}
+  .drawer-title{font-size:1.35rem}
   .modal{width:calc(100vw - 20px);max-height:calc(100dvh - 24px)}
   .modal-body{padding:16px}
   .palette{top:8vh;width:calc(100vw - 20px)}
@@ -1794,6 +1920,7 @@ button,a,summary{touch-action:manipulation}
   .seg button{height:44px;font-size:.8rem}
   .check-toggle{min-height:44px}
   .check-toggle input{width:22px;height:22px;border-radius:7px}
+  .drawer .drawer-done-toggle input{width:26px;height:26px;border-radius:8px}
   .subtask-row .check-toggle input{width:20px;height:20px;border-radius:6px}
   .due-quick button{min-height:44px;border-radius:999px}
   .subtask-del{width:44px;height:44px;border-radius:10px}
@@ -1802,7 +1929,7 @@ button,a,summary{touch-action:manipulation}
   .subtask-form .btn-sm{height:44px}
   .drawer-foot .btn-text{min-height:44px;padding:10px 6px}
   .drawer .field-control:not(textarea){height:44px;font-size:16px}
-  .drawer-top .icon-btn{width:44px;height:44px}
+  .drawer-close-btn{width:44px;height:44px}
   .drawer .picker-check{min-height:44px}
   .drawer .comment-action{min-height:44px;display:inline-flex;align-items:center}
   .drawer-cover-actions .btn-sm{height:44px}
@@ -2187,37 +2314,30 @@ button,a,summary{touch-action:manipulation}
   .new-list-form .btn-text{min-height:44px;font-size:.8rem}
   .board-hint{display:none}
 
-  /* Full-screen card sheet */
+  /* Full-screen card detail sheet */
   .drawer{
-    width:100vw;border-left:0;border-radius:0;overflow:hidden;
-    background:var(--panel);box-shadow:none;
+    top:0;left:0;width:100vw;height:100dvh;max-height:none;
+    border:0;border-radius:0;overflow:hidden;
+    background:var(--canvas);box-shadow:none;
+    transform:translateY(14px);
   }
-  .drawer::before{display:none}
+  .drawer.open{transform:none}
   .drawer-scroll{
-    padding:calc(14px + var(--safe-top)) calc(18px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(18px + var(--safe-left));
-    scrollbar-width:none;
+    padding:calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(18px + var(--safe-left));
   }
-  .drawer-scroll::-webkit-scrollbar{display:none}
-  .drawer-top{margin-bottom:4px}
-  .drawer-kicker{font-size:.62rem}
-  .drawer-top .icon-btn{
-    width:44px;height:44px;border-radius:50%;
-    background:var(--well);border:1px solid var(--line);color:var(--text);
+  .drawer-head{
+    padding:calc(14px + var(--safe-top)) calc(16px + var(--safe-right)) 14px calc(16px + var(--safe-left));
+    gap:12px;min-height:0;
   }
+  .drawer-head-icon{width:44px;height:44px;border-radius:11px}
+  .drawer-head-icon svg{width:24px;height:24px}
+  .drawer-head-title{font-size:1.28rem}
+  .drawer-head-sub{font-size:.8rem}
+  .drawer-close-btn{width:44px;height:44px}
   .drawer-title{
-    font-size:1.42rem;line-height:1.18;letter-spacing:-.025em;
-    margin:2px -8px 10px;padding:8px;
+    font-size:1.35rem;line-height:1.18;letter-spacing:-.025em;
+    margin:0;padding:6px 8px;
   }
-  .drawer-status{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding:10px 14px;
-    background:var(--well);border:1px solid var(--line);border-radius:12px;
-  }
-  .drawer-status .check-toggle{
-    flex:1;min-height:44px;gap:10px;
-    color:var(--text);font-size:.88rem;font-weight:600;
-  }
-  .drawer-status .check-toggle input{width:24px;height:24px;border-radius:8px}
   .drawer-updated{display:none}
   .field-grid{
     grid-template-columns:1fr;gap:14px;margin-top:16px;
@@ -2249,7 +2369,7 @@ button,a,summary{touch-action:manipulation}
     border-top:1px solid var(--line);
   }
   .drawer-section-head{margin-bottom:10px}
-  .drawer-section h3{font-size:.68rem}
+  .drawer-section h3,.drawer .comments-section h2{font-size:1rem}
   .subtask-count{font-size:.68rem}
   .subtask-meter{height:4px;border-radius:999px;margin-bottom:8px}
   .subtask-meter i{border-radius:999px}
