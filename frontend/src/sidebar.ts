@@ -185,32 +185,6 @@ export function renderSidebar(): void {
   }
 }
 
-export function applyThemeIcon(): void {
-  const button = $("#theme-toggle");
-  if (!button) return;
-  const light = document.documentElement.classList.contains("light");
-  button.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
-  button.title = light ? "Switch to dark mode" : "Switch to light mode";
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", light ? "#E8EDF2" : "#091727");
-}
-
-export function initTheme(): void {
-  applyThemeIcon();
-  $("#theme-toggle")?.addEventListener("click", () => {
-    const root = document.documentElement;
-    const light = !root.classList.contains("light");
-    root.classList.toggle("light", light);
-    root.classList.toggle("dark", !light);
-    try {
-      localStorage.setItem("theme", light ? "light" : "dark");
-    } catch {
-      // Storage can be unavailable; the class still changes for this session.
-    }
-    applyThemeIcon();
-  });
-}
-
 async function refreshStats(): Promise<void> {
   const statsEl = $("#side-stats");
   if (!statsEl) return;

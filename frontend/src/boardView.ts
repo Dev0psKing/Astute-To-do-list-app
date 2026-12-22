@@ -1457,6 +1457,7 @@ function applyBoardView(): void {
     const active = button.dataset.boardView === view;
     button.setAttribute("aria-pressed", String(active));
     button.classList.toggle("is-active", active);
+    button.classList.toggle("active", active);
   });
 }
 

@@ -191,15 +191,6 @@ function buildCommands(): void {
       },
     },
     {
-      label: "Toggle theme",
-      hint: "Appearance",
-      icon: ICONS.sun,
-      run: () => {
-        closePalette();
-        document.getElementById("theme-toggle")?.click();
-      },
-    },
-    {
       label: "Security and two-factor",
       hint: "Account",
       icon: ICONS.lock,

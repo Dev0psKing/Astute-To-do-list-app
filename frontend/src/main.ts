@@ -29,7 +29,7 @@ import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palet
 import { initPreferences, loadPreferencesBeforeBootstrap } from "./preferences";
 import { initModals } from "./modals";
 import { closeSearch, initSearch } from "./search";
-import { applyThemeIcon, initStats, initTheme, renderSidebar } from "./sidebar";
+import { initStats, renderSidebar } from "./sidebar";
 import { state } from "./state";
 import { initTransfer } from "./transfer";
 import { BoardVisibility } from "./types";
@@ -41,7 +41,6 @@ function renderAll(scopes: RenderScope[] = ALL_RENDER_SCOPES): void {
   if (requested.has("sidebar")) renderSidebar();
   if (requested.has("board")) renderBoard();
   if (requested.has("drawer")) renderDrawer();
-  if (requested.has("theme")) applyThemeIcon();
   if (requested.has("presence")) renderPresence();
 }
 
@@ -53,7 +52,8 @@ function syncSidebarToggle(): void {
   const collapsed = document.documentElement.classList.contains("sidebar-collapsed");
   toggleBtn?.setAttribute("aria-expanded", String(!collapsed));
   toggleBtn?.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
-  if (toggleBtn) toggleBtn.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const tooltip = $(".sidebar-collapse-tooltip");
+  if (tooltip) tooltip.textContent = collapsed ? "Expand sidebar" : "Collapse sidebar";
 }
 
 function openSidebar(): void {
@@ -338,7 +338,6 @@ async function init(): Promise<void> {
   state.selfId = Number.isFinite(userId) ? userId : null;
 
   initFlags();
-  initTheme();
   initStats();
   initToast();
   initDialogs();

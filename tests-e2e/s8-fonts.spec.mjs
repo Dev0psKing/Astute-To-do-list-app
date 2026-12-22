@@ -81,14 +81,9 @@ try {
     await waitForFonts(page);
     assertLocalFonts('desktop dashboard', state, await fontState(page));
 
-    await page.click('#theme-toggle');
-    await page.waitForTimeout(150);
-    const light = await page.evaluate(() => document.documentElement.classList.contains('light'));
-    const lightState = await fontState(page);
-    check('light theme toggles and keeps self-hosted fonts', light && /Instrument Sans/.test(lightState.body) && /Bricolage Grotesque/.test(lightState.heading), `${lightState.body} / ${lightState.heading}`);
-    await page.click('#theme-toggle');
-    const backToDark = await page.evaluate(() => !document.documentElement.classList.contains('light'));
-    check('dark theme restored without errors', backToDark && state.consoleErrors.length === 0 && state.pageErrors.length === 0, state.consoleErrors.join(' | '));
+    const hasThemeToggle = await page.evaluate(() => !!document.querySelector('#theme-toggle'));
+    check('theme toggle removed from dashboard header', !hasThemeToggle);
+    check('dashboard loads without page errors after theme removal', state.consoleErrors.length === 0 && state.pageErrors.length === 0, [...state.consoleErrors, ...state.pageErrors].join(' | '));
     await ctx.close();
   }
 
