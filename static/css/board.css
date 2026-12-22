@@ -285,9 +285,11 @@ html.light .board-item[aria-current="true"] .board-glyph.guest{color:var(--gold-
   --line:rgb(23 43 64 / .12); --edge:rgb(23 43 64 / .2);
   --panel:#FFFFFF; --panel-2:#EFEAD9; --panel-3:#E6DFC9; --well:#FBF8F0;
   --workspace:#F5F3EA; --board-bg:#F5F3EA; --bg:#F5F3EA;
-  --column-surface:rgb(255 255 255 / .72); --column-border:rgb(23 43 64 / .14); --column-border-hover:rgb(23 43 64 / .26);
-  --shadow-card:0 1px 2px rgb(23 43 64 / .07);
-  --shadow-card-hover:0 2px 6px rgb(23 43 64 / .1);
+  --column-surface:rgb(255 255 255 / .72); --column-border:rgb(23 43 64 / .17); --column-border-hover:rgb(23 43 64 / .3);
+  /* Phase 6 card elevation: two-layer restrained shadow (contact + soft
+     ambient) so white cards read as designed objects on tinted columns. */
+  --shadow-card:0 1px 2px rgb(23 43 64 / .08),0 4px 12px -4px rgb(23 43 64 / .12);
+  --shadow-card-hover:0 2px 4px rgb(23 43 64 / .1),0 10px 24px -8px rgb(23 43 64 / .18);
 }
 html.light .main{
   --panel-2:#EFEAD9; --panel-3:#E6DFC9; --well:#FBF8F0;
@@ -327,7 +329,7 @@ html.light .guest-pill{border-color:var(--gold-ink);color:var(--gold-ink)}
 }
 #board-meta{color:var(--muted);font-size:.86rem;font-variant-numeric:tabular-nums;line-height:1.4}
 .board-context{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;min-width:0}
-.board-actions{flex:none;display:flex;align-items:center;gap:8px;padding-top:4px}
+.board-actions{flex:none;display:flex;align-items:center;gap:10px;padding-top:4px}
 .board-actions .btn{height:40px;border-radius:999px;padding:0 18px;font-size:.86rem}
 #share-board-btn{background:var(--paper);border-color:var(--edge)}
 @media (hover:hover){#share-board-btn:hover{background:var(--panel-2);border-color:var(--card-ink)}}
@@ -341,15 +343,16 @@ html.light .guest-pill{border-color:var(--gold-ink);color:var(--gold-ink)}
 }
 .btn-primary:active{transform:scale(0.97);filter:brightness(0.95)}
 .btn-text:active,.btn-line:active{transform:scale(0.97)}
-.btn:disabled{pointer-events:none}
+.btn:disabled{pointer-events:none;opacity:.55}
 .btn svg{width:15px;height:15px}
 .btn-primary{background:var(--yellow);color:var(--on-yellow);box-shadow:inset 0 -2px 0 rgb(0 0 0 / .12)}
 @media (hover:hover){.btn-primary:hover{background:var(--yellow-hi)}}
 .btn-line{border-color:var(--edge);color:var(--text)}
 @media (hover:hover){.btn-line:hover{border-color:var(--text);background:var(--panel)}}
-/* Add list is secondary to creating a card: quiet surface, no gold fill. */
-#add-list-btn{background:transparent;border-color:var(--edge);color:var(--text);box-shadow:none}
-@media (hover:hover){#add-list-btn:hover{background:var(--panel-2);border-color:var(--text)}}
+/* Add list is secondary to creating a card: quiet text button, no fill or
+   outline, so Share and the yellow primary carry the header hierarchy. */
+#add-list-btn{background:transparent;border-color:transparent;color:var(--muted);box-shadow:none}
+@media (hover:hover){#add-list-btn:hover{background:transparent;border-color:transparent;color:var(--text);text-decoration:underline;text-underline-offset:3px}}
 #add-list-btn:active{background:var(--panel-2)}
 .btn-danger{background:var(--red-solid);color:var(--on-red)}
 @media (hover:hover){.btn-danger:hover{background:var(--red-deep)}}
@@ -360,7 +363,7 @@ html.light .guest-pill{border-color:var(--gold-ink);color:var(--gold-ink)}
   padding:5px 2px;color:var(--muted);font-size:.78rem;white-space:nowrap;
   transition:transform 120ms cubic-bezier(0.25, 0.1, 0.25, 1),color var(--t-fast) var(--ease),background var(--t-fast) var(--ease);
 }
-.btn-text:disabled{pointer-events:none}
+.btn-text:disabled{pointer-events:none;opacity:.55}
 .btn-text svg{width:15px;height:15px;flex:none}
 @media (hover:hover){.btn-text:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}}
 .board-menu{position:relative}
@@ -450,7 +453,7 @@ html.light .toolbar-right .btn-text.is-active{color:var(--gold-ink)}
   background-color:var(--board-bg);
 }
 .board{
-  display:flex;align-items:stretch;gap:18px;
+  display:flex;align-items:stretch;gap:20px;
   height:calc(100% - 34px);
 }
 .column{
@@ -458,7 +461,7 @@ html.light .toolbar-right .btn-text.is-active{color:var(--gold-ink)}
   width:312px;flex:0 0 312px;min-width:280px;
   display:flex;flex-direction:column;
   min-height:118px;
-  padding:14px 12px 12px;
+  padding:16px 14px 14px;
   background:var(--column-surface);
   border:1px solid var(--column-border);
   border-radius:14px;
@@ -481,7 +484,7 @@ html.light .toolbar-right .btn-text.is-active{color:var(--gold-ink)}
 }
 .column-head h2{
   flex:1;min-width:0;
-  font-size:1rem;font-weight:700;line-height:1.3;letter-spacing:-.005em;
+  font-size:1rem;font-weight:700;line-height:1.25;letter-spacing:-.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .column-count{
@@ -622,7 +625,7 @@ html.light .column.has-color .column-count{
 }
 .cards{
   flex:1;min-height:36px;
-  display:flex;flex-direction:column;gap:10px;
+  display:flex;flex-direction:column;gap:12px;
   padding:2px 2px 10px;
   overflow-y:auto;overscroll-behavior:contain;
   scrollbar-width:thin;
@@ -653,7 +656,7 @@ html.light .column.has-color .column-count{
   color:var(--card-ink);
   border:1px solid var(--card-line);
   border-radius:8px;
-  box-shadow:0 1px 2px rgb(23 43 64 / .06);
+  box-shadow:var(--shadow-card);
   cursor:grab;
   touch-action:pan-y;
   user-select:none;
@@ -667,12 +670,12 @@ html.light .column.has-color .column-count{
 @media (hover:hover){
   .card:hover{
     transform:none;
-    box-shadow:0 2px 6px rgb(23 43 64 / .1);
+    box-shadow:var(--shadow-card-hover);
     border-color:color-mix(in srgb,var(--card-ink) 26%,transparent);
   }
 }
 .card.readonly{cursor:default;user-select:text}
-@media (hover:hover){.card.readonly:hover{transform:none;box-shadow:0 1px 2px rgb(23 43 64 / .06)}}
+@media (hover:hover){.card.readonly:hover{transform:none;box-shadow:var(--shadow-card)}}
 .card-check:disabled{opacity:.4;cursor:default}
 @media (hover:hover){.card-check:disabled:hover{border-color:rgb(92 116 130 / .7)}}
 .card:focus-visible{
@@ -749,7 +752,7 @@ html.light .sortable-ghost.card{
 .card.done .card-notes{color:var(--card-muted)}
 .card.done .card-meta{opacity:0.65}
 .card.done .card-tag{opacity:.85}
-.card.done .card-tag.prio-label{opacity:0.6}
+.card.done .card-tag.prio-label{opacity:0.72}
 .card-title-row{display:flex;align-items:flex-start;gap:9px}
 .card-title{
   flex:1;min-width:0;margin:0;
@@ -801,7 +804,7 @@ html.light .sortable-ghost.card{
 .pin-btn:focus-visible{background:color-mix(in srgb,var(--card-ink) 12%,transparent);color:var(--card-ink);outline:2px solid var(--yellow);outline-offset:1px}
 .pin-btn[aria-pressed="true"]{background:var(--yellow);color:var(--on-yellow);border-color:var(--yellow)}
 @media (pointer:coarse){.pin-btn{width:32px;height:32px}}
-.card.is-pinned{border-color:color-mix(in srgb,var(--yellow) 65%,var(--card-line));box-shadow:inset 3px 0 0 var(--yellow),0 1px 2px rgb(23 43 64 / .06)}
+.card.is-pinned{border-color:color-mix(in srgb,var(--yellow) 65%,var(--card-line));box-shadow:inset 3px 0 0 var(--yellow),var(--shadow-card)}
 .card.is-pinned:focus-visible{box-shadow:inset 3px 0 0 var(--yellow),var(--shadow-card-hover)}
 .card-tag.approval-pending{background:color-mix(in srgb,var(--yellow) 22%,transparent);color:var(--card-ink);border-color:var(--yellow);font-weight:600}
 .card-tag.approval-approved{background:color-mix(in srgb,var(--success) 20%,transparent);color:var(--card-ink);border-color:var(--success);font-weight:600}
@@ -822,6 +825,7 @@ html.light .sortable-ghost.card{
   margin-top:9px;padding-top:0;
   border-top:0;
   min-height:20px;
+  line-height:1.4;
 }
 /* Personal density: compact card padding/meta/type on the same tokens.
    Phase 3B: vertical padding 8+7=15px vs Team 12+10=22px (31.8%
@@ -852,10 +856,10 @@ html.light .sortable-ghost.card{
 .card-tag.due-done{opacity:.72}
 .card-tag.subtasks{font-variant-numeric:tabular-nums}
 .card-tag.subtasks.is-complete{background:rgb(245 184 20 / .18);color:var(--gold-tag-text)}
-.card-tag.prio-label{font-weight:700;font-size:11px;letter-spacing:.01em;padding:3px 8px}
-.card-tag.prio-label.p1{background:rgb(228 88 88 / .17);color:var(--prio-high-ink);border-color:rgb(228 88 88 / .28)}
-.card-tag.prio-label.p2{background:rgb(213 163 35 / .22);color:var(--prio-medium-ink);border-color:rgb(213 163 35 / .38)}
-.card-tag.prio-label.p3{background:rgb(124 156 184 / .22);color:var(--prio-low-ink);border-color:rgb(124 156 184 / .34)}
+.card-tag.prio-label{font-weight:700;font-size:11px;letter-spacing:.01em;padding:4px 9px}
+.card-tag.prio-label.p1{background:rgb(228 88 88 / .22);color:var(--prio-high-ink);border-color:rgb(228 88 88 / .36)}
+.card-tag.prio-label.p2{background:rgb(213 163 35 / .28);color:var(--prio-medium-ink);border-color:rgb(213 163 35 / .46)}
+.card-tag.prio-label.p3{background:rgb(124 156 184 / .28);color:var(--prio-low-ink);border-color:rgb(124 156 184 / .42)}
 .drop-line{
   flex:none;height:3px;margin:1px 2px;
   background:var(--yellow);border-radius:999px;
@@ -1098,9 +1102,9 @@ html.light input[type="date"].field-control{color-scheme:light}
 /* Priority seg tints mirror the board priority pill (Phase 3B values);
    the text label keeps priority readable without colour alone. Approval
    seg buttons (no data-card-priority) keep the yellow pressed state. */
-.drawer .seg button[data-card-priority="1"][aria-pressed="true"]{background:rgb(228 88 88/.17);color:var(--prio-high-ink)}
-.drawer .seg button[data-card-priority="2"][aria-pressed="true"]{background:rgb(213 163 35/.22);color:var(--prio-medium-ink)}
-.drawer .seg button[data-card-priority="3"][aria-pressed="true"]{background:rgb(124 156 184/.22);color:var(--prio-low-ink)}
+.drawer .seg button[data-card-priority="1"][aria-pressed="true"]{background:rgb(228 88 88/.22);color:var(--prio-high-ink)}
+.drawer .seg button[data-card-priority="2"][aria-pressed="true"]{background:rgb(213 163 35/.28);color:var(--prio-medium-ink)}
+.drawer .seg button[data-card-priority="3"][aria-pressed="true"]{background:rgb(124 156 184/.28);color:var(--prio-low-ink)}
 .drawer .field-control.is-overdue{border-color:rgb(228 88 88/.55);background:rgb(228 88 88/.07)}
 .drawer .field-control.is-today{border-color:rgb(213 163 35/.6);background:rgb(213 163 35/.09)}
 .due-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}

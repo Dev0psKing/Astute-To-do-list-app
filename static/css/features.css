@@ -71,9 +71,11 @@
   min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+/* Phase 6: the quiet "Private" axis stays text-only so it does not compete
+   with the title or the preset pill; the workspace variant keeps its fill. */
 .visibility-pill{
   flex:none;
-  padding:3px 9px;border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;border:1px solid transparent;border-radius:999px;
   color:var(--muted);background:transparent;
   font-size:.72rem;font-weight:500;
 }
