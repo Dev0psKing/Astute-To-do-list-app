@@ -102,18 +102,19 @@ try {
   check('preset flip back to Team restores the review action',
     backLabel.includes('Make team board') && back?.preset_type === 'team' && reviewVisible);
 
-  // Viewer: board menu (and therefore both controls) unreachable; API 403.
+  // Viewer: manage-only board actions hidden in the … menu; API 403.
   const ctxB = await newAppContext(browser);
   const B = await ctxB.newPage();
   await login(B, 'bob@e2e.local');
   const harness = await findBoard(B, 'HarnessBoard');
   await openBoard(B, harness.id);
-  const menuHidden = await B.evaluate(() =>
-    document.querySelector('#board-menu')?.classList.contains('hidden') === true);
+  const actionsHidden = await B.evaluate(() =>
+    ['#board-preset-action', '#board-review-action', '#board-rename-action', '#board-archive-action']
+      .every((sel) => document.querySelector(sel)?.classList.contains('hidden') === true));
   const denied = await api(B, 'PATCH', `/api/boards/${harness.id}/`, { preset_type: 'personal' });
-  check('viewer has no preset/review path (menu hidden, API 403)',
-    menuHidden && denied.status === 403,
-    `menuHidden=${menuHidden} patch=${denied.status}`);
+  check('viewer has no preset/review path (manage actions hidden, API 403)',
+    actionsHidden && denied.status === 403,
+    `actionsHidden=${actionsHidden} patch=${denied.status}`);
 } finally {
   await browser.close();
 }

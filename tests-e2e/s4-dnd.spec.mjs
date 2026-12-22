@@ -43,8 +43,10 @@ try {
   // T-D3 drag lock under Priority sort: click sort twice (Manual->Priority), drag attempt must not move
   const beforeLock = await api(page, 'GET', `/api/boards/${BID}/`);
   const itemCountBefore = JSON.stringify((beforeLock.data.board.lists || []).map((l) => (l.items || []).map((i) => i.id)));
+  await page.click('#board-menu summary');
   await page.click('#sort-priority-btn');
   await page.waitForTimeout(800);
+  await page.keyboard.press('Escape');
   const lockedCard = page.locator(`.card[data-card-id="${harnessId}"]`);
   await lockedCard.hover();
   const lb = await lockedCard.boundingBox();
@@ -60,8 +62,10 @@ try {
   const afterLock = await api(page, 'GET', `/api/boards/${BID}/`);
   const itemCountAfter = JSON.stringify((afterLock.data.board.lists || []).map((l) => (l.items || []).map((i) => i.id)));
   check('T-D3 drag locked under non-Manual sort (order unchanged)', itemCountBefore === itemCountAfter);
+  await page.click('#board-menu summary');
   await page.click('#sort-priority-btn'); // cycle back toward Manual (Due -> Manual needs 2 more in some builds; harmless)
   await page.click('#sort-priority-btn');
+  await page.keyboard.press('Escape');
   await page.waitForTimeout(600);
 
   // T-D2 touch: tap pin toggles without drawer; hold-drag attempt from pin button

@@ -641,7 +641,7 @@ export function openCardModal(listId?: string): void {
   if (due) due.value = "";
   if (priority) priority.value = "2";
   if (recurrence) recurrence.value = "none";
-  if (title) title.textContent = "New card";
+  if (title) title.textContent = "New Task";
 
   lastComposerListId = chosen.id;
   openModal("card-modal");

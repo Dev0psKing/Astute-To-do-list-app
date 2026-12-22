@@ -382,13 +382,7 @@ function renderHeader(board: Board | null): void {
       const names = board.lists.map((list) => list.title).join(", ");
       meta.textContent = `Guest access · ${names || "one list"} · ${open} open${matchNote}`;
     } else {
-      // Split the open count so the phone header can lift it into a status chip.
-      // The trailing detail is numeric + fixed labels only (no board text).
-      const rest = ` · ${board.lists.length} ${plural(
-        board.lists.length,
-        "list"
-      )} · ${done} done${matchNote}`;
-      meta.innerHTML = `<span class="meta-open">${open} open</span><span class="meta-rest">${rest}</span>`;
+      meta.textContent = `Stay focused. Get more done.${matchNote}`;
     }
   }
 
@@ -424,7 +418,11 @@ function renderHeader(board: Board | null): void {
   }
   newCard?.classList.toggle("hidden", !board.lists.some((list) => list.can_edit));
   addList?.classList.toggle("hidden", !canManageBoardLists(board));
-  menu?.classList.toggle("hidden", !board.can_manage);
+  // The … menu now also hosts Show/filter/sort controls for every role;
+  // manage-only actions inside it are toggled individually below.
+  menu?.classList.remove("hidden");
+  $("#board-rename-action")?.classList.toggle("hidden", !board.can_manage);
+  $("#board-archive-action")?.classList.toggle("hidden", !board.can_manage);
 
   const counts: Record<FilterMode, number> = {
     all: base.length,
@@ -910,9 +908,13 @@ function columnHTML(
       ? quickAddHTML(list)
       : state.filter === "done"
         ? ""
-        : `<button class="quick-add-btn" type="button" data-add-card="${esc(
-            list.id
-          )}">${ICONS.plus}Add a card</button>`;
+        : stage === "done"
+          ? `<button class="quick-add-btn" type="button" data-view-all="${esc(
+              list.id
+            )}">${ICONS.plus}View all</button>`
+          : `<button class="quick-add-btn" type="button" data-add-card="${esc(
+              list.id
+            )}">${ICONS.plus}Add a task</button>`;
 
   return `
     <section class="column${color ? " has-color" : ""}"${color ? ` style="--column-color:${esc(color)}"` : ""}${stage ? ` data-stage="${stage}"` : ""} data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
@@ -1306,6 +1308,13 @@ function renderBoardProgressive(board: Board, root: HTMLElement): void {
 }
 
 function reconcileAddArea(column: HTMLElement, list: TodoList): void {
+  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
+    list.title.trim().toLowerCase()
+  ];
+  const addBtnHTML =
+    stage === "done"
+      ? `<button class="quick-add-btn" type="button" data-view-all="${esc(list.id)}">${ICONS.plus}View all</button>`
+      : `<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a task</button>`;
   const quickForm = column.querySelector<HTMLFormElement>(":scope > .quick-add");
   const addBtn = column.querySelector<HTMLButtonElement>(":scope > .quick-add-btn");
   if (!list.can_edit || state.filter === "done") {
@@ -1324,14 +1333,10 @@ function reconcileAddArea(column: HTMLElement, list: TodoList): void {
     return;
   }
   if (quickForm) {
-    const btnNode = parseHTMLNode(
-      `<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a card</button>`
-    );
+    const btnNode = parseHTMLNode(addBtnHTML);
     if (btnNode) quickForm.replaceWith(btnNode);
   } else if (!addBtn) {
-    const btnNode = parseHTMLNode(
-      `<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a card</button>`
-    );
+    const btnNode = parseHTMLNode(addBtnHTML);
     if (btnNode) column.appendChild(btnNode);
   }
 }
@@ -1437,8 +1442,36 @@ function reconcileColumns(board: Board, root: HTMLElement): void {
   reconcileNewListFooter(board, root);
 }
 
+const BOARD_VIEW_KEY = "astute-board-view";
+
+function applyBoardView(): void {
+  let view = "kanban";
+  try {
+    view = window.localStorage.getItem(BOARD_VIEW_KEY) === "list" ? "list" : "kanban";
+  } catch {
+    view = "kanban";
+  }
+  const root = $("#board");
+  if (root) root.dataset.view = view;
+  $$<HTMLButtonElement>("#board-view-toggle [data-board-view]").forEach((button) => {
+    const active = button.dataset.boardView === view;
+    button.setAttribute("aria-pressed", String(active));
+    button.classList.toggle("is-active", active);
+  });
+}
+
+function setBoardView(view: string): void {
+  try {
+    window.localStorage.setItem(BOARD_VIEW_KEY, view);
+  } catch {
+    // Storage can be unavailable; the view still applies for this session.
+  }
+  applyBoardView();
+}
+
 export function renderBoard(): void {
   const board = state.board;
+  applyBoardView();
   renderHeader(board);
   renderPresence();
 
@@ -2491,6 +2524,13 @@ export function initBoardView(): void {
       return;
     }
 
+    const viewAll = target.closest<HTMLButtonElement>("[data-view-all]");
+    if (viewAll?.dataset.viewAll) {
+      state.filter = "done";
+      requestRender();
+      return;
+    }
+
     const add = target.closest<HTMLButtonElement>("[data-add-card]");
     if (add?.dataset.addCard) {
       state.quickAddListId = add.dataset.addCard;
@@ -2601,8 +2641,16 @@ export function initBoardView(): void {
   });
 
   $("#new-card-btn")?.addEventListener("click", openNewCardForCurrentList);
+  $$<HTMLButtonElement>("#board-view-toggle [data-board-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      setBoardView(button.dataset.boardView === "list" ? "list" : "kanban");
+    });
+  });
+  applyBoardView();
+
   $("#add-list-btn")?.addEventListener("click", () => {
     if (!state.board || !canManageBoardLists(state.board)) return;
+    closeMenus();
     state.newListOpen = true;
     requestRender();
   });

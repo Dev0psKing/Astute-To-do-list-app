@@ -101,6 +101,7 @@ function groupHTML(group: WorkspaceGroup): string {
     <div class="workspace-group" data-workspace-group="${esc(group.key)}">
       <div class="workspace-head">
         <div class="workspace-label">
+          <span class="workspace-glyph" aria-hidden="true">${esc(group.name.slice(0, 1).toUpperCase() || "?")}</span>
           <h3 class="workspace-name" title="${esc(group.name)}">${esc(group.name)}</h3>
           <span class="workspace-count" title="${countLabel}" aria-label="${countLabel}">${count}</span>
         </div>
@@ -150,6 +151,17 @@ export function renderSidebar(): void {
   const html = groups.length
     ? groups.map(groupHTML).join("")
     : `<p class="side-empty">No boards yet. Create one with the + button.</p>`;
+
+  // Primary-nav badges: total open tasks, and boards shared with this user.
+  const openTotal = state.boards.reduce((sum, board) => sum + (board.open_count || 0), 0);
+  const sharedTotal = state.boards.filter((board) => !board.is_board_owner).length;
+  const openBadge = $("#nav-open-count");
+  if (openBadge && openBadge.textContent !== String(openTotal)) openBadge.textContent = String(openTotal);
+  const sharedBadge = $("#nav-shared-count");
+  if (sharedBadge && sharedBadge.textContent !== String(sharedTotal)) {
+    sharedBadge.textContent = String(sharedTotal);
+  }
+
   if (html === lastWorkspaceNavHTML) return;
 
   const active = document.activeElement as HTMLElement | null;

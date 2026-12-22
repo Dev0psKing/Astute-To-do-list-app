@@ -1,12 +1,14 @@
 import { api } from "./api";
 import { initBoardView, renderBoard, renderPresence } from "./boardView";
-import { bootstrap, onRender, refresh, selectBoard, startSync, type RenderScope } from "./controller";
+import { bootstrap, onRender, refresh, requestRender, selectBoard, startSync, type RenderScope } from "./controller";
 import {
   $,
   closeMenus,
   closeModal,
+  esc,
   initDialogs,
   initToast,
+  openModal,
   toast,
 } from "./dom";
 import { closeDrawer, initDrawer, renderDrawer } from "./drawer";
@@ -96,6 +98,49 @@ function toggleDesktopSidebar(): void {
   syncSidebarToggle();
 }
 
+function openAnalytics(): void {
+  const body = $("#analytics-modal-body");
+  if (!body) return;
+  const board = state.board;
+  if (!board) {
+    body.innerHTML = `<p class="modal-lead">Create a board from the sidebar, then your analytics will show up here.</p>`;
+    openModal("analytics-modal");
+    return;
+  }
+  const lists = board.lists;
+  const cards = lists.reduce<typeof board.lists[number]["items"]>((all, list) => all.concat(list.items), []);
+  const open = cards.filter((item) => !item.is_done).length;
+  const done = cards.length - open;
+  const prioCounts = [1, 2, 3].map((p) => cards.filter((item) => item.priority === p).length);
+  const subtasks = cards.reduce((sum, item) => sum + item.subtasks.length, 0);
+  const maxList = Math.max(1, ...lists.map((list) => list.items.length));
+  const bar = (label: string, value: number, max: number): string =>
+    `<div class="analytics-row"><span class="analytics-label">${esc(label)}</span><span class="analytics-bar"><i style="width:${max ? Math.round((value / max) * 100) : 0}%"></i></span><span class="analytics-value">${value}</span></div>`;
+  body.innerHTML = `
+    <div class="analytics-stats">
+      <div class="analytics-stat"><strong>${cards.length}</strong><span>Total tasks</span></div>
+      <div class="analytics-stat"><strong>${open}</strong><span>Open</span></div>
+      <div class="analytics-stat"><strong>${done}</strong><span>Done</span></div>
+    </div>
+    <p class="analytics-subhead">Tasks by list</p>
+    ${lists.map((list) => bar(list.title, list.items.length, maxList)).join("")}
+    <p class="analytics-subhead">By priority</p>
+    ${bar("High", prioCounts[0], Math.max(1, ...prioCounts))}
+    ${bar("Medium", prioCounts[1], Math.max(1, ...prioCounts))}
+    ${bar("Low", prioCounts[2], Math.max(1, ...prioCounts))}
+    <p class="modal-note">${subtasks} subtasks across this board.</p>`;
+  openModal("analytics-modal");
+}
+
+function setActiveNav(item: HTMLElement): void {
+  document.querySelectorAll<HTMLElement>(".side-nav-item.is-active").forEach((node) => {
+    node.classList.remove("is-active");
+    node.removeAttribute("aria-current");
+  });
+  item.classList.add("is-active");
+  item.setAttribute("aria-current", "page");
+}
+
 function initBoardsSidebar(): void {
   syncSidebarToggle();
   $("#workspace-nav")?.addEventListener("click", (event) => {
@@ -130,6 +175,52 @@ function initBoardsSidebar(): void {
   // Trash opens a sheet over the board; tuck the mobile drawer away first so
   // dismissing the sheet lands back on the board, not the menu.
   $("#trash-btn")?.addEventListener("click", () => closeSidebar());
+
+  $("#nav-my-tasks")?.addEventListener("click", (event) => {
+    setActiveNav(event.currentTarget as HTMLElement);
+    $("#nav-my-tasks")?.setAttribute("aria-pressed", "true");
+    state.filter = "open";
+    state.labelFilter = null;
+    state.assignedToMe = false;
+    state.query = "";
+    const searchInput = $("#search-input") as HTMLInputElement | null;
+    if (searchInput) searchInput.value = "";
+    closeSidebar();
+    requestRender();
+    $("#board-scroll")?.scrollTo({ top: 0 });
+  });
+
+  $("#nav-shared-btn")?.addEventListener("click", (event) => {
+    const shared = state.boards.find((board) => !board.is_board_owner);
+    if (!shared) {
+      toast("Nothing is shared with you yet.");
+      return;
+    }
+    setActiveNav(event.currentTarget as HTMLElement);
+    closeSidebar();
+    void selectBoard(shared.id).then(() => {
+      $("#board-title")?.focus();
+    });
+  });
+
+  $("#nav-analytics-btn")?.addEventListener("click", () => {
+    closeSidebar();
+    openAnalytics();
+  });
+
+  $("#upgrade-pro-btn")?.addEventListener("click", () => {
+    toast("Astute Pro is not on sale yet — everything in this workspace is already unlocked.");
+  });
+
+  $("#top-account-btn")?.addEventListener("click", () => {
+    const menu = $(".side-user-menu") as HTMLDetailsElement | null;
+    if (!menu) return;
+    menu.open = !menu.open;
+    $("#top-account-btn")?.setAttribute("aria-expanded", String(menu.open));
+    if (menu.open) {
+      menu.querySelector<HTMLElement>(".user-panel a, .user-panel button")?.focus();
+    }
+  });
 
   const wrap = $("#new-board-wrap");
   const input = $("#new-board-input") as HTMLInputElement | null;
