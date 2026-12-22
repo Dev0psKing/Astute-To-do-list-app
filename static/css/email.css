@@ -1,0 +1,149 @@
+/* Email addresses page redesign. Shell (navy chrome, animated logo, sidebar,
+   Pro card, security panel) comes from profile.css, widened to
+   body:has(.email-page); content rules here stay under .email-page. */
+
+.email-page{display:flex;flex-direction:column;gap:20px}
+
+/* Hero: yellow rounded tile with a filled navy envelope (reference). */
+.email-page .email-hero-icon{
+  border-radius:18px;box-shadow:0 10px 22px -12px rgb(23 43 64/.4);
+}
+.email-hero-icon svg{width:26px;height:26px;fill:var(--on-yellow);stroke:none}
+.email-envelope-flap{fill:none;stroke:var(--yellow);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Cards (same elevated treatment as Profile). */
+.email-page .panel{
+  background:var(--surface);border:1px solid rgb(23 43 64/.08);border-radius:22px;
+  box-shadow:0 1px 2px rgb(23 43 64/.05),0 16px 36px -24px rgb(23 43 64/.28);
+  overflow:hidden;
+}
+.email-page .panel-head{border-bottom:0;padding:24px 30px 0}
+.email-page .panel-head h2{font-size:1.28rem;letter-spacing:-.02em;text-wrap:balance}
+.email-page .panel-head p{color:var(--muted);font-size:.9rem;line-height:1.55;margin-top:4px;text-wrap:pretty}
+.email-page .email-list-card{overflow:visible}
+.email-page .panel-body{padding:14px 30px 6px;gap:12px}
+.email-page .panel-foot{background:transparent;border-top:0;padding:10px 30px 26px}
+
+/* Address rows */
+.email-page .email-rows{padding-top:8px;padding-bottom:18px}
+.email-page .choice-list{gap:0}
+.email-row{
+  position:relative;display:flex;align-items:center;gap:14px;
+  padding:16px 12px;border-radius:16px;
+  transition:background .15s ease-out;
+}
+.email-row + .email-row{margin-top:2px}
+.email-row::before{
+  content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:rgb(23 43 64/.08);
+}
+.email-row:first-of-type::before{display:none}
+.email-row:has(input:checked){background:var(--well)}
+.email-row:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:-1px}
+.email-row .choice{
+  flex:1;min-width:0;display:flex;align-items:center;gap:16px;
+  padding:0;border-bottom:0;cursor:pointer;
+}
+.email-row .choice input[type="radio"]{
+  position:absolute;width:1px;height:1px;opacity:0;
+}
+.email-row-icon{
+  flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  background:var(--well);color:var(--ink);border:1px solid rgb(23 43 64/.06);
+}
+.email-row.is-primary .email-row-icon{background:rgb(245 184 20/.16);border-color:rgb(245 184 20/.3)}
+.email-row-icon svg{width:25px;height:25px;fill:currentColor;stroke:none}
+.email-row-icon .email-envelope-flap{stroke:var(--well)}
+.email-row.is-primary .email-row-icon .email-envelope-flap{stroke:color-mix(in srgb,var(--yellow) 38%,var(--paper))}
+.email-row-main{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.email-row-main .choice-title{
+  font-size:1.06rem;font-weight:700;color:var(--ink);letter-spacing:-.01em;
+  overflow-wrap:anywhere;
+}
+.email-row-sub{color:var(--muted);font-size:.88rem;line-height:1.45;text-wrap:pretty}
+
+/* Per-address action menu (native <details>, same pattern as board menus). */
+/* z-index keeps later rows' summaries clickable above an open panel from an earlier row. */
+.email-menu{position:relative;z-index:2;flex:none}
+.email-menu summary{
+  list-style:none;display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:38px;border-radius:999px;background:var(--column-doing);
+  color:var(--ink);cursor:pointer;transition:background .15s ease-out;
+}
+.email-menu summary::-webkit-details-marker{display:none}
+.email-menu summary svg{width:20px;height:20px;fill:currentColor;stroke:none}
+@media (hover:hover){.email-menu summary:hover{background:var(--column-todo)}}
+.email-menu summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.email-menu[open] summary{background:var(--column-todo)}
+.email-menu-panel{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:216px;
+  background:var(--paper);border:1px solid var(--surface-line-strong);border-radius:14px;
+  box-shadow:0 18px 40px -18px rgb(23 43 64/.35),0 2px 6px rgb(23 43 64/.12);
+  padding:6px;
+  animation:email-menu-in .18s cubic-bezier(.23,1,.32,1);
+}
+@keyframes email-menu-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.email-menu-panel button{
+  display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:9px 12px;
+  border-radius:9px;background:none;color:var(--ink);font-size:.92rem;font-weight:500;
+  text-align:left;transition:background .15s ease-out;
+}
+.email-menu-panel button svg{width:17px;height:17px;flex:none}
+@media (hover:hover){.email-menu-panel button:hover{background:var(--well)}}
+.email-menu-panel button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.email-menu-panel button.is-danger{color:var(--bad-ink);font-weight:600}
+
+/* Add-address card */
+.email-add-head{justify-content:flex-start;gap:16px;align-items:flex-start}
+.email-add-icon{
+  flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  background:var(--ink);color:var(--canvas);margin-top:1px;
+}
+.email-add-icon svg{width:20px;height:20px;stroke-width:2.6}
+.email-input-wrap{position:relative}
+.email-input-wrap > svg{
+  position:absolute;left:17px;top:50%;transform:translateY(-50%);
+  width:19px;height:19px;color:var(--ink-2);pointer-events:none;
+}
+.email-page .email-input{
+  width:100%;height:52px;border-radius:999px;border:1px solid var(--surface-line-strong);
+  background:var(--well);padding:0 18px 0 48px;font-size:16px;color:var(--ink);
+}
+.email-page .email-input::placeholder{color:var(--ink-3)}
+.email-page .email-input:focus{
+  border-color:var(--ink);box-shadow:0 0 0 3px rgb(23 43 64/.12);outline:0;
+}
+.email-page .email-add-btn{
+  display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 24px;
+  border-radius:999px;font-weight:700;font-size:.92rem;
+}
+.email-add-btn svg{width:17px;height:17px;flex:none}
+
+/* Empty state (no addresses yet) */
+.email-page .email-empty{
+  background:var(--surface);border:1px dashed var(--surface-line-strong);border-radius:22px;
+  padding:34px 30px;text-align:center;color:var(--muted);font-size:.9rem;line-height:1.55;
+}
+.email-page .email-empty strong{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+
+/* ── Responsive ── */
+@media (max-width:760px){
+  .email-page{gap:16px}
+  .email-page .panel{border-radius:18px}
+  .email-page .panel-head{padding:18px 18px 0}
+  .email-page .panel-body{padding:10px 18px 4px}
+  .email-page .panel-foot{padding:8px 18px 18px}
+  .email-row{padding:14px 8px;gap:10px}
+  .email-row .choice{gap:12px}
+  .email-row-icon{width:48px;height:48px}
+  .email-row-icon svg{width:21px;height:21px}
+  .email-menu-panel{min-width:200px}
+  .email-add-icon{width:42px;height:42px}
+}
+@media (max-width:420px){
+  .email-page .email-input{border-radius:16px}
+  .email-page .email-add-btn{width:100%;justify-content:center}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .email-menu-panel{animation:none}
+}

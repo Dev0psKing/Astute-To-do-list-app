@@ -17,8 +17,12 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+from tasks import views as task_views
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Email addresses: allauth view subclass adding real MFA state (see tasks.views).
+    path("accounts/email/", task_views.AccountEmailView.as_view(), name="account_email"),
     # Handles /accounts/login/, /accounts/signup/, /accounts/logout/, /accounts/password/reset/, and OAuth
     path("accounts/", include("allauth.urls")),
     # All application routes and JSON endpoints

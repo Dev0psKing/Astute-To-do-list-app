@@ -1,26 +1,27 @@
-/* Profile settings redesign. Scoped to the Profile page only: every rule
-   hangs off .profile-page or body:has(.profile-page), so the other settings
-   pages keep the shared settings.css chrome untouched. */
+/* Settings redesign shell + Profile page. Shell rules hang off
+   body:has(.profile-page, .email-page) so Profile and Email addresses share
+   the navy chrome, animated logo, sidebar and security panel; profile
+   content rules stay under .profile-page. Other settings pages are untouched. */
 
 /* ── Shell: deep-navy topbar + sidebar (fixed across themes) ── */
-body:has(.profile-page) .topbar{
+body:has(.profile-page, .email-page) .topbar{
   background:var(--frame-bg);border-bottom-color:var(--frame-line);
 }
-body:has(.profile-page) .brand{color:var(--frame-ink)}
-body:has(.profile-page) .settings-topbar-title{
+body:has(.profile-page, .email-page) .brand{color:var(--frame-ink)}
+body:has(.profile-page, .email-page) .settings-topbar-title{
   font:600 .95rem/1 var(--body);letter-spacing:.01em;text-transform:capitalize;
   color:var(--frame-ink);
 }
-body:has(.profile-page) .topbar-right .icon-btn{color:var(--frame-muted)}
-body:has(.profile-page) .avatar-top{border-color:var(--frame-bg)}
+body:has(.profile-page, .email-page) .topbar-right .icon-btn{color:var(--frame-muted)}
+body:has(.profile-page, .email-page) .avatar-top{border-color:var(--frame-bg)}
 
 /* Animated Astute logo: one-time checkmark draw on entry, then a gentle
    yellow glow pulse on the mark only; hover lift is pointer-gated. */
-body:has(.profile-page) .brand-mark{
+body:has(.profile-page, .email-page) .brand-mark{
   transition:transform .18s ease-out;
   animation:profile-logo-glow 3.4s ease-in-out infinite;
 }
-body:has(.profile-page) .brand-mark svg path{
+body:has(.profile-page, .email-page) .brand-mark svg path{
   stroke-dasharray:20;stroke-dashoffset:20;
   animation:profile-check-draw .65s cubic-bezier(.23,1,.32,1) .2s forwards;
 }
@@ -30,58 +31,58 @@ body:has(.profile-page) .brand-mark svg path{
   50%{box-shadow:inset 0 -3px 0 rgb(9 23 39/.14),0 0 14px 2px rgb(245 184 20/.45)}
 }
 @media (hover:hover) and (pointer:fine){
-  body:has(.profile-page) .brand:hover .brand-mark{transform:scale(1.06)}
+  body:has(.profile-page, .email-page) .brand:hover .brand-mark{transform:scale(1.06)}
 }
 
-body:has(.profile-page) .settings-side{
+body:has(.profile-page, .email-page) .settings-side{
   width:264px;background:var(--frame-bg);border-right-color:var(--frame-line);
 }
-body:has(.profile-page) .settings-side h2{color:var(--frame-faint)}
-body:has(.profile-page) .settings-nav a{
+body:has(.profile-page, .email-page) .settings-side h2{color:var(--frame-faint)}
+body:has(.profile-page, .email-page) .settings-nav a{
   color:var(--frame-muted);border-radius:10px;padding:11px 12px;
 }
-body:has(.profile-page) .settings-nav a::before{
+body:has(.profile-page, .email-page) .settings-nav a::before{
   content:"";flex:none;width:18px;height:18px;background:currentColor;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-size:contain;mask-size:contain;
 }
-body:has(.profile-page) .settings-nav a:nth-child(1)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(1)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg>");
 }
-body:has(.profile-page) .settings-nav a:nth-child(2)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(2)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='m3 7 9 6 9-6'/></svg>");
 }
-body:has(.profile-page) .settings-nav a:nth-child(3)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(3)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>");
 }
-body:has(.profile-page) .settings-nav a:nth-child(4)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(4)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5'/><path d='M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 19'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5'/><path d='M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 19'/></svg>");
 }
-body:has(.profile-page) .settings-nav a:nth-child(5)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(5)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z'/><path d='m9 12 2 2 4-4'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z'/><path d='m9 12 2 2 4-4'/></svg>");
 }
-body:has(.profile-page) .settings-nav a:nth-child(6)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(6)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7'/><path d='M10 20a2 2 0 0 0 4 0'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7'/><path d='M10 20a2 2 0 0 0 4 0'/></svg>");
 }
-body:has(.profile-page) .settings-nav a:nth-child(7)::before{
+body:has(.profile-page, .email-page) .settings-nav a:nth-child(7)::before{
   -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.2 0 1.7-2.4 2-2.4 3.8'/><path d='M12 17.5h.01'/></svg>");
   mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M9.5 9.3A2.6 2.6 0 0 1 12 8c1.4 0 2.5 1 2.5 2.2 0 1.7-2.4 2-2.4 3.8'/><path d='M12 17.5h.01'/></svg>");
 }
 @media (hover:hover){
-  body:has(.profile-page) .settings-nav a:hover{background:var(--frame-hover);color:var(--frame-ink)}
+  body:has(.profile-page, .email-page) .settings-nav a:hover{background:var(--frame-hover);color:var(--frame-ink)}
 }
-body:has(.profile-page) .settings-nav a[aria-current="page"]{
+body:has(.profile-page, .email-page) .settings-nav a[aria-current="page"]{
   background:var(--frame-active);color:var(--frame-ink);
   border-left-color:var(--yellow);font-weight:600;
 }
-body:has(.profile-page) .settings-nav a:focus-visible{outline-color:var(--yellow)}
-body:has(.profile-page) .settings-side-note{
+body:has(.profile-page, .email-page) .settings-nav a:focus-visible{outline-color:var(--yellow)}
+body:has(.profile-page, .email-page) .settings-side-note{
   border-top:1px solid var(--frame-line);padding-top:14px;
   color:var(--frame-faint);overflow-wrap:anywhere;
 }
@@ -106,9 +107,9 @@ body:has(.profile-page) .settings-side-note{
 .profile-pro-note{margin-top:10px}
 
 /* ── Workspace ── */
-body:has(.profile-page) .settings-main{background-color:var(--canvas)}
-body:has(.profile-page) .settings-wrap{max-width:1060px;gap:20px}
-body:has(.profile-page) .settings-wrap>.notice{animation:profile-notice-in .25s cubic-bezier(.23,1,.32,1)}
+body:has(.profile-page, .email-page) .settings-main{background-color:var(--canvas)}
+body:has(.profile-page, .email-page) .settings-wrap{max-width:1060px;gap:20px}
+body:has(.profile-page, .email-page) .settings-wrap>.notice{animation:profile-notice-in .25s cubic-bezier(.23,1,.32,1)}
 @keyframes profile-notice-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 .profile-page{display:flex;flex-direction:column;gap:20px}
@@ -312,32 +313,32 @@ body:has(.profile-page) .settings-wrap>.notice{animation:profile-notice-in .25s 
   .profile-picture-row{grid-template-columns:auto minmax(0,1fr)}
 }
 @media (max-width:920px) and (min-width:761px){
-  body:has(.profile-page) .settings-side{width:224px}
+  body:has(.profile-page, .email-page) .settings-side{width:224px}
   .profile-picture-row{gap:24px;padding:26px}
   .profile-page .panel-head{padding:22px 24px 0}
   .profile-page .panel-body{padding:12px 24px 2px}
   .profile-page .panel-foot{padding:8px 24px 22px}
 }
 @media (max-width:760px){
-  body:has(.profile-page) .settings-side{
+  body:has(.profile-page, .email-page) .settings-side{
     width:100%;display:block;background:var(--frame-bg);
     padding:10px calc(12px + var(--safe-right)) 10px calc(12px + var(--safe-left));
     border-right:0;border-bottom:1px solid var(--frame-line);
   }
-  body:has(.profile-page) .settings-side h2,
-  body:has(.profile-page) .settings-side-note{display:none}
+  body:has(.profile-page, .email-page) .settings-side h2,
+  body:has(.profile-page, .email-page) .settings-side-note{display:none}
   .profile-pro-card{display:none}
-  body:has(.profile-page) .settings-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
-  body:has(.profile-page) .settings-nav a{
+  body:has(.profile-page, .email-page) .settings-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+  body:has(.profile-page, .email-page) .settings-nav a{
     min-height:48px;padding:10px 12px;border:1px solid var(--frame-line);border-left:1px solid var(--frame-line);
     border-radius:12px;background:var(--frame-panel);color:var(--frame-muted);
     font-size:.84rem;font-weight:600;white-space:nowrap;
   }
-  body:has(.profile-page) .settings-nav a[aria-current="page"]{
+  body:has(.profile-page, .email-page) .settings-nav a[aria-current="page"]{
     border-color:var(--yellow);background:var(--frame-active);color:var(--frame-ink);
     box-shadow:inset 3px 0 0 var(--yellow);
   }
-  body:has(.profile-page) .settings-wrap{gap:16px}
+  body:has(.profile-page, .email-page) .settings-wrap{gap:16px}
   .profile-page{gap:16px}
   .profile-hero{gap:14px}
   .profile-hero-icon{width:48px;height:48px}
@@ -363,10 +364,10 @@ body:has(.profile-page) .settings-wrap>.notice{animation:profile-notice-in .25s 
 
 /* Reduced motion: keep the static look (dashoffset reset keeps the check visible). */
 @media (prefers-reduced-motion:reduce){
-  body:has(.profile-page) .brand-mark{animation:none}
-  body:has(.profile-page) .brand-mark svg path{animation:none;stroke-dashoffset:0}
+  body:has(.profile-page, .email-page) .brand-mark{animation:none}
+  body:has(.profile-page, .email-page) .brand-mark svg path{animation:none;stroke-dashoffset:0}
   .profile-shield,.profile-security-badge,.profile-security-sparkle,
   .profile-avatar-ok,.profile-page .panel{animation:none}
-  body:has(.profile-page) .settings-wrap>.notice{animation:none}
-  body:has(.profile-page) .brand:hover .brand-mark{transform:none}
+  body:has(.profile-page, .email-page) .settings-wrap>.notice{animation:none}
+  body:has(.profile-page, .email-page) .brand:hover .brand-mark{transform:none}
 }

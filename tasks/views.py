@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 from allauth.account.models import EmailAddress
+from allauth.account.views import EmailView as AllauthEmailView
 from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
@@ -932,6 +933,15 @@ def owner_insights(request):
         "tasks/insights.html",
         {"analytics": build_analytics()},
     )
+
+
+class AccountEmailView(AllauthEmailView):
+    """Allauth email management, plus the real MFA state for the security panel."""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["mfa_enabled"] = is_mfa_enabled(self.request.user)
+        return context
 
 
 @login_required

@@ -1,84 +1,223 @@
 {% extends "settings_base.html" %}
+{% load static %}
 
 {% block title %}Email addresses · Astute{% endblock %}
 {% block nav_email %} aria-current="page"{% endblock %}
 
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile1" />
+<link rel="stylesheet" href="{% static 'css/email.css' %}?v=email1" />
+{% endblock %}
+
+{% block settings_sidebar_extra %}
+  <section class="profile-pro-card" aria-labelledby="email-pro-title">
+    <span class="profile-pro-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
+    </span>
+    <h3 id="email-pro-title">Astute Pro</h3>
+    <p>Unlock more power with premium features.</p>
+    <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
+    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+  </section>
+{% endblock %}
+
 {% block settings_content %}
-<header class="settings-head">
-  <span class="board-kicker">Account</span>
-  <h1>Email addresses</h1>
-  <p class="settings-lede">This is where you sign in and receive notifications. Change your primary address or add another one below.</p>
-</header>
+<div class="email-page">
+  <header class="settings-head profile-hero email-hero">
+    <span class="profile-hero-icon email-hero-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11Z" /><path class="email-envelope-flap" d="m4 7 8 6 8-6" /></svg>
+    </span>
+    <div class="profile-hero-text">
+      <h1>Email addresses</h1>
+      <p class="settings-lede">This is where you sign in and receive notifications. Change your primary address or add another one below.</p>
+    </div>
+    <svg class="profile-hero-art" viewBox="0 0 320 170" aria-hidden="true" focusable="false">
+      <ellipse class="art-blob-soft" cx="248" cy="18" rx="150" ry="86" />
+      <ellipse class="art-blob" cx="292" cy="108" rx="128" ry="80" />
+      <ellipse class="art-blob-soft" cx="168" cy="128" rx="86" ry="46" />
+    </svg>
+  </header>
 
 {% if emailaddresses %}
-<section class="panel" aria-labelledby="email-list-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="email-list-title">Your email addresses</h2>
-      <p>Select an address, then choose what to do with it.</p>
+  <section class="panel email-list-card" aria-labelledby="email-list-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="email-list-title">Your email addresses</h2>
+        <p>Select an address, then choose what to do with it.</p>
+      </div>
     </div>
-  </div>
-  <form method="post" action="{% url 'account_email' %}">
-    {% csrf_token %}
-    <div class="panel-body">
-      <fieldset class="choice-list">
-        <legend class="field-label">Email addresses on this account</legend>
-        {% for radio in emailaddress_radios %}
-          {% with emailaddress=radio.emailaddress %}
-            <label class="choice" for="{{ radio.id }}">
-              <input type="radio" id="{{ radio.id }}" name="email" value="{{ emailaddress.email }}"{% if radio.checked %} checked{% endif %} />
-              <span class="choice-main">
-                <span class="choice-title">{{ emailaddress.email }}</span>
-                <span class="choice-tags">
-                  {% if emailaddress.primary %}<span class="status on">Primary</span>{% endif %}
-                  {% if emailaddress.verified %}<span class="status">Verified</span>{% else %}<span class="status warn">Unverified</span>{% endif %}
-                </span>
-              </span>
-            </label>
-          {% endwith %}
-        {% endfor %}
-      </fieldset>
-    </div>
-    <div class="panel-foot">
-      <button class="btn btn-line" type="submit" name="action_primary">Make primary</button>
-      <button class="btn btn-line" type="submit" name="action_send">Re-send verification</button>
-      <button class="btn btn-danger" type="submit" name="action_remove" onclick="return confirm('Do you really want to remove the selected email address?');">Remove</button>
-    </div>
-  </form>
-</section>
+    <form method="post" action="{% url 'account_email' %}">
+      {% csrf_token %}
+      <div class="panel-body email-rows">
+        <fieldset class="choice-list">
+          <legend class="field-label sr-only">Email addresses on this account</legend>
+          {% for radio in emailaddress_radios %}
+            {% with emailaddress=radio.emailaddress %}
+              <div class="email-row{% if emailaddress.primary %} is-primary{% endif %}">
+                <label class="choice" for="{{ radio.id }}">
+                  <input type="radio" id="{{ radio.id }}" name="email" value="{{ emailaddress.email }}"{% if radio.checked %} checked{% endif %} />
+                  <span class="email-row-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-11Z" /><path class="email-envelope-flap" d="m4 7 8 6 8-6" /></svg>
+                  </span>
+                  <span class="choice-main email-row-main">
+                    <span class="choice-title">{{ emailaddress.email }}</span>
+                    <span class="email-row-sub">{% if emailaddress.primary %}Used for sign in and notifications{% elif emailaddress.verified %}Verified address{% else %}Not verified yet{% endif %}</span>
+                  </span>
+                </label>
+                <details class="email-menu">
+                  <summary aria-label="Actions for {{ emailaddress.email }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="19" cy="12" r="1.7" /></svg>
+                  </summary>
+                  <div class="email-menu-panel">
+                    <button type="submit" name="action_send">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg>
+                      Resend verification
+                    </button>
+                    <button type="submit" name="action_primary">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" /></svg>
+                      Make primary
+                    </button>
+                    <button class="is-danger" type="submit" name="action_remove" onclick="return confirm('Do you really want to remove the selected email address?');">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
+                      Remove
+                    </button>
+                  </div>
+                </details>
+              </div>
+            {% endwith %}
+          {% endfor %}
+        </fieldset>
+      </div>
+    </form>
+  </section>
 {% else %}
-<div class="empty-state">
-  <strong>No email addresses</strong>
-  Add an email address below to secure your account.
-</div>
+  <div class="empty-state email-empty">
+    <strong>No email addresses</strong>
+    Add an email address below to secure your account.
+  </div>
 {% endif %}
 
 {% if can_add_email %}
-<section class="panel" aria-labelledby="add-email-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="add-email-title">Add an email address</h2>
-      <p>We'll send a verification link to the new address.</p>
-    </div>
-  </div>
-  <form method="post" action="{% url 'account_email' %}" novalidate>
-    {% csrf_token %}
-    <div class="panel-body">
-      {% if form.non_field_errors %}
-        <div class="notice notice-error" role="alert">
-          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
-        </div>
-      {% endif %}
-      <div class="field-group">
-        <label class="field-label" for="id_email">New email address</label>
-        <input class="field-control" id="id_email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ form.email.value|default:'' }}" required{% if form.email.errors %} aria-invalid="true" aria-describedby="email-error"{% endif %} />
-        {% if form.email.errors %}<p class="form-error" id="email-error">{{ form.email.errors.0 }}</p>{% endif %}
+  <section class="panel email-add-card" aria-labelledby="add-email-title">
+    <div class="panel-head email-add-head">
+      <span class="email-add-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      </span>
+      <div>
+        <h2 id="add-email-title">Add an email address</h2>
+        <p>We'll send a verification link to the new address.</p>
       </div>
     </div>
-    <div class="panel-foot">
-      <button class="btn btn-primary" type="submit" name="action_add">Add email</button>
-    </div>
-  </form>
-</section>
+    <form method="post" action="{% url 'account_email' %}" novalidate>
+      {% csrf_token %}
+      <div class="panel-body">
+        {% if form.non_field_errors %}
+          <div class="notice notice-error" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        <div class="field-group">
+          <label class="field-label sr-only" for="id_email">New email address</label>
+          <div class="email-input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+            <input class="field-control email-input" id="id_email" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="{{ form.email.value|default:'' }}" required{% if form.email.errors %} aria-invalid="true" aria-describedby="email-error"{% endif %} />
+          </div>
+          {% if form.email.errors %}<p class="form-error" id="email-error">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="panel-foot">
+        <button class="btn btn-primary email-add-btn" type="submit" name="action_add">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg>
+          Add email
+        </button>
+      </div>
+    </form>
+  </section>
 {% endif %}
+
+  <section class="profile-security{% if mfa_enabled %} is-secure{% else %} is-open{% endif %}" aria-labelledby="email-security-title">
+    <span class="profile-security-icon" aria-hidden="true">
+      <svg class="profile-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+      <span class="profile-security-badge">
+        {% if mfa_enabled %}
+          <svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 6.5" /></svg>
+        {% else %}
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        {% endif %}
+      </span>
+    </span>
+    <div class="profile-security-text">
+      <h2 id="email-security-title">{% if mfa_enabled %}Your account is secure{% else %}Your account security{% endif %}</h2>
+      {% if mfa_enabled %}
+        <p>Two-factor authentication is on. Signing in asks for a code from your authenticator app.</p>
+        <span class="profile-security-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" /></svg> Two-factor on</span>
+      {% else %}
+        <p>Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step.</p>
+        <span class="profile-security-pill is-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> Two-factor off</span>
+      {% endif %}
+    </div>
+    <a class="profile-security-cta" href="{% url 'mfa_index' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      {% if mfa_enabled %}Secure account{% else %}Set up 2FA{% endif %}
+    </a>
+    {% if mfa_enabled %}
+      <svg class="profile-security-sparkle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14 2 18M8 5 6 1M13 8V3" /></svg>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+(function () {
+  // Astute Pro is not sold yet (same message as the dashboard promo); no checkout is invented here.
+  var proBtn = document.getElementById("profile-pro-btn");
+  var proNote = document.getElementById("profile-pro-note");
+  if (proBtn && proNote) {
+    proBtn.addEventListener("click", function () { proNote.hidden = false; });
+  }
+  // Opening a row's action menu selects that row's radio first, so the menu
+  // always acts on the address it belongs to (the form fields are unchanged).
+  var menus = document.querySelectorAll(".email-menu");
+  menus.forEach(function (menu) {
+    var summary = menu.querySelector("summary");
+    if (!summary) return;
+    summary.addEventListener("click", function () {
+      var row = menu.closest(".email-row");
+      var radio = row && row.querySelector('input[type="radio"]');
+      if (radio) radio.checked = true;
+      menus.forEach(function (other) { if (other !== menu) other.open = false; });
+    });
+    summary.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        var row = menu.closest(".email-row");
+        var radio = row && row.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+      }
+    });
+  });
+  menus.forEach(function (menu) {
+    var panel = menu.querySelector(".email-menu-panel");
+    if (panel) {
+      panel.addEventListener("click", function (event) {
+        if (!event.target.closest("button")) {
+          menus.forEach(function (other) { other.open = false; });
+        }
+      });
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".email-menu")) {
+      menus.forEach(function (menu) { menu.open = false; });
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      menus.forEach(function (menu) { menu.open = false; });
+    }
+  });
+})();
+</script>
 {% endblock %}
