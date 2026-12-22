@@ -16,12 +16,14 @@ function boardItemHTML(board: BoardSummary): string {
   const presetLabel = board.preset_type === "personal" ? "Personal board" : "Team board";
   const presetTag = board.preset_type === "personal" ? "Personal" : "Team";
   return `
-    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}" aria-label="${esc(board.name)}, ${presetLabel}"${color ? ` style="--board-color:${esc(color)}"` : ""}>
+    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}" aria-label="${esc(board.name)}, ${presetLabel}" title="${esc(board.name)}, ${presetLabel}"${color ? ` style="--board-color:${esc(color)}"` : ""}>
       <span class="board-glyph ${glyphClass}" aria-hidden="true">${esc(
         board.name.slice(0, 1).toUpperCase()
       )}</span>
-      <span class="board-item-name">${esc(board.name)}</span>
-      <span class="board-preset-tag" data-preset="${esc(board.preset_type ?? "team")}" aria-hidden="true">${presetTag}</span>
+      <span class="board-item-main">
+        <span class="board-item-name">${esc(board.name)}</span>
+        <span class="board-preset-tag" data-preset="${esc(board.preset_type ?? "team")}" aria-hidden="true">${presetTag} board</span>
+      </span>
       <span class="board-item-count" title="${count} open ${count === 1 ? "card" : "cards"}">${count}</span>
     </button>`;
 }

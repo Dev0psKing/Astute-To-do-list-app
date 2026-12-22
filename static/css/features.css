@@ -7,7 +7,7 @@
 .workspace-group + .workspace-group{padding-top:14px;border-top:1px solid var(--line)}
 .workspace-head{
   display:flex;align-items:center;gap:8px;
-  padding:6px 10px;min-width:0;
+  padding:4px 6px 2px 10px;min-width:0;
 }
 .workspace-label{
   flex:1;min-width:0;
@@ -15,48 +15,46 @@
 }
 .workspace-head .workspace-name{
   flex:0 1 auto;min-width:0;margin:0;
-  font:600 12px/1.35 var(--body);
+  font:600 12.5px/1.35 var(--body);
   letter-spacing:0;text-transform:none;
-  color:var(--muted);
+  color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .workspace-count{
   flex:none;
-  color:var(--faint);background:var(--panel-3);
-  padding:2px 5px;border-radius:4px;
-  font:600 10px/1 var(--body);font-variant-numeric:tabular-nums;
+  color:var(--faint);
+  font:600 11px/1 var(--body);font-variant-numeric:tabular-nums;
 }
 .workspace-manage{
   position:relative;
   flex:none;
   display:inline-flex;align-items:center;justify-content:center;
   min-height:32px;padding:2px 6px;
-  border-radius:4px;
-  color:var(--faint);
+  border-radius:6px;
+  color:var(--muted);
   font-size:11px;font-weight:600;line-height:1;
   transition:background .15s ease-out,color .15s ease-out;
 }
 .workspace-manage::after{content:"";position:absolute;inset:-4px}
 @media (hover:hover){
   .workspace-manage:hover{
-    background:transparent;color:var(--muted);
+    background:var(--panel-2);color:var(--text);
     text-decoration:none;
   }
 }
 .workspace-manage:active{background:var(--panel-2)}
 .workspace-empty{
-  margin:0;padding:4px 10px 6px 6px;
+  margin:0;padding:4px 10px 6px 10px;
   color:var(--faint);font-size:.78rem;line-height:1.45;
 }
-.workspace-heading{margin-top:8px}
 
 .inline-form form{display:flex;flex-direction:column;gap:6px;margin:0}
 .inline-form .form-actions{margin-top:0}
 .inline-select{
-  width:100%;height:34px;padding:0 26px 0 8px;
+  width:100%;height:36px;padding:0 26px 0 10px;
   appearance:none;
-  background-color:var(--well);color:var(--text);
-  border:1px solid var(--line);border-radius:6px;
+  background-color:var(--panel);color:var(--text);
+  border:1px solid var(--line);border-radius:8px;
   font-size:13px;outline:0;
   background-image:
     linear-gradient(45deg,transparent 50%,var(--muted) 50%),
@@ -76,22 +74,27 @@
 .visibility-pill{
   flex:none;
   padding:2px 8px;border:1px solid var(--line);border-radius:999px;
-  color:var(--muted);
+  color:var(--muted);background:transparent;
   font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 }
 .visibility-pill[data-visibility="workspace"]{
-  border-color:var(--edge);background:var(--panel);color:var(--text);
+  border-color:var(--edge);background:var(--panel-2);color:var(--text);
 }
 /* Board experience preset (Personal/Team) — distinct axis from visibility above.
-   Text carries the meaning; colour is secondary. */
+   Text carries the meaning; colour is secondary. Team gets the yellow tint;
+   Personal stays a quiet outline. Light theme uses --gold-ink: --yellow
+   (#D5A323) as small text on the light workspace fails AA. */
 .preset-pill{
   flex:none;
   padding:2px 8px;border:1px solid var(--line);border-radius:999px;
-  color:var(--muted);
+  color:var(--muted);background:var(--panel-2);
   font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
 }
 .preset-pill[data-preset="team"]{
-  border-color:var(--yellow);color:var(--yellow);
+  border-color:rgb(245 184 20 / .55);background:rgb(245 184 20 / .12);color:var(--yellow);
+}
+html.light .preset-pill[data-preset="team"]{
+  border-color:rgb(213 163 35 / .55);background:rgb(213 163 35 / .14);color:var(--gold-ink);
 }
 
 /* ── Toolbar: label + assignee filters ────────────────────────────────── */

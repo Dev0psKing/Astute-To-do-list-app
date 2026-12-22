@@ -4,8 +4,17 @@
 {% block title %}Boards · Astute{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase1" />
-<link rel="stylesheet" href="{% static 'css/features.css' %}?v=phase1" />
+<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase2" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}?v=phase2" />
+<script>
+  // Apply the saved desktop sidebar preference before paint so the board
+  // does not repaint at the expanded width first (Phase 2 shell).
+  try {
+    if (localStorage.getItem("astute-sidebar-collapsed") === "1") {
+      document.documentElement.classList.add("sidebar-collapsed");
+    }
+  } catch (error) {}
+</script>
 {% endblock %}
 
 {% block content %}
@@ -22,8 +31,11 @@
      data-feature-i18n="{{ features.i18n|yesno:'1,0' }}">
   <header class="topbar">
     <div class="topbar-left">
-      <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards">
+      <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards" aria-expanded="false" aria-controls="sidebar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <button class="icon-btn sidebar-toggle" id="sidebar-toggle-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar" title="Collapse sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M9.5 5v14" /></svg>
       </button>
       <a class="brand" href="/" aria-label="Astute boards">
         <span class="brand-mark" aria-hidden="true">
@@ -118,16 +130,16 @@
 
         <div class="inline-form hidden" id="new-board-wrap">
           <form id="new-board-form">
-            <label class="sr-only" for="new-board-input">Board name</label>
+            <label class="side-field-label" for="new-board-input">Board name</label>
             <input id="new-board-input" maxlength="150" placeholder="Board name" required />
-            <label class="sr-only" for="new-board-workspace">Workspace</label>
+            <label class="side-field-label" for="new-board-workspace">Workspace</label>
             <select id="new-board-workspace" class="inline-select"></select>
-            <label class="sr-only" for="new-board-visibility">Board visibility</label>
+            <label class="side-field-label" for="new-board-visibility">Visibility</label>
             <select id="new-board-visibility" class="inline-select">
               <option value="private" selected>Private board</option>
               <option value="workspace">Share with workspace</option>
             </select>
-            <label class="sr-only" for="new-board-preset">Board type</label>
+            <label class="side-field-label" for="new-board-preset">Board type</label>
             <select id="new-board-preset" class="inline-select">
               <option value="team" selected>Team board</option>
               <option value="personal">Personal board</option>
@@ -148,7 +160,7 @@
 
         <div class="inline-form hidden" id="new-workspace-wrap">
           <form id="new-workspace-form">
-            <label class="sr-only" for="new-workspace-input">Workspace name</label>
+            <label class="side-field-label" for="new-workspace-input">Workspace name</label>
             <input id="new-workspace-input" maxlength="150" placeholder="Workspace name" required />
             <div class="form-actions">
               <button type="submit" class="btn btn-primary btn-sm">Create</button>
@@ -163,9 +175,9 @@
       <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
 
       <div class="side-foot">
-        <button id="trash-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
-        <button id="export-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
-        <button id="import-btn" type="button"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
+        <button id="trash-btn" type="button" aria-label="Trash" title="Trash"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
+        <button id="export-btn" type="button" aria-label="Export" title="Export"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
+        <button id="import-btn" type="button" aria-label="Import" title="Import"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
         <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
       </div>
     </aside>
@@ -481,5 +493,5 @@
     });
   }
 </script>
-<script src="{% static 'js/app.js' %}?v=phase1"></script>
+<script src="{% static 'js/app.js' %}?v=phase2"></script>
 {% endblock %}

@@ -58,7 +58,11 @@ kbd{
   gap:12px;
   padding:0 20px;
   background:var(--nav);
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid var(--edge);
+}
+.icon-btn.sidebar-toggle{display:none}
+@media (min-width:1101px){
+  .icon-btn.sidebar-toggle{display:inline-grid}
 }
 .topbar-left{display:flex;align-items:center;gap:8px;flex:none}
 .topbar-right{display:flex;align-items:center;gap:4px;flex:none}
@@ -76,15 +80,15 @@ kbd{
 .brand-mark svg{width:16px;height:16px;stroke-width:2.5}
 .search-box{
   flex:1 1 auto;
-  max-width:420px;
+  max-width:480px;
   min-width:0;
   margin:0 auto;
-  height:36px;
+  height:38px;
   display:flex;align-items:center;gap:8px;
   padding:0 12px;
   background:var(--well);
   border:1px solid var(--line);
-  border-radius:8px;
+  border-radius:10px;
   color:var(--faint);
   transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease);
 }
@@ -109,9 +113,9 @@ html.light .search-box input::-webkit-search-cancel-button{filter:none}
 .icon-btn:disabled{pointer-events:none}
 .icon-btn svg{width:18px;height:18px}
 @media (hover:hover){.icon-btn:hover{background:var(--panel-2);color:var(--text)}}
-.icon-btn.small{width:24px;height:24px;border-color:var(--line);color:var(--faint)}
-.icon-btn.small svg{width:12px;height:12px}
-@media (hover:hover){.side-head .icon-btn.small:hover{background:var(--panel-2);color:var(--text);border-color:var(--edge)}}
+.icon-btn.small{width:28px;height:28px;border-color:var(--line);border-radius:7px;color:var(--muted)}
+.icon-btn.small svg{width:14px;height:14px}
+@media (hover:hover){.side-head .icon-btn.small:hover{background:var(--panel-2);color:var(--text);border-color:var(--yellow)}}
 .mobile-menu{display:none}
 .avatar{
   position:relative;overflow:hidden;
@@ -138,29 +142,34 @@ html.light .search-box input::-webkit-search-cancel-button{filter:none}
 html.light .avatar{border-color:var(--bg);box-shadow:0 0 0 1px rgb(1 42 64 / .1)}
 
 /* ── Shell + sidebar ──────────────────────────────────────── */
-.shell{flex:1;min-height:0;min-width:0;display:flex;position:relative;width:100%;max-width:76rem;margin:0 auto}
+/* Full-width shell: the 76rem cap wasted board width on wide screens and
+   misaligned the sidebar with the full-width topbar (Phase 2). */
+.shell{flex:1;min-height:0;min-width:0;display:flex;position:relative;width:100%}
 .sidebar{
   width:var(--sidebar);flex:none;
   display:flex;flex-direction:column;gap:8px;
-  padding:12px 10px;
+  padding:14px 12px 12px;
   overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:var(--nav);
-  border-right:1px solid var(--line);
+  border-right:1px solid var(--edge);
 }
 .side-section{display:flex;flex-direction:column;gap:8px}
-.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px}
 .side-head h2{
   font:600 11px/1 var(--body);
   letter-spacing:.08em;text-transform:uppercase;
-  color:var(--faint);
+  color:var(--muted);
+}
+.side-head.workspace-heading{
+  margin-top:10px;padding-top:16px;border-top:1px solid var(--line);
 }
 .board-nav{display:flex;flex-direction:column;gap:2px}
 .board-item{
   position:relative;
-  height:36px;width:100%;
-  display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:7px;
-  padding:0 10px;
-  border-radius:6px;
+  min-height:44px;width:100%;
+  display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:9px;
+  padding:6px 10px;
+  border-radius:8px;
   color:var(--muted);text-align:left;
   font-size:13px;font-weight:500;
   transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
@@ -171,55 +180,99 @@ html.light .avatar{border-color:var(--bg);box-shadow:0 0 0 1px rgb(1 42 64 / .1)
 }
 .board-item[aria-current="true"]::before,
 .board-item.has-board-color::before{
-  content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;
+  content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;
   border-radius:0 2px 2px 0;background:var(--board-color,var(--yellow));
 }
+/* Name over preset: the preset axis used to squeeze the name into an
+   ellipsis at 240px ("PersonalBo…"); two lines keep all three axes legible. */
+.board-item-main{min-width:0;display:flex;flex-direction:column;gap:1px}
 .board-item-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board-preset-tag{
-  flex:none;font-size:.58rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--faint);white-space:nowrap;
+  font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.3;
+  color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .board-preset-tag[data-preset="team"]{color:var(--muted)}
+.board-item[aria-current="true"] .board-preset-tag[data-preset="team"]{color:var(--yellow)}
+html.light .board-item[aria-current="true"] .board-preset-tag[data-preset="team"]{color:var(--gold-ink)}
 .board-item-count{
   display:inline-flex;align-items:center;justify-content:center;
-  min-width:18px;height:18px;padding:0 5px;border-radius:4px;
+  min-width:20px;height:20px;padding:0 6px;border-radius:5px;
   background:var(--panel-3);color:var(--muted);
   font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
 }
 .board-item[aria-current="true"] .board-item-count{color:var(--yellow);background:rgb(245 184 20 / .14)}
 html.light .board-item[aria-current="true"] .board-item-count{color:var(--gold-ink)}
 .board-glyph{
-  width:22px;height:22px;display:grid;place-items:center;border-radius:6px;
+  width:24px;height:24px;display:grid;place-items:center;border-radius:7px;
   background:var(--panel-3);color:var(--muted);
   font:600 11px/1 var(--body);letter-spacing:0;
 }
 .board-glyph.shared{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--edge)}
 .board-glyph.guest{background:transparent;color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}
+html.light .board-glyph.guest{color:var(--gold-ink);box-shadow:inset 0 0 0 1px var(--gold-ink)}
 .board-item[aria-current="true"] .board-glyph{background:var(--yellow);color:var(--on-yellow)}
 .board-item[aria-current="true"] .board-glyph.shared{background:var(--panel-3);color:var(--text);box-shadow:inset 0 0 0 1px var(--edge)}
 .board-item[aria-current="true"] .board-glyph.guest{background:var(--panel-3);color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}
-.side-section .inline-form{padding:6px 4px;background:transparent;border:0;border-radius:6px}
+html.light .board-item[aria-current="true"] .board-glyph.guest{color:var(--gold-ink);box-shadow:inset 0 0 0 1px var(--gold-ink)}
+.side-section .inline-form{
+  padding:10px;margin:2px 0 4px;
+  background:var(--well);border:1px solid var(--line);border-radius:10px;
+}
+.side-field-label{
+  display:block;margin:8px 0 4px;
+  font-size:.72rem;font-weight:600;color:var(--muted);
+}
+.inline-form form .side-field-label:first-child{margin-top:0}
 .inline-form input{
-  width:100%;height:34px;padding:0 10px;
-  background:var(--well);border:1px solid var(--line);border-radius:6px;
+  width:100%;height:36px;padding:0 10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
   font-size:13px;outline:0;
 }
 .inline-form input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgb(245 184 20 / .12)}
-.form-actions{display:flex;align-items:center;gap:6px;margin-top:6px}
+.form-actions{display:flex;align-items:center;gap:6px;margin-top:8px}
 .side-foot{
   margin-top:auto;
   display:flex;flex-wrap:wrap;align-items:center;gap:2px;
-  padding:8px 4px 0;border-top:1px solid var(--line);
+  padding:10px 2px 0;border-top:1px solid var(--line);
 }
 .side-foot button{
   display:inline-flex;align-items:center;gap:6px;
-  padding:6px 8px;text-align:left;border-radius:6px;
-  color:var(--faint);font-size:12px;font-weight:500;white-space:nowrap;
+  padding:7px 9px;text-align:left;border-radius:8px;
+  color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;
   transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
 }
-.side-foot-icon{width:14px;height:14px;flex:none}
-@media (hover:hover){.side-foot button:hover{background:var(--panel-2);color:var(--muted)}}
+.side-foot-icon{width:15px;height:15px;flex:none}
+@media (hover:hover){.side-foot button:hover{background:var(--panel-2);color:var(--text)}}
 .sidebar-backdrop{display:none}
+
+/* ── Collapsed sidebar (desktop rail, >=1101px) ─────────────────
+   Toggled from the topbar; persisted before paint in dashboard.html.
+   Board glyphs keep their full aria-labels (name + preset), so the rail
+   stays operable by keyboard and screen reader. No width transition:
+   the switch is instant and never animates board layout. */
+@media (min-width:1101px){
+  html.sidebar-collapsed .sidebar{width:64px;padding:14px 10px 12px}
+  html.sidebar-collapsed .side-head,
+  html.sidebar-collapsed .workspace-head,
+  html.sidebar-collapsed .side-stats,
+  html.sidebar-collapsed .side-section .inline-form,
+  html.sidebar-collapsed .board-item-main,
+  html.sidebar-collapsed .board-item-count{display:none}
+  html.sidebar-collapsed .board-item{
+    display:flex;align-items:center;justify-content:center;
+    min-height:44px;padding:5px 0;
+  }
+  html.sidebar-collapsed .board-glyph{width:34px;height:34px;border-radius:9px;font-size:13px}
+  html.sidebar-collapsed .board-item[aria-current="true"]::before,
+  html.sidebar-collapsed .board-item.has-board-color::before{top:12px;bottom:12px}
+  html.sidebar-collapsed .workspace-group + .workspace-group{padding-top:10px;margin-top:2px}
+  html.sidebar-collapsed .side-foot{flex-direction:column;flex-wrap:nowrap;align-items:center;gap:4px;padding:10px 0 0}
+  html.sidebar-collapsed .side-foot button{
+    width:44px;height:44px;min-height:44px;padding:0;
+    justify-content:center;font-size:0;
+  }
+  html.sidebar-collapsed .side-foot-icon{width:18px;height:18px}
+}
 
 /* ── Main + board header ──────────────────────────────────── */
 .main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--workspace)}
@@ -251,6 +304,7 @@ html.light .board-item[aria-current="true"] .board-item-count{color:var(--gold-i
   padding:2px 5px;border-radius:2px;
   border:1px solid var(--yellow);color:var(--yellow);
 }
+html.light .guest-pill{border-color:var(--gold-ink);color:var(--gold-ink)}
 .board-title-block h1{
   font-size:clamp(1.375rem,2vw,1.6875rem);
   font-weight:700;
@@ -1548,21 +1602,18 @@ button,a,summary{touch-action:manipulation}
   .side-head .icon-btn.small{width:44px;height:44px;border-radius:12px}
   .board-nav{gap:4px}
   .board-item{
-    min-height:44px;padding:8px 12px;gap:10px;
-    grid-template-columns:26px minmax(0,1fr) auto auto;
-    border-left:0;border-radius:8px;
+    min-height:52px;padding:8px 12px;gap:10px;
+    grid-template-columns:28px minmax(0,1fr) auto;
+    border-left:0;border-radius:10px;
     font-size:.92rem;
   }
   .board-item[aria-current="true"]{
     background:var(--well);color:var(--text);font-weight:600;
-    box-shadow:inset 3px 0 0 var(--yellow);
   }
-  .board-item.has-board-color{box-shadow:inset 3px 0 0 var(--board-color)}
-  .board-item[aria-current="true"]::before,
-  .board-item.has-board-color::before{display:none}
-  .board-glyph{width:26px;height:26px;border-radius:8px;font-size:11px}
+  .board-item-name{font-size:.92rem}
+  .board-glyph{width:28px;height:28px;border-radius:8px;font-size:12px}
   .board-item-count{
-    padding:2px 7px;border-radius:999px;
+    padding:2px 7px;border-radius:6px;
     background:var(--well-2);border:1px solid var(--line);font-size:.68rem;
   }
   .board-item[aria-current="true"] .board-item-count{

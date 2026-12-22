@@ -43,18 +43,61 @@ function renderAll(scopes: RenderScope[] = ALL_RENDER_SCOPES): void {
   if (requested.has("presence")) renderPresence();
 }
 
+function syncSidebarToggle(): void {
+  const menuBtn = $("#mobile-menu-btn");
+  const toggleBtn = $("#sidebar-toggle-btn");
+  const drawerOpen = $("#sidebar")?.classList.contains("open") ?? false;
+  menuBtn?.setAttribute("aria-expanded", String(drawerOpen));
+  const collapsed = document.documentElement.classList.contains("sidebar-collapsed");
+  toggleBtn?.setAttribute("aria-expanded", String(!collapsed));
+  toggleBtn?.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+  if (toggleBtn) toggleBtn.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+}
+
 function openSidebar(): void {
   closeSearch();
   $("#sidebar")?.classList.add("open");
   $("#sidebar-backdrop")?.classList.add("show");
+  syncSidebarToggle();
+  // Move focus into the drawer so keyboard and screen-reader users land
+  // on the navigation they just opened, not behind the backdrop. Deferred
+  // briefly: the drawer transitions from visibility:hidden, so focusing in
+  // the same frame as the class change does not stick. Skipped if the user
+  // has already moved focus on in the meantime.
+  window.setTimeout(() => {
+    if (!$("#sidebar")?.classList.contains("open")) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== $("#mobile-menu-btn")) return;
+    $("#sidebar-close-btn")?.focus();
+  }, 50);
 }
 
-function closeSidebar(): void {
-  $("#sidebar")?.classList.remove("open");
+function closeSidebar(restoreFocus = false): void {
+  const sidebar = $("#sidebar");
+  const wasOpen = sidebar?.classList.contains("open") ?? false;
+  sidebar?.classList.remove("open");
   $("#sidebar-backdrop")?.classList.remove("show");
+  syncSidebarToggle();
+  if (restoreFocus && wasOpen) {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && sidebar?.contains(active)) {
+      $("#mobile-menu-btn")?.focus();
+    }
+  }
+}
+
+function toggleDesktopSidebar(): void {
+  const collapsed = document.documentElement.classList.toggle("sidebar-collapsed");
+  try {
+    localStorage.setItem("astute-sidebar-collapsed", collapsed ? "1" : "0");
+  } catch {
+    // Storage can be unavailable; the class still changes for this session.
+  }
+  syncSidebarToggle();
 }
 
 function initBoardsSidebar(): void {
+  syncSidebarToggle();
   $("#workspace-nav")?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
     const manage = target.closest<HTMLButtonElement>("[data-workspace-manage]");
@@ -65,22 +108,28 @@ function initBoardsSidebar(): void {
     }
     const button = target.closest<HTMLButtonElement>("[data-board-id]");
     if (!button?.dataset.boardId) return;
+    const wasDrawerOpen = $("#sidebar")?.classList.contains("open") ?? false;
     closeSidebar();
-    void selectBoard(button.dataset.boardId);
+    void selectBoard(button.dataset.boardId).then(() => {
+      // The drawer is closed and its items are hidden; land focus on the
+      // new board's title instead of dropping it on <body>.
+      if (wasDrawerOpen) $("#board-title")?.focus();
+    });
   });
 
   $("#mobile-menu-btn")?.addEventListener("click", () => {
     if ($("#sidebar")?.classList.contains("open")) {
-      closeSidebar();
+      closeSidebar(true);
     } else {
       openSidebar();
     }
   });
-  $("#sidebar-backdrop")?.addEventListener("click", closeSidebar);
-  $("#sidebar-close-btn")?.addEventListener("click", closeSidebar);
+  $("#sidebar-toggle-btn")?.addEventListener("click", toggleDesktopSidebar);
+  $("#sidebar-backdrop")?.addEventListener("click", () => closeSidebar(true));
+  $("#sidebar-close-btn")?.addEventListener("click", () => closeSidebar(true));
   // Trash opens a sheet over the board; tuck the mobile drawer away first so
   // dismissing the sheet lands back on the board, not the menu.
-  $("#trash-btn")?.addEventListener("click", closeSidebar);
+  $("#trash-btn")?.addEventListener("click", () => closeSidebar());
 
   const wrap = $("#new-board-wrap");
   const input = $("#new-board-input") as HTMLInputElement | null;
@@ -173,7 +222,7 @@ function initGlobalKeys(): void {
       return;
     }
     closeMenus();
-    closeSidebar();
+    closeSidebar(true);
   });
 }
 

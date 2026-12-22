@@ -191,6 +191,7 @@ export function initSearch(): void {
     if (!topbar || !inputEl) return;
     $("#sidebar")?.classList.remove("open");
     $("#sidebar-backdrop")?.classList.remove("show");
+    $("#mobile-menu-btn")?.setAttribute("aria-expanded", "false");
     topbar.classList.add("search-open");
     mobileSearchBtn.setAttribute("aria-expanded", "true");
     window.requestAnimationFrame(() => inputEl?.focus());
