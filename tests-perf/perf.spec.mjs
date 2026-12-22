@@ -53,8 +53,8 @@ const CORE = ['check', 'pin', 'drawer_open', 'board_switch'];
 const ALL = [...CORE, 'create', 'move_keyboard', 'search_filter', 'search_results'];
 const CONFIGS = CI_MODE
   ? [
-      { size: 30, viewport: 'desktop', ops: CORE, n: 7 },
-      { size: 30, viewport: 'mobile', ops: ['check', 'pin', 'drawer_open'], n: 7 },
+      { size: 30, viewport: 'desktop', ops: CORE, n: 7, nDrawerOpen: 20 },
+      { size: 30, viewport: 'mobile', ops: ['check', 'pin', 'drawer_open'], n: 7, nDrawerOpen: 20 },
     ]
   : [
       { size: 30, viewport: 'desktop', ops: ALL, nCore: 20, nOther: 10 },
@@ -289,7 +289,14 @@ async function main() {
       });
       const cfgResult = { size: cfg.size, viewport: cfg.viewport, cards: cardsExpected, ops: {} };
 
-      const repsFor = (op) => (CORE.includes(op) ? (cfg.nCore ?? cfg.n ?? 7) : (cfg.nOther ?? cfg.n ?? 7));
+      // drawer_open gets more reps: at n=7 the harness p95 is the max
+      // sample, so a single JIT/GC/MutationObserver-deferral outlier
+      // flakes the gate (see docs/perf-drawer-open-fix.md). Other ops keep
+      // the cheaper CI sample count.
+      const repsFor = (op) => {
+        if (op === 'drawer_open') return cfg.nDrawerOpen ?? cfg.nCore ?? cfg.n ?? 7;
+        return CORE.includes(op) ? (cfg.nCore ?? cfg.n ?? 7) : (cfg.nOther ?? cfg.n ?? 7);
+      };
 
       async function prepare(op, i) {
         await page.evaluate(() => {

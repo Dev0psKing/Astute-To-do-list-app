@@ -114,7 +114,24 @@ for (const cfg of results.configs) {
       if (!b) { check(`${where} baseline-present`, false, 'no baseline entry'); continue; }
       const p95 = r.commitMs.p95;
       const limit = b.commit_p95 * 2 + 15;
-      check(`${where} commit-p95 regression`, p95 != null && p95 <= limit, `p95=${p95} limit=${Math.round(limit)} (baseline ${b.commit_p95})`);
+      if (op === 'drawer_open') {
+        // Median carries the regression signal at any sample size. The p95
+        // tail is only enforced once n>=15 makes it a real quantile: below
+        // that the harness p95 is the max sample and flakes on single
+        // JIT/GC/MutationObserver-deferral outliers (measured outliers up
+        // to 104ms with medians of 6.4ms — see docs/perf-drawer-open-fix.md).
+        // CI now samples drawer_open at n=20, so the p95 gate applies there.
+        const median = r.commitMs.median;
+        const medianLimit = (b.commit_median ?? 0) * 2 + 10;
+        check(`${where} commit-median regression`, median != null && median <= medianLimit, `median=${median} limit=${Math.round(medianLimit)} (baseline ${b.commit_median})`);
+        if ((r.commitMs.n ?? 0) >= 15) {
+          check(`${where} commit-p95 regression`, p95 != null && p95 <= limit, `p95=${p95} limit=${Math.round(limit)} (baseline ${b.commit_p95}, n=${r.commitMs.n})`);
+        } else {
+          console.log(`SKIP  ${where} commit-p95 regression — n=${r.commitMs.n} < 15 (harness p95 is the max sample there; median gate applies, p95=${p95})`);
+        }
+      } else {
+        check(`${where} commit-p95 regression`, p95 != null && p95 <= limit, `p95=${p95} limit=${Math.round(limit)} (baseline ${b.commit_p95})`);
+      }
       check(`${where} requests deterministic`, r.requests.median <= b.requests_median, `median=${r.requests.median} baseline=${b.requests_median}`);
       const ltLimit = (b.longtasks_total ?? 0) * 1.5 + 5;
       check(`${where} longtasks bounded`, r.longtasks.totalCount <= ltLimit, `total=${r.longtasks.totalCount} limit=${Math.round(ltLimit)} (baseline ${b.longtasks_total ?? 0})`);

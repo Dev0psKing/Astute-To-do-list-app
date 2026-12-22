@@ -71,7 +71,20 @@ rollback paths) and full e2e S9 focus suite.
   (`check-gates --mode phase3` PASS).
 - Throttled-2G reload initial-usable p95 360ms (< 600ms budget) — PASS.
 
-## Recommendation
+## Recommendation — implemented (2026-12-23)
 Rebaseline the `drawer_open` gate on n≥20 samples (or a median-based
 limit). At n=7 the p95 is a max-statistic dominated by single-sample
 JIT/GC/MO-deferral outliers and will flake regardless of drawer code.
+
+Implemented in `tests-perf/perf.spec.mjs` + `tests-perf/check-gates.mjs`
+(baseline policy string in `tests-perf/baseline.json` updated to match):
+- CI configs sample `drawer_open` at n=20 (`nDrawerOpen`); other ops stay
+  at n=7.
+- Baseline-mode gate for `drawer_open`: commit-median regression
+  (limit `baseline_median*2 + 10ms`) at any n; commit-p95 regression
+  (`baseline_p95*2 + 15ms`) enforced only when n≥15, otherwise SKIP-logged
+  with the p95 value shown. Regression sensitivity verified with
+  synthetic results: slow-median inputs fail at both n=7 and n=20.
+- Validation: historical flaky results (n=7, p95 up to 104.6ms) now PASS
+  via the median gate; two consecutive full `--ci` runs PASS all gates
+  (drawer_open p95 17.2/8.5ms and 17.0/11.4ms at n=20).
