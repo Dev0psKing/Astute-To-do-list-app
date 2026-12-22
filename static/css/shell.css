@@ -30,8 +30,16 @@
   background:var(--frame-bg);
   border-right:0;
   color:var(--frame-ink);
+  /* Promo + account footer stay pinned at the foot; only the workspace
+     section scrolls, so neither clips behind a long board list. */
+  overflow:hidden;
 }
 .sidebar :focus-visible,html.light .sidebar :focus-visible{outline-color:var(--focus-dark)}
+.sidebar .side-section{
+  flex:1 1 auto;min-height:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+}
+.sidebar .side-promo,.sidebar .side-user-menu{flex:none}
 
 /* Brand: bare accent tick + wordmark */
 .side-brand-row{position:relative;display:flex;align-items:center;gap:8px;padding:2px 6px 10px}
@@ -142,7 +150,7 @@
 }
 .sidebar .board-nav{gap:1px;padding-left:28px}
 .sidebar .board-item{
-  min-height:36px;padding:6px 8px;border-radius:8px;gap:8px;
+  min-height:40px;padding:7px 8px;border-radius:8px;gap:8px;
   grid-template-columns:22px minmax(0,1fr) auto;
   color:var(--frame-muted);font-size:14px;font-weight:500;
 }
@@ -480,7 +488,7 @@ html.light .sidebar .side-user-avatar{
 .offline-banner{margin:10px 28px 0}
 
 /* Board header: compact, one yellow action */
-.board-header{padding:14px 28px 8px;background:transparent;border-bottom:0}
+.board-header{padding:14px 28px 12px;background:transparent;border-bottom:0}
 .board-header.has-board-color::after{display:none}
 .board-head-main{align-items:center;gap:16px}
 .board-title-block{align-items:center;gap:4px 14px}
@@ -660,7 +668,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
    pill on the face; date/recurrence/subtasks are quiet grey text and
    labels are outline chips (colour returned as a 6px dot). */
 .main .card{
-  padding:13px 14px 11px;border-radius:12px;
+  padding:14px 14px 12px;border-radius:12px;
   border-color:var(--surface-line);box-shadow:var(--shadow-paper);
   background:var(--surface);
 }
@@ -676,17 +684,27 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
   background:var(--done-green);border-color:var(--done-green);
   color:#fff;border-radius:50%;
 }
-.card.done{background:var(--surface)}
+.card.done{background:var(--surface-2)}
 .card.done .card-title{color:var(--ink-2);text-decoration:none}
 .card.done .card-meta{opacity:1}
 .card-tag.prio-label{border-radius:999px}
-.column[data-stage="todo"]:not(.has-color),
-.column[data-stage="doing"]:not(.has-color),
-.column[data-stage="done"]:not(.has-color){background-color:var(--lane)}
-.column[data-stage="todo"]:not(.has-color) .column-head{background:color-mix(in srgb,var(--column-todo) 55%,var(--lane))}
-.column[data-stage="doing"]:not(.has-color) .column-head{background:color-mix(in srgb,var(--column-doing) 55%,var(--lane))}
-.column[data-stage="done"]:not(.has-color) .column-head{background:color-mix(in srgb,var(--column-done) 55%,var(--lane))}
-.card-meta{flex-wrap:nowrap;gap:6px;margin-top:8px;min-height:24px}
+/* Stage + saved-colour tints run continuously through head and body
+   (the target's pastel wells); white cards sit on top. Saved colours
+   are mixed into the paper surface so ink-2 text keeps ≥4.5:1. */
+.column[data-stage="todo"]:not(.has-color) .column-head{background:var(--column-todo)}
+.column[data-stage="doing"]:not(.has-color) .column-head{background:var(--column-doing)}
+.column[data-stage="review"]:not(.has-color) .column-head{background:var(--column-review)}
+.column[data-stage="done"]:not(.has-color) .column-head{background:var(--column-done)}
+.column[data-stage]:not(.has-color) .column-head{border-bottom-color:transparent}
+.column.has-color{background-color:color-mix(in srgb,var(--column-color) 18%,var(--surface))}
+.column.has-color .column-head{
+  background-color:color-mix(in srgb,var(--column-color) 18%,var(--surface));
+  border-bottom-color:transparent;
+}
+/* Meta wraps to a second aligned line instead of crowding/overflowing
+   in 288px lanes; assignees keep margin-left:auto (board.css) so a
+   single-line row stays right-anchored. */
+.card-meta{flex-wrap:wrap;gap:5px 8px;margin-top:10px;min-height:24px}
 .card-meta .card-tag{flex:none}
 .card-meta .card-tag:not(.prio-label){
   background:transparent;border-color:transparent;color:var(--ink-3);
@@ -727,8 +745,8 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 }
 
 @media (min-width:1101px){
-  .board-scroll{flex:1;min-width:0;padding:14px 28px 24px;background:transparent}
-  .board{display:flex;align-items:flex-start;gap:16px;height:100%}
+  .board-scroll{flex:1;min-width:0;padding:18px 28px 24px;background:transparent}
+  .board{display:flex;align-items:flex-start;gap:20px;height:100%}
   .board>.column{
     flex:0 0 288px;width:288px;min-width:280px;
     display:flex;flex-direction:column;max-height:100%;
@@ -738,31 +756,27 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
   @media (hover:hover){
     .board>.column:hover{border-color:var(--lane-border-hover)}
   }
-  .board>.column[data-stage="todo"]:not(.has-color),
-  .board>.column[data-stage="doing"]:not(.has-color),
-  .board>.column[data-stage="done"]:not(.has-color){background-color:var(--lane)}
   .column-head{
-    flex:none;gap:6px;padding:10px 12px 9px;margin:0;
+    flex:none;gap:6px;padding:11px 12px 10px;margin:0;
     border-bottom:1px solid color-mix(in srgb,var(--lane-border) 72%,transparent);
     background:transparent;
   }
-  .board>.column[data-stage="todo"]:not(.has-color) .column-head{
-    background:color-mix(in srgb,var(--column-todo) 70%,var(--lane));
-  }
-  .board>.column[data-stage="doing"]:not(.has-color) .column-head{
-    background:color-mix(in srgb,var(--column-doing) 70%,var(--lane));
-  }
-  .board>.column[data-stage="done"]:not(.has-color) .column-head{
-    background:color-mix(in srgb,var(--column-done) 70%,var(--lane));
+  /* Tinted lanes: head shares the body tint, so no divider band. */
+  .board>.column[data-stage="todo"]:not(.has-color){background-color:var(--column-todo)}
+  .board>.column[data-stage="doing"]:not(.has-color){background-color:var(--column-doing)}
+  .board>.column[data-stage="review"]:not(.has-color){background-color:var(--column-review)}
+  .board>.column[data-stage="done"]:not(.has-color){background-color:var(--column-done)}
+  .board>.column[data-stage]:not(.has-color) .column-head{
+    background-color:inherit;border-bottom-color:transparent;
   }
   .board>.column.has-color{
-    background:var(--lane);border-color:var(--lane-border);
-    background-image:none;
+    background-color:color-mix(in srgb,var(--column-color) 18%,var(--surface));
+    border-color:color-mix(in srgb,var(--column-color) 30%,var(--lane-border));
   }
   .board>.column.has-color::before{display:none}
   .board>.column.has-color .column-head{
-    background:color-mix(in srgb,var(--column-color) 16%,var(--lane));
-    border-bottom-color:var(--lane-border);
+    background-color:color-mix(in srgb,var(--column-color) 18%,var(--surface));
+    border-bottom-color:transparent;
   }
   .column-head h2{
     flex:none;font-family:var(--body);font-size:14.5px;font-weight:700;
@@ -785,10 +799,10 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
   @media (hover:hover){
     .column-menu>summary:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
   }
-  .cards{flex:0 1 auto;gap:10px;padding:10px 10px 6px}
+  .cards{flex:0 1 auto;gap:12px;padding:10px 10px 6px}
   .column-empty{
-    margin:0 0 4px;background:color-mix(in srgb,var(--surface) 55%,transparent);
-    border-color:var(--lane-border-hover);color:var(--ink-2);border-radius:8px;
+    margin:0 0 4px;background:color-mix(in srgb,var(--surface) 65%,transparent);
+    border:1px solid var(--lane-border);color:var(--ink-2);border-radius:8px;
   }
   .column-new{
     flex:0 0 288px;width:288px;min-width:280px;

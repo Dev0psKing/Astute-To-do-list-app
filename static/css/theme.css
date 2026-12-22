@@ -29,13 +29,13 @@
   --link:#FFD044; --focus:#FFD044;
   --card:#F5F3EA; --card-ink:#172B40; --card-muted:#57677E; --card-line:#E4E0D5;
   --card-done-bg:#EAE6DA; --card-done-line:#DDD6C6; --card-chip-bg:#EDE8DA; --card-chip-bg-hover:#E4DECE; --card-chip-ink:#526279;
-  /* Phase 4 stage tints, deepened in Phase 6 so starter stage columns
-     (To do / Doing / Done) read as intentional pale blue/yellow/green
-     wells against the cream canvas in the approved target. Applied in
-     board.css behind :not(.has-color), so saved user column colours
-     always win. Ink (#172B40) contrast on each tint is 11.6-12.3:1;
-     muted (#4E637C) 5.0-5.3:1; card-muted 4.6-4.9:1 — all ≥4.5:1. */
-  --column-todo:#DBE8F6; --column-doing:#F8ECD0; --column-done:#DCEFE3;
+  /* Stage tints tied to stage identity (frontend stageForTitle), extended
+     through the whole column body: To do pale blue, Doing / In Progress
+     pale blue-grey, Review pale amber, Done pale green — the approved
+     target mapping. Applied behind :not(.has-color), so saved user
+     column colours always win. Ink (#172B40) contrast on each tint is
+     11.6-12.3:1; muted (#4E637C) 5.0-5.3:1 — all ≥4.5:1. */
+  --column-todo:#DBE8F6; --column-doing:#E4ECF5; --column-review:#F8ECD0; --column-done:#DCEFE3;
   --prio-high:#F5B814; --prio-medium:#4A90D9; --prio-low:#4FA886;
   --prio-high-ink:#7A5900; --prio-medium-ink:#2E5F8A; --prio-low-ink:#1B6A3B;
   --done-green:#1F9D63;

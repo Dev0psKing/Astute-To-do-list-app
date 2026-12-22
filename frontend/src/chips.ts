@@ -60,6 +60,34 @@ export function labelInkColor(background: string): string {
   return dark >= light ? INK_DARK : INK_LIGHT;
 }
 
+/** Workflow stage inferred from a list title (never from column position). */
+export type ColumnStage = "todo" | "doing" | "review" | "done";
+
+const COLUMN_STAGES: Record<string, ColumnStage> = {
+  "to do": "todo",
+  todo: "todo",
+  "to-do": "todo",
+  doing: "doing",
+  "in progress": "doing",
+  "in-progress": "doing",
+  wip: "doing",
+  "work in progress": "doing",
+  progress: "doing",
+  review: "review",
+  "in review": "review",
+  "in-review": "review",
+  done: "done",
+  completed: "done",
+  complete: "done",
+};
+
+/** Maps recognised workflow titles (starter stages + target aliases) to a
+ * stage tint. Custom titles return undefined and keep the neutral lane
+ * (or their saved user colour). */
+export function stageForTitle(title: string): ColumnStage | undefined {
+  return COLUMN_STAGES[title.trim().toLowerCase()];
+}
+
 export function canManageBoardLabels(board: BoardPermissionShape): boolean {
   return Boolean(
     board && (board.is_board_owner || board.role === "owner" || board.role === "admin")

@@ -2,7 +2,7 @@ import Sortable from "sortablejs";
 import { api } from "./api";
 import { openBoardAudit } from "./audit";
 import { cardHTML, cardSignature, PRIORITY_LABEL, updateCardElement } from "./cardView";
-import { canManageBoardLabels, canManageBoardLists } from "./chips";
+import { canManageBoardLabels, canManageBoardLists, stageForTitle } from "./chips";
 import {
   applyItemSnapshot,
   applyMoveLocal,
@@ -891,11 +891,9 @@ function columnHTML(
   const pct = total ? Math.round((done / total) * 100) : 0;
   const open = list.items.filter((item) => !item.is_done).length;
   const color = columnColor(list);
-  // Phase 4 stage defaults: starter stage titles only; CSS applies the
-  // tint behind :not(.has-color) so saved user colours are never overridden.
-  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
-    list.title.trim().toLowerCase()
-  ];
+  // Stage defaults: recognised workflow titles only (stageForTitle); CSS
+  // applies the tint behind :not(.has-color) so saved user colours win.
+  const stage = stageForTitle(list.title);
 
   const menu = !canManageBoardLists(state.board)
     ? ""
@@ -1318,9 +1316,7 @@ function renderBoardProgressive(board: Board, root: HTMLElement): void {
 }
 
 function reconcileAddArea(column: HTMLElement, list: TodoList): void {
-  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
-    list.title.trim().toLowerCase()
-  ];
+  const stage = stageForTitle(list.title);
   const addBtnHTML =
     stage === "done"
       ? `<button class="quick-add-btn" type="button" data-view-all="${esc(list.id)}">${ICONS.plus}View all</button>`

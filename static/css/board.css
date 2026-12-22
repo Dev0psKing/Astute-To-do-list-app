@@ -577,6 +577,7 @@ html.light .menu-panel .column-color-dot{border-color:color-mix(in srgb,var(--in
    saved user column colours authoritative; cards stay ivory on top. */
 .column[data-stage="todo"]:not(.has-color){background-color:var(--column-todo)}
 .column[data-stage="doing"]:not(.has-color){background-color:var(--column-doing)}
+.column[data-stage="review"]:not(.has-color){background-color:var(--column-review)}
 .column[data-stage="done"]:not(.has-color){background-color:var(--column-done)}
 /* Coloured columns: preset accent only. The tint is a solid same-stop
    overlay and cards stay ivory. The title takes a colour-mix tint toward
@@ -586,8 +587,9 @@ html.light .menu-panel .column-color-dot{border-color:color-mix(in srgb,var(--in
    unavailable the plain surface below still applies, the title keeps the
    theme text colour, and the top accent line carries the colour. */
 .column.has-color{
-  background-color:var(--column-surface);
-  background-image:linear-gradient(color-mix(in srgb,var(--column-color) 9%,transparent),color-mix(in srgb,var(--column-color) 9%,transparent));
+  /* Saved user colour extended through the body as a pastel tint
+     (18% into the paper surface; cards stay ivory on top). */
+  background-color:color-mix(in srgb,var(--column-color) 18%,var(--surface));
   border-color:color-mix(in srgb,var(--column-color) 30%,var(--column-border));
 }
 @media (hover:hover){
@@ -631,13 +633,13 @@ html.light .column.has-color .column-count{
 .column-empty{
   display:flex;align-items:flex-start;gap:8px;
   margin:1px 0 3px;
-  padding:16px 14px;
+  padding:12px;
   text-align:left;
   color:var(--muted);
   font-size:.82rem;
   line-height:1.5;
   background:color-mix(in srgb,var(--surface) 55%,transparent);
-  border:1px dashed var(--column-border-hover);
+  border:1px solid var(--column-border);
   border-radius:var(--r-md);
 }
 .column-empty-icon{flex:none;width:15px;height:15px;margin-top:1px;color:var(--muted)}
@@ -1017,6 +1019,7 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
 }
 .drawer-list-pill[data-stage="todo"]{background:var(--column-todo)}
 .drawer-list-pill[data-stage="doing"]{background:var(--column-doing)}
+.drawer-list-pill[data-stage="review"]{background:var(--column-review)}
 .drawer-list-pill[data-stage="done"]{background:var(--column-done)}
 .drawer-list-pill.has-color{
   background:color-mix(in srgb,var(--column-color) 16%,var(--surface));

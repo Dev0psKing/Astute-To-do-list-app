@@ -1,6 +1,6 @@
 import { api } from "./api";
 import { PRIORITY_LABEL, RECURRENCE_LABEL, updateCardElement } from "./cardView";
-import { assigneePickerHTML, labelPickerHTML } from "./chips";
+import { assigneePickerHTML, labelPickerHTML, stageForTitle } from "./chips";
 import { mountComments } from "./comments";
 import {
   applyItemPriority,
@@ -238,9 +238,7 @@ function paintListPill(
 ): void {
   if (!pill || !list) return;
   pill.textContent = list.title;
-  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
-    list.title.trim().toLowerCase()
-  ];
+  const stage = stageForTitle(list.title);
   pill.classList.toggle("has-color", Boolean(list.color));
   if (!list.color && stage) pill.dataset.stage = stage;
   else delete pill.dataset.stage;
@@ -477,11 +475,9 @@ export function renderDrawer(): void {
       }</li>`;
 
   const completedLabel = statusLabel(item, editable);
-  // Phase 5 presentation: current-list pill context (stage tint for starter
-  // titles, saved user colour when customised) and due-state tint class.
-  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
-    list.title.trim().toLowerCase()
-  ];
+  // Current-list pill context (stage tint for recognised stage titles,
+  // saved user colour when customised) and due-state tint class.
+  const stage = stageForTitle(list.title);
   const dueStateClass = !item.due_date || item.is_done
     ? ""
     : item.due_date < isoToday()
