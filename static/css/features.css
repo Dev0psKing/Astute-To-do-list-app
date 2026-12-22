@@ -386,7 +386,7 @@ html.light .preset-pill[data-preset="team"]{
   max-height:min(420px,70dvh);
   display:flex;flex-direction:column;
   background:var(--panel);color:var(--text);
-  border:1px solid var(--line);border-radius:16px;
+  border:1px solid var(--line);border-radius:12px;
   box-shadow:var(--shadow);
   overflow:hidden;
   animation:notification-in .16s ease-out;
@@ -710,6 +710,9 @@ label.preference-row{cursor:pointer}
 
 /* ── Offline status banner ──────────────────────────────────────────── */
 .offline-banner{
+  /* Phase 4: cream-context tones (same values as the board.css surface
+     scope) so the banner reads on the cream canvas in both themes. */
+  --text:#172B40; --muted:#4E637C; --line:rgb(23 43 64/.12); --panel-2:#EFEAD9;
   flex:none;display:flex;align-items:center;gap:9px;
   padding:8px 18px;
   background:var(--panel-2);color:var(--muted);
@@ -735,7 +738,7 @@ label.preference-row{cursor:pointer}
   .notifications-panel{
     position:fixed;top:calc(var(--topbar) + var(--safe-top) + 6px);
     left:calc(10px + var(--safe-left));right:calc(10px + var(--safe-right));
-    width:auto;max-height:min(70dvh,480px);border-radius:14px;
+    width:auto;max-height:min(70dvh,480px);border-radius:12px;
   }
   .notifications-head{padding:12px 14px}
   .notification-row{min-height:48px;padding:10px 10px;gap:10px}

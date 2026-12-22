@@ -883,6 +883,11 @@ function columnHTML(
   const pct = total ? Math.round((done / total) * 100) : 0;
   const open = list.items.filter((item) => !item.is_done).length;
   const color = columnColor(list);
+  // Phase 4 stage defaults: starter stage titles only; CSS applies the
+  // tint behind :not(.has-color) so saved user colours are never overridden.
+  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
+    list.title.trim().toLowerCase()
+  ];
 
   const menu = !canManageBoardLists(state.board)
     ? ""
@@ -910,7 +915,7 @@ function columnHTML(
           )}">${ICONS.plus}Add a card</button>`;
 
   return `
-    <section class="column${color ? " has-color" : ""}"${color ? ` style="--column-color:${esc(color)}"` : ""} data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
+    <section class="column${color ? " has-color" : ""}"${color ? ` style="--column-color:${esc(color)}"` : ""}${stage ? ` data-stage="${stage}"` : ""} data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
       <header class="column-head">
         <h2 data-column-title="${esc(list.title)}">${esc(list.title)}</h2>
         <span class="column-count" title="${open} open of ${total}">${cards.length}</span>

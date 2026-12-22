@@ -26,13 +26,16 @@ html.light{
 /* Neutralise the theme.css label pseudo-element on our icon-only toggle. */
 #theme-toggle::after{content:none!important}
 
+/* Phase 4: cream canvas + ink text (same scoped values as board .main);
+   the navy docs topbar below re-declares its shell tokens. */
 .docs-page{
+  --text:#172B40; --muted:#4E637C; --faint:#556B82;
+  --line:rgb(23 43 64/.12); --edge:rgb(23 43 64/.2);
+  --panel:#FFFFFF; --panel-2:#EFEAD9; --panel-3:#E6DFC9; --well:#FBF8F0; --well-2:#EFEAD9;
+  --link:#755500; --focus:#172B40;
   min-height:100dvh;
   display:flex;flex-direction:column;
-  background-color:var(--board-bg);
-  background-image:radial-gradient(var(--docs-dot) .8px,transparent .8px);
-  background-size:22px 22px;
-  background-position:0 0;
+  background-color:#F5F3EA;
   color:var(--text);
   font:400 .95rem/1.6 var(--body);
   -webkit-font-smoothing:antialiased;
@@ -57,6 +60,9 @@ html.light .docs-page :focus-visible{outline-color:var(--focus)}
 
 /* ── Top bar ───────────────────────────────────────────────── */
 .docs-topbar{
+  --text:#F8FAFC; --muted:#8BA3C7; --faint:#85A0BC;
+  --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.12);
+  --panel:#10243A; --panel-2:#142B43; --well:#081A2C; --focus:#FFD044;
   position:sticky;top:0;z-index:50;
   flex:none;
   height:calc(var(--docs-topbar) + var(--docs-safe-top));
@@ -122,13 +128,13 @@ html.light .docs-page :focus-visible{outline-color:var(--focus)}
 .docs-kicker{
   display:inline-block;
   font:600 .68rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;
-  color:var(--yellow-hi);
+  color:var(--gold-tag-text);
 }
 html.light .docs-kicker{color:var(--gold-ink)}
 .docs-hero h1{
-  margin:10px 0 0;max-width:20ch;
-  font:700 clamp(1.9rem,4.8vw,3rem)/1.05 var(--display);
-  letter-spacing:-.025em;color:var(--text);text-wrap:balance;
+  margin:10px 0 0;max-width:26ch;
+  font:700 clamp(1.6rem,3.4vw,2.1rem)/1.1 var(--display);
+  letter-spacing:-.02em;color:var(--text);text-wrap:balance;
 }
 .docs-lede{
   margin:12px 0 0;max-width:62ch;
@@ -420,7 +426,7 @@ html.light .docs-kicker{color:var(--gold-ink)}
   .docs-btn{padding:0 11px;font-size:.8rem}
   .docs-btn-text{padding:0 8px}
   .docs-hero{padding-top:24px}
-  .docs-hero h1{font-size:clamp(1.75rem,8.2vw,2.35rem)}
+  .docs-hero h1{font-size:clamp(1.55rem,7vw,1.9rem)}
   .docs-lede{font-size:.94rem}
   .docs-section-head{gap:11px}
   .docs-num{width:30px;height:30px;font-size:.72rem}

@@ -179,6 +179,8 @@ function renderPreferencesModal(preferences: UserPreferences): void {
 }
 
 export function openPreferencesModal(): void {
+  // The account menu that triggered this must not stay open behind the modal.
+  document.querySelector(".user-menu")?.removeAttribute("open");
   if (!preferencesAllowed()) return;
   const body = $("#preferences-modal-body");
   if (!body) return;
