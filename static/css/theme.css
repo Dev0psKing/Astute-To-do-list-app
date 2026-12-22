@@ -36,11 +36,29 @@
      always win. Ink (#172B40) contrast on each tint is 11.6-12.3:1;
      muted (#4E637C) 5.0-5.3:1; card-muted 4.6-4.9:1 — all ≥4.5:1. */
   --column-todo:#DBE8F6; --column-doing:#F8ECD0; --column-done:#DCEFE3;
-  --prio-high:#E45858; --prio-medium:#D5A323; --prio-low:#7C9CB8;
-  --prio-high-ink:#B4232A; --prio-medium-ink:#7A5900; --prio-low-ink:#44607C;
+  --prio-high:#F5B814; --prio-medium:#4A90D9; --prio-low:#4FA886;
+  --prio-high-ink:#7A5900; --prio-medium-ink:#2E5F8A; --prio-low-ink:#1B6A3B;
+  --done-green:#1F9D63;
   --gold-ink:#F5B814; --gold-tag-text:#755500;
   --success:#4FA886;
   --paper:#FFFFFF; --fixed-navy:#091727; --scrim:rgba(0,0,0,.5);
+  /* Quiet control room: navy frame tokens (fixed across themes) */
+  --frame-bg:#091727; --frame-panel:#10243A; --frame-active:#16314C;
+  --frame-hover:rgb(255 255 255 / .06); --frame-line:rgb(255 255 255 / .09);
+  --frame-ink:#F4F7FB; --frame-muted:#A5B6C9; --frame-faint:#8DA2B8;
+  --focus-dark:#FFD044;
+  /* Quiet control room: paper canvas + ink + single signal accent.
+     Fixed across themes so the dashboard work surface always stays cream. */
+  --canvas:#F5F3EA; --surface:#FFFDF8; --surface-2:#F0EDE2; --surface-3:#E5DFD0;
+  --surface-line:#E3DECF; --surface-line-strong:#C9C1AE;
+  --lane:#EFEBDF; --lane-border:#DBD4C3; --lane-border-hover:#C5BCA8;
+  --ink:#172B40; --ink-2:#4E637C; --ink-3:#586A80;
+  --accent:#F5B814; --accent-hi:#FFD044; --accent-ink:#091727;
+  --accent-soft:#FBF1CE; --accent-line:#EED584; --accent-text:#6B4E00;
+  --bad-ink:#A32328; --ok-ink:#1B6A3B; --warn-ink:#7A5900;
+  --shadow-paper:0 1px 2px rgb(23 43 64 / .06);
+  --shadow-paper-hover:0 2px 6px rgb(23 43 64 / .10);
+  --shadow-paper-panel:0 16px 40px -20px rgb(23 43 64 / .35),0 2px 6px rgb(23 43 64 / .14);
   --dot:rgb(159 182 195 / .06);
   --shadow:0 18px 40px -18px rgb(0 8 16/.75);
   --shadow-card:0 1px 2px rgb(2 10 20 / .28),0 6px 18px -6px rgb(2 10 20 / .42);
@@ -65,7 +83,8 @@ html.light{
   --danger-text:#A32328; --success-text:#1B6A3B;
   --link:#0F1D2E; --focus:#0F1D2E;
   --card:#FFFDF7; --card-ink:#172B40; --card-muted:#57677E; --card-line:#E7E1D3;
-  --prio-high:#C22B2F; --prio-medium:#B8860B; --prio-low:#5A7A9E;
+  --prio-high:#F5B814; --prio-medium:#4A90D9; --prio-low:#4FA886;
+  --prio-high-ink:#7A5900; --prio-medium-ink:#2E5F8A; --prio-low-ink:#1B6A3B;
   --gold-ink:#7A5900;
   --success:#3D8B6E;
   --dot:rgb(15 29 46 / .05);
@@ -182,8 +201,8 @@ html.light #theme-toggle .theme-swatch{transform:rotateY(180deg)}
    adds board-modal layout on top). Legacy banner/alert/dialog and the
    activity/trash lists were unused here or are owned by board.css
    (activity feed, trash modal), so they were removed in Phase 1. */
-.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem;background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.modal-subhead{margin:1.1rem 0 .3rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem;background:var(--scrim)}
+.modal-subhead{margin:1.1rem 0 .4rem;font-size:.86rem;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:600}
 
 /* Command palette and undo toast are owned by board.css (dashboard-only
    surfaces); duplicate legacy definitions were removed in Phase 1. */

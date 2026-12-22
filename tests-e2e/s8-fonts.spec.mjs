@@ -17,7 +17,7 @@ async function fontState(page) {
     const faces = [];
     document.fonts.forEach((f) => faces.push({ family: f.family.replace(/^["']|["']$/g, ''), weight: f.weight, status: f.status }));
     const body = getComputedStyle(document.body).fontFamily;
-    const h1 = document.querySelector('h1, h2, .auth-headline, #board-title');
+    const h1 = document.querySelector('#board-title, .auth-headline, h1');
     const heading = h1 ? getComputedStyle(h1).fontFamily : '';
     const resources = performance.getEntriesByType('resource')
       .filter((r) => r.name.includes('/static/fonts/'))

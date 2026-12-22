@@ -82,7 +82,7 @@ export function canManageWorkspace(workspace: Workspace | null | undefined): boo
 export function cardLabelHTML(label: ItemLabel): string {
   const bg = normalizeHexColor(label.color);
   const ink = labelInkColor(bg);
-  return `<span class="card-label" style="background:${bg};color:${ink}" title="${esc(
+  return `<span class="card-label" style="background:${bg};color:${ink};--label-color:${bg}" title="${esc(
     label.name
   )}">${esc(label.name)}</span>`;
 }
@@ -129,7 +129,9 @@ export function cardMetaHTML(
       ariaLabel: `Created by ${creatorName}`,
     })}</span>`;
   } else {
-    identityHTML = `<span class="card-assignees"><span class="card-tag" aria-hidden="true">? Unassigned</span></span>`;
+    // No identity on the card face (absence is not rendered as text);
+    // the accessible name still reports "Unassigned." via cardAriaMeta.
+    identityHTML = "";
   }
   return labelHTML + identityHTML;
 }

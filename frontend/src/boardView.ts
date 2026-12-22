@@ -323,7 +323,10 @@ function renderHeader(board: Board | null): void {
   if (openCount) openCount.textContent = String(open);
   if (title) title.textContent = board.name;
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
-  if (workspaceName) workspaceName.textContent = board.workspace?.name || "No workspace";
+  if (workspaceName) {
+    const rawName = board.workspace?.name || "Unfiled";
+    workspaceName.textContent = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+  }
   if (presetPill) {
     const preset = board.preset_type ?? "team";
     presetPill.textContent = preset === "personal" ? "Personal board" : "Team board";
@@ -374,15 +377,22 @@ function renderHeader(board: Board | null): void {
 
   if (meta) {
     const hasFilters = Boolean(state.labelFilter || state.assignedToMe);
+    const listCountLabel = `${board.lists.length} ${board.lists.length === 1 ? "list" : "lists"}`;
     const matchNote =
       query || hasFilters
-        ? ` · ${base.length} ${base.length === 1 ? "match" : "matches"}`
+        ? ` <span class="meta-rest">${base.length} ${base.length === 1 ? "match" : "matches"}</span>`
         : "";
     if (board.role === "guest") {
       const names = board.lists.map((list) => list.title).join(", ");
-      meta.textContent = `Guest access · ${names || "one list"} · ${open} open${matchNote}`;
+      meta.innerHTML =
+        `<span class="meta-open">${open} open</span> ` +
+        `<span class="meta-rest">Guest access to ${esc(names || "one list")}</span>` +
+        matchNote;
     } else {
-      meta.textContent = `Stay focused. Get more done.${matchNote}`;
+      meta.innerHTML =
+        `<span class="meta-open">${open} open</span> ` +
+        `<span class="meta-rest">across ${listCountLabel}, ${done} done</span>` +
+        matchNote;
     }
   }
 
@@ -396,8 +406,8 @@ function renderHeader(board: Board | null): void {
       shown
         .map((member) =>
           avatarHTML(member, {
-            title: `${member.name || member.email} · ${member.role}`,
-            ariaLabel: `${member.name || member.email} · ${member.role}`,
+            title: `${member.name || member.email}, ${member.role}`,
+            ariaLabel: `${member.name || member.email}, ${member.role}`,
           })
         )
         .join("") +
@@ -482,7 +492,7 @@ export function renderPresence(): void {
     person.is_self ? "You" : person.name || person.email
   );
   const count = ordered.length;
-  const summary = `${count} viewing · ${names.join(", ")}`;
+  const summary = `${count} viewing: ${names.join(", ")}`;
   const shown = ordered.slice(0, 3);
   const extra = count - shown.length;
   const avatars =
@@ -524,9 +534,9 @@ function quickAddHTML(list: TodoList): string {
   return `
     <form class="quick-add" data-quick-list="${esc(list.id)}">
       <label class="sr-only" for="quick-add-${esc(list.id)}">New card in ${esc(list.title)}</label>
-      <textarea id="quick-add-${esc(list.id)}" class="quick-add-input" placeholder="Write a card…  !1 high · #today due" required></textarea>
+      <textarea id="quick-add-${esc(list.id)}" class="quick-add-input" placeholder="Write a card…  !1 high  #today due" required></textarea>
       <div class="quick-add-foot">
-        <span class="quick-add-hint">Enter adds · Shift Enter for a new line</span>
+        <span class="quick-add-hint">Enter adds. Shift Enter for a new line.</span>
         <div class="quick-add-actions">
           <button class="btn btn-primary btn-sm" type="submit">Add</button>
           <button class="btn-text" type="button" data-quick-cancel>Cancel</button>
@@ -1038,7 +1048,7 @@ function updateHint(): void {
     }
   }
 
-  hint.innerHTML = `${esc(parts.join(" · "))} · <kbd>Ctrl K</kbd> for commands`;
+  hint.innerHTML = `${esc(parts.join(". "))}. <kbd>Ctrl K</kbd> for commands`;
 }
 
 function clearDragFeedback(): void {

@@ -25,9 +25,15 @@ try {
   const legacyId = await cardIdByText(page, 'Legacy no identity');
   const legacy = await page.evaluate((id) => {
     const c = document.querySelector(`.card[data-card-id="${id}"]`);
-    return { text: c.querySelector('.card-meta')?.textContent || '', aria: c.getAttribute('aria-label') || '' };
+    return {
+      text: c.querySelector('.card-meta')?.textContent || '',
+      aria: c.getAttribute('aria-label') || '',
+      avatars: c.querySelectorAll('.card-assignees .card-assignee').length,
+    };
   }, legacyId);
-  check('T-I1/T-I3 legacy shows Unassigned, no owner avatar', /Unassigned/.test(legacy.text) && /Unassigned/.test(legacy.aria), legacy.text.trim().slice(0, 80));
+  // Target design: absence is not rendered on the card face, but the
+  // accessible name still reports "Unassigned." and no avatar is faked.
+  check('T-I1/T-I3 legacy hides Unassigned on face, keeps aria, no avatar', !/Unassigned/.test(legacy.text) && /Unassigned/.test(legacy.aria) && legacy.avatars === 0, legacy.text.trim().slice(0, 80));
 
   const creatorId = await cardIdByText(page, 'Creator only card');
   const creatorOnly = await page.evaluate((id) => {

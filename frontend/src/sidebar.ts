@@ -6,6 +6,19 @@ import { isNetworkOffline } from "./offline";
 import { state } from "./state";
 import { BoardSummary, normalizeAccentColor, Workspace } from "./types";
 
+const GLYPH_PALETTES = [
+  "background:var(--accent);--glyph-bg:var(--accent);--glyph-ink:var(--accent-ink)",
+  "background:#2E72B8;--glyph-bg:#2E72B8;--glyph-ink:#FFFFFF",
+  "background:#23865A;--glyph-bg:#23865A;--glyph-ink:#FFFFFF",
+  "background:#D9534A;--glyph-bg:#D9534A;--glyph-ink:#FFFFFF",
+];
+
+function glyphStyle(name: string): string {
+  let hash = 0;
+  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return GLYPH_PALETTES[hash % GLYPH_PALETTES.length];
+}
+
 function boardItemHTML(board: BoardSummary): string {
   const guest = board.role === "guest";
   const shared = !board.is_board_owner;
@@ -24,7 +37,7 @@ function boardItemHTML(board: BoardSummary): string {
         <span class="board-item-name">${esc(board.name)}</span>
         <span class="board-preset-tag" data-preset="${esc(board.preset_type ?? "team")}" aria-hidden="true">${presetTag} board</span>
       </span>
-      <span class="board-item-count" title="${count} open ${count === 1 ? "card" : "cards"}">${count}</span>
+      <span class="board-item-count${count === 0 ? " is-zero" : ""}" title="${count} open ${count === 1 ? "card" : "cards"}">${count}</span>
     </button>`;
 }
 
@@ -65,7 +78,7 @@ function buildWorkspaceGroups(): WorkspaceGroup[] {
     groups.push({
       key: "no-workspace",
       workspace: null,
-      name: "No workspace",
+      name: "Unfiled",
       boards: personal,
     });
   }
@@ -94,14 +107,15 @@ function groupHTML(group: WorkspaceGroup): string {
   const boardList = group.boards.length
     ? group.boards.map(boardItemHTML).join("")
     : `<p class="workspace-empty">${
-        workspace ? "No boards yet." : "No boards."
+        workspace ? "No boards in this workspace." : "No boards yet."
       }</p>`;
 
+  const hasActive = group.boards.some((board) => board.id === state.activeBoardId);
   return `
-    <div class="workspace-group" data-workspace-group="${esc(group.key)}">
+    <div class="workspace-group${hasActive ? " is-current" : ""}" data-workspace-group="${esc(group.key)}">
       <div class="workspace-head">
         <div class="workspace-label">
-          <span class="workspace-glyph" aria-hidden="true">${esc(group.name.slice(0, 1).toUpperCase() || "?")}</span>
+          <span class="workspace-glyph" style="${glyphStyle(group.name)}" aria-hidden="true">${esc(group.name.slice(0, 1).toUpperCase() || "?")}</span>
           <h3 class="workspace-name" title="${esc(group.name)}">${esc(group.name)}</h3>
           <span class="workspace-count" title="${countLabel}" aria-label="${countLabel}">${count}</span>
         </div>
@@ -142,7 +156,25 @@ function renderWorkspaceSelect(): void {
   }
 }
 
+function prettifyAccountName(): void {
+  // Server falls back to the email when no display name is set; show the
+  // local-part words instead of a truncated address in the footer.
+  const nameEl = $(".side-user-name");
+  const current = nameEl?.textContent?.trim() ?? "";
+  if (!nameEl || !current.includes("@") || nameEl.dataset.prettified) return;
+  const words = current
+    .split("@")[0]
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  if (words.length) {
+    nameEl.textContent = words.join(" ");
+    nameEl.dataset.prettified = "1";
+  }
+}
+
 export function renderSidebar(): void {
+  prettifyAccountName();
   renderWorkspaceSelect();
   const nav = $("#workspace-nav");
   if (!nav) return;
@@ -150,17 +182,19 @@ export function renderSidebar(): void {
   const groups = buildWorkspaceGroups();
   const html = groups.length
     ? groups.map(groupHTML).join("")
-    : `<p class="side-empty">No boards yet. Create one with the + button.</p>`;
+    : `<p class="side-empty">No boards yet. Use New board to add one.</p>`;
 
   // Primary-nav badges: total open tasks, and boards shared with this user.
   const openTotal = state.boards.reduce((sum, board) => sum + (board.open_count || 0), 0);
   const sharedTotal = state.boards.filter((board) => !board.is_board_owner).length;
   const openBadge = $("#nav-open-count");
   if (openBadge && openBadge.textContent !== String(openTotal)) openBadge.textContent = String(openTotal);
+  openBadge?.classList.toggle("is-zero", openTotal === 0);
   const sharedBadge = $("#nav-shared-count");
   if (sharedBadge && sharedBadge.textContent !== String(sharedTotal)) {
     sharedBadge.textContent = String(sharedTotal);
   }
+  sharedBadge?.classList.toggle("is-zero", sharedTotal === 0);
 
   if (html === lastWorkspaceNavHTML) return;
 
@@ -195,7 +229,7 @@ async function refreshStats(): Promise<void> {
   try {
     const stats = await api.getStats();
     const members = `${stats.members} ${stats.members === 1 ? "member" : "members"}`;
-    statsEl.textContent = `${members} \u00b7 ${stats.active_now} active now`;
+    statsEl.innerHTML = `<span>${esc(members)}</span><span>${esc(String(stats.active_now))} active now</span>`;
     statsEl.title = `${stats.members} registered members. ${stats.active_now} active in the last few minutes. Names are never shown.`;
     statsEl.removeAttribute("hidden");
   } catch {

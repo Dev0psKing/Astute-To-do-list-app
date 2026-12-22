@@ -79,6 +79,11 @@ function closeSidebar(restoreFocus = false): void {
   const wasOpen = sidebar?.classList.contains("open") ?? false;
   sidebar?.classList.remove("open");
   $("#sidebar-backdrop")?.classList.remove("show");
+  const accountMenu = $(".side-user-menu") as HTMLDetailsElement | null;
+  if (accountMenu?.open) {
+    accountMenu.open = false;
+    $("#top-account-btn")?.setAttribute("aria-expanded", "false");
+  }
   syncSidebarToggle();
   if (restoreFocus && wasOpen) {
     const active = document.activeElement as HTMLElement | null;
@@ -212,13 +217,18 @@ function initBoardsSidebar(): void {
     toast("Astute Pro is not on sale yet — everything in this workspace is already unlocked.");
   });
 
-  $("#top-account-btn")?.addEventListener("click", () => {
+  $("#top-account-btn")?.addEventListener("click", (event) => {
+    event.stopPropagation();
     const menu = $(".side-user-menu") as HTMLDetailsElement | null;
     if (!menu) return;
     menu.open = !menu.open;
     $("#top-account-btn")?.setAttribute("aria-expanded", String(menu.open));
+    const mobile = window.matchMedia("(max-width: 1100px)").matches;
     if (menu.open) {
+      if (mobile) openSidebar();
       menu.querySelector<HTMLElement>(".user-panel a, .user-panel button")?.focus();
+    } else if (mobile) {
+      closeSidebar();
     }
   });
 

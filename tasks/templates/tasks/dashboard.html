@@ -4,9 +4,9 @@
 {% block title %}Boards · Astute{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/board.css' %}?v=shell1" />
-<link rel="stylesheet" href="{% static 'css/features.css' %}?v=shell1" />
-<link rel="stylesheet" href="{% static 'css/shell.css' %}?v=shell3" />
+<link rel="stylesheet" href="{% static 'css/board.css' %}?v=quiet2" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet2" />
+<link rel="stylesheet" href="{% static 'css/shell.css' %}?v=quiet2" />
 <script>
   // Apply the saved desktop sidebar preference before paint so the board
   // does not repaint at the expanded width first (Phase 2 shell).
@@ -58,19 +58,19 @@
         <button class="side-nav-item" id="nav-my-tasks" type="button" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></svg>
           <span>My Tasks</span>
-          <span class="side-nav-badge" id="nav-open-count">0</span>
+          <span class="side-nav-badge is-zero" id="nav-open-count">0</span>
         </button>
         <button class="side-nav-item" id="nav-shared-btn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5" /><path d="M16 5a3 3 0 0 1 0 6M17 15c2.3.4 4 2.1 4 5" /></svg>
           <span>Shared with me</span>
-          <span class="side-nav-badge" id="nav-shared-count">0</span>
+          <span class="side-nav-badge is-zero" id="nav-shared-count">0</span>
         </button>
         <button class="side-nav-item" id="nav-analytics-btn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
           <span>Analytics</span>
         </button>
         <a class="side-nav-item" href="{% url 'profile_settings' %}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
           <span>Settings</span>
         </a>
       </nav>
@@ -125,13 +125,12 @@
         </div>
       </section>
 
-      <div class="side-promo">
-        <svg class="side-promo-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5.5 13.5H11L10 22l7.5-11.5H12L13 2z" /></svg>
-        <strong>Work Smarter<br />with Astute</strong>
-        <p>Organise. Collaborate.<br />Achieve more.</p>
-        <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
-        <button class="side-promo-btn" id="upgrade-pro-btn" type="button">Upgrade to Pro</button>
-      </div>
+      <section class="side-promo" aria-label="Astute Pro">
+        <span class="side-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg></span>
+        <h3>Work Smarter with Astute</h3>
+        <p>Organise. Collaborate. Achieve more.</p>
+        <button class="side-upgrade-btn" id="upgrade-pro-btn" type="button">Upgrade to Pro</button>
+      </section>
 
       <details class="menu user-menu side-user-menu">
         <summary class="side-user-summary" title="{{ request.user.email }}" aria-label="Account menu">
@@ -144,12 +143,12 @@
             <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
             <span>{{ request.user.email }}</span>
           </div>
-      <div class="side-foot">
-        <button id="trash-btn" type="button" aria-label="Trash" title="Trash"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
-        <button id="export-btn" type="button" aria-label="Export" title="Export"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
-        <button id="import-btn" type="button" aria-label="Import" title="Import"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
-        <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
-      </div>
+          <div class="side-foot">
+            <button id="trash-btn" type="button" aria-label="Trash" title="Trash"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
+            <button id="export-btn" type="button" aria-label="Export" title="Export"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
+            <button id="import-btn" type="button" aria-label="Import" title="Import"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
+            <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
+          </div>
           {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
           {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">Preferences</button>{% endif %}
           <a href="{% url 'profile_settings' %}">Profile</a>
@@ -162,6 +161,9 @@
             {% csrf_token %}
             <button type="submit">Log out</button>
           </form>
+          <div class="side-account-foot">
+            <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
+          </div>
         </div>
       </details>
     </aside>
@@ -293,7 +295,7 @@
 
       <div class="board-scroll" id="board-scroll">
         <div class="board" id="board"></div>
-        <div class="board-hint" id="board-hint">Drag cards between lists · <kbd>Ctrl K</kbd> for commands</div>
+        <div class="board-hint" id="board-hint">Drag cards between lists. <kbd>Ctrl K</kbd> for commands.</div>
       </div>
 
       <div class="board-dots hidden" id="board-dots">
@@ -439,7 +441,11 @@
   <label class="sr-only" for="palette-input">Search commands</label>
   <input id="palette-input" placeholder="Type a command…" autocomplete="off" />
   <div id="palette-results" class="palette-results" role="listbox" aria-label="Commands"></div>
-  <div class="palette-foot">↑ ↓ navigate · Enter run · Esc close</div>
+  <div class="palette-foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+    <span><kbd>Enter</kbd> Run</span>
+    <span><kbd>Esc</kbd> Close</span>
+  </div>
 </div>
 
 {% if features.templates %}
@@ -538,5 +544,5 @@
     });
   }
 </script>
-<script src="{% static 'js/app.js' %}?v=shell1"></script>
+<script src="{% static 'js/app.js' %}?v=quiet2"></script>
 {% endblock %}

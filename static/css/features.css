@@ -55,7 +55,7 @@
   appearance:none;
   background-color:var(--panel);color:var(--text);
   border:1px solid var(--line);border-radius:8px;
-  font-size:13px;outline:0;
+  font-size:13px;outline:2px solid transparent;outline-offset:1px;
   background-image:
     linear-gradient(45deg,transparent 50%,var(--muted) 50%),
     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
@@ -64,7 +64,8 @@
   background-repeat:no-repeat;
   transition:border-color .15s ease-out,box-shadow .15s ease-out;
 }
-.inline-select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px rgb(245 184 20 / .12)}
+.inline-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.inline-select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* ── Board header: workspace + visibility kicker ──────────────────────── */
 #board-workspace-name{
@@ -84,8 +85,8 @@
 }
 /* Board experience preset (Personal/Team) — distinct axis from visibility above.
    Text carries the meaning; colour is secondary. Team gets the yellow tint;
-   Personal stays a quiet outline. Light theme uses --gold-ink: --yellow
-   (#D5A323) as small text on the light workspace fails AA. */
+   Personal stays a quiet outline. Light theme uses --gold-ink because the
+   plain accent as small text on the light workspace fails AA. */
 .preset-pill{
   flex:none;
   padding:3px 10px;border:1px solid var(--line);border-radius:999px;
@@ -93,10 +94,14 @@
   font-size:.72rem;font-weight:600;
 }
 .preset-pill[data-preset="team"]{
-  border-color:rgb(245 184 20 / .55);background:rgb(245 184 20 / .12);color:var(--yellow);
+  border-color:color-mix(in srgb,var(--yellow) 55%,transparent);
+  background:color-mix(in srgb,var(--yellow) 12%,transparent);
+  color:var(--yellow);
 }
 html.light .preset-pill[data-preset="team"]{
-  border-color:rgb(213 163 35 / .55);background:rgb(213 163 35 / .14);color:var(--gold-ink);
+  border-color:color-mix(in srgb,var(--gold-ink) 55%,transparent);
+  background:color-mix(in srgb,var(--gold-ink) 12%,transparent);
+  color:var(--gold-ink);
 }
 
 /* ── Toolbar: label + assignee filters ────────────────────────────────── */
@@ -110,7 +115,7 @@ html.light .preset-pill[data-preset="team"]{
   appearance:none;
   background-color:var(--well);color:var(--text);
   border:1px solid var(--line);border-radius:8px;
-  font-size:.74rem;font-weight:500;outline:0;
+  font-size:.74rem;font-weight:500;outline:2px solid transparent;outline-offset:1px;
   background-image:
     linear-gradient(45deg,transparent 50%,var(--muted) 50%),
     linear-gradient(135deg,var(--muted) 50%,transparent 50%);
@@ -120,7 +125,11 @@ html.light .preset-pill[data-preset="team"]{
   transition:border-color .15s ease-out,box-shadow .15s ease-out;
 }
 .feature-filters .feature-filter-select:focus{
-  border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow);
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+.feature-filters .feature-filter-select:focus-visible{
+  outline:2px solid var(--accent);outline-offset:1px;
 }
 .feature-filters .feature-filter-btn{
   min-height:34px;padding:0 11px;
@@ -134,12 +143,16 @@ html.light .preset-pill[data-preset="team"]{
   }
 }
 .feature-filters .feature-filter-btn[aria-pressed="true"]{
-  background:rgb(245 184 20 / .14);border-color:rgb(245 184 20 / .5);color:var(--text);
+  background:color-mix(in srgb,var(--yellow) 14%,transparent);
+  border-color:color-mix(in srgb,var(--yellow) 50%,transparent);
+  color:var(--text);
   font-weight:700;
 }
 @media (hover:hover){
   .feature-filters .feature-filter-btn[aria-pressed="true"]:hover{
-    background:rgb(245 184 20 / .2);border-color:rgb(245 184 20 / .65);color:var(--text);
+    background:color-mix(in srgb,var(--yellow) 20%,transparent);
+    border-color:color-mix(in srgb,var(--yellow) 65%,transparent);
+    color:var(--text);
   }
 }
 
@@ -150,7 +163,7 @@ html.light .preset-pill[data-preset="team"]{
   padding:2px 7px;border-radius:999px;
   font:600 .62rem/1.5 var(--body);letter-spacing:.01em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
-  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .1);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card-ink) 14%,transparent);
 }
 .card-assignees{display:inline-flex;align-items:center;flex:none;padding-left:2px}
 .card-assignee{
@@ -160,6 +173,12 @@ html.light .preset-pill[data-preset="team"]{
 }
 .card-assignee:first-child{margin-left:0}
 .card.done .card-assignee{opacity:.78}
+/* Unassigned is quiet text, not a fake avatar circle. */
+.card-assignees .card-tag.unassigned-tag{
+  width:auto;height:22px;padding:0 2px;border:0;border-radius:0;
+  background:transparent;color:var(--ink-3);
+  font:500 11px/1.35 var(--body);letter-spacing:0;
+}
 /* Overflow "+N" badge is informational only: never an interaction target,
    never a drag initiator, never an open trigger (IDENT-4). */
 .card-assignees .avatar-more{pointer-events:none}
@@ -190,7 +209,7 @@ html.light .preset-pill[data-preset="team"]{
   padding:3px 8px;border-radius:999px;
   font:600 .72rem/1.45 var(--body);letter-spacing:.01em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
-  box-shadow:inset 0 0 0 1px rgb(0 0 0 / .1);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--card-ink) 14%,transparent);
 }
 .picker-avatar{
   width:22px;height:22px;flex:none;
@@ -204,15 +223,16 @@ html.light .preset-pill[data-preset="team"]{
 .picker-role{
   flex:none;
   color:var(--faint);
-  font-size:.6rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  font-size:.68rem;font-weight:600;letter-spacing:0;text-transform:none;
 }
 .picker-empty{margin:0;padding:10px;color:var(--faint);font-size:.76rem;line-height:1.45}
 
 /* ── Modal error text ─────────────────────────────────────────────────── */
 .modal-body > .form-error{
   margin:10px 0 0;padding:10px 12px;
-  border:1px solid rgb(228 88 88 / .35);border-radius:10px;
-  background:rgb(228 88 88 / .1);
+  border:1px solid color-mix(in srgb,var(--red) 35%,transparent);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--red) 10%,transparent);
   line-height:1.45;
 }
 
@@ -261,8 +281,9 @@ html.light .preset-pill[data-preset="team"]{
 .workspace-member-form{margin-top:12px}
 .workspace-danger-zone{
   margin-top:22px;padding:14px 16px;
-  border:1px solid rgb(228 88 88 / .32);border-radius:12px;
-  background:rgb(228 88 88 / .08);
+  border:1px solid color-mix(in srgb,var(--red) 32%,transparent);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--red) 8%,transparent);
 }
 .workspace-danger-zone .modal-subhead{margin-top:0}
 .workspace-danger-zone .btn-danger{margin-top:10px}
@@ -408,8 +429,7 @@ html.light .preset-pill[data-preset="team"]{
   width:100%;padding:10px 11px;text-align:left;
   color:var(--muted);border-radius:10px;min-width:0;
 }
-.notification-row.is-unread{color:var(--text);background:rgb(245 184 20 / .07);box-shadow:inset 2px 0 0 var(--yellow)}
-html.light .notification-row.is-unread{background:rgb(213 163 35 / .10)}
+.notification-row.is-unread{color:var(--text);background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 2px 0 0 var(--accent)}
 @media (hover:hover){
   .notification-row:hover{background:var(--panel-2)}
 }
@@ -461,11 +481,10 @@ html.light .notification-row.is-unread{background:rgb(213 163 35 / .10)}
   overflow-wrap:anywhere;
 }
 .comment-mention{
-  color:var(--yellow);font-weight:600;
-  background:rgb(245 184 20 / .12);
+  color:var(--accent-text);font-weight:600;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);
   padding:0 2px;border-radius:2px;
 }
-html.light .comment-mention{color:var(--gold-ink);background:rgb(228 166 0 / .16)}
 .comment-actions{display:flex;align-items:center;gap:10px;margin-top:5px}
 .comment-action{
   padding:2px 0;font-size:.72rem;line-height:1.3;color:var(--muted);
@@ -479,8 +498,10 @@ html.light .comment-mention{color:var(--gold-ink);background:rgb(228 166 0 / .16
 }
 .comment-error{
   list-style:none;margin:0 0 6px;padding:8px 11px;
-  border:1px solid rgb(228 88 88 / .35);border-radius:10px;
-  background:rgb(228 88 88 / .1);color:var(--danger-text);
+  border:1px solid color-mix(in srgb,var(--red) 35%,transparent);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--red) 10%,transparent);
+  color:var(--danger-text);
   font-size:.76rem;line-height:1.45;
 }
 .comment-edit-form{display:flex;flex-direction:column;gap:6px;margin-top:4px}
@@ -544,13 +565,14 @@ html.light .comment-mention{color:var(--gold-ink);background:rgb(228 166 0 / .16
 .template-badge{
   flex:none;padding:3px 6px;border-radius:2px;
   border:1px solid var(--line);color:var(--muted);
-  font:600 .58rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;
+  font:600 .64rem/1 var(--body);letter-spacing:0;text-transform:none;
   white-space:nowrap;
 }
 .template-badge.is-system{
-  border-color:rgb(245 184 20 / .4);background:rgb(245 184 20 / .12);color:var(--yellow);
+  border-color:color-mix(in srgb,var(--accent) 42%,transparent);
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  color:var(--accent-text);
 }
-html.light .template-badge.is-system{color:var(--gold-ink)}
 .template-counts{flex:none;font-size:.67rem;line-height:1.4;color:var(--faint)}
 .template-desc{margin-top:5px;font-size:.76rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .template-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -573,7 +595,7 @@ html.light .template-badge.is-system{color:var(--gold-ink)}
 .calendar-day{margin-top:16px}
 .calendar-day-head{
   margin:0 0 6px;
-  font:600 .66rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font:600 .72rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);
 }
 .calendar-list{
   list-style:none;margin:0;padding:0;
@@ -594,7 +616,7 @@ html.light .template-badge.is-system{color:var(--gold-ink)}
 .calendar-item.is-done{color:var(--faint)}
 .calendar-item.is-done .calendar-item-text{text-decoration:line-through;text-decoration-thickness:1px}
 .calendar-item.is-done .calendar-status-dot{background:var(--muted);border-color:var(--muted)}
-.calendar-item.is-overdue .calendar-status-dot{border-color:var(--red);background:rgb(228 88 88 / .2)}
+.calendar-item.is-overdue .calendar-status-dot{border-color:var(--bad-ink);background:color-mix(in srgb,var(--bad-ink) 20%,transparent)}
 .calendar-item.is-overdue .calendar-item-meta{color:var(--danger-text)}
 .calendar-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .calendar-item-text{font-size:.84rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
@@ -621,8 +643,8 @@ html.light .template-badge.is-system{color:var(--gold-ink)}
   background:var(--well);min-width:0;
 }
 .guest-link-row.is-new{
-  border-color:rgb(245 184 20 / .55);
-  box-shadow:inset 3px 0 0 var(--yellow);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:inset 3px 0 0 var(--accent);
 }
 .guest-link-head{
   display:flex;align-items:center;flex-wrap:wrap;gap:6px;
@@ -631,16 +653,21 @@ html.light .template-badge.is-system{color:var(--gold-ink)}
 .guest-link-role{
   flex:none;padding:3px 6px;border-radius:2px;
   border:1px solid var(--line);background:var(--panel-2);color:var(--text);
-  font:700 .6rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;
+  font:700 .66rem/1 var(--body);letter-spacing:0;text-transform:none;
 }
 .guest-link-scope{flex:1;min-width:0;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
 .guest-link-status{
   flex:none;padding:3px 6px;border-radius:999px;border:1px solid var(--line);
-  font:600 .6rem/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+  font:600 .66rem/1 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);
 }
-.guest-link-status.is-active{color:var(--success-text);border-color:rgb(112 220 155 / .38)}
-.guest-link-status.is-expired,.guest-link-status.is-revoked{color:var(--danger-text);border-color:rgb(228 88 88 / .35)}
-html.light .guest-link-status.is-active{color:var(--success-text);border-color:rgb(27 106 59 / .35)}
+.guest-link-status.is-active{
+  color:var(--success-text);
+  border-color:color-mix(in srgb,var(--success) 42%,transparent);
+}
+.guest-link-status.is-expired,.guest-link-status.is-revoked{
+  color:var(--danger-text);
+  border-color:color-mix(in srgb,var(--red) 35%,transparent);
+}
 .guest-link-url-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
 .guest-link-url{
   flex:1 1 170px;min-width:0;height:40px;
@@ -712,28 +739,26 @@ label.preference-row{cursor:pointer}
 
 /* ── Offline status banner ──────────────────────────────────────────── */
 .offline-banner{
-  /* Phase 4: cream-context tones (same values as the board.css surface
-     scope) so the banner reads on the cream canvas in both themes. */
-  --text:#172B40; --muted:#4E637C; --line:rgb(23 43 64/.12); --panel-2:#EFEAD9;
   flex:none;display:flex;align-items:center;gap:9px;
   padding:8px 18px;
-  background:var(--panel-2);color:var(--muted);
-  border-bottom:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink-2);
+  border-bottom:1px solid var(--surface-line);
   font-size:.8rem;line-height:1.45;
 }
 .offline-banner[hidden]{display:none!important}
 .offline-banner.is-offline{
-  background:rgb(228 88 88 / .12);border-bottom-color:rgb(228 88 88 / .32);color:var(--text);font-weight:600;
+  background:color-mix(in srgb,var(--bad-ink) 10%,transparent);
+  border-bottom-color:color-mix(in srgb,var(--bad-ink) 28%,transparent);
+  color:var(--ink);
+  font-weight:600;
 }
-.offline-banner.is-pending{background:var(--panel-2);color:var(--muted)}
+.offline-banner.is-pending{background:var(--surface-2);color:var(--ink-2)}
 .offline-banner-dot{
   flex:none;width:8px;height:8px;border-radius:50%;
-  background:var(--yellow);
+  background:var(--accent);
 }
-.offline-banner.is-offline .offline-banner-dot{background:var(--red)}
-.offline-banner.is-pending .offline-banner-dot{animation:offline-pulse 1.6s ease-in-out infinite}
+.offline-banner.is-offline .offline-banner-dot{background:var(--bad-ink)}
 .offline-banner [data-offline-banner-text]{min-width:0;overflow-wrap:anywhere}
-@keyframes offline-pulse{50%{opacity:.35}}
 
 /* ── Phones: bottom-sheet friendly controls + 44px touch targets ─────── */
 @media (max-width:760px){

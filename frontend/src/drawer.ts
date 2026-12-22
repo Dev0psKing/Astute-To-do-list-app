@@ -250,8 +250,31 @@ function paintListPill(
 
 function paintDueState(input: HTMLInputElement | null, value: string, isDone: boolean): void {
   if (!input) return;
-  input.classList.toggle("is-overdue", Boolean(value) && !isDone && value < isoToday());
-  input.classList.toggle("is-today", Boolean(value) && !isDone && value === isoToday());
+  const today = isoToday();
+  const overdue = Boolean(value) && !isDone && value < today;
+  const isToday = Boolean(value) && !isDone && value === today;
+  input.classList.toggle("is-overdue", overdue);
+  input.classList.toggle("is-today", isToday);
+
+  const helper =
+    input.closest(".field-group")?.querySelector<HTMLElement>(".due-state") ??
+    document.querySelector<HTMLElement>("#drawer-due-state");
+  if (!helper) return;
+  if (!value || isDone) {
+    delete helper.dataset.state;
+    helper.textContent = "";
+    return;
+  }
+  if (overdue) {
+    helper.dataset.state = "overdue";
+    helper.textContent = `Overdue. Was due ${fmtDay(value)}.`;
+  } else if (isToday) {
+    helper.dataset.state = "today";
+    helper.textContent = "Due today.";
+  } else {
+    helper.dataset.state = "upcoming";
+    helper.textContent = `Due ${fmtDay(value)}.`;
+  }
 }
 
 function queuePriority(itemId: string, priority: Priority): void {
@@ -585,6 +608,7 @@ export function renderDrawer(): void {
           <input class="field-control${dueStateClass}" id="drawer-due" type="date" value="${esc(
             item.due_date || ""
           )}" ${editable ? "" : "disabled"} />
+          <p class="due-state" id="drawer-due-state" aria-live="polite"></p>
           ${
             editable
               ? `<div class="due-quick">
@@ -630,7 +654,7 @@ export function renderDrawer(): void {
 
         <div class="field-group move-quick-group">
           <span class="field-label">Move quickly</span>
-          <span class="field-control" style="display:flex;align-items:center;color:var(--faint);font-size:.7rem">${
+          <span class="field-control move-quick-hint">${
             editable ? "Ctrl ← / → on a focused card" : "View only"
           }</span>
         </div>
@@ -765,6 +789,11 @@ export function renderDrawer(): void {
   const nextScroll = content.querySelector<HTMLElement>(".drawer-scroll");
   if (nextScroll && scrollTop) nextScroll.scrollTop = scrollTop;
 
+  paintDueState(
+    content.querySelector<HTMLInputElement>("#drawer-due"),
+    item.due_date ?? "",
+    item.is_done
+  );
   bindDrawer(item.id, list.id, editable);
   if (featureOn("comments")) mountComments(item.id);
 
