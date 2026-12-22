@@ -969,24 +969,32 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
   transition:opacity .2s ease-out,visibility .2s;
 }
 .overlay.open{opacity:1;visibility:visible}
-#drawer-overlay{background:rgb(3 10 18 / .7);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-html.light #drawer-overlay{background:rgb(15 29 46 / .48)}
+#drawer-overlay{background:rgb(9 23 39 / .45)}
+/* Phase 5: the drawer adopts the paper/cream system (same scoped values
+   as .main / Phase 4 surfaces). Navy stays the surrounding shell; the
+   scrim decision from Phase 0 is resolved here: flat scrim, no blur. */
 .drawer{
+  --text:#172B40; --muted:#4E637C; --faint:#556B82;
+  --line:rgb(23 43 64/.12); --edge:rgb(23 43 64/.2);
+  --panel:#F5F3EA; --panel-2:#EFEAD9; --panel-3:#E6DFC9; --well:#FFFFFF; --well-2:#EFEAD9;
+  --danger-text:#A32328; --success-text:#1B6A3B; --link:#755500; --focus:#172B40;
+  color:#172B40;
   position:fixed;top:0;right:0;bottom:auto;z-index:70;
   height:100vh;height:100dvh;
   width:min(480px,100vw);
   display:flex;flex-direction:column;
   background:var(--panel);
   border-left:1px solid var(--edge);
-  border-radius:18px 0 0 18px;
+  border-radius:12px 0 0 12px;
   overflow:hidden;
-  box-shadow:-24px 0 60px -28px rgb(0 0 0 / .6);
+  box-shadow:-18px 0 44px -24px rgb(23 43 64/.32);
   transform:translateX(101%);
   visibility:hidden;
   transition:transform .26s cubic-bezier(.22,.75,.25,1),visibility .26s;
   overscroll-behavior:contain;
 }
-html.light .drawer{box-shadow:-24px 0 60px -30px rgb(1 42 64 / .38)}
+.drawer :focus-visible{outline-color:#172B40}
+.drawer input[type="date"].field-control{color-scheme:light}
 .drawer::before{content:"";flex:none;height:4px;background:var(--yellow)}
 .drawer.open{transform:none;visibility:visible}
 #drawer-content{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
@@ -1001,6 +1009,19 @@ html.light .drawer{box-shadow:-24px 0 60px -30px rgb(1 42 64 / .38)}
 }
 .drawer-kicker::before{content:"";display:inline-block;width:6px;height:6px;border-radius:1.5px;background:var(--yellow);margin-right:9px;vertical-align:1px;transform:rotate(45deg)}
 .drawer-kicker strong{color:var(--text);font-weight:700}
+/* Current-list context pill (Phase 5): Phase 4 stage tints for starter
+   stage titles, user colour tint for customised columns. */
+.drawer-list-pill{
+  display:inline-block;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);background:var(--well);color:var(--text);font-weight:700;
+}
+.drawer-list-pill[data-stage="todo"]{background:var(--column-todo)}
+.drawer-list-pill[data-stage="doing"]{background:var(--column-doing)}
+.drawer-list-pill[data-stage="done"]{background:var(--column-done)}
+.drawer-list-pill.has-color{
+  background-image:linear-gradient(color-mix(in srgb,var(--column-color) 16%,transparent),color-mix(in srgb,var(--column-color) 16%,transparent));
+  border-color:color-mix(in srgb,var(--column-color) 38%,var(--line));
+}
 .drawer-top .icon-btn{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--well);color:var(--muted)}
 @media (hover:hover){.drawer-top .icon-btn:hover{border-color:var(--edge);background:var(--panel-2);color:var(--text)}}
 .drawer-title{
@@ -1074,6 +1095,14 @@ html.light input[type="date"].field-control{color-scheme:light}
 }
 @media (hover:hover){.drawer .seg button:hover{background:var(--panel-2);color:var(--text)}}
 .drawer .seg button[aria-pressed="true"]{background:var(--yellow);color:var(--on-yellow);font-weight:700}
+/* Priority seg tints mirror the board priority pill (Phase 3B values);
+   the text label keeps priority readable without colour alone. Approval
+   seg buttons (no data-card-priority) keep the yellow pressed state. */
+.drawer .seg button[data-card-priority="1"][aria-pressed="true"]{background:rgb(228 88 88/.17);color:var(--prio-high-ink)}
+.drawer .seg button[data-card-priority="2"][aria-pressed="true"]{background:rgb(213 163 35/.22);color:var(--prio-medium-ink)}
+.drawer .seg button[data-card-priority="3"][aria-pressed="true"]{background:rgb(124 156 184/.22);color:var(--prio-low-ink)}
+.drawer .field-control.is-overdue{border-color:rgb(228 88 88/.55);background:rgb(228 88 88/.07)}
+.drawer .field-control.is-today{border-color:rgb(213 163 35/.6);background:rgb(213 163 35/.09)}
 .due-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
 .due-quick button{
   padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--well);
@@ -1744,7 +1773,7 @@ button,a,summary{touch-action:manipulation}
   .card-action-btn::after{content:"";position:absolute;inset:-6px}
 
   /* Drawer + modals */
-  .drawer{border-top-left-radius:20px;border-bottom-left-radius:20px;overflow:hidden}
+  .drawer{border-top-left-radius:12px;border-bottom-left-radius:12px;overflow:hidden}
   .modal{border-radius:12px}
   .modal-head .icon-btn{width:44px;height:44px;border-radius:50%}
   .field-control{height:44px;border-radius:10px;padding:0 12px;font-size:16px}
@@ -2171,7 +2200,7 @@ button,a,summary{touch-action:manipulation}
   .drawer-status{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:10px 14px;
-    background:var(--well);border:1px solid var(--line);border-radius:14px;
+    background:var(--well);border:1px solid var(--line);border-radius:12px;
   }
   .drawer-status .check-toggle{
     flex:1;min-height:44px;gap:10px;

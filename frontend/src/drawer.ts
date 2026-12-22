@@ -232,6 +232,28 @@ function paintApproval(itemId: string, status: string): void {
   }
 }
 
+function paintListPill(
+  pill: HTMLElement | null,
+  list: { title: string; color?: string } | undefined
+): void {
+  if (!pill || !list) return;
+  pill.textContent = list.title;
+  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
+    list.title.trim().toLowerCase()
+  ];
+  pill.classList.toggle("has-color", Boolean(list.color));
+  if (!list.color && stage) pill.dataset.stage = stage;
+  else delete pill.dataset.stage;
+  if (list.color) pill.style.setProperty("--column-color", list.color);
+  else pill.style.removeProperty("--column-color");
+}
+
+function paintDueState(input: HTMLInputElement | null, value: string, isDone: boolean): void {
+  if (!input) return;
+  input.classList.toggle("is-overdue", Boolean(value) && !isDone && value < isoToday());
+  input.classList.toggle("is-today", Boolean(value) && !isDone && value === isoToday());
+}
+
 function queuePriority(itemId: string, priority: Priority): void {
   const located = locateItem(itemId);
   if (!located) return;
@@ -358,8 +380,19 @@ export function openCard(itemId: string): void {
     // On touch devices, focusing the title would summon the keyboard and hide
     // the card the moment it opens. Desktop keeps the original quick-edit flow.
     if (window.matchMedia("(pointer: coarse)").matches) return;
-    title.focus();
-    title.setSelectionRange(title.value.length, title.value.length);
+    const focusTitle = (): void => {
+      if (state.openCardId !== itemId || !drawerOpen()) return;
+      if (document.activeElement === title) return;
+      title.focus();
+      if (document.activeElement === title) {
+        title.setSelectionRange(title.value.length, title.value.length);
+      }
+    };
+    focusTitle();
+    // The drawer's visibility transition can still be settling on the
+    // first frame, where focus() silently does not stick (verified in
+    // the Phase 5 focus probe); retry once shortly after.
+    window.setTimeout(focusTitle, 80);
   });
 }
 
@@ -421,6 +454,18 @@ export function renderDrawer(): void {
       }</li>`;
 
   const completedLabel = statusLabel(item, editable);
+  // Phase 5 presentation: current-list pill context (stage tint for starter
+  // titles, saved user colour when customised) and due-state tint class.
+  const stage = ({ "to do": "todo", doing: "doing", done: "done" } as Record<string, string>)[
+    list.title.trim().toLowerCase()
+  ];
+  const dueStateClass = !item.due_date || item.is_done
+    ? ""
+    : item.due_date < isoToday()
+      ? " is-overdue"
+      : item.due_date === isoToday()
+        ? " is-today"
+        : "";
   const notes = item.notes ?? "";
   const hasNotes = notes.trim().length > 0;
   const showNotesSection = editable || hasNotes;
@@ -472,7 +517,7 @@ export function renderDrawer(): void {
   content.innerHTML = `
     <div class="drawer-scroll">
       <div class="drawer-top">
-        <span class="drawer-kicker">Card in <strong>${esc(list.title)}</strong></span>
+        <span class="drawer-kicker">Card in <strong class="drawer-list-pill${list.color ? " has-color" : ""}"${!list.color && stage ? ` data-stage="${stage}"` : ""}${list.color ? ` style="--column-color:${esc(list.color)}"` : ""}>${esc(list.title)}</strong></span>
         <button class="icon-btn" type="button" data-close-drawer aria-label="Close card">${ICONS.close}</button>
       </div>
 
@@ -491,6 +536,36 @@ export function renderDrawer(): void {
       </div>
 
       <div class="field-grid">
+        ${
+          board?.preset_type === "team" && board?.review_enabled && !item.parent_id
+            ? `<div class="field-group full" role="group" aria-labelledby="drawer-approval-label">
+          <span class="field-label" id="drawer-approval-label">Approval</span>
+          <span class="field-hint" data-approval-current>${
+            item.approval_status === "approved"
+              ? `Approved${
+                  item.approval_by
+                    ? ` by ${esc(item.approval_by.name || item.approval_by.email)}`
+                    : ""
+                }`
+              : item.approval_status === "pending"
+                ? "Awaiting approval"
+                : "Not submitted for approval"
+          }</span>
+          <div class="seg" role="group" aria-label="Set approval status">
+            <button type="button" data-approval-status="pending" aria-pressed="${
+              item.approval_status === "pending"
+            }" ${editable ? "" : "disabled"}>Awaiting approval</button>
+            <button type="button" data-approval-status="approved" aria-pressed="${
+              item.approval_status === "approved"
+            }" ${editable ? "" : "disabled"}>Approve</button>
+            <button type="button" data-approval-status="none" aria-pressed="${
+              !item.approval_status || item.approval_status === "none"
+            }" ${editable ? "" : "disabled"}>Clear</button>
+          </div>
+        </div>`
+            : ""
+        }
+
         <div class="field-group full">
           <span class="field-label" id="priority-label">Priority</span>
           <div class="seg" role="group" aria-labelledby="priority-label">
@@ -507,7 +582,7 @@ export function renderDrawer(): void {
 
         <div class="field-group">
           <label class="field-label" for="drawer-due">Due date</label>
-          <input class="field-control" id="drawer-due" type="date" value="${esc(
+          <input class="field-control${dueStateClass}" id="drawer-due" type="date" value="${esc(
             item.due_date || ""
           )}" ${editable ? "" : "disabled"} />
           ${
@@ -579,36 +654,6 @@ export function renderDrawer(): void {
           })}<span>${esc(item.creator.name || item.creator.email)}${
                 item.created_at ? `, ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
               }</span></span>
-        </div>`
-            : ""
-        }
-
-        ${
-          board?.preset_type === "team" && board?.review_enabled && !item.parent_id
-            ? `<div class="field-group full" role="group" aria-labelledby="drawer-approval-label">
-          <span class="field-label" id="drawer-approval-label">Approval</span>
-          <span class="field-hint" data-approval-current>${
-            item.approval_status === "approved"
-              ? `Approved${
-                  item.approval_by
-                    ? ` by ${esc(item.approval_by.name || item.approval_by.email)}`
-                    : ""
-                }`
-              : item.approval_status === "pending"
-                ? "Awaiting approval"
-                : "Not submitted for approval"
-          }</span>
-          <div class="seg" role="group" aria-label="Set approval status">
-            <button type="button" data-approval-status="pending" aria-pressed="${
-              item.approval_status === "pending"
-            }" ${editable ? "" : "disabled"}>Awaiting approval</button>
-            <button type="button" data-approval-status="approved" aria-pressed="${
-              item.approval_status === "approved"
-            }" ${editable ? "" : "disabled"}>Approve</button>
-            <button type="button" data-approval-status="none" aria-pressed="${
-              !item.approval_status || item.approval_status === "none"
-            }" ${editable ? "" : "disabled"}>Clear</button>
-          </div>
         </div>`
             : ""
         }
@@ -1015,6 +1060,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         applyServerSnapshot(result.item);
         const nextDue = result.item.due_date;
         if (due) due.value = nextDue ?? "";
+        paintDueState(due, nextDue ?? "", result.item.is_done);
         requestRender("board");
         toast(nextDue ? `Due ${fmtDay(nextDue)}` : "Due date cleared");
       })
@@ -1022,6 +1068,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         showError(error);
         const current = locateItem(itemId)?.item;
         if (due && current) due.value = current.due_date ?? "";
+        paintDueState(due, current?.due_date ?? "", current?.is_done ?? false);
       });
   };
 
@@ -1065,8 +1112,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     if (moved) {
       activeListId = targetId;
       const targetList = state.board?.lists.find((entry) => entry.id === targetId);
-      const kicker = content.querySelector<HTMLElement>(".drawer-kicker strong");
-      if (kicker && targetList) kicker.textContent = targetList.title;
+      paintListPill(content.querySelector<HTMLElement>(".drawer-list-pill"), targetList);
     }
     move.disabled = true;
     api
@@ -1079,8 +1125,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
           notesSync.get(itemId)?.desired
         );
         const targetList = state.board?.lists.find((entry) => entry.id === result.to_list_id);
-        const kicker = content.querySelector<HTMLElement>(".drawer-kicker strong");
-        if (kicker && targetList) kicker.textContent = targetList.title;
+        paintListPill(content.querySelector<HTMLElement>(".drawer-list-pill"), targetList);
         move.disabled = false;
         move.value = result.to_list_id;
         requestRender("board");
@@ -1090,6 +1135,10 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       .catch((error: unknown) => {
         if (moved) moveItemLocal(itemId, previousListId, previousIndex);
         activeListId = previousListId;
+        paintListPill(
+          content.querySelector<HTMLElement>(".drawer-list-pill"),
+          state.board?.lists.find((entry) => entry.id === previousListId)
+        );
         showError(error);
         move.value = activeListId;
         move.disabled = false;
