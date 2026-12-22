@@ -20,39 +20,52 @@
 }
 
 :root{
-  --bg:#091727; --panel:#10243A; --workspace:#0E2238; --panel-2:#142B43; --panel-3:#19344F; --well:#081A2C; --nav:#0B1D31;
+  --bg:#091727; --bg-deep:#06121F; --panel:#10243A; --workspace:#0E2238; --panel-2:#142B43; --panel-3:#19344F; --well:#081A2C; --well-2:#0C2136; --nav:#0B1D31; --board-bg:#0E2238;
   --line:rgba(255,255,255,.08); --edge:rgba(255,255,255,.12);
-  --text:#F8FAFC; --muted:#8BA3C7; --faint:#627D9B;
+  --text:#F8FAFC; --muted:#8BA3C7; --faint:#85A0BC;
   --yellow:#F5B814; --yellow-hi:#FFD044; --on-yellow:#091727;
-  --red:#E45858; --red-hi:#C22B2F; --link:#FFD044;
-  --card:#F5F3EA; --card-ink:#172B40; --card-muted:#64748B; --card-line:#E4E0D5;
+  --red:#E45858; --red-deep:#B4232A; --red-solid:#C22B2F; --on-red:#FFFFFF;
+  --danger-text:#FF9A9D; --success-text:#9FE3B8;
+  --link:#FFD044; --focus:#FFD044;
+  --card:#F5F3EA; --card-ink:#172B40; --card-muted:#57677E; --card-line:#E4E0D5;
+  --card-done-bg:#EAE6DA; --card-done-line:#DDD6C6; --card-chip-bg:#EDE8DA; --card-chip-bg-hover:#E4DECE; --card-chip-ink:#526279;
   --prio-high:#E45858; --prio-medium:#D5A323; --prio-low:#7C9CB8;
+  --prio-high-ink:#B4232A; --prio-medium-ink:#7A5900; --prio-low-ink:#44607C;
+  --gold-ink:#F5B814; --gold-tag-text:#755500;
   --success:#4FA886;
+  --paper:#FFFFFF; --fixed-navy:#091727; --scrim:rgba(0,0,0,.5);
+  --dot:rgb(159 182 195 / .06);
   --shadow:0 18px 40px -18px rgb(0 8 16/.75);
-  --shadow-card:0 2px 5px rgba(0,0,0,.08);
-  --shadow-card-hover:0 6px 16px rgba(0,0,0,.14);
-  --shadow-card-hi:0 6px 16px rgba(0,0,0,.14);
+  --shadow-card:0 1px 2px rgb(2 10 20 / .28),0 6px 18px -6px rgb(2 10 20 / .42);
+  --shadow-card-hover:0 2px 5px rgb(2 10 20 / .30),0 12px 28px -8px rgb(2 10 20 / .52);
+  --shadow-card-hi:0 2px 5px rgb(2 10 20 / .30),0 12px 28px -8px rgb(2 10 20 / .52);
   --shadow-drag:0 12px 28px rgba(0,0,0,.25);
   --t-fast:120ms; --t-normal:200ms; --t-slow:300ms; --ease:cubic-bezier(.25,.1,.25,1);
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
   --r-sm:6px; --r-md:8px; --r-lg:10px; --r-xl:12px; --r-2xl:16px;
   --display:"Bricolage Grotesque",system-ui,sans-serif;
   --body:"Instrument Sans",system-ui,sans-serif;
+  --topbar:56px; --sidebar:240px;
+  --safe-top:env(safe-area-inset-top, 0px); --safe-right:env(safe-area-inset-right, 0px); --safe-bottom:env(safe-area-inset-bottom, 0px); --safe-left:env(safe-area-inset-left, 0px);
   color-scheme:dark;
 }
 html.light{
-  --bg:#E8EDF2; --panel:#FFFFFF; --workspace:#DDE4EC; --panel-2:#F5F7FA; --panel-3:#E2E8F0; --well:#F0F4F7; --nav:#FFFFFF;
+  --bg:#E8EDF2; --bg-deep:#DBE2EB; --panel:#FFFFFF; --workspace:#DDE4EC; --panel-2:#F5F7FA; --panel-3:#E2E8F0; --well:#F0F4F7; --well-2:#E2E8F0; --nav:#FFFFFF; --board-bg:#DDE4EC;
   --line:rgba(0,0,0,.08); --edge:rgba(0,0,0,.12);
-  --text:#0F1D2E; --muted:#4A6178; --faint:#7A8FA3; --link:#0F1D2E;
+  --text:#0F1D2E; --muted:#4A6178; --faint:#4F647A;
   --yellow:#D5A323; --yellow-hi:#F5B814; --on-yellow:#172B40;
-  --red:#C22B2F; --red-hi:#A32328;
-  --card:#FFFDF7; --card-ink:#172B40; --card-muted:#64748B; --card-line:#E7E1D3;
+  --red:#C22B2F; --red-deep:#A32328; --red-solid:#C22B2F; --on-red:#FFFFFF;
+  --danger-text:#A32328; --success-text:#1B6A3B;
+  --link:#0F1D2E; --focus:#0F1D2E;
+  --card:#FFFDF7; --card-ink:#172B40; --card-muted:#57677E; --card-line:#E7E1D3;
   --prio-high:#C22B2F; --prio-medium:#B8860B; --prio-low:#5A7A9E;
+  --gold-ink:#7A5900;
   --success:#3D8B6E;
-  --shadow:0 18px 40px -22px rgb(1 42 64/.35);
-  --shadow-card:0 1px 3px rgba(0,0,0,.06);
-  --shadow-card-hover:0 4px 12px rgba(0,0,0,.1);
-  --shadow-card-hi:0 4px 12px rgba(0,0,0,.1);
+  --dot:rgb(15 29 46 / .05);
+  --shadow:0 24px 60px -34px rgb(1 42 64 / .42);
+  --shadow-card:0 1px 2px rgb(23 43 64 / .10),0 5px 16px -7px rgb(23 43 64 / .20);
+  --shadow-card-hover:0 2px 4px rgb(23 43 64 / .12),0 12px 26px -9px rgb(23 43 64 / .30);
+  --shadow-card-hi:0 2px 4px rgb(23 43 64 / .12),0 12px 26px -9px rgb(23 43 64 / .30);
   --shadow-drag:0 8px 20px rgba(0,0,0,.15);
   color-scheme:light;
 }
@@ -65,7 +78,7 @@ p{margin:0} a{color:var(--link);text-underline-offset:3px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
-html.light :focus-visible{outline-color:#0F1D2E}
+html.light :focus-visible{outline-color:var(--text)}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--panel-3);border-radius:3px}
@@ -84,20 +97,14 @@ html.light :focus-visible{outline-color:#0F1D2E}
 .field:focus{border-color:var(--yellow);outline:2px solid var(--yellow);outline-offset:-1px}
 .btn{border:1px solid transparent;border-radius:4px;padding:.7rem 1.2rem;font-weight:600;background:none;white-space:nowrap}
 .btn-go{background:var(--yellow);color:var(--on-yellow)} @media (hover:hover){.btn-go:hover{background:var(--yellow-hi)}}
-.btn-danger{background:var(--red);color:#fff} @media (hover:hover){.btn-danger:hover{background:var(--red-hi)}}
+.btn-danger{background:var(--red-solid);color:var(--on-red)} @media (hover:hover){.btn-danger:hover{background:var(--red-deep)}}
 .btn-line{border-color:var(--edge)} @media (hover:hover){.btn-line:hover{border-color:var(--text)}}
 .btn-small{padding:.35rem .75rem;font-size:.85rem}
 .btn-wide{width:100%}
 .btn-text{border:0;background:none;padding:.35rem .5rem;color:var(--muted);font-size:.85rem}
 @media (hover:hover){.btn-text:hover{color:var(--text);text-decoration:underline}}
 
-/* App shell */
-.topbar{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--nav);border-bottom:1px solid var(--line)}
-.topbar>.row{flex:none}
-.row{display:flex;align-items:center;gap:.6rem}
-.email{color:var(--muted);font-size:.85rem}
-.kbd-hint{border:1px solid var(--line);border-radius:4px;background:var(--panel-3);font:500 11px/1 var(--body);padding:3px 6px;color:var(--faint)}
-@media (hover:hover){.kbd-hint:hover{color:var(--text);border-color:var(--edge)}}
+/* App shell (topbar/sidebar/layout) is owned by board.css on board, settings and gate pages. */
 /* Theme control: a mini signal board swatch that flips between paper day and navy night. */
 #theme-toggle{
   position:relative;
@@ -129,7 +136,7 @@ html.light #theme-toggle .theme-swatch{transform:rotateY(180deg)}
   background:var(--yellow);
 }
 #theme-toggle .theme-face-night{
-  background-color:#091727;
+  background-color:var(--fixed-navy);
   background-image:radial-gradient(rgb(244 247 248 / .32) .8px,transparent 1px);
   background-size:6px 6px;background-position:2px 2px;
   color:var(--yellow);
@@ -149,139 +156,37 @@ html.light #theme-toggle .theme-swatch{transform:rotateY(180deg)}
   #theme-toggle:hover .theme-face-night{box-shadow:inset 0 0 0 1px rgb(244 247 248 / .2),0 2px 0 rgb(0 0 0 / .26),0 8px 14px -7px rgb(0 0 0 / .55)}
 }
 #theme-toggle:active .theme-swatch{scale:.94}
-.menu-btn{display:none}
-.shell{display:flex;width:100%;max-width:76rem;margin:0 auto}
-.sidebar{width:240px;flex:none;padding:2rem 1rem;background:var(--nav)}
-.sidebar h2{font-size:1.1rem;margin:0 0 .75rem .75rem}
-.sidebar-tools{display:flex;flex-wrap:wrap;gap:.15rem;margin-top:1.5rem;padding:1rem .5rem 0;border-top:1px solid var(--line)}
-.new-list{display:flex;gap:.4rem;margin-bottom:1rem}
-.new-list .field{padding:.45rem .7rem;font-size:.9rem}
-.list-tab{display:flex;justify-content:space-between;align-items:center;gap:.75rem;width:100%;padding:.6rem .75rem;border:0;border-left:4px solid transparent;background:none;text-align:left;color:var(--muted)}
-.list-tab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (hover:hover){.list-tab:hover{color:var(--text);background:var(--panel)}}
-.list-tab[aria-current="true"]{border-left-color:var(--yellow);background:var(--panel);color:var(--text);font-weight:600}
-.count{font-variant-numeric:tabular-nums;font-size:.85rem}
-.workspace{flex:1;min-width:0;padding:2rem clamp(1rem,3vw,2rem) 4rem}
-.sheet{max-width:46rem;margin:0 auto;background:var(--panel);box-shadow:var(--shadow);border-radius:4px;padding:clamp(1.1rem,4vw,2.25rem)}
+/* Legacy list shell removed in Phase 1 (unused since the Kanban board;
+   board shell/layout is owned by board.css). */
 .empty{text-align:center;padding:5rem 1rem;color:var(--muted)} .empty h2{color:var(--text);margin-bottom:.5rem}
 
-/* List header: the open count is the big thing */
-.list-head{display:flex;gap:1.25rem;align-items:flex-start}
-.tally{flex:none;min-width:4.5rem;padding:.5rem .6rem;border-radius:4px;background:var(--yellow);color:var(--on-yellow);text-align:center;font:800 2.5rem/1 var(--display);font-variant-numeric:tabular-nums}
-.tally small{display:block;font:600 .8rem/1.4 var(--body)}
-.list-head h1{font-size:clamp(1.7rem,4vw,2.4rem)}
-.meta{color:var(--muted);font-size:.85rem;margin-top:.35rem}
-.list-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
-.add{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.75rem}
-.add .grow{flex:1 1 14rem} .add .due{width:auto;flex:1 0 9rem;max-width:11rem}
-.add .select{width:auto;flex:1 0 7.5rem;max-width:10rem;font-size:.85rem;padding:.65rem .5rem}
-.toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem;border-bottom:1px solid var(--line)}
-.filter-btn{border:0;background:none;padding:.5rem .8rem;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--muted);font-size:.9rem}
-.filter-btn[aria-pressed="true"]{border-bottom-color:var(--yellow);color:var(--text);font-weight:600}
+/* Legacy list header/toolbar removed in Phase 1 (unused; board header and
+   filter tabs are owned by board.css). */
 
-/* Global search */
-.search-wrap{position:relative;flex:1 1 auto;max-width:420px;min-width:0;margin:0 auto}
-.search-field{height:36px;padding:0 12px;font-size:13px;border-radius:8px}
-.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;max-height:360px;overflow:auto;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
-.search-result{display:flex;flex-direction:column;gap:.1rem;width:100%;padding:10px 12px;border:0;border-radius:6px;background:none;color:var(--text);text-align:left}
-.search-result:focus-visible{background:var(--panel-2)}@media (hover:hover){.search-result:hover{background:var(--panel-2)}}
-.search-result-text{font-weight:600;font-size:13px;overflow-wrap:anywhere}
-.search-result-text.is-done{text-decoration:line-through;color:var(--faint)}
-.search-result-meta{font-size:11px;color:var(--muted)}
-.search-empty{padding:.8rem;color:var(--muted);font-size:.85rem;margin:0}
+/* Board search (search-box/results) is owned by board.css. */
 
-/* Tasks */
-.tasks{list-style:none;margin:0;padding:0}
-.task-group{border-bottom:1px solid var(--line);background:var(--panel)}
-.task{display:flex;align-items:flex-start;gap:.75rem;padding:.8rem .25rem;background:var(--panel)}
-.drag-handle{visibility:hidden;cursor:grab;color:var(--faint);user-select:none;touch-action:none;line-height:1.5}
-.can-sort .drag-handle{visibility:visible}
-.check{appearance:none;flex:none;margin:.2rem 0 0;width:1.15rem;height:1.15rem;border-radius:3px;background:#fff;border:1px solid var(--edge);cursor:pointer;display:grid;place-items:center}
-.check:checked{background:var(--yellow);border-color:var(--yellow)}
-.check:checked::after{content:"";width:.3rem;height:.6rem;margin-top:-.15rem;border:solid var(--on-yellow);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.check-small{width:1rem;height:1rem}
-.task-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.2rem;overflow-wrap:anywhere}
-.task.done .task-text{color:var(--faint);text-decoration:line-through}
-.task.just-done .task-text{text-decoration-color:transparent;background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/100% 1px;animation:strike .35s ease-out}
-@keyframes strike{from{background-size:0 1px}}
-.task-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .55rem}
-.due-tag{font-size:.8rem;color:var(--muted)}
-.due-tag.late{color:#ff8a8d;font-weight:600} html.light .due-tag.late{color:#b4232a}
-.recur-tag{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 .45rem}
-.task-actions{flex:none;flex-wrap:wrap;justify-content:flex-end}
-@media (hover:hover){.danger-text:hover{color:#ff8a8d;text-decoration-color:#ff8a8d}} @media (hover:hover){html.light .danger-text:hover{color:#b4232a}}
-.field-small{padding:.4rem .55rem;font-size:.9rem}
-
-/* Priority + subtasks */
-.pill{font:600 .72rem/1 var(--body);border:1px solid transparent;border-radius:999px;padding:.22rem .5rem;letter-spacing:.02em}
-.prio-1{background:rgb(228 88 88/.16);border-color:rgb(228 88 88/.55);color:#ff9a9d}
-.prio-2{background:rgb(245 184 20/.14);border-color:rgb(245 184 20/.5);color:var(--yellow)}
-.prio-3{background:rgb(139 163 199/.12);border-color:var(--line);color:var(--muted)}
-html.light .prio-1{color:#a61b20}
-html.light .prio-2{color:#8a6400}
-html.light .prio-3{color:#45606f}
-.subtasks{list-style:none;margin:.1rem 0 .6rem 2.1rem;padding:0;border-left:2px solid var(--line)}
-.subtask-row{padding-left:.2rem}
-.task.subtask{padding:.45rem .5rem;border:0;background:none;align-items:center}
-.task.subtask .task-body{flex-direction:row;flex-wrap:wrap;align-items:center}
-.task.subtask .task-text{font-size:.92rem}
-.subtask-row .task.done .task-text{text-decoration:line-through;color:var(--faint)}
-.subtask-add{padding:.3rem .5rem .55rem}
-.subtask-form{display:flex;gap:.4rem}
-.subtask-form .field{flex:1}
+/* Legacy list-task styles removed in Phase 1 (unused since the Kanban board;
+   cards, priority tags and drawer subtasks are owned by board.css).
+   The flash animation is live: boardView adds .flash to cards on jump-to-card. */
 .flash{animation:flash 2.4s ease-out}
 @keyframes flash{0%,35%{background:rgb(245 184 20/.22)}100%{background:transparent}}
-.task-group.flash{background:var(--yellow);color:var(--on-yellow)}
-.no-tasks{padding:2.5rem 0;text-align:center;color:var(--muted)}
 
-/* Messages, dialogs */
-.banner,.alert{max-width:46rem;margin:0 auto 1rem;padding:.8rem 1.1rem;border-radius:12px;border-left:4px solid var(--yellow);background:var(--panel);font-size:.9rem}
-.banner-error,.alert{border-left-color:var(--red)}
-.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.dialog{width:100%;max-width:27rem;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:1.5rem}
-.dialog h2{font-size:1.4rem;margin-bottom:.5rem} .dialog p,.dialog .note{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
-.dialog form{display:flex;gap:.5rem;margin:1rem 0}
-.dialog-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.25rem}
-
-/* Sharing, activity, trash */
-.share-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
-.dialog-wide{max-width:36rem;max-height:calc(100vh - 2rem);overflow:auto}
+/* Messages/modals: the generic modal scrim is shared foundation (board.css
+   adds board-modal layout on top). Legacy banner/alert/dialog and the
+   activity/trash lists were unused here or are owned by board.css
+   (activity feed, trash modal), so they were removed in Phase 1. */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem;background:var(--scrim);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .modal-subhead{margin:1.1rem 0 .3rem;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.activity-feed{max-height:22rem;overflow:auto;margin-top:.75rem}
-.activity-row{display:flex;gap:.6rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
-.activity-dot{flex:none;width:.55rem;height:.55rem;margin-top:.4rem;border-radius:50%;background:var(--yellow)}
-.activity-body p{font-size:.9rem;color:var(--text);overflow-wrap:anywhere}
-.activity-body strong{color:var(--yellow)}
-html.light .activity-body strong{color:#8a6400}
-.activity-when{font-size:.75rem;color:var(--muted)}
-.trash-group{max-height:14rem;overflow:auto}
-.trash-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.9rem;overflow-wrap:anywhere}
-.trash-row small{display:block;color:var(--muted);font-size:.75rem}
 
-/* Command palette */
-#palette-modal{align-items:flex-start}
-.palette{width:100%;max-width:32rem;margin-top:10vh;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
-.palette-input{width:100%;border:0;border-bottom:1px solid var(--line);background:var(--well);color:var(--text);padding:1rem;font-size:1rem;border-radius:0}
-.palette-input:focus{outline:2px solid var(--yellow);outline-offset:-1px}
-.palette-results{max-height:24rem;overflow:auto;padding:.35rem}
-.palette-item{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%;padding:.65rem .75rem;border:0;border-radius:3px;background:none;color:var(--text);text-align:left;font-size:.92rem}
-.palette-item.is-active{background:var(--well);box-shadow:inset 2px 0 0 var(--yellow)}
-.palette-hint{flex:none;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
-.palette-footer{margin:0;padding:.55rem 1rem;border-top:1px solid var(--line);color:var(--faint);font-size:.75rem;text-align:center}
-
-/* Undo toast */
-.toast{position:fixed;left:50%;bottom:1.25rem;z-index:80;transform:translateX(-50%);display:flex;align-items:center;gap:1rem;max-width:calc(100vw - 2rem);padding:.8rem 1.1rem;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:12px;box-shadow:var(--shadow);font-size:.9rem}
-.toast-error,.toast.error{border-left-color:var(--red)}
-.toast-success,.toast.success{border-left-color:var(--success)}
-.toast-action{border:0;background:none;padding:0;color:var(--yellow);font-weight:700;text-decoration:underline;white-space:nowrap}
-html.light .toast-action{color:#8a6400}
+/* Command palette and undo toast are owned by board.css (dashboard-only
+   surfaces); duplicate legacy definitions were removed in Phase 1. */
 
 /* Account pages: form beside a checklist showing where you are */
 .auth{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:clamp(2rem,6vw,6rem);align-content:center;align-items:center;max-width:64rem;margin:0 auto;padding:2rem 1.25rem}
 .auth h1{font-size:clamp(2.2rem,5vw,3.5rem);margin:2.5rem 0 1.5rem}
 .steps{list-style:none;margin:0;padding:0;max-width:24rem}
 .steps li{display:flex;align-items:center;gap:.75rem;padding:.75rem 0;border-bottom:1px solid var(--line);color:var(--muted)}
-.steps li::before{content:"";flex:none;width:1.1rem;height:1.1rem;border-radius:3px;background:#fff;border:1px solid var(--edge)}
+.steps li::before{content:"";flex:none;width:1.1rem;height:1.1rem;border-radius:3px;background:var(--paper);border:1px solid var(--edge)}
 .steps .is-done{text-decoration:line-through;color:var(--faint)}
 .steps .is-done::before{content:"✓";display:grid;place-items:center;background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow);font-size:.8rem;font-weight:800}
 .steps .is-now{color:var(--text);font-weight:600}
@@ -289,32 +194,20 @@ html.light .toast-action{color:#8a6400}
 .card label{display:block;font-weight:600;font-size:.9rem;margin-bottom:.35rem}
 .card .group{margin-bottom:1.15rem}
 .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.85rem}
-.error{color:#ff8a8d;font-size:.85rem;margin-top:.3rem} html.light .error{color:#b4232a}
+.error{color:var(--danger-text);font-size:.85rem;margin-top:.3rem}
 .hint{color:var(--muted);font-size:.78rem;line-height:1.4;margin-top:.35rem}
 .after{margin-top:1.25rem;font-size:.9rem;color:var(--muted)}
 .providers form{margin-top:.6rem}
 
 @media (max-width:980px){
   .security-link{display:none}
-  .kbd-hint{display:none}
 }
 @media (max-width:760px){
-  .menu-btn{display:inline-block}
-  .email{display:none}
   .topbar{padding:0 12px;gap:6px}
-  .search-wrap{margin:0;max-width:none}
-  .topbar-actions{gap:.35rem}
-  .sidebar{position:fixed;top:52px;bottom:0;left:0;z-index:20;overflow-y:auto;background:var(--nav);border-right:1px solid var(--line);padding-top:1.25rem;transition:transform .2s,visibility .2s}
-  .sidebar.-translate-x-full{transform:translateX(-100%);visibility:hidden}
-  .backdrop{position:fixed;inset:52px 0 0;z-index:10;background:rgb(0 14 24/.65)}
   .auth{grid-template-columns:minmax(0,1fr);align-content:start;gap:1.5rem}
   .auth h1{margin:1.5rem 0 0}
   .steps{display:none}
-  .task{flex-wrap:wrap;gap:.6rem}
-  .task-actions{width:100%;justify-content:flex-start;padding-left:1.9rem}
-  .subtasks{margin-left:1rem}
 }
-@media (min-width:761px){.backdrop{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ── Mobile-native baseline (auth + shared pages) ────────── */

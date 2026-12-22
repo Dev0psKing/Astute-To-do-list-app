@@ -372,7 +372,7 @@
   min-width:18px;height:18px;padding:0 5px;
   display:grid;place-items:center;
   border-radius:999px;
-  background:var(--red);color:#fff;
+  background:var(--red-solid);color:var(--on-red);
   border:2px solid var(--nav);
   font:700 10px/1 var(--body);font-variant-numeric:tabular-nums;
   pointer-events:none;
@@ -460,15 +460,14 @@ html.light .notification-row.is-unread{background:rgb(213 163 35 / .10)}
   background:rgb(245 184 20 / .12);
   padding:0 2px;border-radius:2px;
 }
-html.light .comment-mention{color:#7a5500;background:rgb(228 166 0 / .16)}
+html.light .comment-mention{color:var(--gold-ink);background:rgb(228 166 0 / .16)}
 .comment-actions{display:flex;align-items:center;gap:10px;margin-top:5px}
 .comment-action{
   padding:2px 0;font-size:.72rem;line-height:1.3;color:var(--muted);
   text-underline-offset:2px;
 }
 @media (hover:hover){.comment-action:hover{color:var(--text);text-decoration:underline}}
-.comment-action.danger-text{color:#ff9a9d!important}
-html.light .comment-action.danger-text{color:var(--red-deep)!important}
+.comment-action.danger-text{color:var(--danger-text)!important}
 .comment-empty{
   list-style:none;padding:10px 0;color:var(--faint);
   font-size:.76rem;line-height:1.5;
@@ -476,10 +475,9 @@ html.light .comment-action.danger-text{color:var(--red-deep)!important}
 .comment-error{
   list-style:none;margin:0 0 6px;padding:8px 11px;
   border:1px solid rgb(228 88 88 / .35);border-radius:10px;
-  background:rgb(228 88 88 / .1);color:#ff9a9d;
+  background:rgb(228 88 88 / .1);color:var(--danger-text);
   font-size:.76rem;line-height:1.45;
 }
-html.light .comment-error{color:var(--red-deep)}
 .comment-edit-form{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .comment-edit-input,.comment-input{
   height:auto;min-height:68px;padding:8px 9px;
@@ -547,12 +545,11 @@ html.light .comment-error{color:var(--red-deep)}
 .template-badge.is-system{
   border-color:rgb(245 184 20 / .4);background:rgb(245 184 20 / .12);color:var(--yellow);
 }
-html.light .template-badge.is-system{color:#7a5500}
+html.light .template-badge.is-system{color:var(--gold-ink)}
 .template-counts{flex:none;font-size:.67rem;line-height:1.4;color:var(--faint)}
 .template-desc{margin-top:5px;font-size:.76rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .template-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:9px}
-.template-delete-btn{color:#ff9a9d!important;font-size:.74rem}
-html.light .template-delete-btn{color:var(--red-deep)!important}
+.template-delete-btn{color:var(--danger-text)!important;font-size:.74rem}
 .template-delete-btn{margin-left:auto}
 .template-new-board-form{
   margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
@@ -593,8 +590,7 @@ html.light .template-delete-btn{color:var(--red-deep)!important}
 .calendar-item.is-done .calendar-item-text{text-decoration:line-through;text-decoration-thickness:1px}
 .calendar-item.is-done .calendar-status-dot{background:var(--muted);border-color:var(--muted)}
 .calendar-item.is-overdue .calendar-status-dot{border-color:var(--red);background:rgb(228 88 88 / .2)}
-.calendar-item.is-overdue .calendar-item-meta{color:#ff9a9d}
-html.light .calendar-item.is-overdue .calendar-item-meta{color:var(--red-deep)}
+.calendar-item.is-overdue .calendar-item-meta{color:var(--danger-text)}
 .calendar-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .calendar-item-text{font-size:.84rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .calendar-item-meta{font-size:.67rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
@@ -637,10 +633,9 @@ html.light .calendar-item.is-overdue .calendar-item-meta{color:var(--red-deep)}
   flex:none;padding:3px 6px;border-radius:999px;border:1px solid var(--line);
   font:600 .6rem/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
 }
-.guest-link-status.is-active{color:#9fe3b8;border-color:rgb(112 220 155 / .38)}
-.guest-link-status.is-expired,.guest-link-status.is-revoked{color:#ff9a9d;border-color:rgb(228 88 88 / .35)}
-html.light .guest-link-status.is-active{color:#1b6a3b;border-color:rgb(27 106 59 / .35)}
-html.light .guest-link-status.is-expired,html.light .guest-link-status.is-revoked{color:var(--red-deep)}
+.guest-link-status.is-active{color:var(--success-text);border-color:rgb(112 220 155 / .38)}
+.guest-link-status.is-expired,.guest-link-status.is-revoked{color:var(--danger-text);border-color:rgb(228 88 88 / .35)}
+html.light .guest-link-status.is-active{color:var(--success-text);border-color:rgb(27 106 59 / .35)}
 .guest-link-url-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
 .guest-link-url{
   flex:1 1 170px;min-width:0;height:40px;

@@ -57,7 +57,7 @@ code{
   font:800 clamp(3.4rem,8vw,5rem)/.86 var(--display);letter-spacing:-.055em;
   font-variant-numeric:tabular-nums;color:var(--yellow);
 }
-html.light .hero-real .hero-figure{color:#8a6400}
+html.light .hero-real .hero-figure{color:var(--gold-ink)}
 .hero-name{font:700 1rem/1.2 var(--display);letter-spacing:-.02em;color:var(--text)}
 .hero-sub{font-size:.74rem;line-height:1.45;color:var(--muted);max-width:30ch;text-wrap:pretty}
 .hero-public{
@@ -192,7 +192,7 @@ html.light .hero-real .hero-figure{color:#8a6400}
   color:var(--text);font-variant-numeric:tabular-nums;
 }
 .mix-real .mix-count{color:var(--yellow)}
-html.light .mix-real .mix-count{color:#8a6400}
+html.light .mix-real .mix-count{color:var(--gold-ink)}
 .mix-demo .mix-count,.mix-staff .mix-count,.mix-inactive .mix-count{color:var(--muted)}
 .mix-note{margin:0;color:var(--muted);font-size:.73rem;line-height:1.45;text-wrap:pretty}
 .mix-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
@@ -238,7 +238,7 @@ html.light .mix-real .mix-count{color:#8a6400}
   margin:0;font:800 1.4rem/1.05 var(--display);letter-spacing:-.03em;
   color:var(--text);font-variant-numeric:tabular-nums;
 }
-.pulse-item.is-warn dd{color:#ff8a8d}
+.pulse-item.is-warn dd{color:var(--danger-text)}
 html.light .pulse-item.is-warn dd{color:var(--red-deep)}
 
 .rule-list{
