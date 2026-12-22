@@ -73,9 +73,9 @@
 }
 .visibility-pill{
   flex:none;
-  padding:2px 8px;border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;border:1px solid var(--line);border-radius:999px;
   color:var(--muted);background:transparent;
-  font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  font-size:.72rem;font-weight:500;
 }
 .visibility-pill[data-visibility="workspace"]{
   border-color:var(--edge);background:var(--panel-2);color:var(--text);
@@ -86,9 +86,9 @@
    (#D5A323) as small text on the light workspace fails AA. */
 .preset-pill{
   flex:none;
-  padding:2px 8px;border:1px solid var(--line);border-radius:999px;
+  padding:3px 10px;border:1px solid var(--line);border-radius:999px;
   color:var(--muted);background:var(--panel-2);
-  font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  font-size:.72rem;font-weight:600;
 }
 .preset-pill[data-preset="team"]{
   border-color:rgb(245 184 20 / .55);background:rgb(245 184 20 / .12);color:var(--yellow);
