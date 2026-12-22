@@ -1,11 +1,13 @@
 import base64
 import json
+import os
 from datetime import date, datetime, timedelta, timezone as dt_timezone
 from unittest.mock import Mock, patch
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.sites.models import Site
 from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
@@ -16,6 +18,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from allauth.account.models import EmailAddress
+from allauth.socialaccount.models import SocialAccount, SocialApp
 
 from .accounts import join_name, split_name, user_display_name, user_full_name
 from .analytics import build_analytics, classify_account, is_app_owner
@@ -3335,3 +3338,248 @@ class DocsAndFeedbackTests(TestCase):
         self.assertIsNone(report.user)
         self.assertEqual(report.email, "alice@example.com")
         self.assertIsNotNone(report.emailed_at)
+
+GOOGLE_TEST_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": "test-google-client-id.apps.googleusercontent.com",
+            "secret": "test-google-client-secret",
+            "name": "Astute Google",
+        }
+    },
+    "microsoft": {"tenant": "common"},
+}
+
+
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://astute.example.test",
+    SOCIALACCOUNT_PROVIDERS=GOOGLE_TEST_PROVIDERS,
+)
+class GoogleSocialAuthTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        mail.outbox.clear()
+
+    def start_google(self, client, action="login"):
+        return client.post(f"{reverse('google_login')}?process={action}")
+
+    def complete_google(self, client, state, userinfo):
+        with patch(
+            "allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token",
+            return_value={"access_token": "test-token"},
+        ), patch(
+            "allauth.socialaccount.providers.google.views.GoogleOAuth2Adapter._fetch_user_info",
+            return_value=userinfo,
+        ):
+            return client.get(
+                f"{reverse('google_callback')}?code=test-code&state={state}"
+            )
+
+    def google_state(self, response):
+        self.assertEqual(response.status_code, 302)
+        return parse_qs(urlparse(response["Location"]).query)["state"][0]
+
+    def test_login_and_signup_pages_show_google_button(self):
+        for name in ("account_login", "account_signup"):
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Continue with Google")
+            self.assertContains(
+                response,
+                f'action="{reverse("google_login")}"',
+            )
+
+    @override_settings(
+        SOCIALACCOUNT_PROVIDERS={
+            "google": {},
+            "microsoft": {"tenant": "common"},
+        }
+    )
+    def test_google_button_hidden_without_credentials(self):
+        response = self.client.get(reverse("account_login"))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Continue with Google")
+
+    def test_google_login_redirects_to_google_authorize_url(self):
+        response = self.start_google(self.client)
+        self.assertEqual(response.status_code, 302)
+        location = urlparse(response["Location"])
+        self.assertEqual(location.scheme, "https")
+        self.assertEqual(location.netloc, "accounts.google.com")
+        self.assertEqual(location.path, "/o/oauth2/v2/auth")
+        query = parse_qs(location.query)
+        self.assertEqual(
+            query["client_id"],
+            [GOOGLE_TEST_PROVIDERS["google"]["APP"]["client_id"]],
+        )
+        self.assertEqual(
+            query["redirect_uri"],
+            ["http://testserver/accounts/google/login/callback/"],
+        )
+        self.assertEqual(query["response_type"], ["code"])
+        self.assertIn("email", query["scope"][0].split())
+        self.assertIn("profile", query["scope"][0].split())
+        self.assertTrue(query["state"][0])
+
+    def test_provider_login_get_confirmation_page_uses_auth_layout(self):
+        response = self.client.get(f"{reverse('google_login')}?process=login")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "auth-shell")
+        self.assertContains(response, "Continue with Google")
+
+    def test_google_callback_creates_and_signs_in_new_user(self):
+        start = self.start_google(self.client)
+        state = self.google_state(start)
+        callback = self.complete_google(
+            self.client,
+            state,
+            {
+                "sub": "google-uid-new",
+                "email": "ada.google@example.com",
+                "email_verified": True,
+                "given_name": "Ada",
+                "family_name": "Lovelace",
+            },
+        )
+        self.assertEqual(callback.status_code, 302)
+        self.assertEqual(callback["Location"], "/")
+
+        user = User.objects.get(email="ada.google@example.com")
+        self.assertEqual(user.first_name, "Ada")
+        self.assertEqual(user.last_name, "Lovelace")
+        self.assertFalse(user.has_usable_password())
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+        account = SocialAccount.objects.get(user=user, provider="google")
+        self.assertEqual(account.uid, "google-uid-new")
+        email = EmailAddress.objects.get(user=user, email="ada.google@example.com")
+        self.assertTrue(email.verified)
+        self.assertTrue(email.primary)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].subject, "Welcome to Astute")
+
+    def test_google_callback_signs_in_existing_email_account_and_connects(self):
+        user = User.objects.create_user(
+            username="existing",
+            email="existing@example.com",
+            password="StrongPassword123!",
+        )
+        EmailAddress.objects.create(
+            user=user,
+            email="existing@example.com",
+            primary=True,
+            verified=False,
+        )
+        start = self.start_google(self.client)
+        state = self.google_state(start)
+        callback = self.complete_google(
+            self.client,
+            state,
+            {
+                "sub": "google-uid-existing",
+                "email": "existing@example.com",
+                "email_verified": True,
+                "given_name": "Existing",
+                "family_name": "User",
+            },
+        )
+        self.assertEqual(callback.status_code, 302)
+        self.assertEqual(callback["Location"], "/")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+        self.assertEqual(User.objects.count(), 1)
+        self.assertTrue(
+            SocialAccount.objects.filter(
+                user=user, provider="google", uid="google-uid-existing"
+            ).exists()
+        )
+
+    def test_environment_google_app_wins_over_database_social_app(self):
+        site = Site.objects.get(pk=settings.SITE_ID)
+        SocialApp.objects.create(
+            provider="google",
+            name="Database Google",
+            client_id="database-client-id",
+            secret="database-secret",
+        ).sites.add(site)
+
+        page = self.client.get(reverse("account_login"))
+        self.assertEqual(page.status_code, 200)
+        start = self.start_google(self.client)
+        self.assertEqual(start.status_code, 302)
+        query = parse_qs(urlparse(start["Location"]).query)
+        self.assertEqual(
+            query["client_id"],
+            [GOOGLE_TEST_PROVIDERS["google"]["APP"]["client_id"]],
+        )
+
+    def test_social_error_and_cancelled_pages_use_auth_layout(self):
+        cancelled = self.client.get(reverse("socialaccount_login_cancelled"))
+        self.assertEqual(cancelled.status_code, 200)
+        self.assertContains(cancelled, "auth-shell")
+        self.assertContains(cancelled, "Sign-in cancelled")
+
+        error = self.client.get(reverse("socialaccount_login_error"))
+        self.assertEqual(error.status_code, 401)
+        self.assertContains(error, "auth-shell", status_code=401)
+        self.assertContains(error, "Could not sign in", status_code=401)
+
+    @override_settings(SOCIALACCOUNT_AUTO_SIGNUP=False)
+    def test_social_signup_fallback_form_creates_account(self):
+        start = self.start_google(self.client)
+        state = self.google_state(start)
+        callback = self.complete_google(
+            self.client,
+            state,
+            {
+                "sub": "google-uid-fallback",
+                "email": "fallback.google@example.com",
+                "email_verified": True,
+                "given_name": "Fallback",
+                "family_name": "Google",
+            },
+        )
+        self.assertEqual(callback.status_code, 302)
+        self.assertEqual(callback["Location"], reverse("socialaccount_signup"))
+
+        page = self.client.get(callback["Location"])
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "auth-shell")
+        self.assertContains(page, "Complete your account")
+        self.assertContains(page, 'class="auth-input"')
+
+        done = self.client.post(
+            reverse("socialaccount_signup"),
+            {"email": "fallback.google@example.com"},
+        )
+        self.assertEqual(done.status_code, 302)
+        user = User.objects.get(email="fallback.google@example.com")
+        self.assertTrue(
+            SocialAccount.objects.filter(
+                user=user, provider="google", uid="google-uid-fallback"
+            ).exists()
+        )
+
+
+class GoogleEnvConfigTests(SimpleTestCase):
+    def test_google_app_requires_client_id_and_secret(self):
+        from config.settings import _google_app_from_env
+
+        with patch.dict(
+            os.environ,
+            {"GOOGLE_CLIENT_ID": "only-id", "GOOGLE_CLIENT_SECRET": ""},
+        ):
+            self.assertIsNone(_google_app_from_env())
+        with patch.dict(
+            os.environ,
+            {"GOOGLE_CLIENT_ID": "", "GOOGLE_CLIENT_SECRET": "only-secret"},
+        ):
+            self.assertIsNone(_google_app_from_env())
+        with patch.dict(
+            os.environ,
+            {"GOOGLE_CLIENT_ID": " client-id ", "GOOGLE_CLIENT_SECRET": "secret"},
+        ):
+            app = _google_app_from_env()
+        self.assertEqual(app["client_id"], "client-id")
+        self.assertEqual(app["secret"], "secret")
+        self.assertEqual(app["name"], "Astute Google")

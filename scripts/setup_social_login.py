@@ -1,5 +1,11 @@
 """Register Google/Microsoft OAuth credentials in the Astute database.
 
+For Google, setting GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the
+environment (.env locally, or the Vercel project for deployments) is the
+preferred setup and needs no database record. This script remains for
+Microsoft, or for deployments that keep credentials in the database
+socialaccount_socialapp table instead.
+
 Run this yourself in a local terminal (never paste secrets into chat):
 
     .\\.venv\\Scripts\\python.exe scripts\\setup_social_login.py
@@ -122,6 +128,13 @@ def main() -> int:
 
     for provider in providers:
         print(f"\n-- {PROVIDERS[provider]} --")
+        provider_settings = settings.SOCIALACCOUNT_PROVIDERS.get(provider) or {}
+        if provider_settings.get("APP"):
+            print(
+                "Already configured through environment variables; "
+                "skipping the database record."
+            )
+            continue
         client_id = prompt_nonempty("Client ID: ")
         secret = prompt_nonempty("Client secret (hidden): ", secret=True)
         app = save_social_app(provider, client_id, secret)

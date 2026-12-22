@@ -1,0 +1,12 @@
+{% extends "account/auth_base.html" %}
+{% block title %}Sign-in cancelled | Astute{% endblock %}
+{% block auth_panel_label %}Sign-in cancelled{% endblock %}
+
+{% block auth_headline %}Sign-in was<br />cancelled.{% endblock %}
+{% block auth_support %}No changes were made to your account. You can try again whenever you&rsquo;re ready.{% endblock %}
+
+{% block auth_card %}
+<h2>Sign-in cancelled</h2>
+<p class="auth-card-body">You closed the sign-in window before finishing. If that was a mistake, start again from the sign-in page.</p>
+<a class="auth-back" href="{% url 'account_login' %}">Back to sign in</a>
+{% endblock %}

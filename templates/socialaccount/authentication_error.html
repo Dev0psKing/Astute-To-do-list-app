@@ -1,0 +1,12 @@
+{% extends "account/auth_base.html" %}
+{% block title %}Sign-in failed | Astute{% endblock %}
+{% block auth_panel_label %}Sign-in failed{% endblock %}
+
+{% block auth_headline %}That sign-in didn&rsquo;t<br />complete.{% endblock %}
+{% block auth_support %}The sign-in provider did not finish sending your details to Astute. Nothing on your account changed &mdash; go back and try again.{% endblock %}
+
+{% block auth_card %}
+<h2>Could not sign in</h2>
+<p class="auth-card-body">We couldn&rsquo;t finish signing you in with your third-party account. This can happen if the request expired or the provider returned an error. Start again from the sign-in page.</p>
+<a class="auth-back" href="{% url 'account_login' %}">Back to sign in</a>
+{% endblock %}

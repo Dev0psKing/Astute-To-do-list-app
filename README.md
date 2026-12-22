@@ -662,7 +662,7 @@ The settings layout has navigation for `Profile`, `Email addresses`, `Password`,
 | `/accounts/email/` | Manage email addresses |
 | `/accounts/password/change/` | Change the current password |
 | `/accounts/password/reset/` | Request a password reset email |
-| `/accounts/3rdparty/` | Manage connected Google and GitHub accounts |
+| `/accounts/3rdparty/` | Manage connected Google, Microsoft and GitHub accounts |
 | `/accounts/2fa/` | Security and two-factor settings |
 | `/accounts/2fa/totp/activate/` | Activate an authenticator app |
 | `/accounts/2fa/recovery-codes/` | View or manage recovery codes |
@@ -670,7 +670,7 @@ The settings layout has navigation for `Profile`, `Email addresses`, `Password`,
 | `/accounts/notifications/` | Manage optional emails, reminder lead days and timezone |
 | `/accounts/notifications/unsubscribe/?token=...` | Signed opt-out page; GET asks for confirmation, POST turns the chosen emails off |
 
-The login page heading is `Pick up where you left off.`, the signup page heading is `Get it out of your head.` and the password reset page heading is `Forgot it? It happens.` Google and GitHub providers are installed in the Django project, but they only appear and work after you configure their OAuth credentials and site domain in Django admin or environment configuration. Email and password accounts work without any social provider setup.
+The login page heading is `Pick up where you left off.`, the signup page heading is `Plan with clarity. Get things done.` and the password reset page heading is `Forgot it? It happens.` Google, Microsoft and GitHub providers are installed in the Django project, but a button appears on the auth pages only after that provider has OAuth credentials: Google reads `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` from the environment (or a database SocialApp record), while Microsoft uses a SocialApp record created with `scripts/setup_social_login.py` or Django admin. Email and password accounts work without any social provider setup.
 
 **Emails and unsubscribe links**
 
@@ -983,7 +983,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Frontend | TypeScript 7.0.2, esbuild, SortableJS | No SPA framework; TypeScript modules render the board, drawer, modals and palette; `npm run build` bundles and minifies `frontend/src/main.ts` to `static/js/app.js` |
 | Styling | Hand-authored CSS with board tokens | `static/css/theme.css`, `board.css`, `settings.css`, `docs.css` and compiled Tailwind `app.css`; the Help & FAQ hub has its own docs-prefixed tokens mirroring the board palette; fonts from Google Fonts with fallbacks |
 | Data | PostgreSQL 16 in production and CI; SQLite for local tests | `dj-database-url` parses `DATABASE_URL`; server-side cursors are disabled for PgBouncer-style pools such as Neon |
-| Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
+| Auth | `django-allauth` 65.23.1, `fido2`, `qrcode` | Email/password login, optional Google/Microsoft/GitHub OAuth providers, MFA TOTP and recovery codes, layered rate limits |
 | Static and PWA | WhiteNoise, `CompressedManifestStaticFilesStorage`, service worker | Hashed compressed static files when `DEBUG=False`; plain storage in development; manifest and service worker served at the root |
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
 | Quality | Django test suite, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
@@ -1258,6 +1258,8 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated trusted origins; Vercel hostnames are appended automatically as `https://...` |
 | `LOGIN_RATE_LIMIT` | `10` | Number of non-redirect login POST responses per IP before the middleware returns `429` |
 | `LOGIN_RATE_WINDOW` | `300` | Seconds the login throttle counter lives in the cache |
+| `GOOGLE_CLIENT_ID` | empty | Google OAuth 2.0 Web application client ID; with `GOOGLE_CLIENT_SECRET` set, the "Continue with Google" buttons appear on the sign-in and sign-up pages without a database SocialApp record |
+| `GOOGLE_CLIENT_SECRET` | empty | Google OAuth 2.0 client secret paired with `GOOGLE_CLIENT_ID`; register `<origin>/accounts/google/login/callback/` as an authorized redirect URI in Google Cloud Console for every host you use |
 | `CRON_SECRET` | empty | Bearer secret for `GET /api/cron/reminders`; when empty or mismatched the endpoint returns `401 {"error":"Not found."}` |
 | `USE_DB_CACHE` | unset; `True` selects database cache | Uses `DatabaseCache` in table `django_cache` outside Vercel; run `python manage.py createcachetable` first |
 | `SITE_NAME` | `Astute` | Brand name used in email subjects, welcome/login/digest templates and the default account email subject prefix |
@@ -1445,7 +1447,7 @@ The repository includes `vercel.json`, so importing the repository into Vercel g
    - `DEBUG`: leave unset or set `False`.
    - `ALLOWED_HOSTS`: optional; Vercel's `VERCEL_URL`, `VERCEL_BRANCH_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are appended automatically, and custom domains should be added here.
    - Email: set `RESEND_API_KEY` and `DEFAULT_FROM_EMAIL` (Resend HTTPS API, recommended), or set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`/`EMAIL_USE_SSL` and `DEFAULT_FROM_EMAIL` for SMTP. See [Email delivery and password resets](#email-delivery).
-   - Social sign-in (optional): create Google/Microsoft OAuth apps with redirect URIs `https://<host>/accounts/<provider>/login/callback/`, then register their client ID and secret as SocialApp records with `python scripts/setup_social_login.py` — run locally with `DATABASE_URL` pointing at the target database; the script prompts in your terminal, hides the secret while typing, and never prints it. Django admin → Social applications works too. Buttons on the auth pages appear only for providers with a SocialApp for the current site.
+   - Social sign-in (optional): for Google, create an OAuth 2.0 Web application client in Google Cloud Console with authorized redirect URIs `https://<host>/accounts/google/login/callback/` (add `http://localhost:8000/accounts/google/login/callback/` for local development and the preview callback URI if you test previews), then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Production and Preview. For Microsoft, or to keep credentials in the database instead, run `python scripts/setup_social_login.py` with `DATABASE_URL` pointing at the target database; the script prompts in your terminal, hides the secret while typing, and never prints it. Django admin → Social applications works too. Buttons on the auth pages appear only for providers with credentials configured; when both an environment Google client and a database Google SocialApp exist, the environment values win.
    - `SITE_URL`: public site origin, e.g. `https://www.todo.uwabor.me`, so email links point at the custom domain rather than a preview host.
    - Feedback: optionally set `FEEDBACK_EMAIL` (defaults to `legendarycolins@yahoo.com`) and the shared `FEEDBACK_RATE_LIMIT` / `FEEDBACK_RATE_WINDOW` throttle values for bug reports and feedback; delivery uses the same Resend or SMTP provider.
 3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
@@ -1540,7 +1542,9 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 | Dragging cards does nothing | Sort is not Manual, a filter or search query is active, or the list is read-only | Reset to `Sort: Manual`, `All` and an empty search query; use the drawer `Move to list` selector or `Ctrl/Cmd+Left/Right`; on touch, press and hold a card briefly before dragging |
 | Touch drag hint or grip does not appear | The device does not report a coarse pointer, the board has no editable lists, or the hint was dismissed | Open an editable board on a phone or tablet; clear the `astute.touchMoveHintDismissed` `localStorage` key to show the hint again; the drawer `Move to list` selector still works either way |
 | Clicking a card does not let you edit inline | Card editing lives in the drawer by design | Click the card to open the drawer and edit there; viewers need edit access from the board owner |
-| Google or GitHub buttons do not appear | Providers are installed but have no OAuth credentials configured | Add the provider credentials and site domain in Django admin or settings; email/password login works without them |
+| Google or Microsoft buttons do not appear | Providers are installed but have no OAuth credentials configured | Set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and redeploy, or add a SocialApp for the current site with `python scripts/setup_social_login.py` / Django admin; email/password login works without them |
+| Google sign-in shows `redirect_uri_mismatch` or returns to the sign-in error page | The callback URL registered in Google Cloud Console does not exactly match the host in the browser | Add `<origin>/accounts/google/login/callback/` (for example `https://www.todo.uwabor.me/...` and `http://localhost:8000/...`) under Authorized redirect URIs for the OAuth client, then try again |
+| Password sign-in stops working after using "Continue with Google" on an existing account | Google's verified email was matched to the existing email/password account, and allauth disables the old password because locally signed-up addresses are unverified | Use "Forgot password?" to set a new password; the Google account stays connected on the account connections page |
 | A restored parent card is missing subtasks after restore | Only deleted subtasks under a restored parent are restored; subtasks deleted separately remain in trash | Restore the separate subtask or check the card's subtask list; deleting and restoring the parent handles its open subtasks together |
 
 ---

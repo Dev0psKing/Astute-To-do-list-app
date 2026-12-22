@@ -1,4 +1,5 @@
 from allauth.account.forms import SignupForm as AllauthSignupForm
+from allauth.socialaccount.forms import SignupForm as AllauthSocialSignupForm
 from django import forms
 
 from .accounts import clean_name, join_name, split_name
@@ -82,6 +83,31 @@ class SignupForm(AllauthSignupForm):
         user.first_name, user.last_name = split_name(self.cleaned_data.get("name", ""))
         user.save(update_fields=["first_name", "last_name"])
         return user
+
+
+class SocialSignupForm(AllauthSocialSignupForm):
+    """Style allauth's fallback social-signup form to match the auth pages."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        autocomplete = {
+            "email": "email",
+            "username": "username",
+            "first_name": "given-name",
+            "last_name": "family-name",
+        }
+        for name, field in self.fields.items():
+            field.widget.attrs.setdefault("class", "auth-input")
+            if name in autocomplete:
+                field.widget.attrs.setdefault("autocomplete", autocomplete[name])
+            if name == "email":
+                field.widget.attrs.setdefault("placeholder", "you@example.com")
+        if self.is_bound:
+            for name in self.errors:
+                field = self.fields.get(name)
+                if field is not None:
+                    field.widget.attrs["aria-invalid"] = "true"
+                    field.widget.attrs["aria-describedby"] = f"id_{name}-error"
 
 
 class ProfileNameForm(forms.Form):

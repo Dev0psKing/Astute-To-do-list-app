@@ -178,17 +178,40 @@ MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
 MFA_ALLOW_UNVERIFIED_EMAIL = True
 
 # Social sign-in (Google / Microsoft / GitHub). The auth pages render a
-# button per provider automatically, but only for providers with a SocialApp
-# configured for the current site (Django admin -> Social applications),
-# which holds the client ID/secret. Those records are created per
-# environment in the database, never in git; see the README deployment
-# section. Microsoft "common" accepts personal and work/school accounts.
+# button per provider automatically once its OAuth credentials are
+# configured. Google credentials come from the environment (GOOGLE_CLIENT_ID
+# and GOOGLE_CLIENT_SECRET in .env locally and in the Vercel project), or
+# from a SocialApp row in Django admin / scripts/setup_social_login.py.
+# Environment credentials win if both are present (see
+# tasks.socialaccount_adapter). Microsoft "common" accepts personal and
+# work/school accounts.
+def _google_app_from_env() -> dict[str, str] | None:
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    if not client_id or not client_secret:
+        return None
+    return {
+        "client_id": client_id,
+        "secret": client_secret,
+        "name": "Astute Google",
+    }
+
+
 SOCIALACCOUNT_PROVIDERS = {
+    "google": {},
     "microsoft": {"tenant": "common"},
 }
+_google_app = _google_app_from_env()
+if _google_app:
+    SOCIALACCOUNT_PROVIDERS["google"]["APP"] = _google_app
 # A social login whose verified email already belongs to an account signs
 # in to that account instead of returning an "account already exists" error.
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+# Connect the provider once an existing account is matched by verified email,
+# so future Google logins stay linked even if the account email changes.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_ADAPTER = "tasks.socialaccount_adapter.AstuteSocialAccountAdapter"
+SOCIALACCOUNT_FORMS = {"signup": "tasks.forms.SocialSignupForm"}
 
 # Login throttling. The default cache is per-process; set a shared cache
 # (Redis/Memcached) if you ever run multiple web workers.

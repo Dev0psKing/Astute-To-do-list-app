@@ -1,0 +1,24 @@
+{% extends "account/auth_base.html" %}
+{% block title %}Continue with {{ provider.name }} | Astute{% endblock %}
+{% block auth_panel_label %}Continue with {{ provider.name }}{% endblock %}
+
+{% block auth_headline %}Continue with<br />{{ provider.name }}.{% endblock %}
+{% block auth_support %}{% if process == "connect" %}Link your {{ provider.name }} account so you can use it to sign in later.{% else %}Sign in to Astute using your {{ provider.name }} account.{% endif %}{% endblock %}
+
+{% block auth_card %}
+<h2>Continue with {{ provider.name }}</h2>
+{% if process == "connect" %}
+  <p class="auth-card-lede">You&rsquo;re about to connect a {{ provider.name }} account to your Astute account.</p>
+{% else %}
+  <p class="auth-card-lede">You&rsquo;re about to sign in with your {{ provider.name }} account.</p>
+{% endif %}
+<form method="post" data-auth-form>
+  {% csrf_token %}
+  <button type="submit" class="auth-submit">
+    <span class="auth-spinner" aria-hidden="true"></span>
+    <span class="auth-btn-label" data-loading-text="Opening {{ provider.name }}&hellip;">Continue with {{ provider.name }}</span>
+  </button>
+</form>
+
+<p class="auth-switch"><a href="{% url 'account_login' %}">Back to sign in</a></p>
+{% endblock %}
