@@ -1439,6 +1439,9 @@ export function renderBoard(): void {
 
   const root = $("#board");
   if (!root) return;
+  // Preset density context for CSS: derived only from the persisted
+  // backend-supplied preset_type (never name/members/visibility).
+  root.dataset.preset = board?.preset_type === "personal" ? "personal" : "team";
 
   // Every render supersedes previously scheduled deferred batches.
   const wasPending = !!pendingRender;
