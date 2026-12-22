@@ -1,4 +1,4 @@
-# Card detail modal refinement — treat visit (2026-12-22, follow-up)
+# Task Detail Drawer refinement — treat visit (2026-12-22, follow-up)
 
 Scope: refinement only on the modal shipped in 051948b. No behaviour change.
 

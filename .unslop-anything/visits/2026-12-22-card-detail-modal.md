@@ -1,4 +1,4 @@
-# Card detail modal redesign — treat visit (2026-12-22)
+# Task Detail Drawer redesign — treat visit (2026-12-22)
 
 Scope: existing card drawer (`frontend/src/drawer.ts` + `.drawer` CSS in
 `static/css/board.css`) only. Direction was user-supplied and pre-approved

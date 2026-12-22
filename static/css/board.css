@@ -975,7 +975,7 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
 }
 .overlay.open{opacity:1;visibility:visible}
 #drawer-overlay{background:color-mix(in srgb,var(--frame-bg) 45%,transparent)}
-/* Card detail modal: centered cream workspace over the navy shell; flat
+/* Task detail drawer: centered cream workspace over the navy shell; flat
    scrim, no blur. Markup keeps the legacy .drawer hooks (ids, classes,
    handlers) — only the presentation layer changed. */
 .drawer{
@@ -1528,7 +1528,7 @@ html.light .toast-action{color:var(--gold-ink)}
 @media (min-width:1101px){
   .mobile-menu{display:none}
 }
-/* Card detail modal: keep two columns while both stay usable, then stack
+/* Task detail drawer: keep two columns while both stay usable, then stack
    properties below the content instead of squeezing the sidebar. */
 @media (max-width:1199px) and (min-width:901px){
   .drawer{width:min(1360px,calc(100vw - 40px))}
@@ -1567,7 +1567,7 @@ html.light .toast-action{color:var(--gold-ink)}
   .board-hint{display:none}
   .drawer{width:100vw;border-left:0}
   .drawer-scroll{padding:16px 18px 26px}
-  /* Card detail modal goes full-screen on phones (stacked layout below). */
+  /* Task detail drawer goes full-screen on phones (stacked layout below). */
   .drawer{top:0;left:0;width:100vw;height:100dvh;max-height:none;border:0;border-radius:0;opacity:0;transform:translateY(14px)}
   .drawer.open{transform:none}
   .drawer-scroll{padding:18px 18px 28px}
@@ -2323,7 +2323,7 @@ button,a,summary{touch-action:manipulation}
   .new-list-form .btn-text{min-height:44px;font-size:.8rem}
   .board-hint{display:none}
 
-  /* Full-screen card detail sheet */
+  /* Full-screen task detail drawer */
   .drawer{
     top:0;left:0;width:100vw;height:100dvh;max-height:none;
     border:0;border-radius:0;overflow:hidden;

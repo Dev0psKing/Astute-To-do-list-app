@@ -432,7 +432,7 @@ export function openCard(itemId: string): void {
 
 export function initDrawer(): void {
   $("#drawer-overlay")?.addEventListener("click", () => closeDrawer());
-  // Keep Tab cycling inside the open card dialog (aria-modal); confirmation
+  // Keep Tab cycling inside the open task detail drawer (aria-modal); confirmation
   // dialogs opened from inside own the trap while they are up.
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Tab") return;
@@ -581,7 +581,7 @@ export function renderDrawer(): void {
     <div class="drawer-head">
         <span class="drawer-head-icon" aria-hidden="true">${ICONS.check}</span>
         <div class="drawer-head-text">
-          <span class="drawer-head-title" id="drawer-title-label">${esc(item.text)}</span>
+          <span class="drawer-head-title" id="drawer-title-label" data-last-value="${esc(item.text)}">${esc(item.text)}</span>
           <span class="drawer-head-sub">Card in <strong class="drawer-list-pill${list.color ? " has-color" : ""}"${!list.color && stage ? ` data-stage="${stage}"` : ""}${list.color ? ` style="--column-color:${esc(list.color)}"` : ""}>${esc(list.title)}</strong>${item.creator ? `<span class="drawer-head-creator">Created by ${esc(item.creator.name || item.creator.email)}</span>` : ""}</span>
         </div>
         <button class="icon-btn drawer-close-btn" type="button" data-close-drawer aria-label="Close card">${ICONS.close}</button>
@@ -1041,9 +1041,14 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     let saved = title.value;
     // Header title is a read-only mirror of this single editable field;
     // it follows typing and any rollback so the two never drift apart.
+    // The dataset guard skips redundant writes; no rAF batching — the write
+    // is a single textContent with no layout read-back, and a deferred write
+    // could land on a detached node after a re-render.
     const syncHeadTitle = (): void => {
       const headTitle = content.querySelector<HTMLElement>("#drawer-title-label");
-      if (headTitle) headTitle.textContent = title.value;
+      if (!headTitle || headTitle.dataset.lastValue === title.value) return;
+      headTitle.textContent = title.value;
+      headTitle.dataset.lastValue = title.value;
     };
     title.addEventListener("input", () => {
       growTextarea(title);
