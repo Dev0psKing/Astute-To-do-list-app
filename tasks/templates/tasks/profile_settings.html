@@ -1,48 +1,176 @@
 {% extends "settings_base.html" %}
+{% load static %}
 
 {% block title %}Profile | Astute{% endblock %}
 {% block nav_profile %} aria-current="page"{% endblock %}
 
-{% block settings_content %}
-<header class="settings-head">
-  <span class="board-kicker">Account</span>
-  <h1>Profile</h1>
-  <p class="settings-lede">Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead.</p>
-</header>
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile1" />
+{% endblock %}
 
-<section class="panel" aria-labelledby="profile-picture-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="profile-picture-title">Profile picture</h2>
-      <p>Shown next to your name on boards, cards and comments. Square crops are automatic.</p>
+{% block settings_sidebar_extra %}
+  <section class="profile-pro-card" aria-labelledby="profile-pro-title">
+    <span class="profile-pro-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
+    </span>
+    <h3 id="profile-pro-title">Astute Pro</h3>
+    <p>Unlock more power with premium features.</p>
+    <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
+    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+  </section>
+{% endblock %}
+
+{% block settings_content %}
+<div class="profile-page">
+  <header class="settings-head profile-hero">
+    <span class="profile-hero-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
+    </span>
+    <div class="profile-hero-text">
+      <h1>Profile</h1>
+      <p class="settings-lede">Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead.</p>
     </div>
-  </div>
-  <div class="panel-body">
+    <svg class="profile-hero-art" viewBox="0 0 320 170" aria-hidden="true" focusable="false">
+      <ellipse class="art-blob-soft" cx="248" cy="18" rx="150" ry="86" />
+      <ellipse class="art-blob" cx="292" cy="108" rx="128" ry="80" />
+      <ellipse class="art-blob-soft" cx="168" cy="128" rx="86" ry="46" />
+    </svg>
+  </header>
+
+  <section class="panel profile-picture-card" aria-labelledby="profile-picture-title">
     <div class="profile-picture-row">
-      {% if avatar_profile %}
-        <img class="profile-picture-preview" src="{% url 'api_avatar' request.user.id %}?v={{ avatar_profile.updated_at|date:'U' }}" alt="Your current profile picture" width="72" height="72" />
-      {% else %}
-        <span class="profile-picture-preview profile-picture-initial" aria-hidden="true">{{ request.user.email|first|upper }}</span>
-      {% endif %}
-      <div class="profile-picture-actions">
+      <div class="profile-avatar-wrap">
+        <svg class="profile-avatar-rays" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path d="M6 22 2 26M11 14 5 16M17 8l-3 6" />
+        </svg>
+        {% if avatar_profile %}
+          <img class="profile-picture-preview" src="{% url 'api_avatar' request.user.id %}?v={{ avatar_profile.updated_at|date:'U' }}" alt="Your current profile picture" width="132" height="132" />
+          <span class="profile-avatar-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 6.5" /></svg></span>
+        {% else %}
+          <span class="profile-picture-preview profile-picture-initial" aria-hidden="true">{{ request.user.email|first|upper }}</span>
+        {% endif %}
+        <label class="profile-avatar-edit" for="avatar-upload" aria-hidden="true" title="Change picture">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
+        </label>
+      </div>
+      <div class="profile-picture-main">
+        <h2 id="profile-picture-title">Profile picture</h2>
+        <p class="profile-picture-copy">Shown next to your name on boards, cards and comments. Square crops are automatic.</p>
         <form method="post" action="{% url 'profile_settings' %}" enctype="multipart/form-data" id="avatar-upload-form">
           {% csrf_token %}
-          <label class="field-label" for="avatar-upload">Upload a picture</label>
-          <input id="avatar-upload" class="field-control" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-hint" />
+          <label class="field-label sr-only" for="avatar-upload">Upload a picture</label>
+          <div class="profile-file-row">
+            <input id="avatar-upload" class="profile-file-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-hint" />
+            <label class="profile-file-label" for="avatar-upload" aria-hidden="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m5 19 5-5 3 3 3-2 3 4" /></svg>
+              Choose File
+            </label>
+            <span class="profile-file-name" id="avatar-file-name">No file chosen</span>
+            <button class="btn profile-upload-btn" type="submit">Upload picture</button>
+          </div>
           <p class="field-hint" id="avatar-hint">JPEG, PNG or WebP. Large phone photos are shrunk automatically.</p>
-          <button class="btn btn-primary" type="submit">Upload picture</button>
         </form>
         {% if avatar_profile %}
           <form method="post" action="{% url 'profile_settings' %}">
             {% csrf_token %}
             <input type="hidden" name="remove_avatar" value="1" />
-            <button class="btn btn-line" type="submit">Remove picture</button>
+            <button class="btn profile-remove-btn" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
+              Remove picture
+            </button>
           </form>
         {% endif %}
       </div>
+      <div class="profile-picture-art" aria-hidden="true">
+        <svg viewBox="0 0 210 170" focusable="false">
+          <rect class="art-photo-back" x="18" y="34" width="104" height="104" rx="12" transform="rotate(-7 70 86)" />
+          <path class="art-mtn-back" d="M30 122 62 82l18 22 14-14 22 32Z" transform="rotate(-7 70 86)" />
+          <rect class="art-photo-front" x="84" y="22" width="116" height="116" rx="14" transform="rotate(5 142 80)" />
+          <circle class="art-sun" cx="168" cy="52" r="11" transform="rotate(5 142 80)" />
+          <path class="art-mtn-front" d="M96 124l34-44 20 24 16-16 24 36Z" transform="rotate(5 142 80)" />
+          <path class="art-rays" d="M196 14l4 10M206 24l10 2M188 6l7 8" />
+        </svg>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="panel profile-name-card" aria-labelledby="profile-name-title">
+    <div class="panel-head profile-name-head">
+      <span class="profile-name-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
+      </span>
+      <div>
+        <h2 id="profile-name-title">Your name</h2>
+        <p>Shown instead of your email on collaboration invitations.</p>
+      </div>
+    </div>
+    <form method="post" action="{% url 'profile_settings' %}" novalidate>
+      {% csrf_token %}
+      <div class="panel-body">
+        {% if form.non_field_errors %}
+          <div class="notice notice-error" role="alert">
+            {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+          </div>
+        {% endif %}
+        <div class="field-group">
+          <label class="field-label sr-only" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+          <input
+            class="field-control profile-name-input"
+            id="{{ form.name.id_for_label }}"
+            name="name"
+            type="text"
+            autocomplete="name"
+            maxlength="150"
+            placeholder="Name shown on invitations"
+            value="{{ form.name.value|default:'' }}"
+            aria-describedby="profile-name-hint{% if form.name.errors %} profile-name-error{% endif %}"
+            {% if form.name.errors %}aria-invalid="true"{% endif %}
+          />
+          {% if form.name.errors %}
+            <p class="form-error" id="profile-name-error" role="alert">{{ form.name.errors.0 }}</p>
+          {% endif %}
+          <p class="field-hint" id="profile-name-hint">{{ form.name.help_text }}</p>
+        </div>
+        <p class="field-hint">Signed in as {{ request.user.email }}.</p>
+      </div>
+      <div class="panel-foot">
+        <button class="btn btn-primary profile-save-btn" type="submit">Save name</button>
+        <a class="btn btn-text" href="{% url 'dashboard' %}">Back to boards</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="profile-security{% if mfa_enabled %} is-secure{% else %} is-open{% endif %}" aria-labelledby="profile-security-title">
+    <span class="profile-security-icon" aria-hidden="true">
+      <svg class="profile-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+      <span class="profile-security-badge">
+        {% if mfa_enabled %}
+          <svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 6.5" /></svg>
+        {% else %}
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        {% endif %}
+      </span>
+    </span>
+    <div class="profile-security-text">
+      <h2 id="profile-security-title">{% if mfa_enabled %}Your account is secure{% else %}Your account security{% endif %}</h2>
+      {% if mfa_enabled %}
+        <p>Two-factor authentication is on. Signing in asks for a code from your authenticator app.</p>
+        <span class="profile-security-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" /></svg> Two-factor on</span>
+      {% else %}
+        <p>Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step.</p>
+        <span class="profile-security-pill is-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> Two-factor off</span>
+      {% endif %}
+    </div>
+    <a class="profile-security-cta" href="{% url 'mfa_index' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      {% if mfa_enabled %}Secure account{% else %}Set up 2FA{% endif %}
+    </a>
+    {% if mfa_enabled %}
+      <svg class="profile-security-sparkle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14 2 18M8 5 6 1M13 8V3" /></svg>
+    {% endif %}
+  </section>
+</div>
 <script>
 (function () {
   var form = document.getElementById("avatar-upload-form");
@@ -77,47 +205,26 @@
   });
 })();
 </script>
+{% endblock %}
 
-<section class="panel" aria-labelledby="profile-name-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="profile-name-title">Your name</h2>
-      <p>Shown instead of your email on collaboration invitations.</p>
-    </div>
-  </div>
-  <form method="post" action="{% url 'profile_settings' %}" novalidate>
-    {% csrf_token %}
-    <div class="panel-body">
-      {% if form.non_field_errors %}
-        <div class="notice notice-error" role="alert">
-          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
-        </div>
-      {% endif %}
-      <div class="field-group">
-        <label class="field-label" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-        <input
-          class="field-control"
-          id="{{ form.name.id_for_label }}"
-          name="name"
-          type="text"
-          autocomplete="name"
-          maxlength="150"
-          placeholder="Name shown on invitations"
-          value="{{ form.name.value|default:'' }}"
-          aria-describedby="profile-name-hint{% if form.name.errors %} profile-name-error{% endif %}"
-          {% if form.name.errors %}aria-invalid="true"{% endif %}
-        />
-        {% if form.name.errors %}
-          <p class="form-error" id="profile-name-error" role="alert">{{ form.name.errors.0 }}</p>
-        {% endif %}
-        <p class="field-hint" id="profile-name-hint">{{ form.name.help_text }}</p>
-      </div>
-      <p class="field-hint">Signed in as {{ request.user.email }}.</p>
-    </div>
-    <div class="panel-foot">
-      <button class="btn btn-primary" type="submit">Save name</button>
-      <a class="btn btn-text" href="{% url 'dashboard' %}">Back to boards</a>
-    </div>
-  </form>
-</section>
+{% block scripts %}
+{{ block.super }}
+<script>
+(function () {
+  // Show the chosen file name beside the styled picker (input itself is the real control).
+  var input = document.getElementById("avatar-upload");
+  var nameEl = document.getElementById("avatar-file-name");
+  if (input && nameEl) {
+    input.addEventListener("change", function () {
+      nameEl.textContent = input.files && input.files[0] ? input.files[0].name : "No file chosen";
+    });
+  }
+  // Astute Pro is not sold yet (same message as the dashboard promo); no checkout is invented here.
+  var proBtn = document.getElementById("profile-pro-btn");
+  var proNote = document.getElementById("profile-pro-note");
+  if (proBtn && proNote) {
+    proBtn.addEventListener("click", function () { proNote.hidden = false; });
+  }
+})();
+</script>
 {% endblock %}

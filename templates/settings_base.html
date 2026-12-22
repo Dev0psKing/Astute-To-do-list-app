@@ -60,6 +60,7 @@
         <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
       </nav>
       <p class="settings-side-note">Signed in as {{ request.user.email }}. Changes apply immediately.</p>
+      {% block settings_sidebar_extra %}{% endblock %}
     </aside>
 
     <main class="settings-main">

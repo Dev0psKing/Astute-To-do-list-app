@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 from allauth.account.models import EmailAddress
+from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -964,7 +965,12 @@ def profile_settings(request):
     return render(
         request,
         "tasks/profile_settings.html",
-        {"form": form, "avatar_profile": get_profile_image(request.user)},
+        {
+            "form": form,
+            "avatar_profile": get_profile_image(request.user),
+            # Real allauth-verified state, used only to word the security panel.
+            "mfa_enabled": is_mfa_enabled(request.user),
+        },
     )
 
 
