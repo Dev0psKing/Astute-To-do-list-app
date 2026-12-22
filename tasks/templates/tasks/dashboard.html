@@ -4,9 +4,9 @@
 {% block title %}Boards · Astute{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6b" />
+<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6c" />
 <link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet2" />
-<link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6b" />
+<link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6d" />
 <script>
   // Apply the saved desktop sidebar preference before paint so the board
   // does not repaint at the expanded width first (Phase 2 shell).
@@ -224,8 +224,19 @@
 
           <div class="board-title-block">
             <div class="board-kicker">
-              <span id="board-workspace-name"></span>
-              <span class="preset-pill hidden" id="board-preset-pill"></span>
+              <details class="menu preset-menu hidden" id="preset-menu">
+                <summary class="preset-pill" id="board-preset-pill" aria-haspopup="menu" aria-label="Board type menu">
+                  <span class="preset-glyph" id="board-preset-glyph" aria-hidden="true">P</span>
+                  <span class="preset-label" id="board-preset-label">Personal</span>
+                  <svg class="preset-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </summary>
+                <div class="menu-panel preset-panel" role="menu">
+                  <p class="preset-panel-workspace" id="board-preset-workspace"></p>
+                  <button type="button" class="preset-panel-action hidden" id="board-preset-toggle" role="menuitem">Make team board</button>
+                  <p class="preset-panel-note" id="board-preset-note"></p>
+                </div>
+              </details>
+              <span id="board-workspace-name" hidden></span>
               <span class="visibility-pill hidden" id="board-visibility-pill"></span>
               <span class="guest-pill hidden" id="guest-pill">Guest</span>
             </div>
@@ -239,11 +250,11 @@
           <div class="board-actions">
             <div class="avatar-stack" id="board-people" role="group" aria-label="People with access"></div>
             <div class="view-toggle" id="board-view-toggle" role="group" aria-label="Board view">
-              <button type="button" data-board-view="kanban" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M9 4v16M15 4v16" /></svg>Kanban</button>
-              <button type="button" data-board-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>List</button>
+              <button type="button" data-board-view="kanban" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16" /></svg>Kanban</button>
+              <button type="button" data-board-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11" /><circle cx="5" cy="6" r="1.3" fill="currentColor" stroke="none" /><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none" /><circle cx="5" cy="18" r="1.3" fill="currentColor" stroke="none" /></svg>List</button>
             </div>
-            <button class="btn btn-line" id="share-board-btn" type="button"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5" /><path d="M16 5a3 3 0 0 1 0 6M17 15c2.3.4 4 2.1 4 5" /></svg><span class="btn-label">Share</span></button>
-            <button class="btn btn-primary hidden" id="new-card-btn" type="button">+ New Task</button>
+            <button class="btn btn-line" id="share-board-btn" type="button"><svg class="share-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5" /><path d="M4.5 19.5c.7-3.2 2.9-5 5.5-5s4.8 1.8 5.5 5" /><path d="M18 3.5v4M16 5.5h4" /></svg><span class="btn-label">Share</span></button>
+            <button class="btn btn-primary hidden" id="new-card-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span class="btn-label">New Task</span></button>
             <details class="menu board-menu hidden" id="board-menu">
               <summary class="icon-btn" aria-label="Board actions">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4" /><circle cx="12" cy="12" r="1.4" /><circle cx="19" cy="12" r="1.4" /></svg>
@@ -544,5 +555,5 @@
     });
   }
 </script>
-<script src="{% static 'js/app.js' %}?v=phase6b"></script>
+<script src="{% static 'js/app.js' %}?v=phase6c"></script>
 {% endblock %}

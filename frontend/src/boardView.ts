@@ -270,6 +270,12 @@ function renderHeader(board: Board | null): void {
   const workspaceName = $("#board-workspace-name");
   const visibilityPill = $("#board-visibility-pill");
   const presetPill = $("#board-preset-pill");
+  const presetMenu = $("#preset-menu");
+  const presetGlyph = $("#board-preset-glyph");
+  const presetLabelEl = $("#board-preset-label");
+  const presetWorkspace = $("#board-preset-workspace");
+  const presetToggle = $("#board-preset-toggle");
+  const presetNote = $("#board-preset-note");
   const visibilityAction = $("#board-visibility-action");
   const presetAction = $("#board-preset-action");
   const reviewAction = $("#board-review-action");
@@ -292,6 +298,7 @@ function renderHeader(board: Board | null): void {
     menu?.classList.add("hidden");
     if (workspaceName) workspaceName.textContent = "";
     visibilityPill?.classList.add("hidden");
+    presetMenu?.classList.add("hidden");
     presetPill?.classList.add("hidden");
     visibilityAction?.classList.add("hidden");
     presetAction?.classList.add("hidden");
@@ -323,15 +330,38 @@ function renderHeader(board: Board | null): void {
   if (openCount) openCount.textContent = String(open);
   if (title) title.textContent = board.name;
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
-  if (workspaceName) {
+  const isBoardOwner = board.is_board_owner || board.is_owner || board.role === "owner";
+  if (workspaceName || presetWorkspace) {
     const rawName = board.workspace?.name || "Unfiled";
-    workspaceName.textContent = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+    const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+    if (workspaceName) workspaceName.textContent = displayName;
+    if (presetWorkspace) {
+      presetWorkspace.textContent = board.workspace?.name
+        ? `${displayName} workspace`
+        : "Unfiled boards";
+    }
   }
   if (presetPill) {
     const preset = board.preset_type ?? "team";
-    presetPill.textContent = preset === "personal" ? "Personal board" : "Team board";
+    const isPersonal = preset === "personal";
+    const label = isPersonal ? "Personal" : "Team";
+    if (presetGlyph) presetGlyph.textContent = isPersonal ? "P" : "T";
+    if (presetLabelEl) presetLabelEl.textContent = label;
     presetPill.dataset.preset = preset;
+    presetPill.setAttribute("aria-label", `${label} board — board type menu`);
+    presetPill.title = `${label} board`;
     presetPill.classList.remove("hidden");
+    presetMenu?.classList.remove("hidden");
+    if (presetToggle) {
+      presetToggle.textContent = isPersonal ? "Make team board" : "Make personal board";
+      presetToggle.classList.toggle("hidden", !isBoardOwner);
+    }
+    if (presetNote) {
+      presetNote.textContent =
+        board.visibility === "workspace"
+          ? "Visible to workspace members"
+          : "Private to board members";
+    }
   }
   if (visibilityPill) {
     const shared = board.visibility === "workspace";
@@ -344,7 +374,6 @@ function renderHeader(board: Board | null): void {
     visibilityAction.textContent = shared ? "Make board private" : "Share with workspace";
     visibilityAction.classList.toggle("hidden", !board.can_manage);
   }
-  const isBoardOwner = board.is_board_owner || board.is_owner || board.role === "owner";
   if (presetAction) {
     presetAction.textContent =
       board.preset_type === "personal" ? "Make team board" : "Make personal board";
@@ -648,7 +677,9 @@ function positionFloatingMenu(details: HTMLDetailsElement): void {
 
 function repositionOpenMenus(): void {
   document
-    .querySelectorAll<HTMLDetailsElement>("#board-menu[open], .column-menu[open]")
+    .querySelectorAll<HTMLDetailsElement>(
+      "#board-menu[open], .column-menu[open], .preset-menu[open]"
+    )
     .forEach((details) => positionFloatingMenu(details));
 }
 
@@ -664,7 +695,7 @@ function handleMenuToggle(event: Event): void {
   const target = event.target;
   if (
     !(target instanceof HTMLDetailsElement) ||
-    !target.matches("#board-menu, .column-menu")
+    !target.matches("#board-menu, .column-menu, .preset-menu")
   ) {
     return;
   }
@@ -2455,7 +2486,7 @@ export function initBoardView(): void {
       const details = summary?.parentElement;
       if (
         !(details instanceof HTMLDetailsElement) ||
-        !details.matches("#board-menu, .column-menu")
+        !details.matches("#board-menu, .column-menu, .preset-menu")
       ) {
         return;
       }
@@ -2707,6 +2738,14 @@ export function initBoardView(): void {
     if (action === "audit") openBoardAudit();
     if (action === "transfer") openTransferModal();
     if (action === "archive") void archiveBoard();
+  });
+
+  $("#board-preset-toggle")?.addEventListener("click", () => {
+    const menu = document.querySelector<HTMLDetailsElement>("#preset-menu");
+    const summary = menu?.querySelector<HTMLElement>("summary");
+    if (menu) menu.open = false;
+    summary?.focus({ preventScroll: true });
+    void setBoardPreset(state.board?.preset_type === "personal" ? "team" : "personal");
   });
 
   $("#board-menu")?.addEventListener("change", (event) => {

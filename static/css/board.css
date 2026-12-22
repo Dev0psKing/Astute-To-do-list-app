@@ -545,7 +545,7 @@ html.light .menu-panel .column-color-dot{border-color:color-mix(in srgb,var(--in
 .menu-panel input.column-color-dot.is-custom::-moz-color-swatch{border:0;border-radius:50%}
 .board-menu .menu-panel{min-width:204px}
 /* Keep board/list menus inside the viewport and out of clipped columns. */
-.board-menu .menu-panel.is-floating,.column-menu .menu-panel.is-floating{
+.board-menu .menu-panel.is-floating,.column-menu .menu-panel.is-floating,.preset-menu .menu-panel.is-floating{
   position:fixed;
   top:var(--menu-top,0px);left:var(--menu-left,0px);right:auto;bottom:auto;
   z-index:68;

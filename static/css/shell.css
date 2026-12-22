@@ -418,28 +418,37 @@ html.light .sidebar .side-user-avatar{
   gap:16px;
 }
 .content-top .mobile-menu{display:none}
+/* Target search bar: cool light fill + soft border on the cream canvas,
+   14px radius, darker magnifier, raised Ctrl + K chip. Tints are mixes of
+   the navy ink token into the paper surface (no hardcoded hex). */
 .content-top .search-box{
   flex:1 1 auto;max-width:1120px;height:48px;margin:0;
-  padding:0 6px 0 14px;gap:9px;
-  background:var(--surface);border:1px solid var(--surface-line);border-radius:12px;
-  color:var(--ink-3);
+  padding:0 6px 0 16px;gap:10px;
+  background:color-mix(in srgb,var(--ink) 3%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--ink) 11%,var(--surface));
+  border-radius:14px;
+  color:var(--ink-2);
 }
 .content-top .search-box:focus-within{
   border-color:var(--ink);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent);
 }
-.content-top .search-box>svg{width:17px;height:17px}
+.content-top .search-box>svg{width:18px;height:18px;stroke-width:2}
 .content-top .search-box input{
   font-family:var(--body);font-size:13.5px;color:var(--ink);
 }
-.content-top .search-box input::placeholder{color:var(--ink-3)}
+.content-top .search-box input::placeholder{color:color-mix(in srgb,var(--ink-2) 62%,var(--surface))}
 .content-top .kbd-btn{
-  flex:none;padding:5px 9px;border-radius:6px;
-  background:var(--surface-2);border:1px solid var(--surface-line);
-  color:var(--ink-2);font-size:11.5px;font-weight:500;
+  flex:none;padding:6px 10px;border-radius:8px;
+  background:color-mix(in srgb,var(--ink) 6%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--ink) 12%,var(--surface));
+  color:var(--ink-2);font-size:12px;font-weight:600;line-height:1.2;
 }
 @media (hover:hover){
-  .content-top .kbd-btn:hover{color:var(--ink);border-color:var(--edge);background:var(--surface-3)}
+  .content-top .kbd-btn:hover{
+    color:var(--ink);border-color:color-mix(in srgb,var(--ink) 22%,var(--surface));
+    background:color-mix(in srgb,var(--ink) 9%,var(--surface));
+  }
 }
 .content-top .search-results{border-radius:10px}
 .content-top .topbar-right{gap:8px;margin-left:auto}
@@ -507,7 +516,43 @@ html.light .sidebar .side-user-avatar{
 }
 #board-workspace-name::first-letter{text-transform:uppercase}
 #board-workspace-name:empty{display:none}
-.preset-pill,.visibility-pill{display:none!important}
+.visibility-pill{display:none!important}
+/* Workspace identity now lives inside the preset menu; the standalone
+   workspace pill is retired (element kept for existing header logic). */
+#board-workspace-name{display:none}
+/* Board-type pill (target): soft accent fill, glyph tile, label, chevron.
+   Opens the preset menu (workspace context + owner preset switch). */
+.preset-menu{position:relative;flex:none}
+.preset-pill{
+  display:inline-flex;align-items:center;gap:7px;min-height:34px;
+  padding:5px 12px 5px 6px;border-radius:999px;list-style:none;cursor:pointer;
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  color:var(--accent-text);
+  transition:background var(--t-fast) var(--ease);
+}
+.preset-pill::-webkit-details-marker{display:none}
+@media (hover:hover){.preset-pill:hover{background:var(--accent-line)}}
+.preset-menu[open] .preset-pill{background:var(--accent-line)}
+.preset-glyph{
+  width:22px;height:22px;flex:none;display:grid;place-items:center;
+  border-radius:6px;background:var(--accent);color:var(--accent-ink);
+  font:700 12px/1 var(--body);
+}
+.preset-label{font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap}
+.preset-chevron{width:14px;height:14px;flex:none;transition:transform var(--t-fast) var(--ease)}
+.preset-menu[open] .preset-chevron{transform:rotate(180deg)}
+.preset-panel{
+  width:244px;max-width:calc(100vw - 24px - var(--safe-left) - var(--safe-right));
+  padding:6px;border-radius:12px;
+}
+.preset-panel-workspace{padding:8px 10px 5px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.preset-panel-note{padding:3px 10px 8px;font-size:12px;line-height:1.45;color:var(--ink-3)}
+.preset-panel-action{
+  display:flex;align-items:center;width:100%;min-height:36px;padding:8px 10px;border-radius:6px;
+  font-size:13px;font-weight:500;color:var(--ink);text-align:left;
+}
+@media (hover:hover){.preset-panel-action:hover{background:var(--surface-2)}}
+.preset-panel-action:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;background:var(--surface-2)}
 .guest-pill{
   padding:3px 9px;border-radius:999px;
   border:1px solid var(--accent-line);background:var(--accent-soft);
@@ -520,7 +565,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 .meta-open{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
 .meta-rest{color:var(--ink-3);font-variant-numeric:tabular-nums}
 #board-meta > span:last-child{margin-right:0}
-.board-actions{gap:8px;padding-top:0;align-items:center}
+.board-actions{gap:12px;padding-top:0;align-items:center}
 .board-actions .avatar-stack{display:none}
 #share-board-btn{
   height:40px;min-height:0;padding:0 18px;border-radius:999px;
@@ -531,6 +576,10 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 @media (hover:hover){
   #share-board-btn:hover{background:var(--surface-2);border-color:var(--surface-line-strong);color:var(--ink)}
 }
+/* board.css hides .share-icon outside phones; the target header shows
+   icon + label together at every desktop width. */
+#share-board-btn .share-icon{display:block;width:16px;height:16px;flex:none}
+#new-card-btn svg{width:16px;height:16px;flex:none;stroke-width:2.4}
 #new-card-btn{
   height:40px;min-height:0;padding:0 19px;border-radius:999px;
   font-family:var(--body);font-size:13.5px;font-weight:600;
@@ -541,17 +590,17 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 /* Kanban / List segmented toggle: ink selected segment */
 .view-toggle{
   display:inline-flex;align-items:center;gap:2px;
-  padding:2px;border-radius:999px;
+  padding:0;border-radius:999px;
   background:transparent;border:1px solid transparent;
 }
 .view-toggle button{
   display:inline-flex;align-items:center;gap:5px;
-  height:34px;padding:0 13px;border:0;border-radius:999px;
+  height:40px;padding:0 13px;border:0;border-radius:999px;
   background:transparent;color:var(--ink-2);
   font-family:var(--body);font-size:13px;font-weight:600;
   transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease);
 }
-.view-toggle button svg{width:14px;height:14px;opacity:.75}
+.view-toggle button svg{width:16px;height:16px;opacity:.85}
 .view-toggle button[aria-pressed="true"],
 .view-toggle button.active{background:var(--ink);color:var(--canvas);font-weight:600}
 .view-toggle button[aria-pressed="true"] svg,
@@ -938,7 +987,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
     padding:8px calc(16px + var(--safe-right)) 10px calc(16px + var(--safe-left));
   }
   .board-head-main{gap:6px 12px}
-  #board-workspace-name{display:none}
+  #board-workspace-name,.preset-menu{display:none}
   #board-meta{
     display:block;font-size:.74rem;line-height:1.3;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
