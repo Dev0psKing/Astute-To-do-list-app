@@ -1039,10 +1039,15 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
   if (title) {
     growTextarea(title);
     let saved = title.value;
-    title.addEventListener("input", () => {
-      growTextarea(title);
+    // Header title is a read-only mirror of this single editable field;
+    // it follows typing and any rollback so the two never drift apart.
+    const syncHeadTitle = (): void => {
       const headTitle = content.querySelector<HTMLElement>("#drawer-title-label");
       if (headTitle) headTitle.textContent = title.value;
+    };
+    title.addEventListener("input", () => {
+      growTextarea(title);
+      syncHeadTitle();
     });
     title.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && !event.shiftKey) {
@@ -1056,6 +1061,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       if (!value) {
         title.value = saved;
         growTextarea(title);
+        syncHeadTitle();
         toast("Card title cannot be empty.", undefined, true);
         return;
       }
@@ -1075,6 +1081,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
           if (title.value.trim() === value) {
             title.value = previous;
             growTextarea(title);
+            syncHeadTitle();
           }
         });
     });
