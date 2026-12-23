@@ -647,11 +647,20 @@ async function runSyncTick(token: number): Promise<void> {
       return;
     }
 
-    state.presence = resp.presence;
-    if (typeof resp.self_id === "number") state.selfId = resp.self_id;
-    requestRender("presence");
-    state.boards = resp.boards;
-    requestRender("sidebar");
+    // Polling every 10s usually returns identical presence and board
+    // summaries; skip redundant assignments and render requests so idle
+    // phones don't re-render the sidebar/drawer in the background.
+    if (JSON.stringify(state.presence) !== JSON.stringify(resp.presence)) {
+      state.presence = resp.presence;
+      requestRender("presence");
+    }
+    if (typeof resp.self_id === "number" && state.selfId !== resp.self_id) {
+      state.selfId = resp.self_id;
+    }
+    if (JSON.stringify(state.boards) !== JSON.stringify(resp.boards)) {
+      state.boards = resp.boards;
+      requestRender("sidebar");
+    }
 
     // Self-scoped pin slice: refresh only on the caller's own version
     // change, and never while editing (mismatch retries next tick).

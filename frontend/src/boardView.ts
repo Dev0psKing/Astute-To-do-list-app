@@ -140,6 +140,40 @@ let boardDotsActive = -1;
 let boardDotsLabel = "";
 let boardDotsRaf = 0;
 
+// Column metrics are refreshed only when the board DOM or viewport changes,
+// so scroll frames read scrollLeft/clientWidth instead of measuring every
+// column (and every chip's title/count) on each scroll event.
+let boardMetricsDirty = true;
+let boardMetricColumns: HTMLElement[] = [];
+let boardMetricCentres: number[] = [];
+let boardMetricTitles: string[] = [];
+let boardMetricCounts: string[] = [];
+let boardDotEls: HTMLElement[] = [];
+let boardChipEls: HTMLButtonElement[] = [];
+
+function invalidateBoardMetrics(): void {
+  boardMetricsDirty = true;
+}
+
+function refreshBoardMetrics(root: HTMLElement, scroller: HTMLElement): void {
+  boardMetricsDirty = false;
+  const columns = Array.from(root.querySelectorAll<HTMLElement>(".column"));
+  boardMetricColumns = columns;
+  const scrollerRect = scroller.getBoundingClientRect();
+  const scrollLeft = scroller.scrollLeft;
+  boardMetricCentres = columns.map((column) => {
+    const rect = column.getBoundingClientRect();
+    return scrollLeft + rect.left + rect.width / 2 - scrollerRect.left;
+  });
+  boardMetricTitles = columns.map(
+    (column) =>
+      column.querySelector<HTMLElement>("[data-column-title]")?.textContent ?? "",
+  );
+  boardMetricCounts = columns.map(
+    (column) => column.querySelector<HTMLElement>(".column-count")?.textContent ?? "",
+  );
+}
+
 // Phone column switcher: tappable list chips with counts (design:
   // "To Do 5 | In Progress 4 | …"). Synced from the same active-column
   // computation as the dots so swipe and tap agree; rebuilt only when a
@@ -159,54 +193,67 @@ function scrollColumnToIndex(index: number): void {
   scroller.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
 }
 
-function syncColumnChips(
-  columns: HTMLElement[],
-  active: number,
-  root: HTMLElement,
-): void {
+function syncColumnChips(active: number, root: HTMLElement, count: number): void {
   const switcher = $("#column-switcher");
   const chipsEl = $("#column-chips");
   if (!switcher || !chipsEl) return;
-  const titles = columns.map(
-    (column) =>
-      column.querySelector<HTMLElement>("[data-column-title]")?.textContent ?? "",
-  );
-  const counts = columns.map(
-    (column) => column.querySelector<HTMLElement>(".column-count")?.textContent ?? "",
-  );
+  const titles = boardMetricTitles;
+  const counts = boardMetricCounts;
   const signature = titles.map((title, i) => `${title}${counts[i]}`).join("");
   const isListView = root.dataset.view === "list";
-  switcher.classList.toggle("hidden", columns.length === 0 || isListView);
-  chipsEl.classList.toggle("hidden", columns.length <= 1);
+  const switcherHidden = count === 0 || isListView;
+  if (switcher.classList.contains("hidden") !== switcherHidden) {
+    switcher.classList.toggle("hidden", switcherHidden);
+  }
+  const chipsHidden = count <= 1;
+  if (chipsEl.classList.contains("hidden") !== chipsHidden) {
+    chipsEl.classList.toggle("hidden", chipsHidden);
+  }
+  if (!count || isListView) return;
   if (signature !== columnChipsSignature) {
     columnChipsSignature = signature;
-    chipsEl.replaceChildren(
-      ...titles.map((title, index) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "column-chip";
-        chip.dataset.columnChip = String(index);
-        const name = document.createElement("span");
-        name.textContent = title;
-        const count = document.createElement("span");
-        count.className = "column-chip-count";
-        count.textContent = counts[index];
-        chip.append(name, count);
-        return chip;
-      }),
+    const chips = titles.map((title, index) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "column-chip";
+      chip.dataset.columnChip = String(index);
+      const name = document.createElement("span");
+      name.textContent = title;
+      const countEl = document.createElement("span");
+      countEl.className = "column-chip-count";
+      countEl.textContent = counts[index] ?? "";
+      chip.append(name, countEl);
+      return chip;
+    });
+    chipsEl.replaceChildren(...chips);
+    boardChipEls = chips;
+  } else if (
+    boardChipEls.length !== count ||
+    boardChipEls.some((chip) => !chip.isConnected)
+  ) {
+    boardChipEls = Array.from(
+      chipsEl.querySelectorAll<HTMLButtonElement>("[data-column-chip]"),
     );
   }
   let activeChanged = false;
-  chipsEl.querySelectorAll<HTMLButtonElement>("[data-column-chip]").forEach((chip, index) => {
+  for (let index = 0; index < boardChipEls.length; index++) {
+    const chip = boardChipEls[index];
     const on = index === active;
-    if (on && !chip.classList.contains("is-active")) activeChanged = true;
-    chip.classList.toggle("is-active", on);
-    if (on) chip.setAttribute("aria-current", "true");
-    else chip.removeAttribute("aria-current");
-  });
+    if (on) {
+      if (!chip.classList.contains("is-active")) {
+        chip.classList.add("is-active");
+        activeChanged = true;
+      }
+      if (chip.getAttribute("aria-current") !== "true") {
+        chip.setAttribute("aria-current", "true");
+      }
+    } else {
+      if (chip.classList.contains("is-active")) chip.classList.remove("is-active");
+      if (chip.hasAttribute("aria-current")) chip.removeAttribute("aria-current");
+    }
+  }
   if (activeChanged && chipsEl.offsetParent !== null) {
-    chipsEl.querySelectorAll<HTMLButtonElement>("[data-column-chip]")[active]
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    boardChipEls[active]?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 }
 
@@ -216,46 +263,53 @@ function syncBoardDots(): void {
   const root = $("#board");
   if (!dots || !scroller || !root) return;
 
-  const columns = Array.from(root.querySelectorAll<HTMLElement>(".column"));
+  if (boardMetricsDirty) refreshBoardMetrics(root, scroller);
+  const columns = boardMetricColumns;
   const count = columns.length;
   if (count !== boardDotsCount) {
     boardDotsCount = count;
     boardDotsActive = -1;
     boardDotsLabel = "";
-    dots.querySelectorAll(".board-dot").forEach((dot) => dot.remove());
-    columns.forEach(() => {
+    dots.replaceChildren();
+    boardDotEls = [];
+    for (let index = 0; index < count; index++) {
       const dot = document.createElement("span");
       dot.className = "board-dot";
       dot.setAttribute("aria-hidden", "true");
       dots.appendChild(dot);
-    });
+      boardDotEls.push(dot);
+    }
+  } else if (boardDotEls.length !== count) {
+    boardDotEls = Array.from(dots.querySelectorAll<HTMLElement>(".board-dot"));
   }
-  dots.classList.toggle("hidden", count <= 1);
-  if (!count) return;
+  const dotsHidden = count <= 1;
+  if (dots.classList.contains("hidden") !== dotsHidden) {
+    dots.classList.toggle("hidden", dotsHidden);
+  }
+  if (!count) {
+    syncColumnChips(0, root, 0);
+    return;
+  }
 
-  const scrollerRect = scroller.getBoundingClientRect();
-  const centre = scrollerRect.left + scrollerRect.width / 2;
+  const centre = scroller.scrollLeft + scroller.clientWidth / 2;
   let active = 0;
   let best = Number.POSITIVE_INFINITY;
-  columns.forEach((column, index) => {
-    const rect = column.getBoundingClientRect();
-    const distance = Math.abs(rect.left + rect.width / 2 - centre);
+  for (let index = 0; index < count; index++) {
+    const distance = Math.abs(boardMetricCentres[index] - centre);
     if (distance < best) {
       best = distance;
       active = index;
     }
-  });
-  if (active !== boardDotsActive) {
-    boardDotsActive = active;
-    dots.querySelectorAll(".board-dot").forEach((dot, index) => {
-      dot.classList.toggle("is-active", index === active);
-    });
   }
-  syncColumnChips(columns, active, root);
+  if (active !== boardDotsActive) {
+    const previous = boardDotsActive;
+    boardDotsActive = active;
+    if (previous >= 0) boardDotEls[previous]?.classList.remove("is-active");
+    boardDotEls[active]?.classList.add("is-active");
+  }
+  syncColumnChips(active, root, count);
 
-  const title =
-    columns[active]?.querySelector<HTMLElement>("[data-column-title]")
-      ?.textContent ?? "";
+  const title = boardMetricTitles[active] ?? "";
   const label = `Column ${active + 1} of ${count}${title ? `: ${title}` : ""}`;
   if (label !== boardDotsLabel) {
     boardDotsLabel = label;
@@ -272,10 +326,15 @@ function scheduleBoardDotsSync(): void {
   // 300-card board). The dots are a passive indicator; one frame late is
   // invisible, and scroll-triggered syncs still run on a clean layout.
   boardDotsRaf = window.requestAnimationFrame(() => {
-    boardDotsRaf = window.setTimeout(() => {
+    if (boardMetricsDirty) {
+      boardDotsRaf = window.setTimeout(() => {
+        boardDotsRaf = 0;
+        syncBoardDots();
+      }, 0);
+    } else {
       boardDotsRaf = 0;
       syncBoardDots();
-    }, 0);
+    }
   });
 }
 
@@ -586,6 +645,16 @@ export function renderPresence(): void {
   const people = state.presence ?? [];
   const hasOthers = people.some((person) => !person.is_self);
   if (!board || !people.length || !hasOthers) {
+    if (
+      el.hidden &&
+      el.childElementCount === 0 &&
+      !el.classList.contains("is-multi") &&
+      !el.hasAttribute("title") &&
+      !el.hasAttribute("aria-label") &&
+      !el.dataset.presenceHtml
+    ) {
+      return;
+    }
     el.hidden = true;
     el.innerHTML = "";
     el.classList.remove("is-multi");
@@ -622,10 +691,13 @@ export function renderPresence(): void {
     el.innerHTML = markup;
     el.dataset.presenceHtml = markup;
   }
-  el.hidden = false;
-  el.classList.toggle("is-multi", count > 1);
-  el.title = summary;
-  el.setAttribute("aria-label", summary);
+  if (el.hidden) el.hidden = false;
+  const multi = count > 1;
+  if (el.classList.contains("is-multi") !== multi) {
+    el.classList.toggle("is-multi", multi);
+  }
+  if (el.title !== summary) el.title = summary;
+  if (el.getAttribute("aria-label") !== summary) el.setAttribute("aria-label", summary);
 }
 
 // ---------------------------------------------------------------------------
@@ -667,6 +739,9 @@ function isPresetColor(value: string): boolean {
 const CUSTOM_SWATCH_DEFAULT = "#5B8DEF";
 const MENU_EDGE = 12;
 let menuRepositionRaf = 0;
+// Open floating menus are tracked so scroll/resize never query the whole
+// document just to discover that no menu is open.
+const openFloatingMenus = new Set<HTMLDetailsElement>();
 
 function safeAreaInsets(): { top: number; right: number; bottom: number; left: number } {
   const probe = document.createElement("div");
@@ -757,15 +832,17 @@ function positionFloatingMenu(details: HTMLDetailsElement): void {
 }
 
 function repositionOpenMenus(): void {
-  document
-    .querySelectorAll<HTMLDetailsElement>(
-      "#board-menu[open], .column-menu[open], .preset-menu[open]"
-    )
-    .forEach((details) => positionFloatingMenu(details));
+  for (const details of openFloatingMenus) {
+    if (!details.isConnected || !details.open) {
+      openFloatingMenus.delete(details);
+      continue;
+    }
+    positionFloatingMenu(details);
+  }
 }
 
 function scheduleMenuReposition(): void {
-  if (menuRepositionRaf) return;
+  if (menuRepositionRaf || openFloatingMenus.size === 0) return;
   menuRepositionRaf = window.requestAnimationFrame(() => {
     menuRepositionRaf = 0;
     repositionOpenMenus();
@@ -781,8 +858,10 @@ function handleMenuToggle(event: Event): void {
     return;
   }
   if (target.open) {
+    openFloatingMenus.add(target);
     positionFloatingMenu(target);
   } else {
+    openFloatingMenus.delete(target);
     resetFloatingMenu(target);
   }
 }
@@ -1583,6 +1662,7 @@ function applyBoardView(): void {
     button.setAttribute("aria-pressed", String(active));
   });
   // The column switcher retires in List view; resync without a re-render.
+  invalidateBoardMetrics();
   scheduleBoardDotsSync();
 }
 
@@ -1597,6 +1677,7 @@ function setBoardView(view: string): void {
 
 export function renderBoard(): void {
   const board = state.board;
+  invalidateBoardMetrics();
   applyBoardView();
   renderHeader(board);
   renderPresence();
@@ -1904,6 +1985,7 @@ function paintCountsAfterLocalChange(): void {
     const bar = column.querySelector<HTMLElement>(".column-progress i");
     if (bar) bar.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
   }
+  invalidateBoardMetrics();
 }
 
 /**
@@ -2262,6 +2344,7 @@ function startListRename(listId: string): void {
     input.remove();
     heading.classList.remove("hidden");
     heading.textContent = value || previous;
+    invalidateBoardMetrics();
 
     if (!save || !value || value === previous) return;
     api
@@ -2273,6 +2356,7 @@ function startListRename(listId: string): void {
       .catch((error: unknown) => {
         showError(error);
         heading.textContent = previous;
+        invalidateBoardMetrics();
       });
   };
 
@@ -2929,13 +3013,27 @@ export function initBoardView(): void {
   $("#board-scroll")?.addEventListener(
     "scroll",
     () => {
-      if (document.querySelector("#board-menu[open], .column-menu[open]")) {
-        closeMenus();
+      if (openFloatingMenus.size === 0) return;
+      let hasOpen = false;
+      for (const details of openFloatingMenus) {
+        if (details.isConnected && details.open) {
+          hasOpen = true;
+          break;
+        }
+        if (!details.isConnected) openFloatingMenus.delete(details);
       }
+      if (hasOpen) closeMenus();
     },
     { passive: true }
   );
-  window.addEventListener("resize", scheduleBoardDotsSync, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      invalidateBoardMetrics();
+      scheduleBoardDotsSync();
+    },
+    { passive: true }
+  );
   window.addEventListener("resize", scheduleMenuReposition, { passive: true });
   window.visualViewport?.addEventListener("resize", scheduleMenuReposition, {
     passive: true,

@@ -478,3 +478,15 @@
     width:min(calc(100vw - 44px),500px);max-width:min(calc(100vw - 44px),500px);
   }
 }
+
+/* Touch devices: cards sit flat on the canvas and skip shadow/transform
+   rasterization while the board scrolls; pinned rail, drag lift and focus
+   rings remain intact. */
+@media (hover:none){
+  .main .card{
+    box-shadow:none;
+    transition:border-color 120ms var(--ease),background-color 120ms var(--ease),opacity 120ms var(--ease);
+  }
+  .main .card.is-pinned{box-shadow:inset 3px 0 0 var(--yellow)}
+  .main .card.is-dragging,.main .card.sortable-drag{box-shadow:var(--shadow-drag)}
+}
