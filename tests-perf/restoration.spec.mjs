@@ -200,7 +200,7 @@ async function main() {
 
     // Phase 3 definitions: initialMs = trigger -> initial usable board
     // commit (title matches, #board renderState set by the app, at least
-    // min(30,total) cards present — the app commits column shells plus the
+    // min(30,total) cards present - the app commits column shells plus the
     // first card chunk synchronously, the rest streams in afterwards).
     // commitMs keeps its Phase 1/2 meaning: trigger -> FULL board (all
     // cards + renderState=complete). Both are reported; neither is derived

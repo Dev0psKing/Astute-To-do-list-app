@@ -248,7 +248,7 @@ export function clearOfflineData(): void {
 // offline feature flag: this is a read-only paint optimisation, not offline
 // sync. It is keyed to the signed-in user, disabled on shared devices, and
 // purged on logout / 401. Snapshot data is NEVER treated as permission
-// state — Django revalidates every operation; a revoked board painted from
+// state - Django revalidates every operation; a revoked board painted from
 // snapshot is purged as soon as the background revalidation returns 404.
 // ---------------------------------------------------------------------------
 

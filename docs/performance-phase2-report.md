@@ -1,29 +1,29 @@
-# Performance Constitution — Phase 1 Release Verification & Phase 2 Report
+# Performance Constitution - Phase 1 Release Verification & Phase 2 Report
 
-**Date:** 2026-12-21 · **Part A PASS** (with deploy note) · **Part B implemented locally, gates partially FAIL — not pushed, not deployed.**
+**Date:** 2026-12-21 · **Part A PASS** (with deploy note) · **Part B implemented locally, gates partially FAIL - not pushed, not deployed.**
 
 ---
 
-## Part A — Phase 1 release verification
+## Part A - Phase 1 release verification
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
 | A1 | Push Phase 1 to intended branch | **PASS** | Cherry-picked onto `main` and pushed: `e9e8683` (harness/baseline/budgets/CI), `062ab6f` (optimistic interactions + dedupe fix), `305cc39` (Phase 1 report). Tip `305cc39f…` |
-| A2 | Pushed commit contents | **PASS** | `git ls-tree` on pushed tip contains `tests-perf/{perf.spec.mjs,seed_perf.py,query_probe.py,check-gates.mjs,baseline.json,results-*.json}`, `tasks/tests_perf_budgets.py`, CI perf job. `static/js/app.js` is gitignored — source is pushed, bundle is built by CI/Vercel. `git diff feat/preset-labelling-p0 main -- frontend/src` = 0 lines (cherry-picks identical) |
+| A2 | Pushed commit contents | **PASS** | `git ls-tree` on pushed tip contains `tests-perf/{perf.spec.mjs,seed_perf.py,query_probe.py,check-gates.mjs,baseline.json,results-*.json}`, `tasks/tests_perf_budgets.py`, CI perf job. `static/js/app.js` is gitignored - source is pushed, bundle is built by CI/Vercel. `git diff feat/preset-labelling-p0 main -- frontend/src` = 0 lines (cherry-picks identical) |
 | A3 | GitHub Actions executes perf job | **PASS** | Run **50851829116** on `305cc39`: `test` completed/success, **`perf` completed/success** (queried via GitHub API; no `gh` CLI in this environment) |
-| A4 | Baseline/regression gates work | **PASS** | Perf job ran harness `--ci` + `--mode baseline` gate + query ceilings on the GitHub runner — all green. Locally also verified both directions in Phase 1 |
-| A5 | S1–S8 + Django pass on pushed commit | **PASS*** | Django: CI `test` job (full suite incl. perf budgets) success on pushed commit. S1–S8: not wired into CI (pre-existing); ran locally on the identical frontend tree — PASS (35/35 fonts, all suites green) |
+| A4 | Baseline/regression gates work | **PASS** | Perf job ran harness `--ci` + `--mode baseline` gate + query ceilings on the GitHub runner - all green. Locally also verified both directions in Phase 1 |
+| A5 | S1–S8 + Django pass on pushed commit | **PASS*** | Django: CI `test` job (full suite incl. perf budgets) success on pushed commit. S1–S8: not wired into CI (pre-existing); ran locally on the identical frontend tree - PASS (35/35 fonts, all suites green) |
 | A6 | No accidental changes/debug code | **PASS** | Working tree after push: only pre-existing `package.json` dev-script edit (not committed/pushed), untracked `.unslop-anything/visits/`, `db.sqlite3-shm/wal`. `grep console.log/debugger` in `frontend/src` = none (Phase-1 diagnostic logging removed before commit) |
 | A7 | Honest blocked/environment-dependent items | **PASS** | GH `gh` CLI unavailable → API used. Timing gates are multiplier-based by design (see Phase 1 report) |
 | A8 | No deploy before verification | **FAIL-BY-CONSTRUCTION (flagged)** | Pushing to `main` automatically triggers the existing Vercel production deploy; both cannot hold simultaneously with current config. The deploy itself succeeded: prod login page no longer serves the blocking Google Fonts stylesheet (probed 2026-12-21). No separate GitHub Release was created (per CLAUDE.md release rules) |
 
-## Part B — Instant restoration + modal composer
+## Part B - Instant restoration + modal composer
 
 ### Design (smallest safe approach, as investigated)
 
 - **No service-worker HTML/API caching changes.** SW still serves only hashed static assets;
   personalized HTML/CSRF/session data are never cached. Reload HTML still comes from Django.
-- **Visit snapshot** (`offline.ts`): user-scoped `localStorage` record (`astute-snapshot-v1`) —
+- **Visit snapshot** (`offline.ts`): user-scoped `localStorage` record (`astute-snapshot-v1`) -
   boards summaries, workspaces, up to 3 most-recent full boards, per-board pins+version.
   Protections: keyed by signed-in `userId` from `#app` (mismatch ⇒ ignored), disabled on
   shared-device preference, 7-day max age, debounced writes (400 ms, never during a render,
@@ -38,7 +38,7 @@
   error shown; network failure ⇒ painted board stays usable, sync retries later.
   Snapshot is display-only: Django/`permissions.py` re-authorize every operation.
   Residual window (documented): a board revoked while away can paint from snapshot until the
-  parallel revalidation returns 404 (one round-trip) — mutations in that window are still
+  parallel revalidation returns 404 (one round-trip) - mutations in that window are still
   server-checked and will be refused.
 - **Modal composer:** shared `optimisticCreateCard()` extracted in `boardView.ts` (quick-add
   refactored onto it, behaviour unchanged). Modal closes immediately, temp card appears
@@ -51,14 +51,14 @@
 | Metric | desktop/30 | desktop/300 | mobile/30 | mobile/300 | Target | Verdict |
 |---|---|---|---|---|---|---|
 | Warm-cache switch commit p95 (own size) | **37.6 ms** | 168 ms | 67.1 ms | 199.1 ms | <50 ms | 30-desktop PASS; mobile/30 marginal FAIL; **300 FAIL** |
-| Warm switch vs cold (median) | 29 vs 137 ms (to30) | 132 vs 418 ms (to300) | 36 vs 138 | 169 vs 409 | — | Cache paint saves ~110–280 ms median |
+| Warm switch vs cold (median) | 29 vs 137 ms (to30) | 132 vs 418 ms (to300) | 36 vs 138 | 169 vs 409 | - | Cache paint saves ~110–280 ms median |
 | Reload 2G→first card p95 | **491 ms** | 1202 ms | **500 ms** | 1108 ms | <600 ms | **30 PASS; 300 FAIL** |
 | Warm-switch requests (median) | 3 | 3 | 3 | 3 | ≤4 | PASS (board+pins parallel + sync start) |
 | Modal create commit (median/p95) | 5.4 / 10.7 ms · 1 req | 11 / 16.4 ms · 1 req | not in matrix | not in matrix | <10 ms p95 (Phase-1 target) | Median PASS; strict p95 marginal FAIL |
 | Account-switch isolation | snapshot cleared on logout ✓, cross-user paint **never observed** ✓ | | | | PASS |
 
 **Root cause of 300-card misses (verified):** snapshot paint still goes through monolithic
-`renderBoard()` — full `innerHTML` build/parse for 300 cards plus Sortable creation costs
+`renderBoard()` - full `innerHTML` build/parse for 300 cards plus Sortable creation costs
 ~130–200 ms even with zero network. Network removal is what snapshot buys (~280 ms saved vs
 cold); the remaining cost is rendering, which needs incremental/progressive board rendering
 (next phase, not Phase 2 scope). Reload-300 additionally pays throttled HTML fetch + JS parse
@@ -68,7 +68,7 @@ until incremental rendering lands.
 
 ### Regression & correctness
 
-- Playwright S1–S8: **PASS** (exit 0) after Phase 2 — incl. S5 revocation against the new
+- Playwright S1–S8: **PASS** (exit 0) after Phase 2 - incl. S5 revocation against the new
   paint/purge paths, S2 pin (parallel fetch/keep-on-error), S4 drag/keyboard.
 - Perf harness `--ci` + baseline gates after Phase 2: **PASS** (no regression; check/pin
   p95 ≤2.5 ms, requests median 1, query ceilings intact).
@@ -94,10 +94,10 @@ until incremental rendering lands.
 ### Limitations & blocked items
 
 - Local measurements only (SQLite/runserver/Edge); production 2G reload will also pay real
-  Vercel TTFB (~1.5 s cold dashboard observed previously) — **no production claim made**.
+  Vercel TTFB (~1.5 s cold dashboard observed previously) - **no production claim made**.
 - Phase-2 CI step (restoration harness + gate) is committed on the feature branch; it will
-  fail CI until incremental rendering meets the 300-card budgets — intentional, not weakened.
-- Snapshot is `localStorage` (sync parse of ≤3 boards; ~160 KB for the 300 board) — acceptable
+  fail CI until incremental rendering meets the 300-card budgets - intentional, not weakened.
+- Snapshot is `localStorage` (sync parse of ≤3 boards; ~160 KB for the 300 board) - acceptable
   at current scale; IndexedDB remains the deferred durable-store step.
 
 ### Recommendation (not implemented)

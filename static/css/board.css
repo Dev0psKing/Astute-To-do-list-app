@@ -977,7 +977,7 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
 #drawer-overlay{background:color-mix(in srgb,var(--frame-bg) 45%,transparent)}
 /* Task detail drawer: centered cream workspace over the navy shell; flat
    scrim, no blur. Markup keeps the legacy .drawer hooks (ids, classes,
-   handlers) — only the presentation layer changed. */
+   handlers) - only the presentation layer changed. */
 .drawer{
   --text:var(--ink); --muted:var(--ink-2); --faint:var(--ink-3);
   --line:var(--surface-line); --edge:var(--surface-line-strong);

@@ -505,15 +505,15 @@ packages were added beyond esbuild, sortablejs and TypeScript.
   `python manage.py migrate tasks 0010_backfill_workspaces`. This reverses
   migration `0011` and **drops** the Gate 2-5 tables/fields and their data. Do not
   use this for a normal incident when a flag can be turned off instead.
-- **Phase 2 (0016–0018) schema rollback — PostgreSQL-verified procedure:**
+- **Phase 2 (0016–0018) schema rollback - PostgreSQL-verified procedure:**
   verified 2026-12-21 on a disposable local PostgreSQL 18 cluster (not
   staging) with synthetic pin/approval data. Steps: (1) take and test-restore
-  a database backup — required, rollback is destructive; (2) export
+  a database backup - required, rollback is destructive; (2) export
   `tasks_itempin`/`tasks_boardpinversion` rows plus each board's
   `preset_type`/`review_enabled` and each item's
   `approval_status`/`approval_by_id`/`approval_at` if the data must survive;
   (3) run `python manage.py migrate tasks 0015_todoitem_cover_content_type_todoitem_cover_image_and_more`
-  (Django reversal only — never hand-written SQL); (4) verify core board/list/
+  (Django reversal only - never hand-written SQL); (4) verify core board/list/
   item rows are intact; (5) to re-enable, run
   `python manage.py migrate tasks 0018_phase2_approval_state` and restore the
   exported values via ORM/API. Expected loss without step 2 (verified):
@@ -538,16 +538,16 @@ Post-merge validation on the merged tree:
   `npm run test:e2e` **S1–S5 PASS (31/31)**. Full Django suite (218 tests:
   199 pre-existing + 19 new Layer 2 contract tests) passed pre-merge on the
   identical code tree and in CI on the PR head.
-- Disposable PostgreSQL 18.4 (local cluster, **not staging** — staging access
+- Disposable PostgreSQL 18.4 (local cluster, **not staging** - staging access
   remains unavailable): full `migrate` applies 0016–0018 cleanly;
   information_schema audit confirms types/FKs/uniques/indexes (no DB CHECK
-  on choice fields — API-layer validation by design); EXPLAIN uses the pin
+  on choice fields - API-layer validation by design); EXPLAIN uses the pin
   `(user,board)` index.
 - Backup/restore: `pg_dump -Fc` of the seeded disposable DB restored into a
   fresh database reproduces identical state (users/boards/items/pins,
   pin version, preset/review values, approval stamp).
 - Rollback: `migrate tasks 0015...` then re-forward to `0018` verified with
-  synthetic data — core rows intact, Phase 2 feature data reset to defaults
+  synthetic data - core rows intact, Phase 2 feature data reset to defaults
   (`team`/review-off/`none`, pins empty), exactly as documented above.
 - Deployment: merging to `main` triggers the Vercel production build, whose
   buildCommand runs `migrate --noinput` against production PostgreSQL.
@@ -558,7 +558,7 @@ Post-merge validation on the merged tree:
   of the production database schema was not possible (no access); migration
   success is evidenced by the completed production build. Authenticated
   in-app verification (pins/presets/approval/drag/revocation against live
-  accounts) was not performed — no production test credentials available.
+  accounts) was not performed - no production test credentials available.
 
 Outstanding risks: staging PostgreSQL validation still pending (disposable
 PG18 used instead); `preset_type` and `(todo_list, approval_status)` indexes

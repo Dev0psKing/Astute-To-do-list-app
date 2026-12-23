@@ -83,7 +83,7 @@
 .visibility-pill[data-visibility="workspace"]{
   border-color:var(--edge);background:var(--panel-2);color:var(--text);
 }
-/* Board experience preset (Personal/Team) — distinct axis from visibility above.
+/* Board experience preset (Personal/Team) - distinct axis from visibility above.
    Text carries the meaning; colour is secondary. Team gets the yellow tint;
    Personal stays a quiet outline. Light theme uses --gold-ink because the
    plain accent as small text on the light workspace fails AA. */

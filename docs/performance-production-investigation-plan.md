@@ -1,6 +1,6 @@
 # Production Performance Investigation Plan (read-only)
 
-**Date:** 2026-12-21 · **Status:** plan only — no production measurements were taken for this document,
+**Date:** 2026-12-21 · **Status:** plan only - no production measurements were taken for this document,
 no production code/data was touched, and nothing here authorises a deploy. Companion to
 `docs/performance-phase3-report.md` (local results) and
 `docs/performance-phase3-release-readiness.md` (blockers B1/B2).
@@ -9,7 +9,7 @@ no production code/data was touched, and nothing here authorises a deploy. Compa
 
 Local Phase 3 results prove the *client rendering* work (warm initial p95 13–24 ms at 300 cards) but
 cannot prove the cached-reload number end-to-end, because locally the wall is dominated by the
-single-process Django dev server, SQLite, and network-first unhashed assets — none of which resemble
+single-process Django dev server, SQLite, and network-first unhashed assets - none of which resemble
 production (Vercel serverless + Postgres + SW-cached hashed assets). This plan separates, with
 measurements rather than inference:
 
@@ -20,11 +20,11 @@ measurements rather than inference:
 
 for cold load, cached reload, board switching, and (only where authorised) mutating interactions.
 
-Principles: (1) read-only by default — GETs and browser timings only; (2) no fabricated or inferred
-causes — every claim tied to a recorded timing/size/count; (3) same thresholds as local
+Principles: (1) read-only by default - GETs and browser timings only; (2) no fabricated or inferred
+causes - every claim tied to a recorded timing/size/count; (3) same thresholds as local
 (50 ms warm-initial / 600 ms reload-initial / interaction budgets from `tests-perf/baseline.json`),
 same statistics (median/p95/max, n≥20 warm reps per destination, n≥5–7 reload reps per config);
-(4) synthetic titles only (`PerfCard …`-style) in any test data, recorded timings/sizes only — never
+(4) synthetic titles only (`PerfCard …`-style) in any test data, recorded timings/sizes only - never
 real card contents in telemetry or reports.
 
 ## 2. Authorisation gates (must clear before any run)
@@ -38,7 +38,7 @@ real card contents in telemetry or reports.
 
 If G2/G3 are unavailable, run the read-only subset (§5.1) on whatever board sizes exist, record the
 *actual* card counts read from API payloads, and label mutation-op criteria "not measured in target
-environment" — never substitute local numbers silently.
+environment" - never substitute local numbers silently.
 
 ## 3. Measurement matrix
 
@@ -55,7 +55,7 @@ Phase 3 reference; A/B staging is the only like-for-like comparison.
 | Check / pin / create (quick-add + modal) / move (keyboard + drag) | 30/300 | desktop (+mobile/30) | unthrottled | ≥20 core ops, ≥10 create/move |
 | Search filter + search results; drawer open | 300 (+30) | desktop | unthrottled | ≥10 |
 | Idle sync 32 s window | 30 | desktop | unthrottled | 1–2 windows |
-| Server/DB probe (GETs only): boards list, workspaces, board detail @30/300, sync-unchanged, pins, search | — | — | — | median of ≥5 each |
+| Server/DB probe (GETs only): boards list, workspaces, board detail @30/300, sync-unchanged, pins, search | - | - | - | median of ≥5 each |
 
 ## 4. Browser-side protocol (per scenario)
 
@@ -68,7 +68,7 @@ Reuse the local methodology exactly (sync-check in handler task first, MutationO
    This splits waterfall latency from transfer from execution.
 2. **App marks:** observe `#board[data-render-state]` transitions (`initial`→`complete`) and card
    counts with a MutationObserver injected before app scripts (Playwright `addInitScript`), giving
-   initial-usable vs full-completion timestamps on the performance timeline — no app code change.
+   initial-usable vs full-completion timestamps on the performance timeline - no app code change.
 3. **Commit timings** for switch/check/pin/create/move via the same in-page measure helpers as
    `tests-perf/perf.spec.mjs` (`__perfMeasure`) and `restoration.spec.mjs` (`__perfMeasureSwitch`),
    pointed at the target base URL with an authenticated storage state (cookies from a normal login;
@@ -94,7 +94,7 @@ Reuse the local methodology exactly (sync-check in handler task first, MutationO
 3. **Payload sizes:** encoded bytes per endpoint from Resource Timing (board detail @300 was ~160 KB
    locally) and asset sizes/cache headers for CSS/JS/fonts, hashed vs `?v=` unhashed, SW hit rates.
 4. **Auth cost:** session/CSRF overhead is inside measured TTFB; if logs permit, split middleware vs
-   view duration, otherwise report TTFB as a single attributed bucket — do not guess a split.
+   view duration, otherwise report TTFB as a single attributed bucket - do not guess a split.
 
 ## 6. Data sources
 
@@ -103,7 +103,7 @@ Reuse the local methodology exactly (sync-check in handler task first, MutationO
 (`perf.spec.mjs`, `restoration.spec.mjs`) once pointed at the target with storage-state auth;
 hosting platform logs; GET-only query probe; Django query ceilings in `baseline.json`.
 
-**Proposed future instrumentation (requires separate approval + code change — not part of this
+**Proposed future instrumentation (requires separate approval + code change - not part of this
 read-only plan):** `Server-Timing` response headers (app/db/cache breakdown per request), a
 privacy-safe RUM beacon for field p75s (timings + sizes only, no content), and Vercel Analytics/
 Speed Insights if not already enabled. Until approved, rely on synthetic runs + platform logs only.
@@ -114,12 +114,12 @@ Speed Insights if not already enabled. Until approved, rely on synthetic runs + 
    pre-Phase-3 status, prepare test boards (staging/test account only), verify harness BASE/auth plumbing locally.
 1. **Staging A/B (preferred):** deploy current production commit and Phase 3 to staging in turn
    (separate deployment approval), run §3 matrix on each, diff initial/full/reload distributions.
-2. **Production read-only (if staging unavailable):** run §5.1 subset only — cold/cached reload
+2. **Production read-only (if staging unavailable):** run §5.1 subset only - cold/cached reload
    timings, warm switch initial/full on existing boards, idle sync, GET probe. Label results
    "pre-Phase-3 production baseline", not a Phase 3 measurement.
 3. **Analysis:** layer attribution table per scenario (browser exec/render vs network vs server vs DB),
    gate application with `--mode phase3` against the produced JSON, explicit PASS/FAIL per criterion.
-4. **Disposition:** update the readiness report — B1 closes only on measured p95 <600 ms in the target
+4. **Disposition:** update the readiness report - B1 closes only on measured p95 <600 ms in the target
    environment or a written exception (rationale, measured impact, approver, expiry/review date,
    link to change). Same for B2 (modal-create), which additionally needs the modal path profiled on a
    quiet machine before any exception is credible.
@@ -136,7 +136,7 @@ Speed Insights if not already enabled. Until approved, rely on synthetic runs + 
 ## 9. Recommended next phase (justified by evidence)
 
 **Phase 4 = production/staging performance investigation per this plan, then a release decision.**
-Justification: every remaining blocker is an *environment* question, not a code question — locally the
+Justification: every remaining blocker is an *environment* question, not a code question - locally the
 client render is 10–50 ms to first card and warm initial passes with 2–4× margin, while reload
 variance tracks dev-server asset delivery (45–318 ms swings) that production hosting does not share.
 Spending effort on further client optimisation before measuring the real waterfall would be guessing.

@@ -1,4 +1,4 @@
-// S7: preset UI (Layer 5) — creation selector + board-menu preset/review
+// S7: preset UI (Layer 5) - creation selector + board-menu preset/review
 // toggles. Owner reclassifies, review follows preset availability, and a
 // viewer has no path to either control. Backend contracts are pinned in
 // tasks/tests_layer2.py + tests_layer5.py.

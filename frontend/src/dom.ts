@@ -136,7 +136,7 @@ export function showError(error: unknown, actionLabel?: string): void {
   } else {
     message = `${
       actionLabel ? `Couldn't finish ${actionLabel}.` : "That change didn't go through."
-    } Check your connection and try again — reload the board if it keeps failing.`;
+    } Check your connection and try again. Reload the board if it keeps failing.`;
   }
   toast(message, undefined, true);
 }

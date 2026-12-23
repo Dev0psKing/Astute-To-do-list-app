@@ -1,17 +1,17 @@
-# Performance Constitution — Phase 3 Report: Incremental & Progressive Board Rendering
+# Performance Constitution - Phase 3 Report: Incremental & Progressive Board Rendering
 
-**Date:** 2026-12-21 · **Branch:** `feat/preset-labelling-p0` (local only — not pushed, not deployed) ·
+**Date:** 2026-12-21 · **Branch:** `feat/preset-labelling-p0` (local only - not pushed, not deployed) ·
 **Work commits:** `25ee3dd` (implementation), `0b4919b` (harness/gates/results), this report's commit (HEAD)
 
 **Verdict in one line:** warm-switch initial-usable targets **PASS** at 30/100/300 cards on desktop and mobile
 (p95 13–24 ms vs 50 ms budget); cached-reload initial-usable **PASS at 30/100 and mobile/300, FAIL on
-desktop/300 p95** (708 ms vs 600 ms budget; median 480 ms, 4/5 reps pass — remaining variance is local
+desktop/300 p95** (708 ms vs 600 ms budget; median 480 ms, 4/5 reps pass - remaining variance is local
 dev-server/static-serving jitter, analysed below); modal-create strict p95 at 300 remains a pre-existing
 marginal FAIL (median passes). No budget was weakened; the Phase 3 gate is red on those two criteria by design.
 
 ---
 
-## 1. Investigation findings (Stage A — measured before modifying)
+## 1. Investigation findings (Stage A - measured before modifying)
 
 Baseline code path was a monolithic `renderBoard()`: `renderHeader`, then
 `root.innerHTML = lists.map(columnHTML).join("")`, destroy + recreate every Sortable, `updateHint`,
@@ -36,15 +36,15 @@ Findings:
    Measured 72–150 ms of the ~100–170 ms warm-switch commit.
 2. DOM size: **30 cards = 794 nodes / 78 KB HTML; 100 = 2,194 nodes; 300 = 6,384 nodes / 579 KB**
    (~21 nodes and ~1.9 KB per card; inline SVG icons repeat per card).
-3. Sortable creation is negligible (~0.5 ms for 10 containers) — recreating them per render was
+3. Sortable creation is negligible (~0.5 ms for 10 containers) - recreating them per render was
    wasteful in principle (breaks node identity/focus) but not a timing factor.
-4. Snapshot `localStorage` parse is trivial (162 KB ≈ 0.8 ms) — reload cost is *not* storage.
+4. Snapshot `localStorage` parse is trivial (162 KB ≈ 0.8 ms) - reload cost is *not* storage.
 5. Reload breakdown (300-card, throttled 2G profile): document/CSS/JS discovery waterfall dominates
    (~200–320 ms timeline to first card after app.js executes); app.js network-first fetch from the
    local dev server varied 45–318 ms across reps, while app-side script-exec→first-card was 17–52 ms.
    Rendering the full board synchronously added layout/paint of 6,384 nodes inside that window.
 6. Existing keyed mechanism (`updateCardElement`) replaces one card's `outerHTML` and restores focus
-   to card/check/pin/edit controls — reused by reconciliation. Its focus-preservation contract is kept.
+   to card/check/pin/edit controls - reused by reconciliation. Its focus-preservation contract is kept.
 7. Search/filter/sort/drawer-save/sync-revision all funnel through `renderBoard()` (full rebuild),
    so same-board re-renders paid the full cost even when one field changed.
 8. Progressive split is safe here: column shells (header, counts, progress, menus, add-area) are
@@ -75,7 +75,7 @@ no new dependencies, no visual changes.
   first **32 cards** (round-robin across lists) commit synchronously; the tail appends in
   idle/time-sliced batches (≤6 cards/list/slice, 8 ms budget, first batch after 350 ms so first paint
   and revalidation win the initial frames, flash/search flush on demand). `#board[data-render-state]`
-  is `initial` then `complete` — the harness gates on the former, reports the latter separately.
+  is `initial` then `complete` - the harness gates on the former, reports the latter separately.
   Guards: every render bumps a generation token (stale batches can never commit); each batch verifies
   the container still holds a prefix of the live displayed order, else cancels and reconciles from
   live state. Focus captured before rebuild is restored on the replacement node, or deferred until
@@ -107,9 +107,9 @@ styling. The pre-existing uncommitted `package.json` dev-script edit was left un
 
 ## 4. Local commits
 
-- `25ee3dd` — `perf: incremental reconciliation and progressive board rendering`
-- `0b4919b` — `test(perf): phase3 initial/full harness, 100-card board and phase3 gates`
-- HEAD — `docs: add Phase 3 incremental rendering report`
+- `25ee3dd` - `perf: incremental reconciliation and progressive board rendering`
+- `0b4919b` - `test(perf): phase3 initial/full harness, 100-card board and phase3 gates`
+- HEAD - `docs: add Phase 3 incremental rendering report`
 
 All on `feat/preset-labelling-p0`, **not pushed**.
 
@@ -123,9 +123,9 @@ pre-change subset run (`results-phase3-baseline.json`).
 |---|---:|---:|---:|---:|
 | Warm switch→300 initial commit p95 (desktop) | <50 ms | 168 ms (full) | 121 ms (full) | **13.1 ms** |
 | Warm switch→300 full completion p95 (desktop) | report only | = commit above | 121 ms | 662 ms (by design, streamed) |
-| Warm switch→30 commit p95 (desktop) | <50 ms | 37.6 ms | — | **24.2 ms** |
+| Warm switch→30 commit p95 (desktop) | <50 ms | 37.6 ms | - | **24.2 ms** |
 | Reload 2G→300 initial p95 (desktop) | <600 ms | 1,202 ms | 935 ms | **708 ms FAIL** (median 480) |
-| Reload 2G→30 initial p95 (desktop) | <600 ms | 491 ms | — | **405 ms** |
+| Reload 2G→30 initial p95 (desktop) | <600 ms | 491 ms | - | **405 ms** |
 
 Full streaming completion (~0.55–0.67 s at 300 cards) is the deliberate trade: initial usable content
 in ~10 ms, tail appended in idle slices with **zero measured layout shift** and no long-task spikes
@@ -142,19 +142,19 @@ beyond one >50 ms frame per switch in the lifecycle probe (chunk slices are time
 | mobile/300 | 10.8 / **21.6** | 606.1 / 664.9 | 332.8 / 364.2 | 957.2 / 1,025.9 | 496 / **564** (3) |
 
 Warm-switch requests median = 3 (≤4 budget) and zero errors in every config.
-Desktop/300 reload reps: `[434, 468, 480, 538, 708]` — median and 4/5 reps pass; the max rep is a
+Desktop/300 reload reps: `[434, 468, 480, 538, 708]` - median and 4/5 reps pass; the max rep is a
 dev-server arrival outlier (see §11). Mobile/300 (n=3) max 564 passes.
 
 ## 7. Interaction budgets (Phase 1 harness, full run)
 
-Stage-3 absolute budgets (`--mode stage3`): **PASS** in all configs — check p95 ≤2.6 ms,
+Stage-3 absolute budgets (`--mode stage3`): **PASS** in all configs - check p95 ≤2.6 ms,
 pin ≤2.8 ms, quick-add create ≤9.8 ms, move_keyboard ≤8.2 ms, request medians ≤1, zero errors.
 Idle sync (32 s): **0 board/sidebar/card mutations**, 3 sync requests, 6,156 bytes.
 Baseline-regression mode on the CI subset: **PASS**. (Full-matrix baseline mode reports 6
-"baseline-present" gaps for mobile ops that were never baselined in Phase 1 — pre-existing, unrelated.)
+"baseline-present" gaps for mobile ops that were never baselined in Phase 1 - pre-existing, unrelated.)
 
 Modal-create (restoration harness, strict p95 <10 ms): desktop/30 4.2/9.2 PASS, desktop/100 4.0/8.9 PASS,
-desktop/300 **6.4/17.5 FAIL** (median passes; 8/10 reps ≤8 ms in the subset run — two jitter outliers).
+desktop/300 **6.4/17.5 FAIL** (median passes; 8/10 reps ≤8 ms in the subset run - two jitter outliers).
 This strict-p95-at-300 item was already marginal-failing in Phase 2 (16.4 ms then); it improved but did not clear.
 
 ## 8. DOM, Sortable lifecycle, long tasks, layout shift
@@ -180,7 +180,7 @@ full-completion budget is adopted; that would be a separate architectural propos
 
 ## 10. Correctness, focus, interaction & isolation
 
-- `tests-perf/verify-phase3.mjs`: **all PASS** — order intact at 300; node reuse + focus preserved on
+- `tests-perf/verify-phase3.mjs`: **all PASS** - order intact at 300; node reuse + focus preserved on
   reconcile; initial state observed with 32/300 cards; check during pending persists done with no
   duplicates; search during pending filters and clear restores 300 unique; stale batches never paint
   onto the board switched to; search jump to a deep card flushes, flashes and opens its drawer;
@@ -193,7 +193,7 @@ full-completion budget is adopted; that would be a separate architectural propos
 - `tsc --noEmit` clean; production build passes (bundle 237.6 KB, +6.2 KB vs Phase 2 for the new render paths).
 
 UI process note: `baseline-ui` (UI Skills) was consulted; its stack/animation rules do not apply because
-Phase 3 forbids visual/styling changes and the app has no Tailwind/motion stack — deliberate deviation,
+Phase 3 forbids visual/styling changes and the app has no Tailwind/motion stack - deliberate deviation,
 recorded here. Unslop detector over `frontend/src`: 27 files, **0 findings**.
 
 ## 11. Known limitations & remaining bottlenecks
@@ -202,7 +202,7 @@ recorded here. Unslop detector over `frontend/src`: 27 files, **0 findings**.
    (warm-proven); the reload wall is dominated by document/CSS/JS arrival from the single-process local
    dev server (app.js fetch alone varied 45–318 ms across reps; first-card timeline tracks its
    completion). Production serves hashed assets cache-first via the service worker, so this local
-   number should not be extrapolated either way — it needs a production/staging measurement before any
+   number should not be extrapolated either way - it needs a production/staging measurement before any
    further optimisation is justified. The gate stays red until then; it was not weakened to pass.
 2. **Modal-create strict p95 at 300** (17.5 ms, median 6.4 ms): two outlier reps in ten; the commit path
    now avoids duplicate DOM scans. Pre-existing Phase 2 marginal fail, improved but not cleared.
@@ -243,13 +243,13 @@ No budget was altered to obtain these results; thresholds in `baseline.json` are
 
 ## 13. Recommendation for the next phase
 
-1. **Measure reload on production/staging** (real CDN/SW asset serving) before optimising further —
+1. **Measure reload on production/staging** (real CDN/SW asset serving) before optimising further -
    the local desktop/300 reload p95 is dominated by dev-server jitter, and guessing from here would
    misdirect effort. If production also exceeds 600 ms, the next lever is asset-delivery (hashed,
    cache-first versioned assets), which needs its own reviewed proposal.
 2. **Modal-create p95@300:** either accept a median-based budget through the constitution's written
    exception process (rationale + expiry), or profile the modal close path on a quiet machine.
 3. The visual redesign may proceed only with these gates wired in: the Phase 3 CI step will stay red
-   on desktop/300-class checks until (1)/(2) are resolved — that is the constitution working as intended.
+   on desktop/300-class checks until (1)/(2) are resolved - that is the constitution working as intended.
 
 _Performance is permanent: harness, budgets and this reporting cadence carry into every future phase._

@@ -217,7 +217,7 @@ def _parse_priority(value, default=None):
 def _validate_accent_color(value, label="Color"):
     """Returns (color, error_response) for an API-supplied accent colour.
 
-    The empty string (no accent) or any ``#RRGGBB`` hex — preset or custom —
+    The empty string (no accent) or any ``#RRGGBB`` hex - preset or custom -
     is accepted and normalized to uppercase; anything else (non-strings,
     arbitrary CSS/markup) is rejected outright.
     """

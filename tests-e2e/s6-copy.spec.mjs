@@ -1,7 +1,7 @@
-// S6: copy contract (Layer 4 residuals) — T-C1/C2 browser half.
+// S6: copy contract (Layer 4 residuals) - T-C1/C2 browser half.
 // Drawer approval renders as a labelled structure (no middle-dot meta
 // chain), and approval failures surface specific server copy via the
-// showError path — never the generic fallback.
+// showError path - never the generic fallback.
 import { launchBrowser, newAppContext, login, openBoard, cardIdByText, findBoard, api, makeChecks } from './harness.mjs';
 
 const { check, finish } = makeChecks();

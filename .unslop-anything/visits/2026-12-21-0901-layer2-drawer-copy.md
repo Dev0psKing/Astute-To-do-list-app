@@ -1,6 +1,6 @@
 # Dr. Unslopovich's diagnosis
 
-Verdict: The drawer approval controls are plain, labelled, and the generic error voice is gone — clean.
+Verdict: The drawer approval controls are plain, labelled, and the generic error voice is gone - clean.
 Stack: Django 6.1.4 + vanilla TypeScript (esbuild); web app.
 Reviewed: frontend/src/cardView.ts, chips.ts, boardView.ts, drawer.ts, dom.ts, features.ts, modals.ts after Layer 2 drawer/copy commit (c7a5597). Code only.
 Performance: Not profiled.

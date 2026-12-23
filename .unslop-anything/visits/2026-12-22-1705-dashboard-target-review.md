@@ -1,4 +1,4 @@
-# Dr. Unslopovich's diagnosis — dashboard vs target shell (live)
+# Dr. Unslopovich's diagnosis - dashboard vs target shell (live)
 
 Verdict: The dashboard wears the target's navy-and-cream palette but not its composition: one pastel lane stretches about 1,200px across the canvas while three yellow CTAs and brochure copy compete for attention.
 Stack: Django server-rendered shell + vanilla TypeScript (esbuild, SortableJS), hand-written CSS; web app.

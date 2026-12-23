@@ -129,7 +129,7 @@ class Board(models.Model):
     visibility = models.CharField(
         max_length=10, choices=VISIBILITY_CHOICES, default=VISIBILITY_PRIVATE
     )
-    # Experience preset (Phase 2): describes intended defaults only — never
+    # Experience preset (Phase 2): describes intended defaults only - never
     # permissions. Existing boards default to team (conservative rule).
     PRESET_PERSONAL = "personal"
     PRESET_TEAM = "team"
@@ -141,7 +141,7 @@ class Board(models.Model):
         max_length=10, choices=PRESET_CHOICES, default=PRESET_TEAM, db_index=True
     )
     review_enabled = models.BooleanField(default=False)
-    # Board accent colour — empty string means no accent. Any #RRGGBB hex
+    # Board accent colour - empty string means no accent. Any #RRGGBB hex
     # (preset or custom) is stored normalized to uppercase.
     color = models.CharField(max_length=7, default="", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -230,7 +230,7 @@ class BoardPresence(models.Model):
 
 
 class TodoList(models.Model):
-    # Column accent color — empty string means default (no color).
+    # Column accent color - empty string means default (no color).
     # Stores a 7-character hex value like "#E45858" (preset or custom,
     # normalized to uppercase) or empty string.
     PRESET_COLUMN_COLORS = {

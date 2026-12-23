@@ -1,7 +1,7 @@
-# Astute Production Performance Validation — Full Campaign Report
+# Astute Production Performance Validation - Full Campaign Report
 
 **Date:** 2026-12-21 · **Target:** `https://www.todo.uwabor.me/` ·
-**Verdict: REMEDIATE** — Phase 3 candidate is now deployed and measured in production.
+**Verdict: REMEDIATE** - Phase 3 candidate is now deployed and measured in production.
 Warm-switch and interaction gates pass in production; two gates fail as measured:
 cached-reload initial-usable (B1) at every board size, and modal-create strict p95 at
 300 (B2, marginal). Both need a targeted remediation phase (or a formally granted
@@ -10,7 +10,7 @@ exception) before the constitution can be declared met.
 Two production campaigns are reported here, never merged:
 **(A)** baseline `305cc39` (deployment `dpl_3ExScku7y2dBcwdSJE1gncnuZj4g`), and
 **(B)** Phase 3 candidate (`25ee3dd` et al., pushed to `main` as `40a7b28`, deployment
-`dpl_Bg5PxW7hdtgTL78RzzgGzrR43xPA`) — same Judge demo account, same seeded boards,
+`dpl_Bg5PxW7hdtgTL78RzzgGzrR43xPA`) - same Judge demo account, same seeded boards,
 same definitions. Thresholds unchanged throughout.
 
 ---
@@ -27,7 +27,7 @@ Access (both campaigns): normal browser login on the committed Judge demo accoun
 (`judge@todoapp.demo`), Playwright Chromium 146.0.3856.109, single UK vantage
 (edge `lhr1` → function `iad1`), `vercel logs function-invocations` read with existing
 CLI authorisation (aggregates only, identifiers stripped). No production DB credentials
-exist locally (pulled env values are `[SENSITIVE]` masks) — DB query counts remain
+exist locally (pulled env values are `[SENSITIVE]` masks) - DB query counts remain
 unverifiable in production (§5). Static delivery throughout: hashed assets
 `Cache-Control: public, max-age=31536000, immutable`, CDN HIT; document always
 `no-store` function output (`X-Vercel-Cache: MISS`); `/sw.js` cache `todo-shell-v14`,
@@ -46,7 +46,7 @@ handled by discard-and-rerun, none silently averaged:
 - Campaign A switch series to PerfBoard300 first ran invalid (title-prefix match:
   `PerfBoard30` ⊂ `PerfBoard300`); re-run with exact matching replaced it.
 - Campaign B seeding: first attempt partially created PerfBoard30 (0 cards) when a fetch
-  aborted during list creation (consistent with SW update on first Phase 3 load — a
+  aborted during list creation (consistent with SW update on first Phase 3 load - a
   hypothesis). The partial board was archived, fetch retries added, re-seed verified
   exact (30/100/300). Archived-board count therefore went 3 → 4 before campaign B proper.
 - Campaign B switch priming twice dropped a sidebar click during initial render;
@@ -57,7 +57,7 @@ handled by discard-and-rerun, none silently averaged:
 - `presentMs` (rAF-minus-t0) is negative in this environment; discarded everywhere.
   First search-filter and off-viewport drag attempts in campaign A were re-run corrected.
 
-## 3. Campaign A — baseline production results (condensed)
+## 3. Campaign A - baseline production results (condensed)
 
 Seeded PerfBoard30/100/300 on the Judge account (owner-approved), measured 2026-12-21
 afternoon. Detail payloads: 23,730 B (30), 69,389 B (100), 202,048 B (300).
@@ -70,7 +70,7 @@ afternoon. Detail payloads: 23,730 B (30), 69,389 B (100), 202,048 B (300).
   dashboard reload; long tasks at 300 = 3/rep every rep. No snapshot exists in baseline.
 - **Interactions:** check/pin/quick-add/keyboard-move commits PASS (p95 ≤5.8 ms; acks
   308–441 ms; 0 errors, no rollback in 60+ cycles). **Modal create FAIL:** commit med
-  1,333.6 ms (30) / 1,931.7 ms (300) — card appears only after POST ack (~320–355 ms)
+  1,333.6 ms (30) / 1,931.7 ms (300) - card appears only after POST ack (~320–355 ms)
   plus fetch+render; quick-add in the same session commits in 3.5 ms, so the modal
   submit path is non-optimistic in baseline code. Drawer med 9.3 ms; drag functional 3/3
   (in-viewport); idle sync stable (0 mutations, 2–3 sync req/32 s).
@@ -78,7 +78,7 @@ afternoon. Detail payloads: 23,730 B (30), 69,389 B (100), 202,048 B (300).
   warm browser FCP med 654 ms desktop (n=6) / 810 ms mobile (n=4). Authenticated API
   walls (small Judge boards): detail med ~900 ms despite ~160 ms function time (§5).
 
-## 4. Campaign B — Phase 3 candidate production results
+## 4. Campaign B - Phase 3 candidate production results
 
 Re-seeded identically (verified totals 30/100/300; detail payloads 23,730 / 69,401 /
 202,057 B). Snapshot present in all warm contexts (`astute-snapshot-v1`).
@@ -90,14 +90,14 @@ Re-seeded identically (verified totals 30/100/300; detail payloads 23,730 / 69,4
 | →30 desktop (n=10) | 10.8 / 12.6 ms | 10.8 / 12.7 ms (≡ initial, ≤60 cards) | 2 |
 | →100 desktop (n=10) | 13.8 / 15.6 ms | 466.9 / 497.1 ms | 2 |
 | →300 desktop (n=10) | **17.4 / 22.8 ms** | 769.9 / 824 ms (n=8; 2 reps initial-only, §2) | 2 |
-| →300 mobile (n=5) | 10.5 / 13.1 ms | 737.6 / 749.2 ms | — |
+| →300 mobile (n=5) | 10.5 / 13.1 ms | 737.6 / 749.2 ms | - |
 
 Cards at initial = 32 on 100/300 (progressive chunk), all reps. Warm switches fire
 **2 requests** (pins + sync revalidation; no board-detail fetch was observed in the
-snapshot path — ack-by-detail is therefore n/a, which is the mechanism working, not a
+snapshot path - ack-by-detail is therefore n/a, which is the mechanism working, not a
 gap). DOM at completion: 30→953 nodes, 100→2,423, 300→6,813 (13 lists incl. defaults).
 Cold switches (fresh profile, →300, n=3): initial 713.4–935.4 ms, full 1,428–1,697 ms,
-3 requests (detail fetch required) — cold is fetch-bound, as designed; cold is not gated.
+3 requests (detail fetch required) - cold is fetch-bound, as designed; cold is not gated.
 
 ### 4.2 Reload (initial wall from navigation start; snapshot + SW warm)
 
@@ -117,7 +117,7 @@ First paint **is** the initial snapshot paint (firstCard ≡ initial every rep; 
 rep; occasional 0.1449/0.1468 reps remain). Long tasks at 300: 1–2/rep (baseline 3).
 Breakdown (medians): document TTFB 286–711 ms across series (function variance, below)
 plus ≈280–450 ms from TTFB to FCP (JS delivery-from-SW + parse/exec + snapshot parse +
-first render — split inferred from timing marks, not directly instrumented). Two reps
+first render - split inferred from timing marks, not directly instrumented). Two reps
 (100 2G: 5,350 ms; 300 2G max 2,255 ms) align with cold-function windows (§5).
 
 ### 4.3 Interactions (desktop)
@@ -130,15 +130,15 @@ first render — split inferred from timing marks, not directly instrumented). T
 | **Modal create** | 30 (n=10) | 5.3 / **6.9 ms** | 323 ms | 0 |
 | **Modal create** | **300 (n=10)** | **9.3 / 12.1 ms** | 321 ms | 0 |
 | Move (Ctrl+Arrow) | 30 (n=6) | 2.7 / 4.6 ms | 417 ms* | 0 |
-| Drawer open | 300 (n=10) | 8.6 / 23.0 ms | — | 0 |
-| Search filter | 300 (n=5) | 10.8 / 28.6 ms | — | 0 |
+| Drawer open | 300 (n=10) | 8.6 / 23.0 ms | - | 0 |
+| Search filter | 300 (n=5) | 10.8 / 28.6 ms | - | 0 |
 | Search results | 300 (n=5) | 3.8 / 608.8 ms (1 first-rep outlier; rest ≤3.9) | 519 ms | 0 |
-| Drag (mouse, in-viewport) | 30 (n=3) | functional 3/3 cross-list | — | 0 |
+| Drag (mouse, in-viewport) | 30 (n=3) | functional 3/3 cross-list | - | 0 |
 
 *ack medians from campaign A for quick-add/move (same code paths; campaign B ack series
-in JSON). Modal is now optimistic (commit ≪ ack) at both sizes — the campaign-A
+in JSON). Modal is now optimistic (commit ≪ ack) at both sizes - the campaign-A
 1.3–1.9 s modal pathology is gone. Remaining: strict p95 <10 ms at 300 reads **12.1 ms
-(n=10, median 9.3)** — the same marginal B2 profile as local (17.5 ms @n=10, 9.6 ms @n=30).
+(n=10, median 9.3)** - the same marginal B2 profile as local (17.5 ms @n=10, 9.6 ms @n=30).
 No rollback, no unexpected refresh, no HTTP ≥400 in either interactions campaign;
 repeated toggles alternated state every cycle (optimistic state persisted post-ack).
 Idle sync on PerfBoard300: content hash identical before/after 32 s, 3 sync + 1 stats
@@ -171,13 +171,13 @@ boardsList reps also seen in campaign A are unexplained and window-expired from 
 n=5, campaign A), so the service worker is not supported as the cause. Candidates
 (edge `lhr1`→`iad1` round trips under browser connection limits, fetch scheduling
 behind app traffic) remain hypotheses. Fresh-connection setup UK→`iad1` measured
-earlier: TLS-complete cumulative median 340.7 ms — geography is a material term in
+earlier: TLS-complete cumulative median 340.7 ms - geography is a material term in
 every cold measurement and in reload TTFB variance (286–711 ms medians across series).
 
 **Database:** query counts/durations unverifiable in production (no unmasked
 credentials; §1). Backend code is identical baseline↔candidate (`git diff` on
 `tasks/ config/` empty), so local ceilings (board_detail_300 = 65 ≤ 82 et al.) are
-inferred to hold — labelled inference, not measurement. Auth cost is inside measured
+inferred to hold - labelled inference, not measurement. Auth cost is inside measured
 walls and cannot be split (`Server-Timing` absent).
 
 ## 6. Gates
@@ -206,7 +206,7 @@ PerfBoard30 from the aborted first seed attempt (§2).
 
 Cleanup verified by re-read after each campaign: all created cards deleted
 (A: 30 deletes, one 404 with end-state verified by recount; B: 30/30 × 200, totals
-restored 50→30 and 310→300), perf boards deleted via app API (which **archives** —
+restored 50→30 and 310→300), perf boards deleted via app API (which **archives** -
 no permanent-purge endpoint exists by design). Judge account final state, both times:
 exactly “Product launch” (7 cards, open 5) and “Personal” (3, open 2). Archived
 perf-board residue after B: 7 boards (3 from A + 1 partial + 3 from B), synthetic
@@ -216,32 +216,32 @@ content only, invisible in normal lists. Sessions logged out each campaign
 ## 8. Correctness and regression
 
 No code changed by either campaign except deploying the already-verified candidate.
-Local battery stands (S1–S8, Django 241, ceilings, `verify-phase3.mjs`, isolation —
+Local battery stands (S1–S8, Django 241, ceilings, `verify-phase3.mjs`, isolation -
 PASS; phase3 gate exits 1 with exactly B1+B2 local FAILs). Production functional
 evidence across ~170 interaction cycles and ~250 board loads/switches: no application
 errors, no rollback, no cross-board contamination (titles/counts verified per rep),
 drag/search/drawer/sync all functional on candidate code. Cross-account isolation in
 production was not retested (single authorised account); local evidence stands.
 
-## 9. Remediation targets (measured, for the next phase — not started here)
+## 9. Remediation targets (measured, for the next phase - not started here)
 
-**B1 — reload initial (the material failure).** Initial paint now waits on
+**B1 - reload initial (the material failure).** Initial paint now waits on
 document TTFB (medians 286–711 ms, cold outliers to ~2.7 s) + JS exec + snapshot parse
 before the (instant) snapshot paint can occur; p95s are tail-driven by function
 cold starts (~1.0–1.1 s) and instance variance. Levers to evaluate next phase, in
 estimated-impact order from these numbers: (i) reduce document-path latency for the
 authenticated shell (e.g. edge-cached/static shell with client-side auth check,
-navigation preload, or region placement nearer users — each needs its own reviewed
+navigation preload, or region placement nearer users - each needs its own reviewed
 proposal; the constitution numbers, not the mechanism, are what §4 fixes);
 (ii) shrink/parse-split the initial JS path to first paint; (iii) cold-start exposure
 (fewer, warmer function paths on the reload critical path). Success criterion: this
 exact matrix, desk+mobile, 30/100/300, 2G p95 <600 ms.
 
-**B2 — modal @300 strict p95.** Median already passes in production (9.3 ms) and
+**B2 - modal @300 strict p95.** Median already passes in production (9.3 ms) and
 locally (6.1–6.4 ms); p95 @n=10 is 12.1 ms prod / 17.5 ms local / 9.6 ms @n=30 local.
 Next phase: profile modal close+insert at 300 under production-like conditions with
 n≥30; if p95 lands <10 ms the gate passes as-is, otherwise file the constitution
-exception (median-based budget) with this evidence attached — an owner decision,
+exception (median-based budget) with this evidence attached - an owner decision,
 not an agent edit.
 
 ## 10. Final recommendation: **REMEDIATE**
@@ -250,8 +250,8 @@ Warm-initial, interaction-commit (incl. modal at 30), requests, full-completion,
 CLS/long-task, and correctness evidence are all production-verified for the candidate.
 Two constitution gates fail as measured in production. Per the decision definitions
 that is **REMEDIATE**: specific measured failures (B1 reload initial at all sizes;
-B2 modal300 strict p95) require a further targeted optimisation phase — scoped by §9,
-re-validated by re-running §§3–4 of this report — after which PASS (or a formally
+B2 modal300 strict p95) require a further targeted optimisation phase - scoped by §9,
+re-validated by re-running §§3–4 of this report - after which PASS (or a formally
 granted, evidence-attached exception for B2) can close the stage. The visual redesign
 should not treat target-environment performance as validated until B1 is dispositioned;
 if the owner prefers to proceed regardless, that preference should be recorded as a

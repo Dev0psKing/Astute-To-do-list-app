@@ -1,4 +1,4 @@
-# Task Detail Drawer open latency — investigation (2026-12-23)
+# Task Detail Drawer open latency - investigation (2026-12-23)
 
 ## Symptom
 `check-gates --mode baseline` intermittently FAILs desktop `drawer_open`
@@ -7,7 +7,7 @@ observed p95 values at n=7 were 57.8, 34.9, 44.6 and 104.6ms across runs,
 while medians stayed 6.4–11.7ms (Phase-3 committed baseline median 7.1ms).
 
 ## Profile (before any change, n=25 opens, 1280x800, throwaway DB)
-Decomposition per open — sync handler time, next-frame presentation,
+Decomposition per open - sync handler time, next-frame presentation,
 MutationObserver delivery:
 
 | Metric | Median | p95 | Max |
@@ -22,7 +22,7 @@ task itself; p95 ≈ one frame (16.7ms) is the user-visible bound. Exactly
 JIT/GC hit). The drawer was already `.open` synchronously after every click.
 
 Control run with `transition:none` injected: sync median identical
-(11.2ms, p95 17.4ms) — the 220ms transform transition is not a factor.
+(11.2ms, p95 17.4ms) - the 220ms transform transition is not a factor.
 
 ## Harness at n=20 (perf.spec `--only=desktop30,mobile30 --ops=drawer_open`)
 | Run | Desktop p95 / median | Mobile p95 / median |
@@ -32,7 +32,7 @@ Control run with `transition:none` injected: sync median identical
 
 All ≤45ms. `check-gates --mode baseline` PASSes on the n=20 results
 (desktop drawer_open p95 22.3 < 41 limit). A second profile session after
-the change showed sync median 14.8ms — session-to-session drift of ±30%
+the change showed sync median 14.8ms - session-to-session drift of ±30%
 on this machine, larger than any code effect measured.
 
 ## Root cause
@@ -67,11 +67,11 @@ only; open path untouched. Verified by interaction smoke (header sync,
 rollback paths) and full e2e S9 focus suite.
 
 ## Related budgets (restoration harness, CI mode, same session)
-- Warm board-switch INITIAL commit p95 26.4ms (< 50ms budget) — PASS
+- Warm board-switch INITIAL commit p95 26.4ms (< 50ms budget) - PASS
   (`check-gates --mode phase3` PASS).
-- Throttled-2G reload initial-usable p95 360ms (< 600ms budget) — PASS.
+- Throttled-2G reload initial-usable p95 360ms (< 600ms budget) - PASS.
 
-## Recommendation — implemented (2026-12-23)
+## Recommendation - implemented (2026-12-23)
 Rebaseline the `drawer_open` gate on n≥20 samples (or a median-based
 limit). At n=7 the p95 is a max-statistic dominated by single-sample
 JIT/GC/MO-deferral outliers and will flake regardless of drawer code.

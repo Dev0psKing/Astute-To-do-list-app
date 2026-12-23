@@ -145,7 +145,7 @@ def main() -> int:
     for provider in providers:
         for uri in callback_uris(provider):
             print(f"  {provider}: {uri}")
-    print("\nDone. Reload /accounts/login/ — the provider button(s) should appear.")
+    print("\nDone. Reload /accounts/login/ - the provider button(s) should appear.")
     return 0
 
 

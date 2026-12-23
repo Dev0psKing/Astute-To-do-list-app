@@ -1,4 +1,4 @@
-# Task Detail Drawer latency + evidence pass — treat visit (2026-12-23)
+# Task Detail Drawer latency + evidence pass - treat visit (2026-12-23)
 
 Scope boundary: This refinement touches ONLY the Phase 5 Task Detail
 Drawer surface. No changes to board composition (Phase 3B), supporting
@@ -24,7 +24,7 @@ behavior (Phase 7).
   (warm-switch initial p95 26.4ms < 50ms; 2G reload p95 360ms < 600ms).
 - Before/after screenshots at 1280x800 / 768x1024 / 375x812 with red-box
   annotations (card-modal-{before,after}-arch-shots). Boxes identical
-  before/after — the guard is not a visual change; delta vs prior pass
+  before/after - the guard is not a visual change; delta vs prior pass
   is the earlier refinement already shipped in 57d9ce0.
 - Detector: 2 pre-existing findings outside drawer scope. Wiring kept.
 - Committed locally only; NOT pushed (architect approval pending).

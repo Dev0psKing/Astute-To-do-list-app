@@ -1,6 +1,6 @@
-# Phase 5 — Application Shell Caching: Architecture Decision
+# Phase 5 - Application Shell Caching: Architecture Decision
 
-**Date:** 2026-12-21 · **Verdict: BLOCKED** — no shell-cache implementation is shipped.
+**Date:** 2026-12-21 · **Verdict: BLOCKED** - no shell-cache implementation is shipped.
 Investigation (including a locally prototyped SW document cache, since reverted)
 proved that the proposed architecture cannot simultaneously (a) beat the measured
 document-path bottleneck and (b) preserve the existing identity-before-private-paint
@@ -20,7 +20,7 @@ local HEAD `6c45c21` (Phase 4 local commits, unpushed). No thresholds changed.
 
 - **Document as auth gate:** `GET /` is Django `login_required`; unauthenticated
   requests 302 to login before any HTML/JS runs. The authenticated document carries
-  `data-user-id`, feature flags, and the CSRF meta token — i.e. identity is
+  `data-user-id`, feature flags, and the CSRF meta token - i.e. identity is
   server-verified *in the document that enables the first paint*.
 - **Snapshot paint:** `paintCachedBoard()` runs synchronously in `bootstrap()` before
   any fetch; `readSnapshot()` rejects snapshots whose `userId` ≠ the document's
@@ -45,8 +45,8 @@ Diagnosis (temporary SW debug entry, since removed): in Chromium, the SW fetch
 event's `request.headers` for a navigation contains **no `Cookie` header at all**
 (keys observed: accept, sec-ch-ua*, upgrade-insecure-requests, user-agent).
 Cookie is a forbidden header for SW-visible `Headers`; there is no standard
-`document.cookie`/Cookies API in a service worker. Session-hash partitioning —
-the load-bearing safeguard of the design — is therefore **impossible** in this
+`document.cookie`/Cookies API in a service worker. Session-hash partitioning -
+the load-bearing safeguard of the design - is therefore **impossible** in this
 browser/platform combination. Any SW document cache can only be a single-entry
 per-profile cache, served without knowing whose session is current.
 
@@ -71,10 +71,10 @@ data"), and would fail the §6 expired-session/account-switch tests as written.
 (a generic shell exposes nothing; snapshot paints only after verification).
 But verification must come from a Django-backed round trip, and measured
 production browser walls for the cheapest such calls are: boards list median
-502–2,486 ms across series (function only 115–154 ms — the unexplained
+502–2,486 ms across series (function only 115–154 ms - the unexplained
 browser-wall gap), stats fetch 454 ms in a sampled reload resource entry,
 vs document TTFB medians 286–711 ms. Gated initial ≈ shell (~50 ms) + identity
-wall (≥450 ms typical, cold tail ≥1.3 s) + exec (~60 ms) — **not materially
+wall (≥450 ms typical, cold tail ≥1.3 s) + exec (~60 ms) - **not materially
 better than today's 554–752 ms medians, and p95 remains cold-tail-bound >600 ms.**
 It does not genuinely address the bottleneck (§1 criterion). **Rejected on
 effectiveness.**
@@ -96,7 +96,7 @@ requirements meets it from a UK vantage against `iad1`. Owner decision.
 **Do not implement shell document caching in any form available here.**
 The only variant that beats the bottleneck (A) cannot partition by session in
 the service worker (measured, §1.2) and necessarily paints private data before
-identity verification in the expired-session/account-switch sequences (§3) —
+identity verification in the expired-session/account-switch sequences (§3) -
 i.e. it does not preserve the existing security model. The variant that
 preserves the model (B) does not beat the bottleneck. Shipping either would
 either weaken isolation or spend architectural complexity for no gate movement.
@@ -117,12 +117,12 @@ prototype, then re-verified against the reverted current architecture:
 
 | Scenario | Result |
 |---|---|
-| Returning-user reload, prototype | Doc cache **never primed** (0 entries; transfers full 26,576 B) — root-caused to invisible Cookie header (§1.2, debug entry captured header keys) |
-| Logout purge (current arch) | PASS — snapshot cleared; (prototype JS/SW purge hooks were in place but doc cache was empty per above) |
-| Account switch perf → perf2 (current arch) | PASS — `Perf2Board` only, zero `PerfCard` titles painted |
-| Expired session (cookies cleared, caches kept) | PASS on current arch — lands on login, 0 cards, `firstCard` never recorded, doc cache absent |
-| Offline reload (current arch) | PASS — cached shell/assets + snapshot paint 300 cards, `initial` at 147 ms local |
-| Revocation (board deleted via API, then reload) | PASS — falls back to another board; deleted board not painted as current |
+| Returning-user reload, prototype | Doc cache **never primed** (0 entries; transfers full 26,576 B) - root-caused to invisible Cookie header (§1.2, debug entry captured header keys) |
+| Logout purge (current arch) | PASS - snapshot cleared; (prototype JS/SW purge hooks were in place but doc cache was empty per above) |
+| Account switch perf → perf2 (current arch) | PASS - `Perf2Board` only, zero `PerfCard` titles painted |
+| Expired session (cookies cleared, caches kept) | PASS on current arch - lands on login, 0 cards, `firstCard` never recorded, doc cache absent |
+| Offline reload (current arch) | PASS - cached shell/assets + snapshot paint 300 cards, `initial` at 147 ms local |
+| Revocation (board deleted via API, then reload) | PASS - falls back to another board; deleted board not painted as current |
 
 Sequence analysis for rejected option A (why it fails §6): expired session or
 other-user login on a shared profile → SW serves previous user's fresh (<120 s)
@@ -135,16 +135,16 @@ cookie to partition (§1.2).
 
 ## 4. Performance evidence for the decision
 
-- Identity-gate cost (option B): production browser walls — boards list medians
+- Identity-gate cost (option B): production browser walls - boards list medians
   502 ms / 1,470 ms / 2,486 ms in three series (n=5 each, campaigns A/B + Phase 4
   breakdown), stats resource 454 ms (sampled rep), vs document TTFB medians
   286–711 ms. The gate would replace the document round trip with an equal-or-slower
   API round trip before paint.
 - Cold tail: function cold starts add 950–1,089 ms (logs, Phase 4) to whichever
-  Django-backed call gates paint — document (today) or identity ping (option B).
+  Django-backed call gates paint - document (today) or identity ping (option B).
   p95 <600 ms is unreachable from this vantage under either, barring the
   security-rejected option A.
-- Local reload segments (Phase 4): JS exec/init/snapshot/render ≈55–85 ms —
+- Local reload segments (Phase 4): JS exec/init/snapshot/render ≈55–85 ms -
   there is no remaining client-side segment of consequence to reclaim.
 
 ## 5. Regression status
@@ -171,7 +171,7 @@ within the current security requirements:
    (e.g. iad1-proximate measurement) or grant a written exception citing Phase 4/5
    distributions (median initial 554–1,071 ms UK→iad1, cold tail documented).
 3. **Function configuration** (option D): approve investigating memory/min-instance
-   settings for the WSGI function; helps tail only, medians remain >600 ms — combine
+   settings for the WSGI function; helps tail only, medians remain >600 ms - combine
    with (2).
 
 ## 7. Recommendation: **BLOCKED**
@@ -180,7 +180,7 @@ The proposed shell-caching architecture cannot be implemented here without eithe
 weakening identity-before-paint isolation (measured impossible to partition by
 session in the SW) or failing to move the gated metric (identity round trip ≥
 document round trip in production walls). No code was shipped, no push/deploy was
-made, and the tree is clean. Awaiting the owner's §6 decision — on acceptance of
+made, and the tree is clean. Awaiting the owner's §6 decision - on acceptance of
 option 1, the prototype design in §2/§3 (with its purge hooks and n=30-style
 isolation tests, including the flash-window tests) is ready to be implemented as
 specified; on option 2/3, B1 closes administratively/infrastructurally with the

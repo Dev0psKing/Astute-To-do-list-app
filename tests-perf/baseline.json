@@ -1,7 +1,7 @@
 {
   "stage": "stage1-baseline",
   "generatedAt": "2026-12-21T15:35:47.681Z",
-  "policy": "CI gate (--mode baseline): fail if commit p95 > baseline*2+15ms, if request median increases, or longtasks>2/op. Exception: drawer_open is gated on commit median (baseline*2+10ms) at any n, with the p95 limit enforced only at n>=15 (CI samples drawer_open at n=20; at n=7 harness p95 is the max sample and flakes on single outliers — see docs/perf-drawer-open-fix.md). Stage2/3 absolute budgets enforced via --mode stage2/stage3 (see report).",
+  "policy": "CI gate (--mode baseline): fail if commit p95 > baseline*2+15ms, if request median increases, or longtasks>2/op. Exception: drawer_open is gated on commit median (baseline*2+10ms) at any n, with the p95 limit enforced only at n>=15 (CI samples drawer_open at n=20; at n=7 harness p95 is the max sample and flakes on single outliers - see docs/perf-drawer-open-fix.md). Stage2/3 absolute budgets enforced via --mode stage2/stage3 (see report).",
   "queryCeilings": {
     "boards_list": 22,
     "workspaces": 5,

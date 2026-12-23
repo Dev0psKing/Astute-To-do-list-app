@@ -1,4 +1,4 @@
-/* Responsive layer — premium phone + tablet shell (matches Astute design).
+/* Responsive layer - premium phone + tablet shell (matches Astute design).
    Loaded last on the dashboard (after board.css + features.css + shell.css)
    so these rules win the cascade without disturbing the desktop layout.
    Desktop (>=1101px) is intentionally untouched except the phone-only
@@ -50,7 +50,7 @@
   .side-promo{display:none}
 
   /* Navy tablet topbar (design tablet frame): dark bar, dark search pill,
-     ghost bell — the cream search treatment stays desktop-only. */
+     ghost bell - the cream search treatment stays desktop-only. */
   .content-top.topbar{background:var(--frame-bg)}
   .content-top .search-box{
     background:var(--frame-panel);border-color:var(--frame-line);color:var(--frame-muted);
@@ -175,7 +175,7 @@
 }
 
 /* Tablet landscape (1024–1100px): all four lanes in view, as in the
-   design frame — fluid widths from the viewport, still scrollable. */
+   design frame - fluid widths from the viewport, still scrollable. */
 @media (min-width:1024px) and (max-width:1100px){
   .board>.column{flex-basis:calc((100vw - 232px - 40px - 48px) / 4);width:auto}
   .board>.column-new{flex-basis:calc((100vw - 232px - 40px - 48px) / 4);width:auto}
@@ -317,7 +317,7 @@
   .view-toggle button svg{width:14px;height:14px}
 
   /* Board: one lane per screen, next lane peeks 16px. Cards sit directly
-     on the cream canvas (design phone frame) — the lane itself is a
+     on the cream canvas (design phone frame) - the lane itself is a
      transparent stack with a slim head row, not a pastel well. Saved
      user column colours (.has-color) keep their tint. */
   .board-scroll{
@@ -419,7 +419,7 @@
   .column-add-task:active{transform:scale(.97);background:var(--accent-hi)}
 
   /* Bottom tab bar (design phone frame): in-flow flex item, so it can
-     never cover cards — the scroller simply ends above it. */
+     never cover cards - the scroller simply ends above it. */
   .bottom-nav{
     display:flex;flex:none;align-items:flex-start;gap:2px;
     padding:6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));

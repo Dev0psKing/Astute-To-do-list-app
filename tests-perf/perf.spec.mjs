@@ -8,8 +8,8 @@
 //                time for synchronous/optimistic handlers), falling back to
 //                a MutationObserver timestamp for async (network-gated)
 //                commits. Chrome can defer MO delivery to a rendering
-//                update — measured 68-94ms MO delay vs 2-4ms synchronous
-//                commit on 300-card rightward moves (Stage 3 diagnostic) —
+//                update - measured 68-94ms MO delay vs 2-4ms synchronous
+//                commit on 300-card rightward moves (Stage 3 diagnostic) -
 //                so MO alone would overstate synchronous commits.
 //  - presentMs   input start -> next animation-frame callback timestamp.
 //  - ackMs       input start -> mutation responseEnd (Resource Timing).

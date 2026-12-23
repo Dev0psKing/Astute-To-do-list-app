@@ -1,7 +1,7 @@
 // Phase 1 performance gates. Compares a perf results JSON against
 // tests-perf/baseline.json (regression mode) or against absolute Stage 2/3
 // budgets. Exit 1 on any FAIL. Deterministic budgets (request counts) are
-// hard gates; timing gates use generous multipliers to avoid CI flake —
+// hard gates; timing gates use generous multipliers to avoid CI flake -
 // see docs/performance-phase1-report.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,7 +36,7 @@ if (MODE === 'phase3') {
   // throttled-2G reload budgets are the SAME numeric thresholds as Phase 2
   // (50ms / 600ms from baseline.phase2Budgets), applied to the initial
   // usable board commit. Full board completion is measured and reported
-  // alongside, but is not the gated metric — that is the authorised Phase 3
+  // alongside, but is not the gated metric - that is the authorised Phase 3
   // definition, stated here rather than silently re-pointing 'phase2'.
   const budgets = baseline.phase2Budgets || {};
   for (const cfg of results.configs) {
@@ -119,7 +119,7 @@ for (const cfg of results.configs) {
         // tail is only enforced once n>=15 makes it a real quantile: below
         // that the harness p95 is the max sample and flakes on single
         // JIT/GC/MutationObserver-deferral outliers (measured outliers up
-        // to 104ms with medians of 6.4ms — see docs/perf-drawer-open-fix.md).
+        // to 104ms with medians of 6.4ms - see docs/perf-drawer-open-fix.md).
         // CI now samples drawer_open at n=20, so the p95 gate applies there.
         const median = r.commitMs.median;
         const medianLimit = (b.commit_median ?? 0) * 2 + 10;
@@ -127,7 +127,7 @@ for (const cfg of results.configs) {
         if ((r.commitMs.n ?? 0) >= 15) {
           check(`${where} commit-p95 regression`, p95 != null && p95 <= limit, `p95=${p95} limit=${Math.round(limit)} (baseline ${b.commit_p95}, n=${r.commitMs.n})`);
         } else {
-          console.log(`SKIP  ${where} commit-p95 regression — n=${r.commitMs.n} < 15 (harness p95 is the max sample there; median gate applies, p95=${p95})`);
+          console.log(`SKIP  ${where} commit-p95 regression - n=${r.commitMs.n} < 15 (harness p95 is the max sample there; median gate applies, p95=${p95})`);
         }
       } else {
         check(`${where} commit-p95 regression`, p95 != null && p95 <= limit, `p95=${p95} limit=${Math.round(limit)} (baseline ${b.commit_p95})`);

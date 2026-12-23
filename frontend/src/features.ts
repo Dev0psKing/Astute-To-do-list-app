@@ -176,7 +176,7 @@ export async function setBoardVisibility(
 
 // ---------------------------------------------------------------------------
 // Board preset + review (Phase 2 §2.2; preset is owner-only, review needs
-// can_manage and a team board — the server enforces both, UI mirrors the
+// can_manage and a team board - the server enforces both, UI mirrors the
 // backend-supplied fields only)
 // ---------------------------------------------------------------------------
 
@@ -196,8 +196,8 @@ export async function setBoardPreset(preset: BoardPreset): Promise<void> {
     await refresh();
     toast(
       preset === "personal"
-        ? "Personal board — review is unavailable, approvals are kept"
-        : "Team board — review can be turned on in board settings"
+        ? "Personal board: review is unavailable, approvals are kept"
+        : "Team board: review can be turned on in board settings"
     );
   } catch (error) {
     showError(error, "the board settings change");
@@ -220,8 +220,8 @@ export async function setBoardReview(enabled: boolean): Promise<void> {
     await refresh();
     toast(
       enabled
-        ? "Review on — cards can be marked awaiting approval"
-        : "Review hidden — existing approval states are kept"
+        ? "Review on: cards can be marked awaiting approval"
+        : "Review hidden: existing approval states are kept"
     );
   } catch (error) {
     showError(error, "the board settings change");

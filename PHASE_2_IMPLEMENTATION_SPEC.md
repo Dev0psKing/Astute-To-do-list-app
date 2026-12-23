@@ -1,6 +1,6 @@
-# Astute Modern Kanban — Phase 2 Implementation Specification
+# Astute Modern Kanban - Phase 2 Implementation Specification
 
-> **Status:** FOR HUMAN REVIEW — no implementation may begin until approved. **Governing inputs:** `PHASE_1_FINAL_SPEC.md` (locked decisions, signed D1–D4), `.unslop-anything/chart.md`, Unslop review visit `2026-12-21-0819-constraints-review.md` (16/24 Outpatient, code-only). This specification contains schema/API/component/test specifications only — no production code and no migration files are created by it.
+> **Status:** FOR HUMAN REVIEW - no implementation may begin until approved. **Governing inputs:** `PHASE_1_FINAL_SPEC.md` (locked decisions, signed D1–D4), `.unslop-anything/chart.md`, Unslop review visit `2026-12-21-0819-constraints-review.md` (16/24 Outpatient, code-only). This specification contains schema/API/component/test specifications only - no production code and no migration files are created by it.
 
 ## 0. Constraint ID registry (cited throughout)
 
@@ -31,14 +31,14 @@
 | IDENT‑1 | Hierarchy: assignees → creator → explicit Unassigned pill ([Q4]) |
 | IDENT‑2 | Board owner is **never** the identity fallback ([Q4], chart) |
 | IDENT‑3 | Density caps: Team ≤3 + badge, Personal 1 + badge; logic identical ([Q5], D1) |
-| IDENT‑4 | Overflow badge is informational only — never interactive/draggable ([Q5], [A3]) |
+| IDENT‑4 | Overflow badge is informational only - never interactive/draggable ([Q5], [A3]) |
 | IDENT‑5 | Accessible name always lists all assignees; visual order = serialisation order = spoken order |
 | FOCUS‑1 | Explicit pin branch in `updateCardElement` restore logic, checked before the generic action branch ([A3]) |
 | FOCUS‑2 | No focus-losing full re-render on any card update path (§2.5 locked) |
 | FOCUS‑3 | Tap-vs-hold discrimination on the pin button must be browser-verified (residual, T‑D2) |
 | REVIEW‑1 | Team-only, opt-in, OFF by default ([D2]) |
 | REVIEW‑2 | Approval never gates `is_done`, moves, position, or visibility ([D2], chart) |
-| REVIEW‑3 | No Rejected state in initial scope — no resubmission/notification/history mechanics (D2) |
+| REVIEW‑3 | No Rejected state in initial scope - no resubmission/notification/history mechanics (D2) |
 | REVIEW‑4 | Recurrence clones reset to Neutral ([A2] observed, ratified D2) |
 | REVIEW‑5 | Subtasks ineligible for approval (D2) |
 | REVIEW‑6 | Approval fields not serialised when review is unavailable (neutral invisibility, [A2]) |
@@ -46,11 +46,11 @@
 | LIFE‑2 | Clone semantics: pins don't transfer (new item), approval resets ([REVIEW‑4]) |
 | LIFE‑3 | Import creates Neutral/no-pins; export excludes pins and approval (D2) |
 | LIFE‑4 | Account deletion cascades pins, nulls approver (existing `SET_NULL` pattern) |
-| FLAG‑1 | Templates: IGNORE — engine preserved, flag stays off (D3) |
+| FLAG‑1 | Templates: IGNORE - engine preserved, flag stays off (D3) |
 | FLAG‑2 | Comments + Calendar/Today: out of scope |
 | FLAG‑3 | Audit/Transfer/Guest Links: preserved capabilities, no activation |
-| COPY‑1 | No generic error fallback ("Something went wrong…") — errors name the failed action + recovery (Unslop `oops-error`, chart) |
-| COPY‑2 | No middle-dot-joined meta — structured/labelled meta instead (Unslop `template-punctuation`, chart) |
+| COPY‑1 | No generic error fallback ("Something went wrong…") - errors name the failed action + recovery (Unslop `oops-error`, chart) |
+| COPY‑2 | No middle-dot-joined meta - structured/labelled meta instead (Unslop `template-punctuation`, chart) |
 | TEST‑1 | Untested behaviour = unshipped behaviour (Phase 1 §7) |
 | TEST‑2 | Focus-retention tests required before merge ([A3]) |
 | TEST‑3 | Negative tests required for every permission/visibility surface |
@@ -63,30 +63,30 @@
 
 Three additive-only, independently reversible migrations (next sequential numbers in `tasks/migrations/`), applied in order **0016 pin slice → 0017 preset marker → 0018 approval state**. No existing column is altered. Old code is safe against each step (defaults/new tables inert).
 
-### 1.1 Pin slice — 0016 [SYNC‑1, SYNC‑2, SYNC‑4, PIN‑4, LIFE‑1, LIFE‑4]
+### 1.1 Pin slice - 0016 [SYNC‑1, SYNC‑2, SYNC‑4, PIN‑4, LIFE‑1, LIFE‑4]
 
 | Element | Specification |
 |---|---|
 | Pin record table | `user` FK cascade, `item` FK cascade, `board` FK cascade (denormalised for per-board fetch), `pinned_at` timestamp; unique together (`user`, `item`) |
-| Version counter table | `user` FK, `board` FK, `version` bigint default 0; unique (`user`, `board`); incremented **in the same transaction** as a state-changing pin op only (duplicates don't increment — [SYNC‑4]) |
+| Version counter table | `user` FK, `board` FK, `version` bigint default 0; unique (`user`, `board`); incremented **in the same transaction** as a state-changing pin op only (duplicates don't increment - [SYNC‑4]) |
 | Indexes | (`user`, `board`) composite; FK defaults otherwise |
-| Keying rationale | By **user**, not membership — owners have no `BoardMember` row (Phase 0 §5; [SYNC‑2]) |
+| Keying rationale | By **user**, not membership - owners have no `BoardMember` row (Phase 0 §5; [SYNC‑2]) |
 | Soft-delete | Rows retained; queries exclude `deleted_at` items → restore resurrects ([LIFE‑1]) |
 
 **Backfill:** none (empty = no pins = correct). **Rollback:** export pins+versions first, then drop both tables; loss confined to self-scoped view state ([R6] register §5).
 
-### 1.2 Preset marker — 0017 [PRESET‑1..5, REVIEW‑1]
+### 1.2 Preset marker - 0017 [PRESET‑1..5, REVIEW‑1]
 
 | Element | Specification |
 |---|---|
 | `Board.preset_type` | choices `personal`/`team`, **default `team`**, indexed |
 | `Board.review_enabled` | boolean, **default `False`** |
 
-**Backfill = the defaults**: every existing/imported board becomes Team, review off ([PRESET‑3]) — zero rows rewritten, zero access change ([PRESET‑1]). No JSON config in v1: preset definitions are central constants keyed by type; per-board overrides are a future migration if ever needed.
+**Backfill = the defaults**: every existing/imported board becomes Team, review off ([PRESET‑3]) - zero rows rewritten, zero access change ([PRESET‑1]). No JSON config in v1: preset definitions are central constants keyed by type; per-board overrides are a future migration if ever needed.
 
 **Rollback:** export `preset_type`/`review_enabled` assignments first, drop columns; boards revert to pre-preset behaviour (access untouched throughout).
 
-### 1.3 Approval state — 0018 [REVIEW‑1..6, LIFE‑2/3/4]
+### 1.3 Approval state - 0018 [REVIEW‑1..6, LIFE‑2/3/4]
 
 | Element | Specification |
 |---|---|
@@ -95,21 +95,21 @@ Three additive-only, independently reversible migrations (next sequential number
 | `TodoItem.approval_at` | nullable timestamp |
 | Index | (`todo_list`, `approval_status`) |
 
-Existing rows → `none` (neutral, [REVIEW‑6]). Recurrence clone explicitly does **not** copy these fields — clone takes defaults ([REVIEW‑4], enforcement point = explicit copy list in `item_update_delete`, regression-pinned by T‑R6). Subtask rows carry the columns but are API-ineligible ([REVIEW‑5]).
+Existing rows → `none` (neutral, [REVIEW‑6]). Recurrence clone explicitly does **not** copy these fields - clone takes defaults ([REVIEW‑4], enforcement point = explicit copy list in `item_update_delete`, regression-pinned by T‑R6). Subtask rows carry the columns but are API-ineligible ([REVIEW‑5]).
 
 **Rollback:** export statuses first, drop columns; core item behaviour (completion, ordering) unaffected ([REVIEW‑2]).
 
 ### 1.4 Apply/verify procedure (all migrations)
 
-Apply in order → verify (pins empty; boards all `team`/review-off unless reclassified post-launch; items all `none`) → access spot-checks (private/member/guest/workspace-visible boards unchanged — [PRESET‑1] proof). Rollback in reverse order (0018→0017→0016) per §1.1–1.3 exports.
+Apply in order → verify (pins empty; boards all `team`/review-off unless reclassified post-launch; items all `none`) → access spot-checks (private/member/guest/workspace-visible boards unchanged - [PRESET‑1] proof). Rollback in reverse order (0018→0017→0016) per §1.1–1.3 exports.
 
 ---
 
 ## 2. API contracts
 
-Inherited conventions: session auth, CSRF on mutations, JSON, existing error patterns. **Revision impact is stated per operation** — only SHARED rows may bump `Board.revision`.
+Inherited conventions: session auth, CSRF on mutations, JSON, existing error patterns. **Revision impact is stated per operation** - only SHARED rows may bump `Board.revision`.
 
-### 2.1 Pins — revision impact: NONE [SYNC‑1, SYNC‑2, SYNC‑4, PERM‑4, PIN‑3, PIN‑4]
+### 2.1 Pins - revision impact: NONE [SYNC‑1, SYNC‑2, SYNC‑4, PERM‑4, PIN‑3, PIN‑4]
 
 | Operation | Contract | Permission check |
 |---|---|---|
@@ -119,7 +119,7 @@ Inherited conventions: session auth, CSRF on mutations, JSON, existing error pat
 
 Errors: 400 malformed/missing fields; 404 board/item not accessible or not visible. Any authenticated role with board access may pin (view state, not content edit); this extends no content permission ([PERM‑1]).
 
-### 2.2 Preset + review toggle — revision impact: SHARED
+### 2.2 Preset + review toggle - revision impact: SHARED
 
 Board serializer gains `preset_type`, `review_enabled` everywhere. Changes via existing board PATCH:
 
@@ -130,7 +130,7 @@ Board serializer gains `preset_type`, `review_enabled` everywhere. Changes via e
 
 Creation accepts optional `preset_type` (default `team`, backwards compatible); boards always created review-disabled; starter columns unchanged; **no template involvement** ([FLAG‑1]).
 
-### 2.3 Approval actions — revision impact: SHARED
+### 2.3 Approval actions - revision impact: SHARED
 
 Via existing item PATCH with `approval_status` ∈ `pending`/`approved`/`none`:
 
@@ -141,7 +141,7 @@ Via existing item PATCH with `approval_status` ∈ `pending`/`approved`/`none`:
 
 ### 2.4 Copy contract for new/changed errors [COPY‑1, COPY‑2]
 
-Every new error/message from §2 names the failed action and the recovery (e.g. access lost, review unavailable, invalid transition) — no generic fallback strings in new code paths; existing `showError` fallback (`dom.ts:119`, Unslop visit) is tightened only where Phase 2 touches the call site. New meta rendering (drawer approval block, activity entries) uses labelled rows/badges, never middle-dot chains ([COPY‑2], cf. `modals.ts:530`).
+Every new error/message from §2 names the failed action and the recovery (e.g. access lost, review unavailable, invalid transition) - no generic fallback strings in new code paths; existing `showError` fallback (`dom.ts:119`, Unslop visit) is tightened only where Phase 2 touches the call site. New meta rendering (drawer approval block, activity entries) uses labelled rows/badges, never middle-dot chains ([COPY‑2], cf. `modals.ts:530`).
 
 ---
 
@@ -150,31 +150,31 @@ Every new error/message from §2 names the failed action and the recovery (e.g. 
 ### 3.1 `frontend/src/cardView.ts` [FOCUS‑1, FOCUS‑2, IDENT‑1..5, PIN‑1]
 
 - `cardHTML`: pin button **first** in the action cluster (own class + shared action class), `aria-pressed` from pin state, `is-pinned` article class ([PIN‑1]); identity cluster delegated to `chips.ts` with board density.
-- `updateCardElement`: insert the **explicit pin branch before** the generic action branch in focus-kind detection; map it to the pin selector on restore. Proven shape (D6/[A3]) — this is the only focus-path change. [FOCUS‑1]
-- Pin affordance visible on any card the caller can see (RO state doesn't hide it — pin is self-scoped view state, §2.1); subtask cards included ([PIN‑2]).
+- `updateCardElement`: insert the **explicit pin branch before** the generic action branch in focus-kind detection; map it to the pin selector on restore. Proven shape (D6/[A3]) - this is the only focus-path change. [FOCUS‑1]
+- Pin affordance visible on any card the caller can see (RO state doesn't hide it - pin is self-scoped view state, §2.1); subtask cards included ([PIN‑2]).
 
 ### 3.2 `frontend/src/boardView.ts` + `controller.ts` [SYNC‑2, SYNC‑3, FOCUS‑2]
 
-- Pin click delegation **before** the edit handler; absolute toggle → API → on success patch the single card via `updateCardElement(it, editable)` — never `refresh()` ([FOCUS‑2]).
+- Pin click delegation **before** the edit handler; absolute toggle → API → on success patch the single card via `updateCardElement(it, editable)` - never `refresh()` ([FOCUS‑2]).
 - `runSyncTick`: after boards update, if response `pin_version` ≠ client's **and not editing and no pending local requests**, fetch pin slice + re-render board only ([SYNC‑3] skip-while-editing, version mismatch retries next tick). 404 flows into existing lost-access handler, which additionally clears pin state ([PIN‑4]).
 - Initial load/board switch: fetch pin slice for the board; density passed from `state.board.preset_type` into card rendering ([IDENT‑3]).
 
 ### 3.3 `frontend/src/chips.ts` + `drawer.ts` [IDENT‑1..5, REVIEW‑1/6, COPY‑2]
 
-- `cardMetaHTML`: one identity function — assignees (density-capped) → creator → Unassigned pill; overflow badge is a non-interactive span ([IDENT‑4]); params carry density explicitly (no board-type inference in the client — [PRESET‑2]/[PERM‑5]: density comes from the backend-supplied `preset_type` field).
+- `cardMetaHTML`: one identity function - assignees (density-capped) → creator → Unassigned pill; overflow badge is a non-interactive span ([IDENT‑4]); params carry density explicitly (no board-type inference in the client - [PRESET‑2]/[PERM‑5]: density comes from the backend-supplied `preset_type` field).
 - `cardAriaMeta`: full enumeration unchanged + `Unassigned.` in the neither-case ([IDENT‑5]).
-- `drawer.ts`: approval section **only** when board is Team + `review_enabled` ([REVIEW‑1/6]) — wording "Awaiting approval"/"Approved", actions gated by backend `can_edit` fields ([PERM‑5]); subtask drawers never show it ([REVIEW‑5]). Meta rows use labelled structure ([COPY‑2]).
+- `drawer.ts`: approval section **only** when board is Team + `review_enabled` ([REVIEW‑1/6]) - wording "Awaiting approval"/"Approved", actions gated by backend `can_edit` fields ([PERM‑5]); subtask drawers never show it ([REVIEW‑5]). Meta rows use labelled structure ([COPY‑2]).
 
 ### 3.4 `tasks/views.py` + new `tasks/pin_views.py` [PERM‑1..5, SYNC‑1/2, REVIEW‑2/4/6]
 
 - `board_sync`: add caller-scoped `pin_version` (one lookup). `_serialize_board`: +`preset_type`, `review_enabled`. `_serialize_item`: approval fields **only** when review enabled for that board ([REVIEW‑6]).
 - `board_detail` PATCH: `preset_type` owner-only; `review_enabled` per [PERM‑3] + Team-only enable ([REVIEW‑1]).
 - `item_update_delete`: approval branch per §2.3; recurrence clone list explicitly excludes approval ([REVIEW‑4]).
-- Pins in new `tasks/pin_views.py` (gate-module precedent); `permissions.py` **byte-identical** — any perceived need to change it stops work and returns to review ([PERM‑1]).
+- Pins in new `tasks/pin_views.py` (gate-module precedent); `permissions.py` **byte-identical** - any perceived need to change it stops work and returns to review ([PERM‑1]).
 
 ### 3.5 CSS (`static/css/board.css`) [BRAND‑1..3]
 
-`.card.is-pinned` accent via `var(--yellow)`; Unassigned pill via existing `card-tag` tokens. No new tracked-caps eyebrow styles in new UI (Unslop visit: 43 existing hits are an Ask-first brand decision — Phase 2 adds none). No hex values ([BRAND‑1]).
+`.card.is-pinned` accent via `var(--yellow)`; Unassigned pill via existing `card-tag` tokens. No new tracked-caps eyebrow styles in new UI (Unslop visit: 43 existing hits are an Ask-first brand decision - Phase 2 adds none). No hex values ([BRAND‑1]).
 
 ---
 
@@ -201,7 +201,7 @@ Harness baseline = D5 (two independent authenticated contexts, seeded sandbox ap
 | T‑I3 | Legacy card: Unassigned, **no owner avatar** (neg) | IDENT‑2 | Chart rule |
 | T‑I4 | Personal compact vs Team standard density (pos) | IDENT‑3, PRESET‑1 | D1 |
 | T‑D1 | Mouse drag reorder/move; pins travel as view state (pos) | SYNC‑5 | D6/A3 |
-| T‑D2 | **Touch tap vs hold on pin button** (pos+neg) | FOCUS‑3 | A3 residual — first verification task |
+| T‑D2 | **Touch tap vs hold on pin button** (pos+neg) | FOCUS‑3 | A3 residual - first verification task |
 | T‑D3 | Drag locks under sort/filter/search (neg) | Audit §8.2 | Existing behaviour preserved |
 | T‑D4 | Keyboard move/open/close (pos) | FOCUS‑2 | D6/A3 |
 | T‑R1 | Approval happy path + approver stamp (pos) | REVIEW‑1, PERM‑2 | D2 |
@@ -225,14 +225,14 @@ Detector re-run on touched dirs is part of the suite's exit criteria (Unslop ver
 
 | # | Risk (constraints) | Trigger / metric | Mitigation in spec | Contingency |
 |---|---|---|---|---|
-| R1 | **Provisional cap N=3** [DATA‑1] — real assignee distributions unknown (census formally unavailable) | Census histogram shows >3‑assignee cards material; threshold X set by PO on data arrival (undefined here by design) | Aria/drawer always list everyone ([IDENT‑5]); cap is presentation-only | Revisit cap/density by spec amendment; no schema impact |
-| R2 | **500‑card target unverified** [DATA‑2] — evidence is modelled + small-board browser runs | Phase 2 seeded load test (500+ cards): pin fetch + sync latency | Indexed pin slice ([SYNC‑2]); sync growth O(1) | Paginated/cursor slice fetch via amendment before merge |
-| R3 | **Touch hold-drag from pin button** [FOCUS‑3] — tap proven, hold unexercised | T‑D2 (first harness verification task) | Whole-card Sortable delay + existing button precedent ([A3]) | Exclude pin from drag initiation (Sortable filter) or enlarge tap zone — interaction refinement, not a workaround forced into production |
+| R1 | **Provisional cap N=3** [DATA‑1] - real assignee distributions unknown (census formally unavailable) | Census histogram shows >3‑assignee cards material; threshold X set by PO on data arrival (undefined here by design) | Aria/drawer always list everyone ([IDENT‑5]); cap is presentation-only | Revisit cap/density by spec amendment; no schema impact |
+| R2 | **500‑card target unverified** [DATA‑2] - evidence is modelled + small-board browser runs | Phase 2 seeded load test (500+ cards): pin fetch + sync latency | Indexed pin slice ([SYNC‑2]); sync growth O(1) | Paginated/cursor slice fetch via amendment before merge |
+| R3 | **Touch hold-drag from pin button** [FOCUS‑3] - tap proven, hold unexercised | T‑D2 (first harness verification task) | Whole-card Sortable delay + existing button precedent ([A3]) | Exclude pin from drag initiation (Sortable filter) or enlarge tap zone - interaction refinement, not a workaround forced into production |
 | R4 | Pin version counter contention [SYNC‑4] | Concurrent two-device pinning | Same-transaction increment; version is advisory (mismatch ⇒ refetch) | Worst case one extra fetch; never divergence |
 | R5 | "Done ≠ approved" confusion [REVIEW‑2] | Support feedback | Distinct wording; approval gates nothing | Copy refinement only |
 | R6 | Rollback data loss (pins/preset/approval) | Rollback invoked post-launch | Additive migrations; mandatory export step (§1.4); forward-fix preferred | Loss scoped to Phase 2 features by construction |
 | R7 | Revision creep from approval spam [SYNC‑1 analogue] | Sync-rate monitoring | No-op sets never bump (§2.3); pins never bump at all | Rate-limiting is out of scope unless measured |
-| R8 | Compact Personal density hides assignees [IDENT‑3] | Owner feedback; census counts | Aria complete; owner reclassifies in one action ([PRESET‑4]) | — |
+| R8 | Compact Personal density hides assignees [IDENT‑3] | Owner feedback; census counts | Aria complete; owner reclassifies in one action ([PRESET‑4]) | - |
 | R9 | A11y regressions in new controls [TEST‑2] | T‑F*/T‑I* + manual SR pass (Phase 2) | Focus branch + aria contracts specified; detector gate (§4) | Fix before merge; visual design unchanged |
 | R10 | Guest pin leakage via visibility filtering [PERM‑4] | T‑P8 | Server-side visible-list filtering; frozen helpers reused | **Ship-blocker** if T‑P8 fails |
 | R11 | Missing `.github/ai-context.md` (Unslop Ask-first) | File supplied mid-flight with conflicting constraints | This spec cites Phase 1 Final Spec + chart as governing; any new file is treated as material to review, not silent override | Reconcile via spec amendment before coding the affected surface |
@@ -246,4 +246,4 @@ Detector re-run on touched dirs is part of the suite's exit criteria (Unslop ver
 3. Every colour is a `theme.css` variable ([BRAND‑1]); every new error satisfies [COPY‑1]; no new tracked-caps styles (Unslop Ask-first).
 4. Detector re-run clean (no new verified findings) on all touched dirs before merge.
 
-*End of Phase 2 Implementation Specification v2. Submitted for human review — no implementation has begun.*
+*End of Phase 2 Implementation Specification v2. Submitted for human review - no implementation has begun.*

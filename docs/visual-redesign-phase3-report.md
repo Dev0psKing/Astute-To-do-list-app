@@ -1,6 +1,6 @@
-# Astute Visual Redesign — Phase 3 Report: Kanban Board & Task Cards
+# Astute Visual Redesign - Phase 3 Report: Kanban Board & Task Cards
 
-**Date:** 2026-12-22 · **Status: COMPLETE — board/cards only, committed locally, not pushed.**
+**Date:** 2026-12-22 · **Status: COMPLETE - board/cards only, committed locally, not pushed.**
 **Base:** `317c158` (Phase 2 report) on `main`. Implementation commit `50919fb`.
 
 Evidence classes: **[V]** executed/verified this phase · **[D]** existing documentation ·
@@ -15,8 +15,8 @@ Production-authenticated appearance remains **unverified** (no authorised access
 | Branch / HEAD at start | `main` @ `317c158` (Phase 2 report) |
 | vs `origin/main` (`31aecea`) | `2 ahead / 0 behind` (Phase 2 commits `f672427` + `317c158`) |
 | vs `origin/feat/preset-labelling-p0` (`b27f977`) | `12 ahead / 0 behind`; preset branch is an ancestor of HEAD |
-| Working tree at start | Clean except untracked `.unslop-anything/visits/` and `db.sqlite3-shm/wal` — preserved, never staged |
-| Phase 1/2 reports | `docs/visual-redesign-phase1-report.md` (tokens canonical in `theme.css`), `docs/visual-redesign-phase2-report.md` (shell, full-width) — read in full |
+| Working tree at start | Clean except untracked `.unslop-anything/visits/` and `db.sqlite3-shm/wal` - preserved, never staged |
+| Phase 1/2 reports | `docs/visual-redesign-phase1-report.md` (tokens canonical in `theme.css`), `docs/visual-redesign-phase2-report.md` (shell, full-width) - read in full |
 | Performance constitution | `docs/performance-phase6-report.md` §3/§8 (G-A…G-N); thresholds unchanged this phase |
 | CI gates | `.github/workflows/ci.yml`: `test` job (tsc, build, Django check + full suite on Postgres) and `perf` job (baseline gates, query ceilings, phase3 restoration gates) |
 
@@ -28,12 +28,12 @@ phase (see §7) rather than reporting a run that never happened.
 
 Implementation commit `50919fb` (4 files):
 
-- `static/css/board.css` — board header, toolbar, columns, cards, drag ghost (below).
-- `frontend/src/boardView.ts` — `renderBoard` sets `root.dataset.preset` from the
+- `static/css/board.css` - board header, toolbar, columns, cards, drag ghost (below).
+- `frontend/src/boardView.ts` - `renderBoard` sets `root.dataset.preset` from the
   backend-supplied `preset_type` only (3 lines). No rendering-path, Sortable, or
   reconciliation changes.
-- `tasks/templates/tasks/dashboard.html` — `?v=phase2` → `?v=phase3` cache strings.
-- `scripts/audit-tokens.py` — new: reports hardcoded hex in column-related selectors.
+- `tasks/templates/tasks/dashboard.html` - `?v=phase2` → `?v=phase3` cache strings.
+- `scripts/audit-tokens.py` - new: reports hardcoded hex in column-related selectors.
 
 `static/js/app.js` is gitignored and rebuilt in CI/locally (239.4 KB); no dependencies added.
 Drawer CSS/content, shell/sidebar, settings, backend, schema and migrations untouched.
@@ -41,7 +41,7 @@ Drawer CSS/content, shell/sidebar, settings, backend, schema and migrations unto
 ## 3. Design decisions [V]
 
 Direction: approved Astute concept (deep navy, cream cards, yellow primary) via Phase 1
-tokens only — no gradients/glass/glow/indigo, no mockup copy, avatars or fake features.
+tokens only - no gradients/glass/glow/indigo, no mockup copy, avatars or fake features.
 
 1. **Board header.** More air (`18px 28px 14px`, `--edge` hairline), title up to
    `1.9rem`, meta `0.84rem` tabular, actions `38px`/radius-token. Preset pill, visibility
@@ -108,7 +108,7 @@ Playwright DOM assertions on rendered boards (HarnessBoard: team + `review_enabl
 PersonalBoard: personal + `review_enabled=false`):
 
 - **Personal:** card approval badges `0`; board-menu review action present in the static
-  DOM but `hidden` (`display:none`) — the pre-existing contract (`boardView.ts` toggles
+  DOM but `hidden` (`display:none`) - the pre-existing contract (`boardView.ts` toggles
   `hidden` unless `can_manage && preset_type==="team"`); drawer approval section is gated
   in `drawer.ts` (`team && review_enabled && !parent_id`, untouched).
 - **Team, review on:** review action visible (`Turn review off`), 3 approval badges present.
@@ -155,8 +155,8 @@ No hardcoded hex in the ghost rules (audit script + source).
 | `manage.py check` | PASS |
 | Django targeted (layer2 + layer4 + layer5 + perf budgets) | **PASS 34/34** (full suite not re-run; no backend file changed) |
 | e2e S1–S8 (`npm run test:e2e`) | **PASS 76/76** (focus 3, pin 10, identity 8, dnd 5, revocation 5, copy 3, preset 7, fonts 35) |
-| Perf CI subset: baseline gates | **PASS** on run 2 (run 1: mobile `drawer_open` p95 110.2ms vs 44ms limit — **flake**, see §11; desktop check 2.9 / pin 1.6 / drawer 22.2, mobile drawer 24.2 on run 2) |
-| Query ceilings (probe) | **PASS 10/10** — 22/4/40/65/32/6/106/17/13/22, identical to Phases 1–2 |
+| Perf CI subset: baseline gates | **PASS** on run 2 (run 1: mobile `drawer_open` p95 110.2ms vs 44ms limit - **flake**, see §11; desktop check 2.9 / pin 1.6 / drawer 22.2, mobile drawer 24.2 on run 2) |
+| Query ceilings (probe) | **PASS 10/10** - 22/4/40/65/32/6/106/17/13/22, identical to Phases 1–2 |
 | Restoration CI subset: phase3 gates | **PASS** (warm initial p95 18.6ms <50, requests median 3 ≤4, reload-2G CI subset 361ms <600, account-switch: snapshot cleared, no cross-user paint) |
 | `verify-phase3.mjs` | **PASS** (keyed reuse, focus, progressive paint, pending-window create) |
 | Token audit | PASS (above) |
@@ -167,7 +167,7 @@ Performance constitution: thresholds and measurement definitions unchanged (G-A 
 G-B/G-C `<10ms`, G-F `≤4` requests, G-G ceilings). Phase 3 adds one `dataset` assignment
 per `renderBoard` and CSS-only changes; no requests, queries, Sortable recreation, or
 full-board repaints introduced. G-D/G-E segments remain not directly encoded in the
-harness (Phase 0 §2.4) — no-regression inferred from unchanged render paths + passing
+harness (Phase 0 §2.4) - no-regression inferred from unchanged render paths + passing
 gates. **G-I (iad1-proximate <600ms) remains UNVERIFIED**; the local 361ms CI-subset
 number is not claimed as G-I evidence.
 
@@ -188,7 +188,7 @@ surface; WCAG ratio formula). All normal-text pairings ≥ 4.5:1:
 
 Non-text (≥3:1): completion-check border, `color-mix(--card-ink 62%)` on `--card`,
 blended ratio **4.25** (corrected manual calc; the auto-capture script mis-parsed the
-`color(srgb …)` computed value — first capture at 48% measured 2.88 and was fixed to 62%
+`color(srgb …)` computed value - first capture at 48% measured 2.88 and was fixed to 62%
 before re-verify). Focus: light `--text` #0F1D2E on card = 16.71; dark `--yellow` on
 `--bg` = 10.10. Keyboard/focus behaviour, aria labels, reduced-motion and touch rules are
 pre-existing and untouched (S1 focus suite passes); priority/due state is never
@@ -197,21 +197,21 @@ colour-alone (text tags + aria-labels retained).
 ## 11. Unslop, limitations, pre-existing failures [V]
 
 Skills used: UI Skills `ibelick/baseline-ui` (spacing/hierarchy/one-accent; Tailwind/React
-rules deviated — wrong stack, as Phases 0–2), `ibelick/fixing-accessibility`
+rules deviated - wrong stack, as Phases 0–2), `ibelick/fixing-accessibility`
 (names/keyboard/focus/contrast); Unslop `treat` flow with chart-first (brand tokens and
-architectural rules in `.unslop-anything/chart.md` respected — no pin/identity/overflow
+architectural rules in `.unslop-anything/chart.md` respected - no pin/identity/overflow
 rule changed).
 
 Detector (`--platform web`, board/features/boardView/cardView/chips):
 **before 50 findings → after 49** on the identical file set
-(`glow-shadow` 3→2 — the tokenised drop-target shadow; all other counts identical:
+(`glow-shadow` 3→2 - the tokenised drop-target shadow; all other counts identical:
 `tracked-caps-label` 20 chart-accepted kickers, `focus-removed` 12 pre-existing inputs
 with verified focus rings, `status-dot`/`animate-layout`/`hover-scale`/`token-sprawl`/
 `decorative-pulse` pre-existing). **Zero new findings.** Wiring check: 143/143 ids kept.
 
 Known limitations / pre-existing items (not Phase 3 regressions):
 
-- Run-1 mobile `drawer_open` p95 flake (110.2ms vs 44ms) — passed run 2 (24.2ms);
+- Run-1 mobile `drawer_open` p95 flake (110.2ms vs 44ms) - passed run 2 (24.2ms);
   Phase 3 touches no drawer code. Same class of timing flake as the documented
   `verify-phase3` search-during-pending flake.
 - Coloured-column (`--column-color`) computed-style spot-check not re-run with a coloured

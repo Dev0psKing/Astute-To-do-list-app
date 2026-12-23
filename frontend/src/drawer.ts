@@ -749,7 +749,7 @@ export function renderDrawer(): void {
 
         <section class="drawer-prop" aria-labelledby="drawer-board-label">
           <span class="drawer-prop-label field-label" id="drawer-board-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.board}</span>Board</span>
-          <div class="drawer-prop-control drawer-board-name" title="${esc(board?.name || "")}">${esc(board?.name || "—")}</div>
+          <div class="drawer-prop-control drawer-board-name" title="${esc(board?.name || "")}">${esc(board?.name || "-")}</div>
         </section>
 
         <section class="drawer-prop" aria-labelledby="drawer-assignee-picker-label">
@@ -1041,7 +1041,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     let saved = title.value;
     // Header title is a read-only mirror of this single editable field;
     // it follows typing and any rollback so the two never drift apart.
-    // The dataset guard skips redundant writes; no rAF batching — the write
+    // The dataset guard skips redundant writes; no rAF batching - the write
     // is a single textContent with no layout read-back, and a deferred write
     // could land on a detached node after a re-render.
     const syncHeadTitle = (): void => {

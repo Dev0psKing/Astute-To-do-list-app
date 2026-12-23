@@ -1,4 +1,4 @@
-// S5: revocation UI behaviour (Layer 3) — T-P6 UI half.
+// S5: revocation UI behaviour (Layer 3) - T-P6 UI half.
 // Bob (viewer) is viewing HarnessBoard with a pin marker when alice removes
 // him. The next sync poll must confirm denial (404), purge the lost board's
 // pin slice, and switch him to an accessible board. Temporary network

@@ -1,7 +1,7 @@
 """Layer 4 residual proof tests (Phase 2 spec §4 rows T-R2, T-S1, T-C1).
 
 T-R2: approval never gates completion, moves, or deletion/restore.
-T-S1: preset reclassification is permission-neutral — every role, visibility,
+T-S1: preset reclassification is permission-neutral - every role, visibility,
       membership and pin state identical before/after.
 T-C1: new error paths carry specific action+recovery copy (never generic).
 """
@@ -70,7 +70,7 @@ class ApprovalNeutralityTests(Layer2Base):
 
 
 class PresetNeutralityTests(Layer2Base):
-    """T-S1: preset flips change experience only — access identical."""
+    """T-S1: preset flips change experience only - access identical."""
 
     def snapshot(self):
         users = [self.owner, self.viewer, self.editor, self.admin, self.guest, self.ws_viewer, self.outsider]

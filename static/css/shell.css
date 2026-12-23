@@ -1,4 +1,4 @@
-/* Dashboard shell — "quiet control room on paper".
+/* Dashboard shell - "quiet control room on paper".
    Loaded last on the dashboard only (after board.css + features.css).
    Navy frame (fixed across themes) + cream paper work surface + a single
    signal accent used for the brand tick, focus and the one primary action.
@@ -67,7 +67,7 @@
 @media (hover:hover){.sidebar .icon-btn:hover{background:var(--frame-hover);color:var(--frame-ink)}}
 .sidebar-close{display:none}
 
-/* Primary nav: target shell — yellow active pill in the navy frame zone
+/* Primary nav: target shell - yellow active pill in the navy frame zone
    (the canvas keeps its own single yellow primary action). */
 .side-primary-nav{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
 .side-nav-item{
@@ -103,7 +103,7 @@
 }
 .sidebar .side-head h2{
   font-family:var(--body);font-size:11px;font-weight:600;
-  /* unslop-anything-ignore tracked-caps-label — target shell section label, house style */
+  /* unslop-anything-ignore tracked-caps-label - target shell section label, house style */
   letter-spacing:.14em;text-transform:uppercase;color:var(--frame-faint);
 }
 .sidebar .icon-btn.small{border:0;color:var(--frame-muted);width:28px;height:28px}
@@ -567,7 +567,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 #board-meta > span:last-child{margin-right:0}
 .board-actions{gap:12px;padding-top:0;align-items:center}
 .board-actions .avatar-stack{display:none}
-/* Header controls — exact target spec. Values are the spec hexes via
+/* Header controls - exact target spec. Values are the spec hexes via
    tokens (--paper #FFFFFF, --nav #0B1D31, --canvas #F5F3EA, --ink #172B40,
    --accent #F5B814, --accent-hi #FFD044, --accent-ink #091727), so the
    rendered colours are byte-identical without hardcoded hex. */
@@ -821,7 +821,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
   display:inline-flex;align-items:center;gap:5px;
 }
 .card-label::before{
-  /* unslop-anything-ignore status-dot — label colour dot with text label as backup */
+  /* unslop-anything-ignore status-dot - label colour dot with text label as backup */
   content:"";width:6px;height:6px;flex:none;border-radius:50%;
   background-color:var(--label-color,transparent);
 }

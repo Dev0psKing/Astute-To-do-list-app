@@ -478,7 +478,7 @@ function renderHeader(board: Board | null): void {
     if (presetGlyph) presetGlyph.textContent = isPersonal ? "P" : "T";
     if (presetLabelEl) presetLabelEl.textContent = label;
     presetPill.dataset.preset = preset;
-    presetPill.setAttribute("aria-label", `${label} board — board type menu`);
+    presetPill.setAttribute("aria-label", `${label} board, board type menu`);
     presetPill.title = `${label} board`;
     presetPill.classList.remove("hidden");
     presetMenu?.classList.remove("hidden");
@@ -1861,7 +1861,7 @@ function setupSortables(): void {
 // is preserved by updateCardElement. Rapid clicks on the same card coalesce
 // into a desired/confirmed loop (same pattern as drawer priority sync), so
 // duplicate clicks cannot corrupt state. Pins stay in their separate
-// self-scoped slice/endpoint (chart rule A1) — only the timing changes.
+// self-scoped slice/endpoint (chart rule A1) - only the timing changes.
 // ---------------------------------------------------------------------------
 
 interface DesiredSync {
@@ -1888,7 +1888,7 @@ function isDefaultBoardView(): boolean {
  * keeps the next sync poll "unchanged" instead of repainting the whole
  * board ~10s after every optimistic edit. If another user edited in
  * between, the incremented value simply mismatches once and the following
- * sync resynchronises — it can never make stale data look fresh.
+ * sync resynchronises - it can never make stale data look fresh.
  */
 function bumpLocalRevision(): void {
   if (state.board) state.board.revision += 1;
@@ -2205,7 +2205,7 @@ function toggleCard(itemId: string, currentlyDone: boolean): void {
 // Optimistic move (Phase 1 Stage 3): drag and keyboard moves commit locally
 // first (Sortable has already moved the DOM node for drags), then reconcile
 // from the server snapshot. Failures move the card back locally. Uses the
-// existing move endpoint/contract — no client-generated persistent IDs.
+// existing move endpoint/contract - no client-generated persistent IDs.
 // ---------------------------------------------------------------------------
 
 const movingCards = new Set<string>();
@@ -2504,7 +2504,7 @@ export interface OptimisticCreatePayload {
 /**
  * Shared optimistic create (Phase 2): inserts an in-memory temp card
  * (controls disabled, aria-busy, never persisted), then replaces it with
- * the authoritative server item on ack — no board refresh. On failure the
+ * the authoritative server item on ack - no board refresh. On failure the
  * temp card is rolled back and the error rethrown for caller handling.
  * Used by quick-add and the modal composer. Existing server contract only.
  */

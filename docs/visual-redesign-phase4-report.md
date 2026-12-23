@@ -1,32 +1,32 @@
-# Astute Visual Redesign — Phase 4 Report: Supporting Screens and Secondary Interface
+# Astute Visual Redesign - Phase 4 Report: Supporting Screens and Secondary Interface
 
-**Date:** 2026-12-22 · **Status: COMPLETE — ready for OWNER/ARCHITECT VISUAL REVIEW (acceptance not self-declared).**
+**Date:** 2026-12-22 · **Status: COMPLETE - ready for OWNER/ARCHITECT VISUAL REVIEW (acceptance not self-declared).**
 **Base:** `6d326bd` (Phase 3B report) on `main`. Implementation commit `5a310e3`.
-**Numbering note:** the Phase 0 roadmap called this work "Phase 6 — Supporting UI"; the Phase 4
+**Numbering note:** the Phase 0 roadmap called this work "Phase 6 - Supporting UI"; the Phase 4
 directive renumbered it. Phase 5 (task drawer) numbering is unchanged. Recorded here so the
 two schemes cannot be confused in later reports.
 
 Evidence classes: **[V]** executed/verified this phase · **[D]** existing documentation.
 All browser evidence from an isolated throwaway fixture (repo e2e seed + Phase 4 fixture
 additions below, TEMP database); no real user data touched. Production appearance
-**unverified** (hosted-app authentication remains BLOCKED — no test credentials exist in
+**unverified** (hosted-app authentication remains BLOCKED - no test credentials exist in
 this environment; no deployment was made).
 
-## 1. Preflight — verified repository state [V]
+## 1. Preflight - verified repository state [V]
 
 - Branch `main` @ `6d326bd` at start; `origin/main` 4 commits behind (local-only Phase 3B
   stack preserved). Working tree clean except pre-existing untracked
-  `.unslop-anything/visits/`, `wiring.json`, `db.sqlite3-shm/wal` — preserved, never staged.
+  `.unslop-anything/visits/`, `wiring.json`, `db.sqlite3-shm/wal` - preserved, never staged.
 - Read: Phase 3B/3/2/1/0 reports, `docs/build-plan.md`, `.unslop-anything/chart.md`,
   `theme.css`, feature-flag code in `config/settings.py`, token audit script, e2e/perf
   harnesses. Repo reality checked directly (the standing `CLAUDE.md` describes a Tauri app;
-  this repository is Django + vanilla TS + plain CSS — followed the repository).
+  this repository is Django + vanilla TS + plain CSS - followed the repository).
 - **Unslop baseline re-measured before editing:** locked 5-file set
   (`board.css`, `features.css`, `boardView.ts`, `cardView.ts`, `chips.ts`) = **45 findings**
   exactly as locked at Phase 3B close; broad set (`static/css` + `templates` +
   `frontend/src`) = 67 findings / 67 files. Both re-run after (see §9).
 
-### 1.1 Feature flags [V] — `config/settings.py:348-361`
+### 1.1 Feature flags [V] - `config/settings.py:348-361`
 
 | Flag | Short key (`data-feature-*`) | Default | Local DEBUG fixture | Production |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ this environment; no deployment was made).
 | `FEATURE_I18N` | `i18n` | " | 1 | **Unknown** |
 
 Mechanism: `_env_bool(name, _flag_default)` with `_flag_default = DEBUG or "test" in sys.argv`;
-off ⇒ endpoints 404 and controls absent (verified dormant semantics unchanged by this phase —
+off ⇒ endpoints 404 and controls absent (verified dormant semantics unchanged by this phase -
 no flag code touched). **Verification limit:** every flagged surface below (comments slot is
 Phase 5; notifications panel, templates/calendar/audit/transfer/preferences modals, guest
 links, offline banner) was verified only in the local DEBUG fixture (all flags 1).
@@ -74,8 +74,8 @@ surface still used the legacy navy system: navy modal/palette/toast/search/notif
 slabs floating over the cream board (`--panel` rgb(16,36,58) measured), heavy
 `--shadow` + backdrop blur, radius sprawl (3/4/12/14/16/20px across equivalent panels),
 settings/analytics/docs on navy dotted canvases, and a bare unstyled guest page.
-Phase 4 moves **all floating/supporting surfaces onto the Phase 3B paper system** —
-the same scoped token values Phase 3B already uses inside `.main` — in both themes,
+Phase 4 moves **all floating/supporting surfaces onto the Phase 3B paper system** -
+the same scoped token values Phase 3B already uses inside `.main` - in both themes,
 while the navy shell/sidebar/topbar (Phase 2) and drawer (Phase 5, untouched) keep
 their identity. CSS-first; two minimal TS presentation fixes (stage attribute;
 account-menu close). No backend, schema, API, permission, flag, or dependency changes.
@@ -83,10 +83,10 @@ account-menu close). No backend, schema, API, permission, flag, or dependency ch
 ## 3. Token governance [V]
 
 **New tokens (3, owner-approved Option A):** `--column-todo:#E9F0F8`,
-`--column-doing:#FBF2DB`, `--column-done:#EAF5ED` — declared in `theme.css` `:root`
+`--column-doing:#FBF2DB`, `--column-done:#EAF5ED` - declared in `theme.css` `:root`
 (directive §4.2). Justification: no existing token expresses stage defaults; they are
 consumed only behind `:not(.has-color)`, so saved user colours (`--column-color` path,
-`tests_column_colors.py`) always win — proven live: the coloured "Review queue" fixture
+`tests_column_colors.py`) always win - proven live: the coloured "Review queue" fixture
 column renders its user gradient unchanged in before/after computed styles, and starter
 titles map via `data-stage` emitted by `boardView.columnHTML` (exact starter titles
 `To do`/`Doing`/`Done` only; renamed/custom lists keep the Phase 3B well). Contrast on
@@ -101,29 +101,29 @@ to the Phase 3B `.main` values (`--panel:#FFFFFF`, `--well:#FBF8F0`,
 
 ## 4. Implementation summary [V] (commit `5a310e3`, 15 files, +138/−62)
 
-- **`board.css`** — scoped paper token block for `.modal,.palette,.menu-panel,
+- **`board.css`** - scoped paper token block for `.modal,.palette,.menu-panel,
   .search-results,.notifications-panel,.toast` (restrained `--shadow`, ink focus rings,
   light date-picker scheme, link/danger/success tones); modal/palette radius 16→12px
   (all breakpoints); board/column menu panels fixed to a compact **224px** width
-  (they previously shrink-to-fit to a ~900px sheet — measured defect at 1280px;
+  (they previously shrink-to-fit to a ~900px sheet - measured defect at 1280px;
   JS float-positioning now measures the true width); `.overlay` backdrop blur removed
-  (drawer overlay rule untouched — Phase 5 decision preserved); palette item icon tile
+  (drawer overlay rule untouched - Phase 5 decision preserved); palette item icon tile
   background dropped (icon now inline in text colour; selected state keeps its yellow tile);
   stage-tint rules behind `:not(.has-color)`.
-- **`features.css`** — notifications panel 12px radius; offline banner cream-context tones.
-- **`settings.css`** — cream canvas for `.settings-main`/`.gate` (dot texture removed),
+- **`features.css`** - notifications panel 12px radius; offline banner cream-context tones.
+- **`settings.css`** - cream canvas for `.settings-main`/`.gate` (dot texture removed),
   paper panels at 12px, ink focus, light date scheme, warn-status gold-ink; **guest page
   styled for the first time** (paper item rows, wider gate card via `:has(#guest-app)`).
-- **`analytics.css`** — cream canvas/paper panels, panel radii 4/16→12px, hero figure in
+- **`analytics.css`** - cream canvas/paper panels, panel radii 4/16→12px, hero figure in
   scoped gold-ink (contrast-safe on paper), utility headline reduced
   (clamp max 2.5rem→1.9rem).
-- **`docs.css`** — cream canvas with ink text; navy topbar re-declares its shell tokens
+- **`docs.css`** - cream canvas with ink text; navy topbar re-declares its shell tokens
   (no contrast regression); hero reduced (3rem→2.1rem max); kicker in gold-tag ink.
-- **`theme.css`** — the 3 stage tokens (§3).
-- **`boardView.ts`** — `data-stage` from exact starter titles (presentation only).
-- **`preferences.ts`** — opening Preferences now closes the account `<details>` menu
-  (it previously stayed open behind the modal — visible in the before capture).
-- **Templates (7)** — cache strings `?v=phase4` only (theme/board/features/settings/
+- **`theme.css`** - the 3 stage tokens (§3).
+- **`boardView.ts`** - `data-stage` from exact starter titles (presentation only).
+- **`preferences.ts`** - opening Preferences now closes the account `<details>` menu
+  (it previously stayed open behind the modal - visible in the before capture).
+- **Templates (7)** - cache strings `?v=phase4` only (theme/board/features/settings/
   analytics/docs/guest + `app.js`). No markup/behaviour changes.
 - Untouched by design: drawer + drawer overlay blur (Phase 5), board composition/cards
   (Phase 3/3B, except additive stage tint), shell/sidebar (Phase 2), auth pages,
@@ -133,7 +133,7 @@ to the Phase 3B `.main` values (`--panel:#FFFFFF`, `--well:#FBF8F0`,
 
 Evidence: `%TEMP%\astute-p4-before-shots\` → `%TEMP%\astute-p4-after-shots\`
 (42 captures each, numbered 01–40; `24b-toast-genuine.png` is the corrected toast
-capture — see limitations). PASS = rendered before/after inspected + behaviour unchanged
+capture - see limitations). PASS = rendered before/after inspected + behaviour unchanged
 (e2e/Django green). All flagged items are local-DEBUG-verified only (§1.1).
 
 | # | Component (location) | Status |
@@ -158,7 +158,7 @@ capture — see limitations). PASS = rendered before/after inspected + behaviour
 | 18 | Transfer modal *(flagged)* | **PASS** local (20) |
 | 19 | Preferences modal *(flagged)* | **PASS** local (21; menu-close fix verified) |
 | 20 | Notifications panel *(flagged)* | **PASS** local (15; genuine empty state) |
-| 21 | Toast / feedback | **PASS** after (`24b`, genuine new-list toast; paper/12px computed) — before-toast **NOT CAPTURED** (see §10) |
+| 21 | Toast / feedback | **PASS** after (`24b`, genuine new-list toast; paper/12px computed) - before-toast **NOT CAPTURED** (see §10) |
 | 22 | Sidebar board/workspace selection + new-board form (Phase 2) | **PASS** no-change (23 + all board shots) |
 | 23 | New-workspace inline form | **NOT VERIFIED** (same inline-form styling as 23; not separately opened) |
 | 24 | Settings pages: profile, notification prefs (`settings.css`) | **PASS** (25/26/36/38) |
@@ -171,7 +171,7 @@ capture — see limitations). PASS = rendered before/after inspected + behaviour
 | 31 | Offline banner *(flagged)* | **NOT VERIFIED** (online fixture; cream tones applied in CSS) |
 | 32 | Loading states | **NOT VERIFIED** (no capture on fast local stack; no layout-affecting change introduced) |
 | 33 | Stage column tints (Option A) | **PASS** (01/31 computed styles exact; custom colour preserved) |
-| 34 | Task drawer | Out of scope (Phase 5) — untouched, verified by diff |
+| 34 | Task drawer | Out of scope (Phase 5) - untouched, verified by diff |
 | 35 | Email templates | **NOT VERIFIED** (no visual change made; parity check only per roadmap) |
 
 ## 6. Interaction states, keyboard, accessibility [V]
@@ -211,7 +211,7 @@ theme preference, sidebar-collapse preference (cache-string bump only).
 Budgets G-A/G-C/G-F and the local reload subset hold after the change (CSS-only +
 one attribute string; no request/render-path change). G-B is encoded in the CI baseline
 harness rather than the restoration subset and was not re-run locally (same limitation
-recorded at Phase 3B). **G-I (reference-vantage reload) remains UNVERIFIED** — local
+recorded at Phase 3B). **G-I (reference-vantage reload) remains UNVERIFIED** - local
 simulated-2G numbers are not a production claim. No thresholds were edited.
 
 ## 9. Unslop continuity [V]
@@ -226,9 +226,9 @@ scoped `--well-2` initially re-triggered was fixed by dropping that tile backgro
 restoring the locked `icon-tile` count (1, pre-existing `.touch-move-hint-icon`).
 Broad set (`static/css` + `templates` + `frontend/src`): **67 → 64, zero new**; the two
 additional retirements (`hover-no-focus` in `settings.css`/`analytics.css`) follow from
-the new scoped `:focus-visible` rules required by §5.3 — recorded, not claimed against
+the new scoped `:focus-visible` rules required by §5.3 - recorded, not claimed against
 the locked 45. Skills: UI Skills `ibelick/baseline-ui` + `ibelick/fixing-accessibility`
-(Tailwind/React stack rules deviated — wrong stack for this codebase, as Phases 0–3);
+(Tailwind/React stack rules deviated - wrong stack for this codebase, as Phases 0–3);
 Unslop `treat` flow, chart read first, wiring check above.
 
 ## 10. Known limitations and blocked verification
@@ -237,7 +237,7 @@ Unslop `treat` flow, chart read first, wiring check above.
   unverified; all production flag states unknown (§1.1). No deployment made. Flagged
   surfaces are locally verified only.
 - **Toast before-capture:** capture 24 used quick-add, which intentionally shows no
-  toast (card appears inline — verified in `boardView.ts`). The genuine toast
+  toast (card appears inline - verified in `boardView.ts`). The genuine toast
   (new-list flow) was captured after-only (`24b-toast-genuine.png`, same fixture
   procedure, paper/12px computed). Before-toast visual is NOT CAPTURED.
 - NOT VERIFIED items are listed per-component in §5 (new-workspace form, settings
@@ -247,7 +247,7 @@ Unslop `treat` flow, chart read first, wiring check above.
 - Board-menu width: explicit 224px replaces shrink-to-fit (which measured ~900px with
   `width:100%` button children). Long localised labels could wrap earlier than before;
   no i18n catalogues ship yet (`LOCALE_PATHS` ready, build-plan), so no live regression.
-- Mobile board toolbar height is unchanged at 333.36px (Phase 3B carryover) — improving
+- Mobile board toolbar height is unchanged at 333.36px (Phase 3B carryover) - improving
   it remains Phase 7 scope, per directive §5.4.
 - Full perf baseline battery (CI `perf` job) and G-D/G-E segment gates not re-run
   (Phase 8 owns the full battery); restoration + verify-phase3 + Django budget tests

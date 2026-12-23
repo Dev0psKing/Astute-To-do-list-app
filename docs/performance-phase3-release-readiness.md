@@ -13,7 +13,7 @@ threshold, or configuration changes were made for this review. No push, merge, d
 | Performance thresholds integrity | **PASS** (unchanged numbers; see §2 caveat) |
 | Correctness / focus / drag / sync review | **PASS** (3 minor observations, none blocking) |
 | Security & account isolation | **PASS** (no new exposure identified) |
-| Acceptance gates (Phase 3 §7) | **FAIL** — criteria 2 and 5(red) remain red, §5 |
+| Acceptance gates (Phase 3 §7) | **FAIL** - criteria 2 and 5(red) remain red, §5 |
 | **Release readiness** | **BLOCKED** on disposition of blockers B1/B2 (§6) |
 
 This is not a code-quality fail: no safety, correctness, or security blocker was found. Release is
@@ -33,7 +33,7 @@ constitution does not permit silently shipping past a red gate or redefining it 
   `flags.ts` paths. No IndexedDB, no offline-queue generalisation, no new framework/dependency.
 - **`package.json` untouched by Phase 3:** absent from all three commits (`git show` for each commit
   is empty for that path). The working tree still carries exactly the pre-existing unstaged one-line
-  `dev` script edit (base blob `40edc83`, present before Phase 3 began) — not staged, not committed.
+  `dev` script edit (base blob `40edc83`, present before Phase 3 began) - not staged, not committed.
 - Branch state: `feat/preset-labelling-p0` is **ahead 9** of `origin/feat/preset-labelling-p0`
   (Phase 1 cherry-picks already on `main` are separate); nothing was pushed in this review.
 - Untracked leftovers are pre-existing only (`.unslop-anything/visits/`, `db.sqlite3-shm/wal`).
@@ -45,11 +45,11 @@ constitution does not permit silently shipping past a red gate or redefining it 
   `warm_switch_requests_median_max: 4`, `reload2g_first_card_p95_max_ms: 600`.
 - `--mode phase2` in `check-gates.mjs` is unchanged (diff is a pure insertion of the new
   `--mode phase3` block before it). Phase 3 mode reads the *same* numbers from
-  `baseline.phase2Budgets` and applies them to initial-usable commit — the authorised Phase 3
+  `baseline.phase2Budgets` and applies them to initial-usable commit - the authorised Phase 3
   definition, stated in code comments, with full completion still measured and printed.
 - CI (`.github/workflows/ci.yml`) switched the restoration step from `--mode phase2` to
   `--mode phase3`. **Caveat filed as observation O2 below:** the CI subset is desktop/30 only, where
-  initial == full (sync render ≤60 cards), so the CI step is not weakened *for its subset* — but a
+  initial == full (sync render ≤60 cards), so the CI step is not weakened *for its subset* - but a
   green CI subset must not be read as a green Phase 3 acceptance gate. The full-matrix phase3 gate
   is red (2 criteria) and that is the release-relevant signal.
 - Re-ran committed gates during this review: `--mode phase3` on `results-phase3-final.json` →
@@ -60,13 +60,13 @@ constitution does not permit silently shipping past a red gate or redefining it 
 Reviewed the committed `boardView.ts` paths (`renderBoard`, `renderBoardProgressive`,
 `runPendingChunk`, `reconcile*`, `setupSortables`, `flushPendingRender`) plus `cardSignature`:
 
-- **Stale-batch safety — PASS.** Every `renderBoard` bumps the generation token and cancels pending
+- **Stale-batch safety - PASS.** Every `renderBoard` bumps the generation token and cancels pending
   batches; batches additionally check `pending.boardId === state.board.id` and verify the container
   still holds a prefix of the *live* displayed order before appending. Any local mutation that breaks
-  the prefix (check-ack reorder, move, create) cancels streaming and reconciles from live state —
+  the prefix (check-ack reorder, move, create) cancels streaming and reconciles from live state -
   no stale/Duplicate append path was found. Verified behaviourally by `verify-phase3.mjs` (all PASS,
   including switch-away-mid-stream and create-during-pending landing exactly once).
-- **Focus — PASS with minor observation O1.** Node reuse preserves focus on the common paths;
+- **Focus - PASS with minor observation O1.** Node reuse preserves focus on the common paths;
   capture/restore (card/check/pin/edit) matches the pre-existing contract, and deferred targets are
   restored when their batch lands or flushed on flash. *O1 (minor, non-blocking):* if a second board
   render intervenes while a deferred focus-restore is still pending, the stash is cleared by the new
@@ -74,15 +74,15 @@ Reviewed the committed `boardView.ts` paths (`renderBoard`, `renderBoardProgress
   switch plus another render within the ~350–650 ms streaming window; sidebar/palette switches
   normally carry focus outside `#board`), with no data-loss consequence. Recommend a follow-up test,
   not a release blocker.
-- **Drag-and-drop — PASS.** Sortables are keyed by list, reused across ordinary updates
+- **Drag-and-drop - PASS.** Sortables are keyed by list, reused across ordinary updates
   (measured 0 create/destroy for search/check/pin), destroyed only on genuine container/board
   change, and disabled per-list while its tail streams so DOM indices cannot corrupt state order.
   Mouse drag and Ctrl+Arrow move verified after completion; S4 e2e PASS.
-- **Sync races — PASS.** Remote applies while editing remain deferred by the pre-existing controller
+- **Sync races - PASS.** Remote applies while editing remain deferred by the pre-existing controller
   logic; a non-editing remote apply renders through `renderBoard`, which cancels chunks first.
   Revalidation-unchanged path suppresses re-render without cancelling streaming. Idle sync measured
   0 board/sidebar/card DOM mutations over 32 s.
-- **Quick-add / rename / drawer state — PASS.** Reconciliation preserves the quick-add form (text +
+- **Quick-add / rename / drawer state - PASS.** Reconciliation preserves the quick-add form (text +
   focus), new-list form, inline list-rename input, and open column menus by updating headers in
   place; full-rebuild fallbacks inherit the pre-existing focus/flash handling. *O3 (minor):* the
   phase3 gate falls back to `firstCardWallMs` if `initialUsableWallMs` is absent (old/malformed
@@ -98,7 +98,7 @@ Reviewed the committed `boardView.ts` paths (`renderBoard`, `renderBoardProgress
 - No auth, permission, tenant-isolation, session, or CSRF paths were modified (diff evidence §1).
 - All new HTML insertion uses the pre-existing escaped `cardHTML` output (`esc()` on every user field),
   via `innerHTML`/`insertAdjacentHTML`/`<template>` parsing exactly as before. `cardSignature` output
-  is only stored in a `WeakMap` and compared — never rendered. IDs interpolated into attribute
+  is only stored in a `WeakMap` and compared - never rendered. IDs interpolated into attribute
   selectors are server/`crypto.randomUUID()` UUIDs (pre-existing pattern throughout the codebase).
 - Snapshot protections from Phase 2 are untouched and still enforced (user-keyed, shared-device off,
   7-day expiry, logout/401 purge); pending batches can only append cards from the *current*
@@ -116,21 +116,21 @@ Reviewed the committed `boardView.ts` paths (`renderBoard`, `renderBoardProgress
 | 30-card budgets (criterion 3) | PASS (warm 24.2 ms; reload 405 ms desktop / 426 ms mobile) |
 | Full completion reported (criterion 4) | PASS (300-card p95 662–670 ms desktop/mobile, streamed by design) |
 | Stage-3 interaction budgets | PASS (check/pin/create/move p95 ≤9.8 ms, req median ≤1) |
-| CI subsets (baseline + phase3) | PASS (desktop/30 subset only — see §2 caveat) |
+| CI subsets (baseline + phase3) | PASS (desktop/30 subset only - see §2 caveat) |
 | Django suite + query ceilings | PASS (241 tests; all 10 ceilings) |
 | S1–S8 e2e | PASS (run twice during Phase 3, exit 0) |
 | TypeScript + production build | PASS (bundle 237.6 KB) |
 
 ## 6. Exact blockers
 
-- **B1 — Desktop/300 cached-reload p95 gate (criterion 2).** 708 ms > 600 ms budget on n=5 (p95 = max);
+- **B1 - Desktop/300 cached-reload p95 gate (criterion 2).** 708 ms > 600 ms budget on n=5 (p95 = max);
   median 480 ms and 4/5 reps pass. Local profiling attributes the variance to dev-server/static-serving
   jitter (app.js fetch 45–318 ms across reps; app-side paint-to-first-card 17–52 ms), i.e. the local
   harness cannot currently prove or disprove the production number. **Disposition required:** either
   (a) production/staging measurement per `docs/performance-production-investigation-plan.md` showing
   p95 <600 ms, or (b) a written constitution exception (rationale, measured impact, approval, expiry)
-  — not a silent threshold change.
-- **B2 — Modal-create strict p95 at 300 cards (criterion 5, sub-item).** 17.5 ms > 10 ms on n=10
+  - not a silent threshold change.
+- **B2 - Modal-create strict p95 at 300 cards (criterion 5, sub-item).** 17.5 ms > 10 ms on n=10
   (median 6.4 ms; 8/10 reps ≤8 ms in the subset run). Pre-existing marginal fail since Phase 2
   (16.4 ms then) on the same strict criterion; quick-add create (same optimistic path) passes <10 ms
   p95 in every config. **Disposition required:** further modal-path optimisation with re-measurement,

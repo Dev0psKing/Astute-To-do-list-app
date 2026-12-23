@@ -1,4 +1,4 @@
-// S10: responsive redesign acceptance — width matrix (overflow + band modes)
+// S10: responsive redesign acceptance - width matrix (overflow + band modes)
 // and phone interactions (column chips, bottom tab bar, add-task pill, card
 // drawer, completion). Screenshots land in %TEMP%/astute-s10-shots.
 import { launchBrowser, newAppContext, login, findBoard, makeChecks, api, BASE } from './harness.mjs';
