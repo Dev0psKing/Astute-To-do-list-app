@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6c" />
 <link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet2" />
 <link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6f" />
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=resp1" />
 <script>
   // Apply the saved desktop sidebar preference before paint so the board
   // does not repaint at the expanded width first (Phase 2 shell).
@@ -173,6 +174,10 @@
         <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards" aria-expanded="false" aria-controls="sidebar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
+        <a class="topbar-brand" href="/" aria-label="Astute home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" /></svg></span>
+          <span>Astute</span>
+        </a>
 
         <div class="search-box" id="search-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>

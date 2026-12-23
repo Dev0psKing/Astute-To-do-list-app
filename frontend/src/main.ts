@@ -223,7 +223,7 @@ function initBoardsSidebar(): void {
     if (!menu) return;
     menu.open = !menu.open;
     $("#top-account-btn")?.setAttribute("aria-expanded", String(menu.open));
-    const mobile = window.matchMedia("(max-width: 1100px)").matches;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
     if (menu.open) {
       if (mobile) openSidebar();
       menu.querySelector<HTMLElement>(".user-panel a, .user-panel button")?.focus();

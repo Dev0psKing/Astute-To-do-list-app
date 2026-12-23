@@ -1,0 +1,271 @@
+/* Responsive layer — premium phone + tablet shell (matches Astute design).
+   Loaded last on the dashboard (after board.css + features.css + shell.css)
+   so these rules win the cascade without disturbing the desktop layout.
+   Desktop (>=1101px) is intentionally untouched except the phone-only
+   .topbar-brand, which stays hidden there. All tones are theme.css tokens;
+   no gradients, no glass, no hardcoded hex (chart.md). */
+
+/* Phone-only brand mark in the topbar (sidebar carries the brand elsewhere) */
+.topbar-brand{display:none}
+
+/* ── Tablet: static sidebar + horizontal snap board (761–1100px) ─────
+   The design shows the navy sidebar present on tablet with the board
+   running horizontally beside it. 900–1100px keeps the full sidebar;
+   761–899px collapses it to an icon rail (labels return in the drawer
+   below 761px). Columns are fixed-height lanes with their own card
+   scroll, like desktop, instead of a ragged wrapped grid. */
+@media (min-width:761px) and (max-width:1100px){
+  .sidebar{
+    position:static;flex:none;height:auto;
+    transform:none!important;visibility:visible!important;
+    transition:none;
+  }
+  .sidebar-backdrop{display:none!important}
+  .sidebar-close{display:none!important}
+  .sidebar .icon-btn.sidebar-toggle{display:none}
+  .content-top .mobile-menu{display:none!important}
+  .side-promo{display:none}
+
+  /* Board: one row of lanes, horizontal snap, next lane peeks */
+  .board-scroll{
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x proximity;
+    overscroll-behavior-x:contain;overscroll-behavior-y:none;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    padding:16px calc(20px + var(--safe-right)) 18px calc(20px + var(--safe-left));
+  }
+  .board-scroll::-webkit-scrollbar{display:none}
+  .board{
+    display:flex;flex-wrap:nowrap;align-items:stretch;
+    width:max-content;min-width:100%;height:100%;gap:16px;
+  }
+  .board>.column,.board>.column-new{
+    flex:0 0 274px;width:274px;min-width:0;max-width:none;
+    height:100%;max-height:none;scroll-snap-align:start;
+  }
+  .board>.column-new{align-self:flex-start;height:auto}
+  .board>.column{
+    display:flex;flex-direction:column;overflow:hidden;
+    padding:0;border:1px solid var(--lane-border);border-radius:12px;
+  }
+  .board>.column .cards{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;padding:10px 10px 6px;gap:12px;
+  }
+  .column-head{padding:11px 12px 10px}
+  .board[data-view="list"]{width:100%;min-width:0;height:auto}
+  .board-scroll:has(.board[data-view="list"]){
+    overflow-x:hidden;overflow-y:auto;
+  }
+  .board[data-view="list"]>.column{height:auto;flex-basis:auto;width:100%}
+
+  /* Header: one row, actions never wrap onto their own line unless the
+     board name itself forces it (min-width:0 + ellipsis on the title). */
+  .board-head-main{flex-wrap:wrap}
+  .board-title-block h1{flex:0 1 auto;min-width:0}
+  #board-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .board-actions{flex:none;margin-left:auto}
+}
+
+/* Tablet full sidebar (900–1100px): same navy nav as desktop, promo out
+   (the design's tablet frame crops it; board space wins). */
+@media (min-width:900px) and (max-width:1100px){
+  .sidebar{width:232px}
+}
+
+/* Tablet icon rail (761–899px portrait): tick + nav icons + board glyphs.
+   Create-forms and the account panel float beside the rail instead of
+   squeezing into 72px, so every action stays reachable. */
+@media (min-width:761px) and (max-width:899px){
+  .sidebar{width:72px;padding:16px 10px 12px}
+  .side-brand-row{flex-direction:column;justify-content:center;padding:0 0 10px}
+  .sidebar .brand span:last-child,
+  .side-nav-item span:not(.side-nav-badge),
+  .side-nav-badge,
+  .sidebar .side-head h2,
+  .sidebar .workspace-name,
+  .sidebar .workspace-manage,
+  .sidebar .side-new-board span,
+  .sidebar .board-item-main,
+  .sidebar .board-item-count,
+  .sidebar .side-user-name,
+  .sidebar .side-user-chevron{display:none}
+  .side-nav-item{justify-content:center;padding:0}
+  .side-new-board{justify-content:center;width:40px;margin:6px auto 0;padding:7px 0}
+  .sidebar .workspace-head{justify-content:center;padding:4px 0}
+  .sidebar .board-nav{padding-left:0}
+  .sidebar .board-item{
+    display:flex;align-items:center;justify-content:center;
+    min-height:42px;padding:5px 0;gap:0;
+  }
+  .sidebar .board-glyph{width:34px;height:34px;border-radius:9px;font-size:13px}
+  .side-user-summary{justify-content:center;padding:4px}
+  .sidebar .side-head.workspace-heading{
+    flex-direction:column;align-items:center;gap:4px;padding:10px 0 4px;
+  }
+  .sidebar .inline-form{
+    position:fixed;left:80px;top:110px;z-index:70;width:272px;
+    background:var(--frame-panel);border:1px solid var(--frame-line);
+    border-radius:12px;box-shadow:var(--shadow-paper-panel);
+  }
+  .side-user-menu .menu-panel{
+    position:fixed;left:80px;right:auto;top:auto;bottom:70px;width:248px;z-index:70;
+  }
+  /* Compact header: icon-link share frees the row for title + preset */
+  #share-board-btn{padding:6px 10px}
+  #share-board-btn .btn-label{
+    position:absolute;width:1px;height:1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap;
+  }
+}
+
+/* ── Phone: navy app bar + one-column board + circular FAB (<=760px) ──
+   Directly from the design: deep-navy bar with the Astute tick, bell and
+   avatar; cream surface below; title + preset pill on one row; a single
+   tinted lane in view with the next lane peeking; yellow + FAB. */
+@media (max-width:760px){
+  /* Navy app bar */
+  .content-top.topbar{
+    background:var(--frame-bg);
+    padding-top:calc(10px + var(--safe-top));
+    padding-bottom:10px;
+    gap:6px;
+  }
+  .content-top .mobile-menu{
+    display:inline-grid;color:var(--frame-ink);border-radius:10px;
+  }
+  @media (hover:hover){
+    .content-top .mobile-menu:hover{background:var(--frame-hover);color:var(--frame-ink)}
+  }
+  .content-top .mobile-menu:active{background:var(--frame-hover)}
+  .topbar-brand{
+    display:inline-flex;align-items:center;gap:8px;flex:none;
+    color:var(--frame-ink);text-decoration:none;
+    font:800 19px/1 var(--display);letter-spacing:-.02em;
+    min-height:44px;padding:0 4px 0 2px;
+  }
+  .topbar-brand .brand-mark{
+    width:auto;height:auto;background:transparent;color:var(--accent);
+    border-radius:0;box-shadow:none;display:grid;place-items:center;
+  }
+  .topbar-brand .brand-mark svg{
+    width:22px;height:22px;stroke:var(--accent);stroke-width:3.2;
+  }
+  .content-top .mobile-search{color:var(--frame-ink)}
+  .content-top .bell-btn{
+    background:transparent;border-color:var(--frame-line);
+    color:var(--frame-ink);box-shadow:none;
+  }
+  @media (hover:hover){
+    .content-top .bell-btn:hover{
+      background:var(--frame-hover);color:var(--frame-ink);border-color:var(--frame-line);
+    }
+  }
+  .content-top .bell-btn:active{background:var(--frame-hover)}
+  .content-top .notification-badge{border-color:var(--frame-bg)}
+  .content-top .topbar-right{border-left:0;padding-left:0}
+  .content-top .top-account-btn .avatar-top{
+    border-color:var(--frame-panel);
+    box-shadow:0 0 0 1px var(--frame-line);
+  }
+  /* Expanded search sits inside the navy bar as a cream pill */
+  .topbar.search-open .search-box{
+    top:calc(var(--safe-top) + 4px);height:44px;
+  }
+  /* 16px input text stops iOS focus zoom (mobile-native rule) */
+  .content-top .search-box input{font-size:16px}
+
+  /* Board header: title + preset pill row, quiet meta + segmented toggle.
+     Flex cluster (contents children): title truncates only when the row
+     truly runs out; the meta row wraps under by its basis. */
+  .board-head-main{
+    display:flex;flex-wrap:wrap;align-items:center;
+    column-gap:8px;row-gap:8px;min-width:0;
+  }
+  #board-title,.board-title-block>.board-title-input{
+    order:1;flex:0 1 auto;min-width:0;
+  }
+  .board-kicker{order:2;flex:none;max-width:none}
+  /* shell.css hides the preset menu on phones; the design keeps the
+     board-type pill inline after the title, so restore it here. */
+  .board-kicker .preset-menu{display:block}
+  /* Match shell.css's ID+class spec rule so Share stays a ghost icon */
+  #share-board-btn.btn-share{
+    order:3;background:transparent;border:0;margin-left:auto;
+  }
+  /* Dots menu joins the toggle on row two: with a long board name it
+     cannot fit row one, and there it groups with the other board
+     controls instead of wrapping beside the meta line. */
+  .board-actions .board-menu{order:6;flex:none;margin-left:auto}
+  .board-title-block h1{font-size:1.375rem}
+  .preset-pill{min-height:32px;padding:4px 11px 4px 5px}
+  .board-context{order:4;flex:1 1 calc(100% - 188px);min-width:0;gap:8px}
+  #board-meta{flex:1 1 auto}
+  .view-toggle{order:5;flex:none}
+  .view-toggle button{height:32px;min-height:32px;padding:0 11px;font-size:12px}
+  .view-toggle button svg{width:14px;height:14px}
+
+  /* Board: single tinted lane per screen, next lane peeks 16px */
+  .board-scroll{
+    scroll-padding-inline-start:calc(16px + var(--safe-left));
+    padding-bottom:calc(10px + var(--safe-bottom));
+  }
+  .board{
+    gap:12px;
+    padding:12px calc(16px + var(--safe-right)) 88px calc(16px + var(--safe-left));
+  }
+  .column,.column-new{
+    flex-basis:calc(100vw - 44px);width:calc(100vw - 44px);max-width:calc(100vw - 44px);
+  }
+  .column{
+    border:1px solid var(--lane-border);border-radius:16px;
+    background:var(--lane);
+  }
+  .column[data-stage="todo"]:not(.has-color){background-color:var(--column-todo)}
+  .column[data-stage="doing"]:not(.has-color){background-color:var(--column-doing)}
+  .column[data-stage="review"]:not(.has-color){background-color:var(--column-review)}
+  .column[data-stage="done"]:not(.has-color){background-color:var(--column-done)}
+  .column-head h2{font-size:1.02rem}
+  .board[data-view="list"]{width:100%;min-width:0}
+  .board[data-view="list"]>.column,
+  .board[data-view="list"]>.column-new{width:100%;max-width:none;flex-basis:auto}
+
+  /* Circular FAB (design): + only, label stays available to AT */
+  #new-card-btn:not(.hidden){
+    width:60px;height:60px;min-height:60px;padding:0;border-radius:50%;
+    right:calc(18px + var(--safe-right));
+    bottom:calc(18px + var(--safe-bottom));
+  }
+  #new-card-btn:not(.hidden):active{transform:scale(.94)}
+  #new-card-btn .plus-icon{width:24px;height:24px;stroke-width:2.4}
+  #new-card-btn .btn-label{
+    position:absolute;width:1px;height:1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap;
+  }
+  .board-dots:not(.hidden){
+    padding-top:2px;padding-bottom:calc(10px + var(--safe-bottom));
+  }
+}
+
+/* Small phones (<=400px): keep the two header rows on one screen width */
+@media (max-width:400px){
+  .board{
+    padding-left:calc(12px + var(--safe-left));
+    padding-right:calc(12px + var(--safe-right));
+  }
+  .board-scroll{scroll-padding-inline-start:calc(12px + var(--safe-left))}
+  .column,.column-new{
+    flex-basis:calc(100vw - 40px);width:calc(100vw - 40px);max-width:calc(100vw - 40px);
+  }
+  .board-title-block h1{font-size:1.25rem}
+  .preset-pill{padding:4px 8px 4px 5px}
+  .board-context{flex-basis:calc(100% - 176px)}
+  .view-toggle button{padding:0 9px;font-size:11.5px}
+}
+
+/* Tiny phones (<=340px): preset pill keeps its glyph, title keeps the room */
+@media (max-width:340px){
+  .preset-label,.preset-chevron{display:none}
+  #new-card-btn:not(.hidden){width:56px;height:56px;min-height:56px}
+}
