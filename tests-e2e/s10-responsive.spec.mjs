@@ -1,0 +1,233 @@
+// S10: responsive redesign acceptance — width matrix (overflow + band modes)
+// and phone interactions (column chips, bottom tab bar, add-task pill, card
+// drawer, completion). Screenshots land in %TEMP%/astute-s10-shots.
+import { launchBrowser, newAppContext, login, findBoard, makeChecks, BASE } from './harness.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const { check, finish } = makeChecks();
+const outDir = path.join(process.env.TEMP || '/tmp', 'astute-s10-shots');
+fs.mkdirSync(outDir, { recursive: true });
+
+const browser = await launchBrowser();
+
+async function openAt(w, h, touch = false) {
+  const ctx = await newAppContext(browser, {
+    viewport: { width: w, height: h },
+    hasTouch: touch,
+    isMobile: touch,
+  });
+  const page = await ctx.newPage();
+  await login(page, 'alice@e2e.local');
+  const board = await findBoard(page, 'HarnessBoard');
+  const item = page.locator(`[data-board-id="${board.id}"]`).first();
+  const cur = await item.getAttribute('aria-current').catch(() => null);
+  if (cur !== 'true') {
+    try { await item.click({ timeout: 5000 }); }
+    catch { await item.evaluate((el) => el.click()); }
+  }
+  await page.waitForSelector('.card', { timeout: 20000 });
+  await page.waitForTimeout(500);
+  return { ctx, page };
+}
+
+const measure = (page) => page.evaluate(() => {
+  const vis = (sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return false;
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0;
+  };
+  const sidebar = document.querySelector('#sidebar')?.getBoundingClientRect();
+  return {
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    bottomNav: vis('#bottom-nav'),
+    chips: vis('#column-chips'),
+    chipsCount: document.querySelectorAll('[data-column-chip]').length,
+    fabVisible: vis('#new-card-btn'),
+    dotsVisible: vis('#board-dots'),
+    sidebarW: sidebar ? Math.round(sidebar.width) : 0,
+    sidebarX: sidebar ? Math.round(sidebar.x) : -1,
+    sidebarTransform: getComputedStyle(document.querySelector('#sidebar')).transform,
+    topbarBg: getComputedStyle(document.querySelector('.content-top')).backgroundColor,
+  };
+});
+
+try {
+  // ── Width matrix: no horizontal overflow anywhere; band modes hold ──
+  const widths = [320, 360, 375, 390, 414, 430, 600, 768, 820, 1024, 1280, 1440];
+  for (const w of widths) {
+    const h = w <= 430 ? 812 : w <= 820 ? 1024 : 800;
+    const { ctx, page } = await openAt(w, h, w <= 820);
+    const m = await measure(page);
+    check(`w${w}: no horizontal page overflow`, !m.overflow);
+    if (w <= 760) {
+      check(`w${w}: bottom tab bar visible`, m.bottomNav);
+      check(`w${w}: column chips visible with both lists`, m.chips && m.chipsCount === 2, `count=${m.chipsCount}`);
+      check(`w${w}: floating FAB retired`, !m.fabVisible);
+      check(`w${w}: navy top bar`, m.topbarBg === 'rgb(9, 23, 39)', m.topbarBg);
+    } else {
+      check(`w${w}: bottom tab bar hidden`, !m.bottomNav);
+      check(`w${w}: chips hidden`, !m.chips);
+      check(`w${w}: sidebar static at left edge`, m.sidebarX === 0 && m.sidebarW >= 64, `w=${m.sidebarW} x=${m.sidebarX}`);
+    }
+    if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
+    if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
+    if (w === 1280) check('w1280: sidebar transform none (static)', m.sidebarTransform === 'none', m.sidebarTransform);
+    if ([375, 768, 1024, 1280].includes(w)) {
+      await page.screenshot({ path: path.join(outDir, `s10-${w}.png`) });
+    }
+    await ctx.close();
+  }
+
+  // ── Phone interactions (375px, touch) ──
+  {
+    const { ctx, page } = await openAt(375, 812, true);
+    const shot = async (name) => page.screenshot({ path: path.join(outDir, name) });
+
+    // Chip tap switches the visible column and syncs the active chip
+    await page.locator('[data-column-chip="1"]').tap();
+    await page.waitForFunction(
+      () => document.querySelector('[data-column-chip="1"]')?.getAttribute('aria-current') === 'true',
+      null, { timeout: 8000 },
+    ).catch(() => {});
+    await page.waitForTimeout(500);
+    const afterChip = await page.evaluate(() => {
+      const scroller = document.querySelector('#board-scroll').getBoundingClientRect();
+      const col = document.querySelectorAll('.board > .column')[1].getBoundingClientRect();
+      return {
+        active: document.querySelector('[data-column-chip="1"]')?.getAttribute('aria-current'),
+        inView: col.left >= scroller.left - 4 && col.left < scroller.right - 80,
+      };
+    });
+    check('chip tap: Doing chip becomes active', afterChip.active === 'true');
+    check('chip tap: Doing column scrolled into view', afterChip.inView, JSON.stringify(afterChip));
+
+    // Back-swipe (programmatic scroll to start) resyncs the chip
+    await page.evaluate(() => document.querySelector('#board-scroll').scrollTo({ left: 0 }));
+    await page.waitForFunction(
+      () => document.querySelector('[data-column-chip="0"]')?.getAttribute('aria-current') === 'true',
+      null, { timeout: 8000 },
+    ).catch(() => {});
+    check('scroll back: first chip active again',
+      await page.evaluate(() => document.querySelector('[data-column-chip="0"]')?.getAttribute('aria-current') === 'true'));
+
+    // Add task pill opens the active column quick-add
+    await page.locator('#column-add-task').tap();
+    await page.waitForTimeout(600);
+    const quickAdd = await page.evaluate(() => {
+      const ta = document.querySelector('.column .quick-add textarea');
+      return { rendered: !!ta, focused: document.activeElement === ta };
+    });
+    check('add-task pill: quick-add opens in active column', quickAdd.rendered, JSON.stringify(quickAdd));
+    await shot('s10-375-quickadd.png');
+    await page.locator('.quick-add .btn-text').first().click().catch(() => {});
+    await page.waitForTimeout(300);
+
+    // Bottom-nav + opens the full composer; Escape closes it
+    await page.locator('#bottomnav-add').tap();
+    await page.waitForTimeout(500);
+    check('bottom-nav +: composer opens',
+      await page.evaluate(() => !document.querySelector('#card-modal')?.classList.contains('hidden')));
+    await shot('s10-375-composer.png');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+
+    // Bottom-nav Search expands search and focuses the input
+    await page.locator('#bottomnav-search').tap();
+    await page.waitForTimeout(500);
+    const searchState = await page.evaluate(() => ({
+      open: document.querySelector('.topbar')?.classList.contains('search-open'),
+      focused: document.activeElement?.id === 'search-input',
+      font: getComputedStyle(document.querySelector('#search-input')).fontSize,
+    }));
+    check('bottom-nav Search: expands + focuses input', searchState.open && searchState.focused, JSON.stringify(searchState));
+    check('search input is 16px (no iOS zoom)', searchState.font === '16px', searchState.font);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+
+    // Bottom-nav Boards opens the drawer; Home closes it
+    await page.locator('#bottomnav-boards').tap();
+    await page.waitForTimeout(500);
+    check('bottom-nav Boards: drawer opens',
+      await page.evaluate(() => document.querySelector('#sidebar')?.classList.contains('open')));
+    await shot('s10-375-drawer.png');
+    // The open drawer is modal (covers the tab bar); its close button is
+    // the user path back, matching the native drawer pattern.
+    await page.locator('#sidebar-close-btn').tap();
+    await page.waitForTimeout(400);
+    check('drawer close button: drawer closes',
+      await page.evaluate(() => !document.querySelector('#sidebar')?.classList.contains('open')));
+    await page.locator('#bottomnav-home').tap();
+    await page.waitForTimeout(300);
+    check('bottom-nav Home: becomes active tab',
+      await page.evaluate(() => document.querySelector('#bottomnav-home')?.classList.contains('is-active')));
+
+    // Bottom-nav More opens drawer with the account panel expanded
+    await page.locator('#bottomnav-more').tap();
+    await page.waitForTimeout(500);
+    const moreState = await page.evaluate(() => ({
+      drawer: document.querySelector('#sidebar')?.classList.contains('open'),
+      menuOpen: document.querySelector('.side-user-menu')?.open,
+    }));
+    check('bottom-nav More: drawer + account panel open', moreState.drawer && moreState.menuOpen, JSON.stringify(moreState));
+    await page.locator('#sidebar-close-btn').click().catch(() => {});
+    await page.waitForTimeout(400);
+
+    // Card tap opens the full-screen detail; Escape returns to the board
+    await page.locator('.column[data-stage="todo"] .card').first().tap();
+    await page.waitForTimeout(700);
+    check('card tap: detail drawer opens',
+      await page.evaluate(() => document.querySelector('#card-drawer')?.classList.contains('open')));
+    await shot('s10-375-carddrawer.png');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    check('detail close: back on board',
+      await page.evaluate(() => !document.querySelector('#card-drawer')?.classList.contains('open')));
+
+    // Checkbox tap completes the card (coordinate tap, as a finger lands).
+    // Completion re-sorts the card to the list end, so track it by id.
+    const box = page.locator('.column[data-stage="todo"] .card .card-check').first();
+    const cardId = await box.evaluate((el) => el.closest('[data-card-id]')?.dataset.cardId);
+    const before = await box.getAttribute('aria-pressed');
+    const bb = await box.boundingBox();
+    await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    await page.waitForTimeout(900);
+    const after = await page.locator(`[data-card-id="${cardId}"] .card-check`).getAttribute('aria-pressed');
+    const diag = await page.evaluate(() => ({
+      drawerOpen: document.querySelector('#card-drawer')?.classList.contains('open'),
+      toast: document.querySelector('#toast-message')?.textContent ?? '',
+    }));
+    check('checkbox tap toggles completion', before !== after, `${before} -> ${after} ${JSON.stringify(diag)}`);
+
+    // List view retires the switcher; Kanban restores it
+    await page.locator('#board-view-toggle [data-board-view="list"]').tap();
+    await page.waitForTimeout(600);
+    check('list view: switcher hidden',
+      await page.evaluate(() => document.querySelector('#column-switcher')?.classList.contains('hidden')));
+    await page.locator('#board-view-toggle [data-board-view="kanban"]').tap();
+    await page.waitForTimeout(600);
+    check('kanban view: switcher back',
+      await page.evaluate(() => !document.querySelector('#column-switcher')?.classList.contains('hidden')));
+    await ctx.close();
+  }
+
+  // ── Tablet rail: create-board form floats beside the rail ──
+  {
+    const { ctx, page } = await openAt(768, 1024, true);
+    await page.locator('#new-board-btn').tap();
+    await page.waitForTimeout(500);
+    const form = await page.evaluate(() => {
+      const el = document.querySelector('#new-board-wrap');
+      const r = el?.getBoundingClientRect();
+      return { shown: !!el && !el.classList.contains('hidden'), w: r ? Math.round(r.width) : 0, x: r ? Math.round(r.x) : -1 };
+    });
+    check('tablet rail: create-board form floats usable', form.shown && form.w >= 240 && form.x >= 72, JSON.stringify(form));
+    await page.screenshot({ path: path.join(outDir, 's10-768-newboard.png') });
+    await ctx.close();
+  }
+} finally {
+  await browser.close();
+}
+process.exit(finish('S10_RESPONSIVE') ? 0 : 1);

@@ -200,7 +200,7 @@ export function initSearch(): void {
 
   document.addEventListener("click", (event) => {
     const target = event.target as Node;
-    if (target instanceof Element && target.closest("#mobile-search-btn")) return;
+    if (target instanceof Element && target.closest("#mobile-search-btn, #bottomnav-search")) return;
     if ($("#search-wrap")?.contains(target)) return;
     hideResults();
     if (mobileSearchOpen()) closeSearch();

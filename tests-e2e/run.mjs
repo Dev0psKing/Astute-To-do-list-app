@@ -52,7 +52,7 @@ try {
     cwd: root, env, stdio: 'ignore',
   });
   await waitForPort('http://127.0.0.1:8765/accounts/login/');
-  for (const spec of ['s1-focus', 's2-pin', 's3-identity', 's4-dnd', 's5-revocation', 's6-copy', 's7-preset', 's8-fonts', 's9-drawer-focus']) {
+  for (const spec of ['s1-focus', 's2-pin', 's3-identity', 's4-dnd', 's5-revocation', 's6-copy', 's7-preset', 's8-fonts', 's9-drawer-focus', 's10-responsive']) {
     console.log(`\n===== ${spec} =====`);
     const r = spawnSync(process.execPath, [`tests-e2e/${spec}.spec.mjs`], { cwd: root, stdio: 'inherit' });
     if (r.status !== 0) exitCode = 1;

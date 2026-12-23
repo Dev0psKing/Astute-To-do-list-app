@@ -8,6 +8,12 @@
 /* Phone-only brand mark in the topbar (sidebar carries the brand elsewhere) */
 .topbar-brand{display:none}
 
+/* Phone-only chrome (bottom tab bar + column switcher): hidden until the
+   phone band below turns them on. The .hidden class (theme.css, !important)
+   still wins over the phone display rules when JS retires them. */
+.bottom-nav{display:none}
+.column-switcher{display:none}
+
 /* ── Tablet: static sidebar + horizontal snap board (761–1100px) ─────
    The design shows the navy sidebar present on tablet with the board
    running horizontally beside it. 900–1100px keeps the full sidebar;
@@ -25,6 +31,40 @@
   .sidebar .icon-btn.sidebar-toggle{display:none}
   .content-top .mobile-menu{display:none!important}
   .side-promo{display:none}
+
+  /* Navy tablet topbar (design tablet frame): dark bar, dark search pill,
+     ghost bell — the cream search treatment stays desktop-only. */
+  .content-top.topbar{background:var(--frame-bg)}
+  .content-top .search-box{
+    background:var(--frame-panel);border-color:var(--frame-line);color:var(--frame-muted);
+  }
+  .content-top .search-box:focus-within{
+    border-color:var(--accent-hi);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);
+  }
+  .content-top .search-box input{color:var(--frame-ink)}
+  .content-top .search-box input::placeholder{color:var(--frame-faint)}
+  .content-top .kbd-btn{
+    background:var(--frame-active);border-color:var(--frame-line);color:var(--frame-muted);
+  }
+  @media (hover:hover){
+    .content-top .kbd-btn:hover{
+      color:var(--frame-ink);border-color:var(--frame-line);background:var(--frame-hover);
+    }
+    .content-top .bell-btn:hover{
+      background:var(--frame-hover);color:var(--frame-ink);border-color:var(--frame-line);
+    }
+  }
+  .content-top .icon-btn{color:var(--frame-ink)}
+  .content-top .bell-btn{
+    background:transparent;border-color:var(--frame-line);box-shadow:none;color:var(--frame-ink);
+  }
+  .content-top .topbar-right{border-left-color:var(--frame-line)}
+  .content-top .notification-badge{border-color:var(--frame-bg)}
+  .content-top .top-account-btn .avatar-top{
+    border-color:var(--frame-panel);box-shadow:0 0 0 1px var(--frame-line);
+  }
+  .content-top .top-account-chevron{color:var(--frame-muted)}
 
   /* Board: one row of lanes, horizontal snap, next lane peeks */
   .board-scroll{
@@ -132,13 +172,8 @@
     padding-bottom:10px;
     gap:6px;
   }
-  .content-top .mobile-menu{
-    display:inline-grid;color:var(--frame-ink);border-radius:10px;
-  }
-  @media (hover:hover){
-    .content-top .mobile-menu:hover{background:var(--frame-hover);color:var(--frame-ink)}
-  }
-  .content-top .mobile-menu:active{background:var(--frame-hover)}
+  /* Drawer lives in the bottom tab bar (Boards/More), not the top bar */
+  .content-top.topbar .mobile-menu{display:none}
   .topbar-brand{
     display:inline-flex;align-items:center;gap:8px;flex:none;
     color:var(--frame-ink);text-decoration:none;
@@ -206,46 +241,108 @@
   .view-toggle button{height:32px;min-height:32px;padding:0 11px;font-size:12px}
   .view-toggle button svg{width:14px;height:14px}
 
-  /* Board: single tinted lane per screen, next lane peeks 16px */
+  /* Board: one lane per screen, next lane peeks 16px. Cards sit directly
+     on the cream canvas (design phone frame) — the lane itself is a
+     transparent stack with a slim head row, not a pastel well. Saved
+     user column colours (.has-color) keep their tint. */
   .board-scroll{
     scroll-padding-inline-start:calc(16px + var(--safe-left));
     padding-bottom:calc(10px + var(--safe-bottom));
+    background:var(--canvas);
   }
   .board{
     gap:12px;
-    padding:12px calc(16px + var(--safe-right)) 88px calc(16px + var(--safe-left));
+    padding:4px calc(16px + var(--safe-right)) 26px calc(16px + var(--safe-left));
   }
   .column,.column-new{
     flex-basis:calc(100vw - 44px);width:calc(100vw - 44px);max-width:calc(100vw - 44px);
   }
-  .column{
-    border:1px solid var(--lane-border);border-radius:16px;
-    background:var(--lane);
+  .board .column{
+    border:0;border-radius:0;background:transparent;padding:0 2px;
   }
-  .column[data-stage="todo"]:not(.has-color){background-color:var(--column-todo)}
-  .column[data-stage="doing"]:not(.has-color){background-color:var(--column-doing)}
-  .column[data-stage="review"]:not(.has-color){background-color:var(--column-review)}
-  .column[data-stage="done"]:not(.has-color){background-color:var(--column-done)}
-  .column-head h2{font-size:1.02rem}
+  .board .column[data-stage="todo"]:not(.has-color),
+  .board .column[data-stage="doing"]:not(.has-color),
+  .board .column[data-stage="review"]:not(.has-color),
+  .board .column[data-stage="done"]:not(.has-color){background-color:transparent}
+  .board .column-head{padding:14px 4px 8px;gap:8px}
+  .board .column[data-stage]:not(.has-color) .column-head{background:transparent}
+  .column-head h2{font-size:1.02rem;color:var(--ink)}
+  .board .column-count{
+    background:transparent;border:0;padding:0;
+    color:var(--ink-3);font-size:12px;font-weight:600;
+  }
+  .board .column-new{background:transparent}
   .board[data-view="list"]{width:100%;min-width:0}
   .board[data-view="list"]>.column,
   .board[data-view="list"]>.column-new{width:100%;max-width:none;flex-basis:auto}
+  /* Per-column quick-add buttons retire behind the switcher's Add task
+     pill in Kanban; List view keeps its per-list buttons. */
+  .board .column .quick-add-btn{display:none}
+  .board[data-view="list"] .column .quick-add-btn{display:flex}
 
-  /* Circular FAB (design): + only, label stays available to AT */
-  #new-card-btn:not(.hidden){
-    width:60px;height:60px;min-height:60px;padding:0;border-radius:50%;
-    right:calc(18px + var(--safe-right));
-    bottom:calc(18px + var(--safe-bottom));
+  /* The bottom tab bar's raised + is the composer trigger now; the old
+     floating FAB and the scroll dots retire on phones (chips take over
+     position indication). */
+  #new-card-btn:not(.hidden){display:none}
+  .board-dots:not(.hidden){display:none}
+
+  /* Column switcher: tappable list chips with counts + Add task pill */
+  .column-switcher{
+    display:flex;flex-direction:column;gap:9px;flex:none;
+    padding:2px calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
   }
-  #new-card-btn:not(.hidden):active{transform:scale(.94)}
-  #new-card-btn .plus-icon{width:24px;height:24px;stroke-width:2.4}
-  #new-card-btn .btn-label{
-    position:absolute;width:1px;height:1px;overflow:hidden;
-    clip-path:inset(50%);white-space:nowrap;
+  .column-chips{
+    display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
   }
-  .board-dots:not(.hidden){
-    padding-top:2px;padding-bottom:calc(10px + var(--safe-bottom));
+  .column-chips::-webkit-scrollbar{display:none}
+  .column-chip{
+    flex:none;display:inline-flex;align-items:center;gap:6px;
+    min-height:40px;padding:0 15px;border-radius:999px;
+    background:var(--surface);border:1px solid var(--surface-line-strong);
+    color:var(--ink-2);font-family:var(--body);font-size:13px;font-weight:600;
+    transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease);
   }
+  .column-chip-count{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.72}
+  .column-chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+  .column-chip:active{transform:scale(.97)}
+  .column-add-task{
+    align-self:center;display:inline-flex;align-items:center;gap:7px;
+    min-height:46px;padding:0 28px;border:0;border-radius:999px;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:var(--body);font-size:15px;font-weight:700;
+    box-shadow:0 10px 22px -12px color-mix(in srgb,var(--frame-bg) 55%,transparent);
+    transition:transform 100ms var(--ease),background var(--t-fast) var(--ease);
+  }
+  .column-add-task svg{width:17px;height:17px;stroke-width:2.6}
+  .column-add-task:active{transform:scale(.97);background:var(--accent-hi)}
+
+  /* Bottom tab bar (design phone frame): in-flow flex item, so it can
+     never cover cards — the scroller simply ends above it. */
+  .bottom-nav{
+    display:flex;flex:none;align-items:flex-start;gap:2px;
+    padding:6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
+    background:var(--frame-bg);border-top:1px solid var(--frame-line);
+  }
+  .bottom-nav-btn{
+    flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:52px;padding:4px 2px;border:0;border-radius:12px;background:transparent;
+    color:var(--frame-muted);font-family:var(--body);font-size:10.5px;font-weight:600;
+  }
+  .bottom-nav-btn svg{width:23px;height:23px}
+  .bottom-nav-btn.is-active{color:var(--accent)}
+  .bottom-nav-btn:active{background:var(--frame-hover)}
+  .bottom-nav-add{
+    flex:none;width:56px;height:56px;margin:-16px 6px 0;border:0;border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--accent);color:var(--accent-ink);
+    box-shadow:0 12px 24px -10px color-mix(in srgb,var(--frame-bg) 70%,transparent),
+      inset 0 -2px 0 color-mix(in srgb,var(--accent-ink) 14%,transparent);
+    transition:transform 100ms var(--ease),background var(--t-fast) var(--ease);
+  }
+  .bottom-nav-add svg{width:26px;height:26px;stroke-width:2.4}
+  .bottom-nav-add:active{transform:scale(.94);background:var(--accent-hi)}
 }
 
 /* Small phones (<=400px): keep the two header rows on one screen width */
@@ -262,10 +359,22 @@
   .preset-pill{padding:4px 8px 4px 5px}
   .board-context{flex-basis:calc(100% - 176px)}
   .view-toggle button{padding:0 9px;font-size:11.5px}
+  .column-switcher{
+    padding-left:calc(12px + var(--safe-left));
+    padding-right:calc(12px + var(--safe-right));
+  }
 }
 
 /* Tiny phones (<=340px): preset pill keeps its glyph, title keeps the room */
 @media (max-width:340px){
   .preset-label,.preset-chevron{display:none}
-  #new-card-btn:not(.hidden){width:56px;height:56px;min-height:56px}
+}
+
+/* Large phones (561–760px): one lane in view, capped so cards stay a
+   readable measure instead of stretching edge to edge. */
+@media (min-width:561px) and (max-width:760px){
+  .column,.column-new{
+    flex-basis:min(calc(100vw - 44px),500px);
+    width:min(calc(100vw - 44px),500px);max-width:min(calc(100vw - 44px),500px);
+  }
 }

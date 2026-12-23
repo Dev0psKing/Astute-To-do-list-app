@@ -140,6 +140,76 @@ let boardDotsActive = -1;
 let boardDotsLabel = "";
 let boardDotsRaf = 0;
 
+// Phone column switcher: tappable list chips with counts (design:
+  // "To Do 5 | In Progress 4 | …"). Synced from the same active-column
+  // computation as the dots so swipe and tap agree; rebuilt only when a
+  // title/count signature changes, never on scroll.
+let columnChipsSignature = "";
+
+function scrollColumnToIndex(index: number): void {
+  const scroller = $("#board-scroll");
+  const root = $("#board");
+  const column = root?.querySelectorAll<HTMLElement>(".column")[index];
+  if (!scroller || !root || !column) return;
+  const padLeft = parseFloat(getComputedStyle(root).paddingLeft) || 0;
+  const box = scroller.getBoundingClientRect();
+  const rect = column.getBoundingClientRect();
+  const left = scroller.scrollLeft + (rect.left - box.left) - padLeft;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scroller.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
+}
+
+function syncColumnChips(
+  columns: HTMLElement[],
+  active: number,
+  root: HTMLElement,
+): void {
+  const switcher = $("#column-switcher");
+  const chipsEl = $("#column-chips");
+  if (!switcher || !chipsEl) return;
+  const titles = columns.map(
+    (column) =>
+      column.querySelector<HTMLElement>("[data-column-title]")?.textContent ?? "",
+  );
+  const counts = columns.map(
+    (column) => column.querySelector<HTMLElement>(".column-count")?.textContent ?? "",
+  );
+  const signature = titles.map((title, i) => `${title}${counts[i]}`).join("");
+  const isListView = root.dataset.view === "list";
+  switcher.classList.toggle("hidden", columns.length === 0 || isListView);
+  chipsEl.classList.toggle("hidden", columns.length <= 1);
+  if (signature !== columnChipsSignature) {
+    columnChipsSignature = signature;
+    chipsEl.replaceChildren(
+      ...titles.map((title, index) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "column-chip";
+        chip.dataset.columnChip = String(index);
+        const name = document.createElement("span");
+        name.textContent = title;
+        const count = document.createElement("span");
+        count.className = "column-chip-count";
+        count.textContent = counts[index];
+        chip.append(name, count);
+        return chip;
+      }),
+    );
+  }
+  let activeChanged = false;
+  chipsEl.querySelectorAll<HTMLButtonElement>("[data-column-chip]").forEach((chip, index) => {
+    const on = index === active;
+    if (on && !chip.classList.contains("is-active")) activeChanged = true;
+    chip.classList.toggle("is-active", on);
+    if (on) chip.setAttribute("aria-current", "true");
+    else chip.removeAttribute("aria-current");
+  });
+  if (activeChanged && chipsEl.offsetParent !== null) {
+    chipsEl.querySelectorAll<HTMLButtonElement>("[data-column-chip]")[active]
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
 function syncBoardDots(): void {
   const dots = $("#board-dots");
   const scroller = $("#board-scroll");
@@ -181,6 +251,7 @@ function syncBoardDots(): void {
       dot.classList.toggle("is-active", index === active);
     });
   }
+  syncColumnChips(columns, active, root);
 
   const title =
     columns[active]?.querySelector<HTMLElement>("[data-column-title]")
@@ -1496,6 +1567,8 @@ function applyBoardView(): void {
     button.classList.toggle("is-active", active);
     button.classList.toggle("active", active);
   });
+  // The column switcher retires in List view; resync without a re-render.
+  scheduleBoardDotsSync();
 }
 
 function setBoardView(view: string): void {
@@ -2679,6 +2752,24 @@ export function initBoardView(): void {
   });
 
   $("#new-card-btn")?.addEventListener("click", openNewCardForCurrentList);
+  $("#bottomnav-add")?.addEventListener("click", openNewCardForCurrentList);
+  $("#bottomnav-search")?.addEventListener("click", () => {
+    $("#mobile-search-btn")?.click();
+  });
+  $("#column-chips")?.addEventListener("click", (event) => {
+    const chip = (event.target as HTMLElement).closest<HTMLButtonElement>(
+      "[data-column-chip]",
+    );
+    if (!chip) return;
+    scrollColumnToIndex(Number(chip.dataset.columnChip));
+  });
+  $("#column-add-task")?.addEventListener("click", () => {
+    const columns = $("#board")?.querySelectorAll<HTMLElement>(".column");
+    const index = boardDotsActive >= 0 ? boardDotsActive : 0;
+    const quickAdd = columns?.[index]?.querySelector<HTMLButtonElement>(".quick-add-btn");
+    if (quickAdd) quickAdd.click();
+    else openNewCardForCurrentList();
+  });
   $$<HTMLButtonElement>("#board-view-toggle [data-board-view]").forEach((button) => {
     button.addEventListener("click", () => {
       setBoardView(button.dataset.boardView === "list" ? "list" : "kanban");

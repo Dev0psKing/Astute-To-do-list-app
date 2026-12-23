@@ -44,11 +44,22 @@ function renderAll(scopes: RenderScope[] = ALL_RENDER_SCOPES): void {
   if (requested.has("presence")) renderPresence();
 }
 
+function setBottomNavActive(id: string): void {
+  document.querySelectorAll<HTMLElement>("#bottom-nav .bottom-nav-btn").forEach((btn) => {
+    const on = btn.id === id;
+    btn.classList.toggle("is-active", on);
+    if (on) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
+  });
+}
+
 function syncSidebarToggle(): void {
   const menuBtn = $("#mobile-menu-btn");
   const toggleBtn = $("#sidebar-toggle-btn");
   const drawerOpen = $("#sidebar")?.classList.contains("open") ?? false;
   menuBtn?.setAttribute("aria-expanded", String(drawerOpen));
+  $("#bottomnav-boards")?.setAttribute("aria-expanded", String(drawerOpen));
+  $("#bottomnav-more")?.setAttribute("aria-expanded", String(drawerOpen));
   const collapsed = document.documentElement.classList.contains("sidebar-collapsed");
   toggleBtn?.setAttribute("aria-expanded", String(!collapsed));
   toggleBtn?.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
@@ -172,6 +183,34 @@ function initBoardsSidebar(): void {
       closeSidebar(true);
     } else {
       openSidebar();
+    }
+  });
+  $("#bottomnav-home")?.addEventListener("click", () => {
+    closeSidebar();
+    setBottomNavActive("bottomnav-home");
+    $("#board-scroll")?.scrollTo({ top: 0, left: 0 });
+  });
+  $("#bottomnav-boards")?.addEventListener("click", () => {
+    if ($("#sidebar")?.classList.contains("open")) {
+      closeSidebar(true);
+    } else {
+      setBottomNavActive("bottomnav-boards");
+      openSidebar();
+    }
+  });
+  $("#bottomnav-more")?.addEventListener("click", (event) => {
+    // Keep the document outside-click closer from undoing the panel open.
+    event.stopPropagation();
+    if ($("#sidebar")?.classList.contains("open")) {
+      closeSidebar(true);
+      return;
+    }
+    setBottomNavActive("bottomnav-more");
+    openSidebar();
+    const menu = $(".side-user-menu") as HTMLDetailsElement | null;
+    if (menu && !menu.open) {
+      menu.open = true;
+      $("#top-account-btn")?.setAttribute("aria-expanded", "true");
     }
   });
   $("#sidebar-toggle-btn")?.addEventListener("click", toggleDesktopSidebar);

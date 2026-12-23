@@ -1,0 +1,796 @@
+{
+  "generatedAt": "2026-12-23T01:58:54.283Z",
+  "mode": "ci",
+  "env": {
+    "platform": "win32",
+    "node": "v24.16.0",
+    "userAgent": "146.0.3856.109",
+    "ci": false
+  },
+  "notes": [
+    "commitMs = MutationObserver microtask timestamp (not rAF polling). presentMs = next rAF callback timestamp.",
+    "Local dev server + SQLite; production Vercel/Postgres timings will differ. See report Limitations.",
+    "board_switch alternates direction pooled per config (30->300 in size-30 config, 300->30 in size-300 config)."
+  ],
+  "configs": [
+    {
+      "size": 30,
+      "viewport": "desktop",
+      "cards": 30,
+      "ops": {
+        "check": {
+          "commitMs": {
+            "n": 7,
+            "median": 1,
+            "p95": 9.7,
+            "max": 9.7,
+            "min": 0.8,
+            "mean": 2.4,
+            "sd": 3,
+            "all": [
+              0.8,
+              1,
+              1,
+              1,
+              1.5,
+              1.8,
+              9.7
+            ]
+          },
+          "presentMs": {
+            "n": 7,
+            "median": 3.6,
+            "p95": 13,
+            "max": 13,
+            "min": 0.5,
+            "mean": 6.29,
+            "sd": 5.81,
+            "all": [
+              0.5,
+              0.6,
+              0.6,
+              3.6,
+              12.7,
+              13,
+              13
+            ]
+          },
+          "ackMs": {
+            "n": 7,
+            "median": 54.1,
+            "p95": 83.4,
+            "max": 83.4,
+            "min": 40.4,
+            "mean": 55.51,
+            "sd": 13.71,
+            "all": [
+              40.4,
+              43.1,
+              47.7,
+              54.1,
+              54.8,
+              65.1,
+              83.4
+            ]
+          },
+          "requests": {
+            "n": 7,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1,
+            "mean": 1,
+            "sd": 0,
+            "all": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 375,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "PATCH /api/items/1d853172-cf75-4ac8-bbe4-3c3f09a3ef8a/"
+            ],
+            [
+              "PATCH /api/items/1d853172-cf75-4ac8-bbe4-3c3f09a3ef8a/"
+            ],
+            [
+              "PATCH /api/items/1d853172-cf75-4ac8-bbe4-3c3f09a3ef8a/"
+            ]
+          ]
+        },
+        "pin": {
+          "commitMs": {
+            "n": 7,
+            "median": 1.2,
+            "p95": 1.8,
+            "max": 1.8,
+            "min": 0.6,
+            "mean": 1.21,
+            "sd": 0.34,
+            "all": [
+              0.6,
+              1.1,
+              1.1,
+              1.2,
+              1.3,
+              1.4,
+              1.8
+            ]
+          },
+          "presentMs": {
+            "n": 7,
+            "median": 7.2,
+            "p95": 14.9,
+            "max": 14.9,
+            "min": 0.37,
+            "mean": 8.08,
+            "sd": 4.6,
+            "all": [
+              0.37,
+              4.3,
+              6.6,
+              7.2,
+              11.2,
+              12,
+              14.9
+            ]
+          },
+          "ackMs": {
+            "n": 7,
+            "median": 25,
+            "p95": 33.2,
+            "max": 33.2,
+            "min": 20.9,
+            "mean": 26.01,
+            "sd": 3.61,
+            "all": [
+              20.9,
+              23.6,
+              25,
+              25,
+              26,
+              28.4,
+              33.2
+            ]
+          },
+          "requests": {
+            "n": 7,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1,
+            "mean": 1,
+            "sd": 0,
+            "all": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 85,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "POST /api/boards/35cde3e7-6c6a-466e-bbe0-30953ed5cc0b/pins/"
+            ],
+            [
+              "POST /api/boards/35cde3e7-6c6a-466e-bbe0-30953ed5cc0b/pins/"
+            ],
+            [
+              "POST /api/boards/35cde3e7-6c6a-466e-bbe0-30953ed5cc0b/pins/"
+            ]
+          ]
+        },
+        "drawer_open": {
+          "commitMs": {
+            "n": 20,
+            "median": 8.1,
+            "p95": 17,
+            "max": 38.5,
+            "min": 3.6,
+            "mean": 10.12,
+            "sd": 7.5,
+            "all": [
+              3.6,
+              4.1,
+              4.4,
+              4.6,
+              5.2,
+              5.6,
+              6.4,
+              7.5,
+              8,
+              8.1,
+              8.1,
+              8.6,
+              9.1,
+              10.8,
+              10.9,
+              13.1,
+              13.9,
+              15,
+              17,
+              38.5
+            ]
+          },
+          "presentMs": {
+            "n": 20,
+            "median": 6.83,
+            "p95": 14,
+            "max": 21.2,
+            "min": 0.06,
+            "mean": 7.93,
+            "sd": 5.14,
+            "all": [
+              0.06,
+              0.56,
+              2.79,
+              3.1,
+              4.19,
+              4.29,
+              4.69,
+              5.21,
+              6.5,
+              6.83,
+              7.06,
+              7.62,
+              9.7,
+              10.5,
+              10.76,
+              12.82,
+              13.02,
+              13.63,
+              14,
+              21.2
+            ]
+          },
+          "ackMs": {
+            "n": 0,
+            "median": null,
+            "p95": null,
+            "max": null,
+            "min": null,
+            "all": []
+          },
+          "requests": {
+            "n": 20,
+            "median": 0,
+            "p95": 1,
+            "max": 1,
+            "min": 0,
+            "mean": 0.1,
+            "sd": 0.3,
+            "all": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 0,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "GET /api/items/1d853172-cf75-4ac8-bbe4-3c3f09a3ef8a/comments/"
+            ],
+            [],
+            []
+          ]
+        },
+        "board_switch": {
+          "commitMs": {
+            "n": 7,
+            "median": 88.2,
+            "p95": 127.5,
+            "max": 127.5,
+            "min": 64,
+            "mean": 95.19,
+            "sd": 22.65,
+            "all": [
+              64,
+              74.7,
+              80.7,
+              88.2,
+              110,
+              121.2,
+              127.5
+            ]
+          },
+          "presentMs": {
+            "n": 7,
+            "median": 81.32,
+            "p95": 113.25,
+            "max": 113.25,
+            "min": 47.76,
+            "mean": 85.64,
+            "sd": 22.21,
+            "all": [
+              47.76,
+              65.95,
+              79.78,
+              81.32,
+              103.65,
+              107.78,
+              113.25
+            ]
+          },
+          "ackMs": {
+            "n": 7,
+            "median": 73.2,
+            "p95": 121,
+            "max": 121,
+            "min": 56.9,
+            "mean": 84.61,
+            "sd": 22.32,
+            "all": [
+              56.9,
+              69.1,
+              70,
+              73.2,
+              89.4,
+              112.7,
+              121
+            ]
+          },
+          "requests": {
+            "n": 7,
+            "median": 3,
+            "p95": 3,
+            "max": 3,
+            "min": 3,
+            "mean": 3,
+            "sd": 0,
+            "all": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 161935,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/pins/",
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/",
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/sync/"
+            ],
+            [
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/pins/",
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/",
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/sync/"
+            ],
+            [
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/pins/",
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/",
+              "GET /api/boards/85a1bd13-ef13-4766-a375-ad44f978e1c3/sync/"
+            ]
+          ]
+        }
+      },
+      "reload": {
+        "firstCardWallMs": {
+          "n": 3,
+          "median": 401,
+          "p95": 441,
+          "max": 441,
+          "min": 303,
+          "mean": 381.67,
+          "sd": 57.97,
+          "all": [
+            303,
+            401,
+            441
+          ]
+        },
+        "fcpMs": {
+          "n": 3,
+          "median": 232,
+          "p95": 280,
+          "max": 280,
+          "min": 108,
+          "mean": 206.67,
+          "sd": 72.47,
+          "all": [
+            108,
+            232,
+            280
+          ]
+        }
+      }
+    },
+    {
+      "size": 30,
+      "viewport": "mobile",
+      "cards": 30,
+      "ops": {
+        "check": {
+          "commitMs": {
+            "n": 7,
+            "median": 1.1,
+            "p95": 2.7,
+            "max": 2.7,
+            "min": 0.9,
+            "mean": 1.37,
+            "sd": 0.57,
+            "all": [
+              0.9,
+              1,
+              1.1,
+              1.1,
+              1.3,
+              1.5,
+              2.7
+            ]
+          },
+          "presentMs": {
+            "n": 7,
+            "median": 9.9,
+            "p95": 14.9,
+            "max": 14.9,
+            "min": 1.7,
+            "mean": 9.54,
+            "sd": 4.39,
+            "all": [
+              1.7,
+              5.3,
+              8.7,
+              9.9,
+              13,
+              13.3,
+              14.9
+            ]
+          },
+          "ackMs": {
+            "n": 7,
+            "median": 42.2,
+            "p95": 54.4,
+            "max": 54.4,
+            "min": 37.7,
+            "mean": 43.63,
+            "sd": 5.85,
+            "all": [
+              37.7,
+              38.3,
+              39.3,
+              42.2,
+              43.6,
+              49.9,
+              54.4
+            ]
+          },
+          "requests": {
+            "n": 7,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1,
+            "mean": 1,
+            "sd": 0,
+            "all": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 387,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "PATCH /api/items/afb6f166-a947-48bb-b149-f9284dea5ac4/"
+            ],
+            [
+              "PATCH /api/items/afb6f166-a947-48bb-b149-f9284dea5ac4/"
+            ],
+            [
+              "PATCH /api/items/afb6f166-a947-48bb-b149-f9284dea5ac4/"
+            ]
+          ]
+        },
+        "pin": {
+          "commitMs": {
+            "n": 7,
+            "median": 1.2,
+            "p95": 2.9,
+            "max": 2.9,
+            "min": 0.7,
+            "mean": 1.5,
+            "sd": 0.68,
+            "all": [
+              0.7,
+              1,
+              1.2,
+              1.2,
+              1.6,
+              1.9,
+              2.9
+            ]
+          },
+          "presentMs": {
+            "n": 7,
+            "median": 2.6,
+            "p95": 11.9,
+            "max": 11.9,
+            "min": 0.8,
+            "mean": 5.01,
+            "sd": 4.07,
+            "all": [
+              0.8,
+              1.2,
+              2.5,
+              2.6,
+              6.4,
+              9.7,
+              11.9
+            ]
+          },
+          "ackMs": {
+            "n": 7,
+            "median": 23.6,
+            "p95": 34.9,
+            "max": 34.9,
+            "min": 19.3,
+            "mean": 25.66,
+            "sd": 5.82,
+            "all": [
+              19.3,
+              19.5,
+              22.1,
+              23.6,
+              27.2,
+              33,
+              34.9
+            ]
+          },
+          "requests": {
+            "n": 7,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1,
+            "mean": 1,
+            "sd": 0,
+            "all": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 125,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "POST /api/boards/35cde3e7-6c6a-466e-bbe0-30953ed5cc0b/pins/"
+            ],
+            [
+              "POST /api/boards/35cde3e7-6c6a-466e-bbe0-30953ed5cc0b/pins/"
+            ],
+            [
+              "POST /api/boards/35cde3e7-6c6a-466e-bbe0-30953ed5cc0b/pins/"
+            ]
+          ]
+        },
+        "drawer_open": {
+          "commitMs": {
+            "n": 20,
+            "median": 7.2,
+            "p95": 14.4,
+            "max": 31.1,
+            "min": 3.7,
+            "mean": 8.3,
+            "sd": 5.8,
+            "all": [
+              3.7,
+              4,
+              4.1,
+              4.3,
+              4.8,
+              4.8,
+              5.5,
+              7.1,
+              7.1,
+              7.2,
+              7.6,
+              7.8,
+              7.8,
+              7.9,
+              8.1,
+              9.2,
+              9.2,
+              10.2,
+              14.4,
+              31.1
+            ]
+          },
+          "presentMs": {
+            "n": 20,
+            "median": 4.47,
+            "p95": 12.8,
+            "max": 13.9,
+            "min": 0.72,
+            "mean": 6.55,
+            "sd": 4.45,
+            "all": [
+              0.72,
+              0.98,
+              1.27,
+              1.9,
+              2.4,
+              3.04,
+              3.42,
+              3.6,
+              3.92,
+              4.47,
+              6.3,
+              6.77,
+              7.67,
+              10.8,
+              11.3,
+              11.4,
+              11.8,
+              12.6,
+              12.8,
+              13.9
+            ]
+          },
+          "ackMs": {
+            "n": 0,
+            "median": null,
+            "p95": null,
+            "max": null,
+            "min": null,
+            "all": []
+          },
+          "requests": {
+            "n": 20,
+            "median": 0,
+            "p95": 1,
+            "max": 1,
+            "min": 0,
+            "mean": 0.1,
+            "sd": 0.3,
+            "all": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ]
+          },
+          "longtasks": {
+            "totalCount": 0,
+            "maxDurationMs": 0
+          },
+          "payloadEncodedMedian": 0,
+          "errors": 0,
+          "requestSamples": [
+            [
+              "GET /api/items/afb6f166-a947-48bb-b149-f9284dea5ac4/comments/"
+            ],
+            [],
+            []
+          ]
+        }
+      },
+      "reload": {
+        "firstCardWallMs": {
+          "n": 3,
+          "median": 306,
+          "p95": 607,
+          "max": 607,
+          "min": 296,
+          "mean": 403,
+          "sd": 144.31,
+          "all": [
+            296,
+            306,
+            607
+          ]
+        },
+        "fcpMs": {
+          "n": 3,
+          "median": 100,
+          "p95": 504,
+          "max": 504,
+          "min": 88,
+          "mean": 230.67,
+          "sd": 193.34,
+          "all": [
+            88,
+            100,
+            504
+          ]
+        }
+      }
+    }
+  ],
+  "idleSync": {
+    "windowMs": 32000,
+    "counts": {
+      "board": 0,
+      "sidebar": 0,
+      "presence": 3,
+      "card": 0
+    },
+    "syncRequests": 3,
+    "syncBytes": 6153,
+    "playwrightRequests": 3
+  }
+}
