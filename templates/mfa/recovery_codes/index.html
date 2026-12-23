@@ -1,50 +1,90 @@
 {% extends "settings_base.html" %}
+{% load static %}
 
 {% block title %}Recovery codes · Astute{% endblock %}
 {% block nav_security %} aria-current="page"{% endblock %}
 
-{% block settings_content %}
-<header class="settings-head">
-  <span class="board-kicker">Security</span>
-  <h1>Recovery codes</h1>
-  <p class="settings-lede">Keep these one-time codes somewhere safe. Each code can be used once if you lose access to your authenticator app.</p>
-</header>
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile3" />
+<link rel="stylesheet" href="{% static 'css/mfa.css' %}?v=mfa2" />
+{% endblock %}
 
-<section class="panel" aria-labelledby="recovery-codes-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="recovery-codes-title">Unused codes</h2>
-      <p>There {{ unused_codes|length|pluralize:"is,are" }} {{ unused_codes|length }} of {{ total_count }} recovery code{{ total_count|pluralize:"s" }} available.</p>
+{% block settings_sidebar_extra %}
+  <section class="profile-pro-card" aria-labelledby="mfa-pro-title">
+    <span class="profile-pro-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
+    </span>
+    <h3 id="mfa-pro-title">Astute Pro</h3>
+    <p>Unlock more power with premium features.</p>
+    <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
+    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+  </section>
+{% endblock %}
+
+{% block settings_content %}
+<div class="mfa-page">
+  <header class="mfa-hero">
+    <span class="mfa-hero-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="8" y="3" width="12.5" height="14.5" rx="2.5" /><rect x="3.5" y="7" width="12.5" height="14" rx="2.5" style="fill:var(--yellow)" /><path d="M16.6 12.9l4.2 1.5v3.8c0 2.6-1.7 4.4-4.2 5.3-2.5-.9-4.2-2.7-4.2-5.3v-3.8Z" fill="currentColor" stroke="none" /></svg>
+    </span>
+    <span class="mfa-hero-divider" aria-hidden="true"></span>
+    <div class="mfa-hero-text">
+      <span class="mfa-kicker">Security &amp; 2FA</span>
+      <h1>Recovery codes</h1>
+      <p class="settings-lede">Keep these one-time codes somewhere safe. Each code can be used once if you lose access to your authenticator app.</p>
     </div>
-    {% if unused_codes|length > 0 %}
-      <span class="status on">{{ unused_codes|length }} left</span>
-    {% else %}
-      <span class="status warn">Used up</span>
-    {% endif %}
-  </div>
-  <div class="panel-body">
-    {% if can_view_codes %}
-      <div class="field-group">
-        <label class="field-label" for="recovery_codes">Your recovery codes</label>
-        <textarea class="field-control codes" id="recovery_codes" rows="{{ unused_codes|length }}" readonly spellcheck="false">{% for code in unused_codes %}{% if not forloop.first %}
+  </header>
+
+  <section class="panel mfa-subpanel" aria-labelledby="recovery-codes-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="recovery-codes-title">Unused codes</h2>
+        <p>There {{ unused_codes|length|pluralize:"is,are" }} {{ unused_codes|length }} of {{ total_count }} recovery code{{ total_count|pluralize:"s" }} available.</p>
+      </div>
+      {% if unused_codes|length > 0 %}
+        <span class="status on">{{ unused_codes|length }} left</span>
+      {% else %}
+        <span class="status warn">Used up</span>
+      {% endif %}
+    </div>
+    <div class="panel-body">
+      {% if can_view_codes %}
+        <div class="field-group">
+          <label class="field-label" for="recovery_codes">Your recovery codes</label>
+          <textarea class="field-control codes" id="recovery_codes" rows="{{ unused_codes|length }}" readonly spellcheck="false">{% for code in unused_codes %}{% if not forloop.first %}
 {% endif %}{{ code }}{% endfor %}</textarea>
-        <p class="field-hint">Save these codes now. Keep them somewhere offline and private.</p>
-      </div>
-    {% else %}
-      <div class="empty-state">
-        <strong>Codes hidden</strong>
-        Recovery codes are only shown once. Download them or generate a new set if you need them again.
-      </div>
-    {% endif %}
-  </div>
-  <div class="panel-foot">
-    {% if can_download_codes %}
-      <a class="btn btn-line" href="{% url 'mfa_download_recovery_codes' %}">Download codes</a>
-    {% endif %}
-    {% if can_generate_codes %}
-      <a class="btn btn-primary" href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>
-    {% endif %}
-    <a class="btn btn-text" href="{% url 'mfa_index' %}">Back to security</a>
-  </div>
-</section>
+          <p class="field-hint">Save these codes now. Keep them somewhere offline and private.</p>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <strong>Codes hidden</strong>
+          Recovery codes are only shown once. Download them or generate a new set if you need them again.
+        </div>
+      {% endif %}
+    </div>
+    <div class="panel-foot">
+      {% if can_download_codes %}
+        <a class="btn btn-line" href="{% url 'mfa_download_recovery_codes' %}">Download codes</a>
+      {% endif %}
+      {% if can_generate_codes %}
+        <a class="btn btn-primary" href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>
+      {% endif %}
+      <a class="btn btn-text" href="{% url 'mfa_index' %}">Back to security</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+  (function () {
+    var proBtn = document.getElementById("profile-pro-btn");
+    var proNote = document.getElementById("profile-pro-note");
+    if (proBtn && proNote) {
+      proBtn.addEventListener("click", function () { proNote.hidden = false; });
+    }
+  })();
+</script>
 {% endblock %}

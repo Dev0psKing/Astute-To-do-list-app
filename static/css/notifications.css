@@ -1,0 +1,155 @@
+/* Notifications page redesign. Shell (navy chrome, animated logo, sidebar,
+   Pro card) comes from profile.css, widened to body:has(.notifications-page);
+   content rules here stay under .notifications-page. Switches are the real
+   Django checkboxes styled as switches; timing fields render manually so
+   hints and errors can link with aria-describedby. */
+
+.notifications-page{display:flex;flex-direction:column;gap:20px}
+.notifications-form{display:flex;flex-direction:column;gap:20px}
+
+/* Hero: yellow rounded tile with a filled navy bell, divider, kicker (reference). */
+.notifications-hero{display:flex;align-items:center;gap:20px;padding:4px 2px 2px}
+.notifications-hero-icon{
+  flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;
+  background:var(--yellow);color:var(--ink);
+  box-shadow:0 10px 22px -12px rgb(23 43 64/.4);
+}
+.notifications-hero-icon svg{width:32px;height:32px;fill:currentColor;stroke:none}
+.notifications-hero-divider{flex:none;width:1px;align-self:stretch;background:rgb(23 43 64/.28)}
+.notifications-hero-text{min-width:0}
+.notifications-kicker{
+  display:block;font:700 .76rem/1.2 var(--body);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent-text);
+}
+.notifications-hero h1{
+  font-size:clamp(2rem,3.4vw,2.6rem);letter-spacing:-.03em;line-height:1.05;
+  text-wrap:balance;margin-top:6px;
+}
+.notifications-hero .settings-lede{margin-top:8px;font-size:.92rem}
+
+/* Cards (same elevated treatment as Profile/Email). */
+.notifications-page .panel{
+  background:var(--surface);border:1px solid rgb(23 43 64/.08);border-radius:22px;
+  box-shadow:0 1px 2px rgb(23 43 64/.05),0 16px 36px -24px rgb(23 43 64/.28);
+  overflow:hidden;
+}
+.notifications-page .panel-head{border-bottom:0;padding:24px 30px 0}
+.notifications-page .panel-head h2{font-size:1.28rem;letter-spacing:-.02em;text-wrap:balance}
+.notifications-page .panel-head p{color:var(--muted);font-size:.9rem;line-height:1.55;margin-top:4px;text-wrap:pretty}
+.notifications-page .panel-body{padding:14px 30px 6px;gap:12px}
+.notif-card-head{justify-content:flex-start;gap:16px;align-items:flex-start}
+.notif-card-icon{flex:none;color:var(--ink);line-height:0;margin-top:2px}
+.notif-card-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.notifications-page .choice-list{gap:0}
+
+/* Preference rows: icon | title | description | switch (reference layout). */
+.notif-row{
+  position:relative;display:grid;align-items:center;
+  grid-template-columns:28px minmax(150px,220px) minmax(0,1fr) auto;
+  gap:16px;padding:16px 12px;border-radius:14px;cursor:pointer;
+}
+.notif-row + .notif-row{margin-top:2px}
+.notif-row::before{
+  content:"";position:absolute;left:12px;right:12px;top:-1px;height:1px;background:rgb(23 43 64/.08);
+}
+.notif-row:first-of-type::before{display:none}
+@media (hover:hover){.notif-row:hover{background:var(--well)}}
+.notif-row:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:-1px}
+.notif-row input{
+  position:absolute;width:1px;height:1px;opacity:0;margin:0;
+}
+.notif-row-icon{color:var(--ink);line-height:0}
+.notif-row-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.notif-row-title{font-size:.98rem;font-weight:700;color:var(--ink);letter-spacing:-.01em;overflow-wrap:anywhere}
+.notif-row-desc{color:var(--muted);font-size:.9rem;line-height:1.45;text-wrap:pretty}
+.notif-switch{
+  flex:none;width:52px;height:30px;border-radius:999px;position:relative;
+  background:rgb(23 43 64/.18);
+  transition:background .15s ease-out;
+}
+.notif-knob{
+  position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:var(--surface);box-shadow:0 1px 3px rgb(23 43 64/.35);
+  transition:transform .18s ease-out;
+}
+.notif-row input:checked + .notif-switch{background:var(--yellow)}
+.notif-row input:checked + .notif-switch .notif-knob{transform:translateX(22px)}
+.notifications-page .notif-service-note{
+  margin:4px 12px 18px;padding-top:14px;border-top:1px solid rgb(23 43 64/.08);
+}
+.notifications-page .panel-body:has(.notif-service-note){padding-bottom:0}
+
+/* Reminder timing rows: icon | label/hint | control. */
+.notif-timing-row{
+  display:grid;align-items:center;gap:16px;
+  grid-template-columns:28px minmax(150px,220px) minmax(0,1fr) minmax(160px,210px);
+  padding:16px 12px;
+}
+.notif-timing-row + .notif-timing-row{border-top:1px solid rgb(23 43 64/.08)}
+.notifications-page .notif-timing-label{font-size:.98rem;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.notifications-page .notif-timing-hint{color:var(--muted);font-size:.9rem;line-height:1.45;text-wrap:pretty}
+.notifications-page .notif-timing-input{
+  width:100%;height:48px;border-radius:14px;border:1px solid var(--surface-line-strong);
+  background:var(--well);padding:0 14px;font-size:16px;color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.notifications-page select.notif-timing-input{padding-right:36px}
+.notifications-page .notif-timing-input:focus{
+  border-color:var(--ink);box-shadow:0 0 0 3px rgb(23 43 64/.12);outline:0;
+}
+.notifications-page .notif-timing-input[aria-invalid="true"]{border-color:var(--red)}
+.notifications-page .form-error{color:var(--bad-ink);font-size:.84rem;line-height:1.5;margin:6px 0 0}
+.notifications-page .notif-last-digest{margin:2px 12px 18px}
+
+/* Footer: save note left, reset + save right (reference footer row). */
+.notifications-foot{
+  display:flex;align-items:center;gap:16px;padding-top:18px;
+  border-top:1px solid rgb(23 43 64/.14);
+}
+.notif-foot-note{display:flex;align-items:center;gap:9px;color:var(--ink-2);font-size:.88rem;line-height:1.45}
+.notif-foot-note svg{flex:none;width:20px;height:20px}
+.notif-foot-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.notifications-page .notif-reset-btn{
+  color:var(--accent-text);font-weight:700;text-decoration:none;min-height:48px;padding:0 10px;
+}
+@media (hover:hover){.notifications-page .notif-reset-btn:hover{color:var(--ink)}}
+.notifications-page .notifications-save-btn{min-height:48px;padding:0 26px;border-radius:999px;font-weight:700}
+
+/* ── Responsive ── */
+@media (max-width:760px){
+  .notifications-page{gap:16px}
+  .notifications-form{gap:16px}
+  .notifications-hero{gap:14px}
+  .notifications-hero-icon{width:52px;height:52px;border-radius:16px}
+  .notifications-hero-icon svg{width:27px;height:27px}
+  .notifications-hero h1{font-size:1.8rem}
+  .notifications-page .panel{border-radius:18px}
+  .notifications-page .panel-head{padding:18px 18px 0}
+  .notifications-page .panel-body{padding:10px 18px 4px}
+  .notif-card-icon svg{width:26px;height:26px}
+  /* Rows stack: icon + title + switch on line one, description beneath the title. */
+  .notif-row{grid-template-columns:26px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 12px;padding:14px 8px}
+  .notif-row-icon{grid-row:1;grid-column:1}
+  .notif-row-title{grid-row:1;grid-column:2}
+  .notif-row-desc{grid-row:2;grid-column:2}
+  .notif-switch{grid-row:1 / span 2;grid-column:3;align-self:center}
+  .notif-timing-row{grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto auto;gap:4px 12px;padding:14px 8px}
+  .notif-timing-row .notif-row-icon{grid-row:1;grid-column:1}
+  .notifications-page .notif-timing-label{grid-row:1;grid-column:2}
+  .notifications-page .notif-timing-hint{grid-row:2;grid-column:2}
+  .notif-timing-row .notif-timing-control{grid-row:3;grid-column:2}
+  .notifications-page .notif-service-note{margin:4px 8px 16px}
+  .notifications-page .notif-last-digest{margin:2px 8px 16px}
+  .notifications-foot{flex-wrap:wrap}
+  .notif-foot-actions{margin-left:0;width:100%}
+  .notifications-page .notif-reset-btn{margin-left:auto}
+}
+@media (max-width:420px){
+  .notifications-hero{gap:12px}
+  .notifications-hero-divider{display:none}
+  .notifications-page .notifications-save-btn{flex:1}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .notif-knob,.notif-switch{transition:none}
+}

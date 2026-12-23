@@ -23,7 +23,7 @@
     <span class="settings-topbar-title">Account settings</span>
 
     <div class="topbar-right">
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode">{% include "_theme_swatch.html" %}</button>
+      <a class="settings-open-boards" href="{% url 'dashboard' %}">Open boards</a>
       <details class="menu user-menu">
         <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</summary>
         <div class="menu-panel user-panel">
@@ -59,7 +59,6 @@
         <a href="{% url 'notification_settings' %}"{% block nav_notifications %}{% endblock %}>Notifications</a>
         <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
       </nav>
-      <p class="settings-side-note">Signed in as {{ request.user.email }}. Changes apply immediately.</p>
       {% block settings_sidebar_extra %}{% endblock %}
     </aside>
 
@@ -75,25 +74,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}
-<script>
-  (function () {
-    var toggle = document.getElementById("theme-toggle");
-    if (!toggle) return;
-    function syncLabel() {
-      var light = document.documentElement.classList.contains("light");
-      var label = light ? "Switch to dark mode" : "Switch to light mode";
-      toggle.setAttribute("aria-label", label);
-      toggle.title = label;
-    }
-    syncLabel();
-    toggle.addEventListener("click", function () {
-      var isLight = document.documentElement.classList.toggle("light");
-      document.documentElement.classList.toggle("dark", !isLight);
-      localStorage.setItem("theme", isLight ? "light" : "dark");
-      if (window.astuteSyncThemeColor) window.astuteSyncThemeColor();
-      syncLabel();
-    });
-  })();
-</script>
-{% endblock %}
+{% block scripts %}{% endblock %}

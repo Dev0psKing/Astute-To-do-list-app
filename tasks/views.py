@@ -1003,6 +1003,17 @@ def notification_settings(request):
     """Lets a signed-in user manage email preferences and digest timing."""
     preference = preferences_for(request.user)
     if request.method == "POST":
+        if request.POST.get("reset_defaults"):
+            preference.deadline_reminders = True
+            preference.login_alerts = True
+            preference.comment_emails = True
+            preference.assignment_emails = True
+            preference.mention_emails = True
+            preference.reminder_lead_days = 1
+            preference.timezone = "UTC"
+            preference.save()
+            messages.success(request, "Notification preferences reset to defaults.")
+            return redirect("notification_settings")
         form = NotificationPreferenceForm(request.POST, instance=preference)
         if form.is_valid():
             form.save()

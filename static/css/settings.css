@@ -32,6 +32,19 @@
   border-left-color:var(--yellow);font-weight:600;
 }
 .settings-side-note{margin:0 8px;color:var(--faint);font-size:.72rem;line-height:1.5}
+.settings-side-note{display:flex;gap:10px;align-items:flex-start}
+.settings-side-note-icon{flex:none;width:18px;height:18px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.settings-side-note p{display:flex;flex-direction:column;gap:1px;min-width:0}
+.settings-side-note strong{color:var(--text);font-weight:600;overflow-wrap:anywhere}
+.settings-open-boards{
+  display:inline-flex;align-items:center;min-height:36px;padding:0 16px;
+  border-radius:999px;background:var(--yellow);color:var(--on-yellow);
+  font-size:.84rem;font-weight:700;text-decoration:none;white-space:nowrap;
+  transition:background .15s ease-out,transform .15s ease-out;
+}
+@media (hover:hover){.settings-open-boards:hover{background:var(--yellow-hi)}}
+.settings-open-boards:active{transform:scale(.98)}
+@media (max-width:560px){.settings-open-boards{display:none}}
 
 /* Phase 4: settings content adopts the Phase 3B cream canvas + paper
    panels (same scoped values as board .main). The navy side nav and

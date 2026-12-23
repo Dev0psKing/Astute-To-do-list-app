@@ -1,37 +1,77 @@
 {% extends "settings_base.html" %}
+{% load static %}
 
 {% block title %}Deactivate authenticator app · Astute{% endblock %}
 {% block nav_security %} aria-current="page"{% endblock %}
 
-{% block settings_content %}
-<header class="settings-head">
-  <span class="board-kicker">Security</span>
-  <h1>Deactivate authenticator app</h1>
-  <p class="settings-lede">You are about to turn off authenticator app based two-factor authentication. Recovery codes will stop working too.</p>
-</header>
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile3" />
+<link rel="stylesheet" href="{% static 'css/mfa.css' %}?v=mfa2" />
+{% endblock %}
 
-<section class="panel">
-  <div class="panel-head">
-    <div>
-      <h2>Are you sure?</h2>
-      <p>Your account will be protected by your password only.</p>
+{% block settings_sidebar_extra %}
+  <section class="profile-pro-card" aria-labelledby="mfa-pro-title">
+    <span class="profile-pro-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
+    </span>
+    <h3 id="mfa-pro-title">Astute Pro</h3>
+    <p>Unlock more power with premium features.</p>
+    <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
+    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+  </section>
+{% endblock %}
+
+{% block settings_content %}
+<div class="mfa-page">
+  <header class="mfa-hero">
+    <span class="mfa-hero-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.8-3 8-7 10-4-2-7-5.2-7-10V5.8Z" /><path d="m8.8 11.8 2.2 2.2 4.2-4.4" /></svg>
+    </span>
+    <span class="mfa-hero-divider" aria-hidden="true"></span>
+    <div class="mfa-hero-text">
+      <span class="mfa-kicker">Security &amp; 2FA</span>
+      <h1>Deactivate authenticator app</h1>
+      <p class="settings-lede">You are about to turn off authenticator app based two-factor authentication. Recovery codes will stop working too.</p>
     </div>
-    <span class="status warn">Confirm</span>
-  </div>
-  <div class="panel-body">
-    {% if form.non_field_errors %}
-      <div class="notice notice-error" role="alert">
-        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </header>
+
+  <section class="panel mfa-subpanel">
+    <div class="panel-head">
+      <div>
+        <h2>Are you sure?</h2>
+        <p>Your account will be protected by your password only.</p>
       </div>
-    {% endif %}
-    <p>Deactivating removes the authenticator app from this account. You can set it up again at any time.</p>
-  </div>
-  <div class="panel-foot">
-    <form method="post" action="{% url 'mfa_deactivate_totp' %}">
-      {% csrf_token %}
-      <button class="btn btn-danger" type="submit">Deactivate</button>
-    </form>
-    <a class="btn btn-line" href="{% url 'mfa_index' %}">Cancel</a>
-  </div>
-</section>
+      <span class="status warn">Confirm</span>
+    </div>
+    <div class="panel-body">
+      {% if form.non_field_errors %}
+        <div class="notice notice-error" role="alert">
+          {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      <p>Deactivating removes the authenticator app from this account. You can set it up again at any time.</p>
+    </div>
+    <div class="panel-foot">
+      <form method="post" action="{% url 'mfa_deactivate_totp' %}">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Deactivate</button>
+      </form>
+      <a class="btn btn-line" href="{% url 'mfa_index' %}">Cancel</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+  (function () {
+    var proBtn = document.getElementById("profile-pro-btn");
+    var proNote = document.getElementById("profile-pro-note");
+    if (proBtn && proNote) {
+      proBtn.addEventListener("click", function () { proNote.hidden = false; });
+    }
+  })();
+</script>
 {% endblock %}

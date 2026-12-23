@@ -1,89 +1,187 @@
 {% extends "settings_base.html" %}
+{% load static %}
 
 {% block title %}Security &amp; two-factor · Astute{% endblock %}
 {% block nav_security %} aria-current="page"{% endblock %}
 
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile3" />
+<link rel="stylesheet" href="{% static 'css/mfa.css' %}?v=mfa2" />
+{% endblock %}
+
+{% block settings_sidebar_extra %}
+  <section class="profile-pro-card" aria-labelledby="mfa-pro-title">
+    <span class="profile-pro-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
+    </span>
+    <h3 id="mfa-pro-title">Astute Pro</h3>
+    <p>Unlock more power with premium features.</p>
+    <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
+    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+  </section>
+{% endblock %}
+
 {% block settings_content %}
-<header class="settings-head">
-  <span class="board-kicker">Account</span>
-  <h1>Security &amp; two-factor</h1>
-  <p class="settings-lede">Add a second step to sign-in with an authenticator app, and keep one-time recovery codes somewhere safe.</p>
-</header>
+<div class="mfa-page">
+  <header class="mfa-hero">
+    <span class="mfa-hero-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /><circle cx="12" cy="15.5" r="1.1" fill="currentColor" stroke="none" /></svg>
+    </span>
+    <span class="mfa-hero-divider" aria-hidden="true"></span>
+    <div class="mfa-hero-text">
+      <span class="mfa-kicker">Security &amp; 2FA</span>
+      <h1>Security &amp; two-factor</h1>
+      <p class="settings-lede">Add a second step to sign-in with an authenticator app, and keep one-time recovery codes somewhere safe.</p>
+    </div>
+  </header>
 
 {% if "totp" in MFA_SUPPORTED_TYPES %}
-<section class="panel" aria-labelledby="totp-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="totp-title">Authenticator app</h2>
-      <p>Use a time-based code from Google Authenticator, 1Password, Authy or any TOTP app.</p>
+  <section class="panel mfa-card" aria-labelledby="totp-title">
+    <div class="mfa-medallion" aria-hidden="true">
+      <div class="mfa-medallion-disc">
+        <svg viewBox="0 0 24 24" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M10.2 12h3.6" /><path d="M12 6.4l3.3 1.2v3c0 2.1-1.3 3.5-3.3 4.3-2-.8-3.3-2.2-3.3-4.3v-3Z" fill="currentColor" stroke="none" /><path class="mfa-medallion-check" d="m10.5 10.7 1.1 1.1 2-2" /></svg>
+      </div>
+      <svg class="mfa-medallion-rays" viewBox="0 0 24 24" focusable="false"><path d="M5 15 2 19M9 6 6 2M14 9l-1-5" /></svg>
     </div>
-    {% if authenticators.totp %}
-      <span class="status on">On</span>
-    {% else %}
-      <span class="status">Off</span>
-    {% endif %}
-  </div>
-  <div class="panel-body">
-    {% if authenticators.totp %}
-      <p>Authentication using an authenticator app is active. Signing in will ask for a six-digit code from your app.</p>
-    {% else %}
-      <p>An authenticator app is not active. Set one up to require a one-time code each time you sign in.</p>
-    {% endif %}
-  </div>
-  <div class="panel-foot">
-    {% if authenticators.totp %}
-      <a class="btn btn-danger" href="{% url 'mfa_deactivate_totp' %}">Deactivate</a>
-      <span class="panel-note">You may be asked to confirm your password first.</span>
-    {% else %}
-      <a class="btn btn-primary" href="{% url 'mfa_activate_totp' %}">Activate</a>
-      <span class="panel-note">You'll scan a QR code and verify one code.</span>
-    {% endif %}
-  </div>
-</section>
+    <div class="mfa-card-main">
+      <div class="mfa-card-head">
+        <div>
+          <h2 id="totp-title">Authenticator app</h2>
+          <p>Use a time-based code from Google Authenticator, 1Password, Authy or any TOTP app.</p>
+        </div>
+        {% if authenticators.totp %}
+          <span class="status on">On</span>
+        {% else %}
+          <a class="mfa-switch" href="{% url 'mfa_activate_totp' %}" aria-label="Authenticator app is off. Set up an authenticator app"><span class="mfa-switch-track" aria-hidden="true"><span class="mfa-switch-knob"></span></span><span class="mfa-switch-label">Off</span></a>
+        {% endif %}
+      </div>
+      <div class="mfa-info">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
+        {% if authenticators.totp %}
+          <p>Authentication using an authenticator app is active. Signing in will ask for a six-digit code from your app.</p>
+        {% else %}
+          <p>An authenticator app is not active. Set one up to require a one-time code each time you sign in.</p>
+        {% endif %}
+      </div>
+      <div class="mfa-actions">
+        {% if authenticators.totp %}
+          <a class="btn btn-danger" href="{% url 'mfa_deactivate_totp' %}">Deactivate</a>
+          <span class="mfa-action-note">You may be asked to confirm your password first.</span>
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'mfa_activate_totp' %}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><path d="M14 14h2.5v2.5H14zM19.5 14v.01M14 19.5v.01M17 17h3v3h-3z" /></svg>Activate</a>
+          <span class="mfa-actions-divider" aria-hidden="true"></span>
+          <a class="mfa-learn" href="{% url 'docs_hub' %}#section-account">Learn how to set up an authenticator app<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a>
+          <span class="mfa-action-note">You&rsquo;ll scan a QR code and verify one code.</span>
+        {% endif %}
+      </div>
+    </div>
+  </section>
 {% endif %}
 
 {% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
 {% with total_count=authenticators.recovery_codes.generate_codes|length unused_count=authenticators.recovery_codes.get_unused_codes|length %}
-<section class="panel" aria-labelledby="recovery-title">
-  <div class="panel-head">
-    <div>
-      <h2 id="recovery-title">Recovery codes</h2>
-      <p>One-time codes to sign in if you lose access to your authenticator app.</p>
+  <section class="panel mfa-card" aria-labelledby="recovery-title">
+    <div class="mfa-medallion" aria-hidden="true">
+      <div class="mfa-medallion-disc">
+        <svg viewBox="0 0 24 24" focusable="false"><rect x="8" y="3" width="12.5" height="14.5" rx="2.5" /><rect x="3.5" y="7" width="12.5" height="14" rx="2.5" style="fill:var(--accent-soft)" /><path d="M16.6 12.9l4.2 1.5v3.8c0 2.6-1.7 4.4-4.2 5.3-2.5-.9-4.2-2.7-4.2-5.3v-3.8Z" fill="currentColor" stroke="none" /><path class="mfa-medallion-check" d="m14.9 18.2 1.2 1.2 2-2.1" /></svg>
+      </div>
+      <svg class="mfa-medallion-rays" viewBox="0 0 24 24" focusable="false"><path d="M5 15 2 19M9 6 6 2M14 9l-1-5" /></svg>
     </div>
-    {% if authenticators.recovery_codes %}
-      {% if unused_count > 0 %}
-        <span class="status on">{{ unused_count }} left</span>
+    <div class="mfa-card-main">
+      <div class="mfa-card-head">
+        <div>
+          <h2 id="recovery-title">Recovery codes</h2>
+          <p>One-time codes to sign in if you lose access to your authenticator app.</p>
+        </div>
+        {% if authenticators.recovery_codes %}
+          {% if unused_count > 0 %}
+            <span class="status on">{{ unused_count }} left</span>
+          {% else %}
+            <span class="status warn">0 left</span>
+          {% endif %}
+        {% else %}
+          {% if is_mfa_enabled %}
+            <a class="mfa-switch" href="{% url 'mfa_generate_recovery_codes' %}" aria-label="Recovery codes are not set up. Generate recovery codes"><span class="mfa-switch-track" aria-hidden="true"><span class="mfa-switch-knob"></span></span><span class="mfa-switch-label">Not set up</span></a>
+          {% else %}
+            <a class="mfa-switch" href="{% url 'mfa_activate_totp' %}" aria-label="Recovery codes are not set up. Turn on the authenticator app first"><span class="mfa-switch-track" aria-hidden="true"><span class="mfa-switch-knob"></span></span><span class="mfa-switch-label">Not set up</span></a>
+          {% endif %}
+        {% endif %}
+      </div>
+      <div class="mfa-info">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 8h.01" /></svg>
+        {% if authenticators.recovery_codes %}
+          <p>You have <strong>{{ unused_count }}</strong> unused recovery code{{ unused_count|pluralize }} out of {{ total_count }}.</p>
+        {% else %}
+          <p>No recovery codes set up.</p>
+        {% endif %}
+      </div>
+      {% if is_mfa_enabled %}
+      <div class="mfa-actions">
+        {% if authenticators.recovery_codes and unused_count > 0 %}
+          <a class="btn btn-danger" href="{% url 'mfa_generate_recovery_codes' %}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4" /><path d="M4 20h16" /></svg>Generate new codes</a>
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'mfa_generate_recovery_codes' %}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4" /><path d="M4 20h16" /></svg>{% if authenticators.recovery_codes %}Generate new codes{% else %}Generate recovery codes{% endif %}</a>
+        {% endif %}
+        {% if authenticators.recovery_codes %}
+          <span class="mfa-actions-divider" aria-hidden="true"></span>
+          {% if unused_count > 0 and not MFA_RECOVERY_CODES_SHOW_ONCE %}
+            <a class="mfa-learn" href="{% url 'mfa_view_recovery_codes' %}">View codes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a>
+            <a class="mfa-learn" href="{% url 'mfa_download_recovery_codes' %}">Download codes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4" /><path d="M4 20h16" /></svg></a>
+          {% endif %}
+          <span class="mfa-action-note">Generating new codes invalidates the old ones.</span>
+        {% else %}
+          <span class="mfa-actions-divider" aria-hidden="true"></span>
+          <a class="mfa-learn" href="{% url 'docs_hub' %}#section-account">Learn more about recovery codes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a>
+        {% endif %}
+      </div>
       {% else %}
-        <span class="status warn">0 left</span>
+      <div class="mfa-actions">
+        <span class="mfa-action-note">Turn on the authenticator app first to generate recovery codes.</span>
+        <span class="mfa-actions-divider" aria-hidden="true"></span>
+        <a class="mfa-learn" href="{% url 'docs_hub' %}#section-account">Learn more about recovery codes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a>
+      </div>
       {% endif %}
-    {% else %}
-      <span class="status">Not set up</span>
-    {% endif %}
-  </div>
-  <div class="panel-body">
-    {% if authenticators.recovery_codes %}
-      <p>You have <strong>{{ unused_count }}</strong> unused recovery code{{ unused_count|pluralize }} out of {{ total_count }}.</p>
-    {% else %}
-      <p>No recovery codes set up.</p>
-    {% endif %}
-  </div>
-  {% if is_mfa_enabled %}
-  <div class="panel-foot">
-    {% if authenticators.recovery_codes %}
-      {% if unused_count > 0 and not MFA_RECOVERY_CODES_SHOW_ONCE %}
-        <a class="btn btn-line" href="{% url 'mfa_view_recovery_codes' %}">View</a>
-        <a class="btn btn-line" href="{% url 'mfa_download_recovery_codes' %}">Download</a>
-      {% endif %}
-    {% endif %}
-    <a class="btn btn-line" href="{% url 'mfa_generate_recovery_codes' %}">Generate</a>
-    <span class="panel-note">Generating new codes invalidates the old ones.</span>
-  </div>
-  {% else %}
-  <div class="panel-foot">
-    <span class="panel-note">Turn on the authenticator app first to generate recovery codes.</span>
-  </div>
-  {% endif %}
-</section>
+    </div>
+  </section>
 {% endwith %}
 {% endif %}
+
+{% if "totp" in MFA_SUPPORTED_TYPES %}
+  <section class="mfa-banner" aria-labelledby="mfa-banner-title">
+    <span class="mfa-banner-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l7 2.8V11c0 4.8-3 8-7 10-4-2-7-5.2-7-10V5.8Z" fill="var(--prio-medium)" stroke="var(--surface)" stroke-width="1.2" /><path d="m8.8 11.8 2.2 2.2 4.2-4.4" fill="none" stroke="var(--paper)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <svg class="mfa-banner-rays" viewBox="0 0 24 24" focusable="false"><path d="M5 15 2 19M9 6 6 2M14 9l-1-5" /></svg>
+    </span>
+    <div class="mfa-banner-text">
+      {% if authenticators.totp %}
+        <h2 id="mfa-banner-title">Two-factor authentication is on</h2>
+        <p>Signing in asks for a six-digit code from your authenticator app or a recovery code.</p>
+      {% else %}
+        <h2 id="mfa-banner-title">Turn on two-factor authentication</h2>
+        <p>Add an extra layer of security to your account and keep your data safer.</p>
+      {% endif %}
+    </div>
+    {% if authenticators.totp %}
+      <a class="mfa-banner-cta" href="{% url 'mfa_view_recovery_codes' %}">Manage recovery codes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a>
+    {% else %}
+      <a class="mfa-banner-cta" href="{% url 'mfa_activate_totp' %}">Get started<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></a>
+    {% endif %}
+  </section>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ block.super }}
+<script>
+  (function () {
+    // Astute Pro is not sold yet (same message as the dashboard promo); no checkout is invented here.
+    var proBtn = document.getElementById("profile-pro-btn");
+    var proNote = document.getElementById("profile-pro-note");
+    if (proBtn && proNote) {
+      proBtn.addEventListener("click", function () { proNote.hidden = false; });
+    }
+  })();
+</script>
 {% endblock %}

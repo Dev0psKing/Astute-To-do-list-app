@@ -5,7 +5,7 @@
 
 {% block extra_head %}
 <meta name="description" content="Astute help centre and FAQ: boards, quick add, moving cards on touch screens, sharing, reminders, two-factor authentication, offline installs, export and import." />
-<link rel="stylesheet" href="{% static 'css/docs.css' %}?v=phase4" />
+<link rel="stylesheet" href="{% static 'css/docs.css' %}?v=helpcentre1" />
 {% endblock %}
 
 {% block content %}
@@ -25,6 +25,7 @@
       <nav class="docs-topnav" aria-label="Account">
         {% if request.user.is_authenticated %}
           <a class="docs-btn docs-btn-primary" href="{% url 'dashboard' %}">Open boards</a>
+          <a class="docs-avatar-link" href="{% url 'profile_settings' %}" aria-label="Profile settings" title="Profile settings"><span class="docs-avatar">{% if request.user.profile_image %}<img src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% else %}{{ request.user.email|first|upper }}{% endif %}</span><svg class="docs-avatar-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>
         {% else %}
           <a class="docs-btn docs-btn-text" href="{% url 'account_login' %}">Sign in</a>
           <a class="docs-btn docs-btn-primary" href="{% url 'account_signup' %}"><span class="docs-btn-long">Create account</span><span class="docs-btn-short">Sign up</span></a>
@@ -33,41 +34,172 @@
     </div>
   </header>
 
+  <div class="docs-shell">
+    <nav class="docs-toc docs-sidebar" aria-label="Help topics">
+      <p class="docs-toc-title">Browse topics</p>
+      <ol class="docs-toc-list">
+        <li><a href="#section-start" data-toc-link="section-start"><span class="docs-toc-num" aria-hidden="true">1</span><span>Getting started</span></a></li>
+        <li><a href="#section-capture" data-toc-link="section-capture"><span class="docs-toc-num" aria-hidden="true">2</span><span>Quick add &amp; cards</span></a></li>
+        <li><a href="#section-move" data-toc-link="section-move"><span class="docs-toc-num" aria-hidden="true">3</span><span>Moving cards</span></a></li>
+        <li><a href="#section-organize" data-toc-link="section-organize"><span class="docs-toc-num" aria-hidden="true">4</span><span>Priorities/sorting/search</span></a></li>
+        <li><a href="#section-share" data-toc-link="section-share"><span class="docs-toc-num" aria-hidden="true">5</span><span>Sharing &amp; roles</span></a></li>
+        <li><a href="#section-reminders" data-toc-link="section-reminders"><span class="docs-toc-num" aria-hidden="true">6</span><span>Reminders &amp; email</span></a></li>
+        <li><a href="#section-account" data-toc-link="section-account"><span class="docs-toc-num" aria-hidden="true">7</span><span>Account &amp; 2FA</span></a></li>
+        <li><a href="#section-offline" data-toc-link="section-offline"><span class="docs-toc-num" aria-hidden="true">8</span><span>Install &amp; offline</span></a></li>
+        <li><a href="#section-backup" data-toc-link="section-backup"><span class="docs-toc-num" aria-hidden="true">9</span><span>Export/import/trash</span></a></li>
+        <li><a href="#section-faq" data-toc-link="section-faq"><span class="docs-toc-num" aria-hidden="true">10</span><span>FAQ</span></a></li>
+      </ol>
+      <div class="docs-sidebar-help">
+        <a href="#section-contact" data-toc-link="section-contact">
+          <span class="docs-sidebar-help-icon" aria-hidden="true">?</span>
+          <span class="docs-sidebar-help-text"><strong>Still need help?</strong><small>Our team is here to help.</small></span>
+        </a>
+      </div>
+    </nav>
+
   <main class="docs-main" id="docs-main" tabindex="-1">
     <section class="docs-hero" aria-labelledby="docs-hero-title">
-      <span class="docs-kicker">Help centre</span>
-      <h1 id="docs-hero-title">How can we help you get things done?</h1>
-      <p class="docs-lede">Short guides for boards, cards, reminders and sharing, including how to move cards on a phone or tablet, and quick answers to the questions people ask most.</p>
+      <div class="docs-hero-text">
+        <span class="docs-kicker">Help centre</span>
+        <h1 id="docs-hero-title">How can we help you get things done?</h1>
+        <p class="docs-lede">Find guides, answers and tips to make the most of Astute.</p>
 
-      <div class="docs-search" role="search">
-        <label class="sr-only" for="docs-search">Search help and FAQ</label>
-        <div class="docs-search-field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
-          <input id="docs-search" type="search" placeholder="Search help: try “offline”, “2FA” or “share”" autocomplete="off" spellcheck="false" aria-describedby="docs-search-hint" />
-          <button class="docs-search-clear" id="docs-search-clear" type="button" hidden>Clear</button>
+        <div class="docs-search" role="search">
+          <label class="sr-only" for="docs-search">Search help and FAQ</label>
+          <div class="docs-search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
+            <input id="docs-search" type="search" placeholder="Search help: try “offline”, “2FA” or “share”" autocomplete="off" spellcheck="false" aria-describedby="docs-search-hint" />
+            <button class="docs-search-clear" id="docs-search-clear" type="button" hidden>Clear</button>
+          </div>
+          <p class="docs-search-hint sr-only" id="docs-search-hint">Every guide and FAQ answer on this page is searchable. Press Enter to jump to the first match.</p>
+          <p class="docs-search-status sr-only" id="docs-search-status" role="status" aria-live="polite"></p>
         </div>
-        <p class="docs-search-hint" id="docs-search-hint">Every guide and FAQ answer on this page is searchable.</p>
-        <p class="docs-search-status" id="docs-search-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="docs-art" aria-hidden="true">
+        <svg viewBox="0 0 460 300" focusable="false">
+          <path d="M205 300c55-4 175-26 225-88 30-37 34-82 12-112-20-27-64-34-98-18-30 14-46 40-74 52-30 13-66 8-84 32-16 22-6 54 19 70Z" fill="#FFD044" opacity=".5"/>
+          <g transform="rotate(8 340 115)">
+            <rect x="246" y="42" width="196" height="142" rx="14" fill="#FFFFFF"/>
+            <path d="M276 88h108M276 114h132M276 140h84" stroke="#A9BDCE" stroke-width="12" stroke-linecap="round" fill="none"/>
+          </g>
+          <g transform="rotate(-9 145 145)">
+            <rect x="38" y="56" width="214" height="172" rx="14" fill="#0B1D31"/>
+            <path d="m84 132 28 28 56-62" stroke="#FFD044" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M76 202h98" stroke="#8BA3C7" stroke-width="11" stroke-linecap="round" fill="none"/>
+          </g>
+          <path d="M14 96l30-18M4 132h34M16 168l28-10" stroke="#F5B814" stroke-width="10" stroke-linecap="round" fill="none"/>
+        </svg>
       </div>
     </section>
 
-    <div class="docs-layout">
-      <nav class="docs-toc" aria-label="On this page">
-        <p class="docs-toc-title">On this page</p>
-        <ul>
-          <li><a href="#section-start" data-toc-link="section-start">Getting started</a></li>
-          <li><a href="#section-capture" data-toc-link="section-capture">Quick add &amp; cards</a></li>
-          <li><a href="#section-move" data-toc-link="section-move">Moving cards</a></li>
-          <li><a href="#section-organize" data-toc-link="section-organize">Sort, filter &amp; search</a></li>
-          <li><a href="#section-share" data-toc-link="section-share">Sharing &amp; roles</a></li>
-          <li><a href="#section-reminders" data-toc-link="section-reminders">Reminders &amp; email</a></li>
-          <li><a href="#section-account" data-toc-link="section-account">Account &amp; 2FA</a></li>
-          <li><a href="#section-offline" data-toc-link="section-offline">Install &amp; offline</a></li>
-          <li><a href="#section-backup" data-toc-link="section-backup">Export, import &amp; trash</a></li>
-          <li><a href="#section-faq" data-toc-link="section-faq">FAQ</a></li>
-          <li><a href="#section-contact" data-toc-link="section-contact">Still need help?</a></li>
-        </ul>
-      </nav>
+    <div class="docs-featured" id="docs-featured">
+      <div class="docs-primary">
+        <section class="docs-panel docs-featured-start" aria-labelledby="featured-start-title">
+          <header class="docs-panel-head">
+            <span class="docs-panel-icon docs-panel-icon-yellow" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4.5 16.5c-1.26 1.5-2 5-2 5s3.5-.74 5-2c.84-.71.84-2.09 0-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path fill="currentColor" stroke="none" d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><circle cx="15.8" cy="7.2" r="1.9" fill="#F5B814" stroke="none"/></svg>
+            </span>
+            <div>
+              <h2 id="featured-start-title">Getting started</h2>
+              <p>Get up and running with Astute in just a few steps.</p>
+            </div>
+          </header>
+          <ol class="docs-checklist">
+            <li><strong>Create your account</strong> – Sign up with your email and set a password.</li>
+            <li><strong>Add your first board</strong> – Start with a personal board for your tasks or goals.</li>
+            <li><strong>Add tasks</strong> – Use the quick-add box or click <strong>New card</strong> to add your tasks.</li>
+            <li><strong>Organise and get started</strong> – Move, sort and prioritise your cards.</li>
+          </ol>
+          <a class="docs-text-link" href="#section-start">Read the full getting started guide <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="docs-panel docs-popular" aria-labelledby="popular-title">
+          <header class="docs-panel-head">
+            <span class="docs-panel-icon docs-panel-icon-navy" aria-hidden="true">?</span>
+            <div>
+              <h2 id="popular-title">Popular answers</h2>
+              <p>Quick answers to common questions.</p>
+            </div>
+          </header>
+          <div class="docs-popular-accordion">
+            <details>
+              <summary>How do I add a new board?</summary>
+              <div class="docs-popular-body">
+                <p>Choose <strong>New board</strong> in the sidebar, or run <strong>New board</strong> from the command palette. New boards arrive with three starter lists: <strong>To do</strong>, <strong>Doing</strong> and <strong>Done</strong>.</p>
+                <p><a href="#section-start">Read the getting started guide</a></p>
+              </div>
+            </details>
+            <details>
+              <summary>Can I share my board with others?</summary>
+              <div class="docs-popular-body">
+                <p>Yes. As the board owner, click <strong>Share</strong> in the board header, enter an email address, choose <strong>Editor</strong> or <strong>Viewer</strong> and select <strong>Invite</strong>. If the address already has an account, access is granted immediately; otherwise the invitation email stays valid for 14 days by default.</p>
+                <p><a href="#section-share">See sharing and roles</a></p>
+              </div>
+            </details>
+            <details>
+              <summary>How do I set reminders?</summary>
+              <div class="docs-popular-body">
+                <p>Open <a href="{% url 'notification_settings' %}">Notification settings</a> and turn deadline reminders on. Astute emails a daily digest of open cards that are due soon or overdue — choose how many days ahead to look (0–14) and your timezone there.</p>
+                <p><a href="#section-reminders">See reminders and email</a></p>
+              </div>
+            </details>
+            <details>
+              <summary>What's the difference between a personal and team board?</summary>
+              <div class="docs-popular-body">
+                <p>A personal board is set up for your own work; a team board is set up for shared work. Only the board owner can switch the preset. Review can be turned on for a team board in board settings; it is unavailable on a personal board, and switching to personal keeps existing approvals.</p>
+                <p><a href="#section-share">See sharing and roles</a></p>
+              </div>
+            </details>
+            <details>
+              <summary>How do I enable 2FA?</summary>
+              <div class="docs-popular-body">
+                <p>Open <a href="{% url 'mfa_index' %}">Security &amp; 2FA</a>, activate the authenticator app, scan the QR code or enter the setup key, then enter the 6-digit code to confirm. Keep the recovery codes somewhere safe and offline — each code works once.</p>
+                <p><a href="#section-account">See account and 2FA</a></p>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <div class="docs-rail">
+        <section class="docs-panel docs-quicklinks" aria-labelledby="quicklinks-title">
+          <h2 id="quicklinks-title">Quick links</h2>
+          <ul class="docs-quicklinks-list">
+            <li><a href="#section-organize"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg><span>Keyboard shortcuts</span><svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+            <li><a href="#section-offline"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Mobile app</span><svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+            <li><a href="#section-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 15.2c2 .3 3.4 1.7 3.9 4"/></svg><span>Sharing a board</span><svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+            <li><a href="#section-backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg><span>Export your data</span><svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+            <li><a href="#section-account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8V11c0 4.8-3 8-7 10-4-2-7-5.2-7-10V5.8Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/></svg><span>Account &amp; security</span><svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></li>
+          </ul>
+        </section>
+
+        <section class="docs-panel docs-supportpanel" aria-labelledby="support-panel-title">
+          <header class="docs-panel-head">
+            <span class="docs-panel-icon docs-panel-icon-plain" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="7" rx="1.8"/><rect x="17.5" y="13" width="4" height="7" rx="1.8"/><path d="M19.5 20c0 1.7-1.8 2.5-4.5 2.5h-2"/></svg>
+            </span>
+            <div>
+              <h2 id="support-panel-title">Still need help?</h2>
+              <p>Our support team is ready to assist.</p>
+            </div>
+          </header>
+          <a class="docs-btn docs-btn-primary docs-support-btn" href="{% url 'report_bug' %}">
+            <span class="docs-support-btn-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="5.5" ry="7"/><path d="M12 6V4M9 4.5h6M6.5 10 3 8M17.5 10 21 8M6.5 16 3 18M17.5 16 21 18M7 21l-2 2M17 21l2 2M12 9.5v7M8.5 12h7"/></svg>
+              <span>Report a bug</span>
+            </span>
+            <svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+          <a class="docs-btn docs-btn-line docs-support-btn" href="{% url 'send_feedback' %}">
+            <span class="docs-support-btn-label">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg>
+              <span>Send feedback</span>
+            </span>
+            <svg class="docs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </a>
+        </section>
+      </div>
+    </div>
 
       <div class="docs-content" id="docs-content">
         <section class="docs-section" id="section-start" data-doc-section data-doc-keywords="board list sidebar create rename archive first steps beginner starter theme dark light" aria-labelledby="section-start-title" tabindex="-1">
@@ -367,8 +499,8 @@
           <button class="docs-btn docs-btn-line" id="docs-no-results-clear" type="button">Clear search</button>
         </div>
       </div>
-    </div>
   </main>
+  </div>
 
   <footer class="docs-footer">
     <div class="docs-footer-inner">
@@ -422,6 +554,7 @@
     var sections = Array.prototype.slice.call(document.querySelectorAll("[data-doc-section]"));
     var faqDetails = Array.prototype.slice.call(document.querySelectorAll("[data-faq]"));
     var tocLinks = Array.prototype.slice.call(document.querySelectorAll("[data-toc-link]"));
+    var featured = document.getElementById("docs-featured");
     var autoOpened = [];
     var totalTopics = sections.length;
 
@@ -440,9 +573,22 @@
       tocLinks.forEach(function (link) {
         if (link.getAttribute("data-toc-link") === id) {
           link.setAttribute("aria-current", "location");
+          if (toc && window.matchMedia("(max-width: 1100px)").matches) {
+            toc.scrollLeft = Math.max(0, link.offsetLeft - toc.clientWidth / 2 + link.clientWidth / 2);
+          }
         } else {
           link.removeAttribute("aria-current");
         }
+      });
+    }
+
+    function scrollToElement(element) {
+      var offset = (topbar ? topbar.offsetHeight : 0) + 18;
+      if (toc && window.matchMedia("(max-width: 1100px)").matches) offset += toc.offsetHeight;
+      var y = element.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({
+        top: Math.max(0, y),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
       });
     }
 
@@ -460,7 +606,7 @@
       if (!visible.length) return;
       var topbarHeight = topbar ? topbar.offsetHeight : 0;
       var tocHeight = 0;
-      if (toc && window.matchMedia("(max-width: 1023px)").matches) {
+      if (toc && window.matchMedia("(max-width: 1100px)").matches) {
         tocHeight = toc.offsetHeight;
       }
       var line = topbarHeight + tocHeight + 28;
@@ -490,6 +636,7 @@
       var tokens = tokensFor(raw);
       var active = tokens.length > 0;
       if (clearBtn) clearBtn.hidden = !active;
+      if (featured) featured.hidden = active;
 
       if (!active) {
         clearAutoOpened();
@@ -577,6 +724,13 @@
         if (event.key === "Escape" && input.value) {
           event.preventDefault();
           clearSearch(false);
+        }
+        if (event.key === "Enter") {
+          var first = sections.filter(function (section) { return !section.hidden; })[0];
+          if (first) {
+            event.preventDefault();
+            scrollToElement(first);
+          }
         }
       });
     }

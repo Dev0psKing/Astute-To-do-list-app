@@ -19,7 +19,6 @@
           </span>
           <span>Astute</span>
         </a>
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to light mode">{% include "_theme_swatch.html" %}</button>
       </div>
       {% block gate_head %}{% endblock %}
     </div>
@@ -31,25 +30,4 @@
 </div>
 {% endblock %}
 
-{% block scripts %}
-<script>
-  (function () {
-    var toggle = document.getElementById("theme-toggle");
-    if (!toggle) return;
-    function syncLabel() {
-      var light = document.documentElement.classList.contains("light");
-      var label = light ? "Switch to dark mode" : "Switch to light mode";
-      toggle.setAttribute("aria-label", label);
-      toggle.title = label;
-    }
-    syncLabel();
-    toggle.addEventListener("click", function () {
-      var isLight = document.documentElement.classList.toggle("light");
-      document.documentElement.classList.toggle("dark", !isLight);
-      localStorage.setItem("theme", isLight ? "light" : "dark");
-      if (window.astuteSyncThemeColor) window.astuteSyncThemeColor();
-      syncLabel();
-    });
-  })();
-</script>
-{% endblock %}
+{% block scripts %}{% endblock %}

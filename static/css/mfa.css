@@ -1,0 +1,165 @@
+/* Security & 2FA pages: content rules stay under .mfa-page; the navy
+   settings shell (topbar, sidebar, Pro card) comes from profile.css. */
+
+/* Pill page title in the topbar, next to the brand (mock chrome). */
+body:has(.mfa-page) .settings-topbar-title{
+  flex:none;margin-right:auto;text-align:left;
+  background:var(--frame-panel);border-radius:999px;padding:8px 14px;
+}
+body:has(.mfa-page) .profile-pro-btn{white-space:nowrap}
+body:has(.mfa-page) .settings-side-note strong{color:var(--frame-ink)}
+body:has(.mfa-page) .settings-side-note-icon{color:var(--frame-faint)}
+
+.mfa-page{display:flex;flex-direction:column;gap:16px}
+
+/* Hero: yellow icon tile, divider, kicker + heading */
+.mfa-hero{display:flex;gap:18px;align-items:stretch;padding:4px 2px 2px}
+.mfa-hero-icon{
+  flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;
+  background:var(--yellow);color:var(--ink);
+  box-shadow:0 10px 22px -12px rgb(23 43 64/.4);
+}
+.mfa-hero-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mfa-hero-divider{flex:none;width:1px;background:var(--surface-line-strong)}
+.mfa-hero-text{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.mfa-kicker{
+  color:var(--accent-text);font-weight:700;font-size:.72rem;line-height:1.2;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.mfa-hero h1{font-size:clamp(1.9rem,3vw,2.4rem);letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+.mfa-hero .settings-lede{font-size:.92rem;max-width:62ch}
+
+/* Cards */
+.mfa-page .panel{
+  background:var(--surface);border:1px solid var(--surface-line);border-radius:20px;
+  box-shadow:var(--shadow-paper);
+}
+.mfa-card{
+  display:grid;grid-template-columns:112px minmax(0,1fr);gap:6px 26px;
+  padding:26px 28px;align-items:start;
+}
+.mfa-medallion{position:relative;width:104px;height:104px;margin-top:2px}
+.mfa-medallion-disc{
+  width:104px;height:104px;border-radius:50%;background:var(--accent-soft);
+  display:grid;place-items:center;color:var(--ink);
+}
+.mfa-medallion-disc svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mfa-medallion-check{fill:none;stroke:var(--accent-soft);stroke-width:2}
+.mfa-medallion-rays{position:absolute;top:-4px;right:-6px;width:28px;height:28px;color:var(--yellow)}
+.mfa-medallion-rays path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.mfa-card-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mfa-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mfa-card-head h2{font-size:1.3rem;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.mfa-card-head p{margin-top:4px;color:var(--muted);font-size:.88rem;line-height:1.5;text-wrap:pretty}
+
+.mfa-page .status{
+  gap:7px;padding:7px 12px;border-radius:999px;background:var(--well);
+  font-size:.68rem;
+}
+.mfa-page .status::before{
+  content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--ink-3);
+}
+.mfa-page .status.on::before{background:var(--done-green)}
+.mfa-page .status.warn::before{background:var(--yellow)}
+
+/* Off-state switches: only the Off / Not set up indicators. The knob sits
+   left (off); the text label stays so state is never conveyed by color alone. */
+.mfa-switch{
+  flex:none;display:inline-flex;align-items:center;gap:9px;min-height:36px;
+  padding:2px;border-radius:999px;text-decoration:none;
+}
+.mfa-switch-track{
+  flex:none;width:48px;height:26px;border-radius:999px;padding:0 2px;
+  display:inline-flex;align-items:center;
+  background:color-mix(in srgb,var(--ink) 14%,transparent);
+  border:1px solid var(--line);
+  transition:background .15s ease-out,border-color .15s ease-out;
+}
+.mfa-switch-knob{
+  width:20px;height:20px;border-radius:50%;background:var(--ink-3);
+  box-shadow:0 1px 2px rgb(23 43 64/.25);
+  transition:transform .15s ease-out,background .15s ease-out;
+}
+.mfa-switch-label{
+  font:600 .68rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;
+}
+@media (hover:hover){
+  .mfa-switch:hover .mfa-switch-track{background:color-mix(in srgb,var(--ink) 22%,transparent);border-color:var(--edge)}
+  .mfa-switch:hover .mfa-switch-knob{transform:translateX(2px)}
+}
+.mfa-switch:active .mfa-switch-knob{transform:translateX(2px)}
+.mfa-switch:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (pointer:coarse){.mfa-switch{min-height:44px}}
+
+.mfa-info{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--well);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  color:var(--ink-2);font-size:.86rem;line-height:1.5;text-wrap:pretty;
+}
+.mfa-info svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mfa-info strong{color:var(--text);font-weight:600}
+
+.mfa-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.mfa-page .panel .btn{min-height:44px;padding:0 20px;border-radius:999px;font-size:.88rem}
+.mfa-actions .btn{min-height:46px;padding:0 22px;font-size:.9rem}
+.mfa-actions .btn svg{width:17px;height:17px;flex:none}
+.mfa-actions-divider{flex:none;width:1px;height:26px;background:var(--surface-line-strong)}
+.mfa-learn{
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  color:var(--prio-medium-ink);font-weight:600;font-size:.88rem;text-decoration:none;
+}
+.mfa-learn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.mfa-learn:hover{text-decoration:underline;text-underline-offset:3px}}
+.mfa-learn:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.mfa-action-note{color:var(--muted);font-size:.8rem;line-height:1.45;text-wrap:pretty}
+
+/* Bottom call-to-action banner */
+.mfa-banner{
+  display:flex;align-items:center;gap:20px;
+  background:var(--column-todo);border:1px solid color-mix(in srgb,var(--prio-medium) 35%,transparent);
+  border-radius:18px;padding:20px 24px;color:var(--ink);
+}
+.mfa-banner-icon{position:relative;flex:none;line-height:0}
+.mfa-banner-icon svg{width:48px;height:48px}
+.mfa-banner-rays{position:absolute;top:-8px;right:-10px;width:20px;height:20px;color:var(--yellow)}
+.mfa-banner-rays path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.mfa-banner-text{min-width:0}
+.mfa-banner-text h2{font-size:1.12rem;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+.mfa-banner-text p{margin-top:3px;color:var(--ink-2);font-size:.88rem;line-height:1.5;text-wrap:pretty}
+.mfa-banner-cta{
+  margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  padding-left:22px;border-left:1px solid color-mix(in srgb,var(--prio-medium) 40%,transparent);
+  color:var(--ink);font-weight:700;font-size:.9rem;text-decoration:none;white-space:nowrap;
+}
+.mfa-banner-cta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.mfa-banner-cta:hover{text-decoration:underline;text-underline-offset:3px}}
+.mfa-banner-cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+
+/* Sub-pages (activate / deactivate / recovery codes): same panel finish */
+.mfa-page .mfa-subpanel .panel-head{border-bottom:0;padding:24px 28px 0}
+.mfa-page .mfa-subpanel .panel-body{padding:14px 28px 6px}
+.mfa-page .mfa-subpanel .panel-foot{background:transparent;border-top:0;padding:10px 28px 24px}
+
+@media (max-width:760px){
+  .mfa-hero{gap:14px}
+  .mfa-hero-icon{width:52px;height:52px;border-radius:14px}
+  .mfa-hero-icon svg{width:25px;height:25px}
+  .mfa-hero h1{font-size:1.7rem}
+  .mfa-card{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 18px}
+  .mfa-medallion,.mfa-medallion-disc{width:84px;height:84px}
+  .mfa-medallion-disc svg{width:44px;height:44px}
+  .mfa-page .mfa-subpanel .panel-head{padding:18px 18px 0}
+  .mfa-page .mfa-subpanel .panel-body{padding:12px 18px 2px}
+  .mfa-page .mfa-subpanel .panel-foot{padding:8px 18px 18px}
+  .mfa-banner{flex-wrap:wrap;padding:18px}
+  .mfa-banner-cta{margin-left:0;padding-left:0;border-left:0}
+}
+@media (max-width:520px){
+  .mfa-hero-divider{display:none}
+  .mfa-actions-divider{display:none}
+  .mfa-card-head{flex-wrap:wrap}
+}
+@media (pointer:coarse){
+  .mfa-actions .btn,.mfa-page .panel .btn{min-height:48px}
+}
