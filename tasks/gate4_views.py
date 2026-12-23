@@ -25,6 +25,7 @@ from .covers import cover_url_for
 from .community_views import bump_board_revision, display_name, json_body
 from .events import notify_comment
 from .features import feature_enabled, feature_required
+from .middleware import LANGUAGE_SESSION_KEY
 from .gate2_views import MAX_COMMENT_LENGTH, _serialize_comment
 from .models import (
     Board,
@@ -83,6 +84,7 @@ def my_preferences(request):
         return JsonResponse({"error": "Not found."}, status=404)
     preference, _ = UserPreference.objects.get_or_create(user=request.user)
     if request.method == "GET":
+        request.session[LANGUAGE_SESSION_KEY] = preference.language
         return JsonResponse({"preferences": _serialize_preferences(preference)})
 
     data, error = json_body(request)
@@ -109,6 +111,7 @@ def my_preferences(request):
         preference.language = language.strip().lower()
         update_fields.append("language")
     preference.save(update_fields=update_fields)
+    request.session[LANGUAGE_SESSION_KEY] = preference.language
     return JsonResponse({"preferences": _serialize_preferences(preference)})
 
 

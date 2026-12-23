@@ -4,10 +4,19 @@ Every role question in the API goes through this module so the workspace
 hybrid-access matrix has one source of truth.
 """
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
 
-from .models import Board, BoardMember, TodoItem, TodoList, Workspace, WorkspaceMember
+from .models import (
+    Board,
+    BoardMember,
+    CardAssignee,
+    CardLabel,
+    TodoItem,
+    TodoList,
+    Workspace,
+    WorkspaceMember,
+)
 
 ROLE_OWNER = "owner"
 ROLE_ADMIN = BoardMember.ROLE_ADMIN
@@ -141,6 +150,79 @@ def board_roles_map(user, board_ids):
     ).values_list("id", flat=True)
     for board_id in workspace_board_ids:
         roles.setdefault(board_id, ROLE_WORKSPACE_VIEWER)
+    return roles
+
+
+def board_roles_for_boards(user, boards):
+    """Works like ``board_roles_map`` for already-fetched board objects.
+
+    Owner roles are read from the objects themselves and checks stop as soon
+    as every board has a role, so a board list owned by the caller costs zero
+    extra queries.
+    """
+    boards = list(boards)
+    if not boards:
+        return {}
+    roles = {}
+    remaining = []
+    for board in boards:
+        if board.owner_id == user.id:
+            roles[board.id] = ROLE_OWNER
+        else:
+            remaining.append(board)
+    if not remaining:
+        return roles
+
+    remaining_ids = [board.id for board in remaining]
+    for board_id, role in BoardMember.objects.filter(
+        user=user, board_id__in=remaining_ids
+    ).values_list("board_id", "role"):
+        roles.setdefault(board_id, role)
+    remaining = [board for board in remaining if board.id not in roles]
+    if not remaining:
+        return roles
+
+    shared_ids = set(
+        TodoList.objects.filter(
+            board_id__in=[board.id for board in remaining], shares__user=user
+        )
+        .values_list("board_id", flat=True)
+        .distinct()
+    )
+    for board in remaining:
+        if board.id in shared_ids:
+            roles[board.id] = ROLE_GUEST
+    remaining = [board for board in remaining if board.id not in roles]
+    if not remaining:
+        return roles
+
+    workspace_candidates = [
+        board
+        for board in remaining
+        if board.visibility == Board.VISIBILITY_WORKSPACE
+        and board.workspace_id
+        and board.archived_at is None
+    ]
+    if workspace_candidates:
+        workspace_ids = {board.workspace_id for board in workspace_candidates}
+        member_workspace_ids = set(
+            WorkspaceMember.objects.filter(
+                user=user,
+                workspace_id__in=workspace_ids,
+                workspace__archived_at__isnull=True,
+            ).values_list("workspace_id", flat=True)
+        )
+        owned_workspace_ids = set(
+            Workspace.objects.filter(
+                id__in=workspace_ids, owner=user, archived_at__isnull=True
+            ).values_list("id", flat=True)
+        )
+        for board in workspace_candidates:
+            if (
+                board.workspace_id in member_workspace_ids
+                or board.workspace_id in owned_workspace_ids
+            ):
+                roles[board.id] = ROLE_WORKSPACE_VIEWER
     return roles
 
 
@@ -301,7 +383,7 @@ def can_be_assigned(user, board):
 
 
 def accessible_board_queryset(user, owner_only=False, include_archived=False):
-    queryset = Board.objects.select_related("owner", "workspace")
+    queryset = Board.objects.select_related("owner__profile_image", "workspace")
     if owner_only:
         queryset = queryset.filter(owner=user)
     else:
@@ -353,7 +435,9 @@ def get_accessible_list(user, list_id, owner_only=False, include_deleted=False):
     )
 
 
-def get_accessible_item(user, item_id, include_deleted=False):
+def get_accessible_item(
+    user, item_id, include_deleted=False, with_card_state=False
+):
     queryset = TodoItem.objects.filter(
         Q(todo_list__owner=user)
         | Q(todo_list__board__owner=user)
@@ -362,7 +446,27 @@ def get_accessible_item(user, item_id, include_deleted=False):
         | workspace_visible_board_q(user, "todo_list__board__"),
         todo_list__deleted_at__isnull=True,
         todo_list__board__archived_at__isnull=True,
-    ).select_related("todo_list", "todo_list__board", "todo_list__board__workspace").distinct()
+    ).select_related(
+        "todo_list",
+        "todo_list__board",
+        "todo_list__board__workspace",
+        "created_by__profile_image",
+        "approval_by__profile_image",
+    ).distinct()
+    if with_card_state:
+        queryset = queryset.annotate(
+            has_labels=Exists(
+                CardLabel.objects.filter(item_id=OuterRef("pk"))
+            ),
+            has_assignees=Exists(
+                CardAssignee.objects.filter(item_id=OuterRef("pk"))
+            ),
+            has_subtasks=Exists(
+                TodoItem.objects.filter(
+                    parent_id=OuterRef("pk"), deleted_at__isnull=True
+                )
+            ),
+        )
     if not include_deleted:
         queryset = queryset.filter(deleted_at__isnull=True)
     return get_object_or_404(queryset, id=item_id)

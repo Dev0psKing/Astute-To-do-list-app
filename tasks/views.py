@@ -20,7 +20,18 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.validators import validate_email
 from django.db import connection, transaction
-from django.db.models import F, Max, Prefetch, Q
+from django.db.models import (
+    Case,
+    Count,
+    F,
+    IntegerField,
+    Max,
+    Prefetch,
+    Q,
+    Value,
+    When,
+    prefetch_related_objects,
+)
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -132,10 +143,15 @@ def _get_accessible_list(user, list_id, owner_only=False, include_deleted=False)
     )
 
 
-def _get_accessible_item(user, item_id, include_deleted=False):
+def _get_accessible_item(
+    user, item_id, include_deleted=False, with_card_state=False
+):
     """Fetches a card on any list or board accessible to the user."""
     return permissions.get_accessible_item(
-        user, item_id, include_deleted=include_deleted
+        user,
+        item_id,
+        include_deleted=include_deleted,
+        with_card_state=with_card_state,
     )
 
 
@@ -340,7 +356,9 @@ def _item_assignee_links(item):
     if "assignee_links" in cache:
         links = list(item.assignee_links.all())
     else:
-        links = list(item.assignee_links.select_related("user"))
+        links = list(
+            item.assignee_links.select_related("user__profile_image")
+        )
     return sorted(
         links,
         key=lambda link: (
@@ -419,17 +437,50 @@ def _serialize_item(item, subtasks=None, include_approval=False):
     return payload
 
 
+def _active_item_prefetches():
+    return (
+        Prefetch("label_links", queryset=CardLabel.objects.select_related("label")),
+        Prefetch(
+            "assignee_links",
+            queryset=CardAssignee.objects.select_related("user__profile_image"),
+        ),
+    )
+
+
+def _prefetched_link_queryset(model, objects):
+    queryset = model.objects.all()
+    queryset._result_cache = list(objects)
+    queryset._prefetch_done = True
+    return queryset
+
+
+def _prime_item_links(item, *, labels=None, assignees=None):
+    """Populates prefetch caches for cards whose links were just written."""
+    cache = getattr(item, "_prefetched_objects_cache", None)
+    if cache is None:
+        cache = {}
+        item._prefetched_objects_cache = cache
+    if labels is not None:
+        links = []
+        for label in labels:
+            link = CardLabel(item=item, label=label)
+            link.label = label
+            links.append(link)
+        cache["label_links"] = _prefetched_link_queryset(CardLabel, links)
+    if assignees is not None:
+        links = []
+        for user in assignees:
+            link = CardAssignee(item=item, user=user)
+            link.user = user
+            links.append(link)
+        cache["assignee_links"] = _prefetched_link_queryset(CardAssignee, links)
+
+
 def _active_items(todo_list):
     items = list(
-        todo_list.items.filter(deleted_at__isnull=True)
-        .select_related("created_by__profile_image")
-        .prefetch_related(
-            "label_links__label",
-            Prefetch(
-                "assignee_links",
-                queryset=CardAssignee.objects.select_related("user__profile_image"),
-            ),
-        )
+        TodoItem.objects.filter(todo_list=todo_list, deleted_at__isnull=True)
+        .select_related("created_by__profile_image", "approval_by__profile_image")
+        .prefetch_related(*_active_item_prefetches())
         .order_by("is_done", "position", "created_at")
     )
     children = {}
@@ -439,11 +490,105 @@ def _active_items(todo_list):
     return items, children
 
 
+def _active_items_by_list(todo_lists):
+    """Fetches active cards for many lists in one set of queries."""
+    todo_lists = list(todo_lists)
+    if not todo_lists:
+        return {}
+    list_ids = [todo_list.id for todo_list in todo_lists]
+    items = list(
+        TodoItem.objects.filter(todo_list_id__in=list_ids, deleted_at__isnull=True)
+        .select_related("created_by__profile_image", "approval_by__profile_image")
+        .prefetch_related(*_active_item_prefetches())
+        .order_by("todo_list_id", "is_done", "position", "created_at")
+    )
+    grouped = {list_id: [] for list_id in list_ids}
+    for item in items:
+        grouped.setdefault(item.todo_list_id, []).append(item)
+    result = {}
+    for list_id, rows in grouped.items():
+        children = {}
+        for item in rows:
+            if item.parent_id:
+                children.setdefault(item.parent_id, []).append(item)
+        result[list_id] = (rows, children)
+    return result
+
+
+def _prefetch_item_links(item):
+    """Loads label/assignee links only when they are not already cached."""
+    cache = getattr(item, "_prefetched_objects_cache", {})
+    missing = []
+    label_prefetch, assignee_prefetch = _active_item_prefetches()
+    if "label_links" not in cache:
+        missing.append(label_prefetch)
+    if "assignee_links" not in cache:
+        missing.append(assignee_prefetch)
+    if missing:
+        prefetch_related_objects([item], *missing)
+
+
+def _serialize_item_with_subtasks(item, include_approval=False):
+    """Prefetches relations in bulk and serializes an item with its subtasks."""
+    cache = getattr(item, "_prefetched_objects_cache", None)
+    if cache is None:
+        cache = {}
+    if getattr(item, "has_labels", None) is False and "label_links" not in cache:
+        cache["label_links"] = _prefetched_link_queryset(CardLabel, [])
+    if (
+        getattr(item, "has_assignees", None) is False
+        and "assignee_links" not in cache
+    ):
+        cache["assignee_links"] = _prefetched_link_queryset(CardAssignee, [])
+    item._prefetched_objects_cache = cache
+    _prefetch_item_links(item)
+    if getattr(item, "has_subtasks", None) is False:
+        subtasks = []
+    else:
+        subtasks = list(
+            TodoItem.objects.filter(parent_id=item.id, deleted_at__isnull=True)
+            .select_related(
+                "created_by__profile_image", "approval_by__profile_image"
+            )
+            .prefetch_related(*_active_item_prefetches())
+        )
+    return _serialize_item(item, subtasks, include_approval=include_approval)
+
+
+def _apply_position_entries(queryset, entries, chunk_size=250):
+    """Applies (item_id, position) pairs with a handful of CASE updates."""
+    entries = list(entries)
+    for start in range(0, len(entries), chunk_size):
+        chunk = entries[start : start + chunk_size]
+        queryset.filter(
+            id__in=[item_id for item_id, _position in chunk]
+        ).update(
+            position=Case(
+                *(
+                    When(id=item_id, then=Value(position))
+                    for item_id, position in chunk
+                ),
+                output_field=IntegerField(),
+            )
+        )
+
+
+def _apply_item_positions(ordered_ids, chunk_size=250):
+    """Writes a list of 0-based positions in a handful of CASE updates."""
+    entries = [
+        (item_id, position)
+        for position, item_id in enumerate(list(ordered_ids))
+    ]
+    _apply_position_entries(TodoItem.objects.all(), entries, chunk_size)
+
+
 def _resolve_label_ids(raw_ids, board):
     """Validates label_ids against the item's board; returns (labels, error)."""
     if not isinstance(raw_ids, list):
         return None, JsonResponse({"error": "label_ids must be a list."}, status=400)
-    labels = []
+    if not raw_ids:
+        return [], None
+    ordered_ids = []
     seen = set()
     for raw_id in raw_ids:
         label_uuid = _parse_uuid(raw_id)
@@ -451,13 +596,20 @@ def _resolve_label_ids(raw_ids, board):
             return None, JsonResponse({"error": "Invalid label id."}, status=400)
         if label_uuid in seen:
             continue
-        label = Label.objects.filter(id=label_uuid, board=board).first()
+        seen.add(label_uuid)
+        ordered_ids.append(label_uuid)
+    labels_by_id = {
+        label.id: label
+        for label in Label.objects.filter(id__in=ordered_ids, board=board)
+    }
+    labels = []
+    for label_uuid in ordered_ids:
+        label = labels_by_id.get(label_uuid)
         if label is None:
             return None, JsonResponse(
                 {"error": "One or more labels do not belong to this board."},
                 status=400,
             )
-        seen.add(label_uuid)
         labels.append(label)
     return labels, None
 
@@ -468,7 +620,9 @@ def _resolve_assignee_ids(raw_ids, board):
         return None, JsonResponse(
             {"error": "assignee_ids must be a list."}, status=400
         )
-    users = []
+    if not raw_ids:
+        return [], None
+    ordered_ids = []
     seen = set()
     for raw_id in raw_ids:
         if isinstance(raw_id, bool):
@@ -479,18 +633,40 @@ def _resolve_assignee_ids(raw_ids, board):
             return None, JsonResponse({"error": "Invalid assignee id."}, status=400)
         if user_id in seen:
             continue
-        user = User.objects.filter(pk=user_id).first()
-        if user is None:
+        seen.add(user_id)
+        ordered_ids.append(user_id)
+    users_by_id = {
+        account.id: account
+        for account in User.objects.filter(pk__in=ordered_ids).select_related(
+            "profile_image"
+        )
+    }
+    allowed_ids = {board.owner_id}
+    other_ids = [user_id for user_id in ordered_ids if user_id != board.owner_id]
+    if other_ids:
+        allowed_ids.update(
+            BoardMember.objects.filter(
+                board=board, user_id__in=other_ids
+            ).values_list("user_id", flat=True)
+        )
+        allowed_ids.update(
+            ListShare.objects.filter(
+                todo_list__board=board, user_id__in=other_ids
+            ).values_list("user_id", flat=True)
+        )
+    users = []
+    for user_id in ordered_ids:
+        account = users_by_id.get(user_id)
+        if account is None:
             return None, JsonResponse(
                 {"error": "One or more assignees do not exist."}, status=400
             )
-        if not permissions.can_be_assigned(user, board):
+        if user_id not in allowed_ids:
             return None, JsonResponse(
                 {"error": "One or more assignees do not have access to this board."},
                 status=400,
             )
-        seen.add(user_id)
-        users.append(user)
+        users.append(account)
     return users, None
 
 
@@ -499,13 +675,16 @@ def _sync_item_labels(item, labels):
     existing = set(item.label_links.values_list("label_id", flat=True))
     if existing == desired:
         return False
-    if desired:
-        item.label_links.exclude(label_id__in=desired).delete()
-    else:
-        item.label_links.all().delete()
-    for label in labels:
-        if label.id not in existing:
-            CardLabel.objects.get_or_create(item=item, label=label)
+    stale = existing - desired
+    if stale:
+        item.label_links.filter(label_id__in=stale).delete()
+    new_links = [
+        CardLabel(item=item, label=label)
+        for label in labels
+        if label.id not in existing
+    ]
+    if new_links:
+        CardLabel.objects.bulk_create(new_links, ignore_conflicts=True)
     return True
 
 
@@ -514,15 +693,19 @@ def _sync_item_assignees(item, users, assigned_by):
     existing = set(item.assignee_links.values_list("user_id", flat=True))
     if existing == desired:
         return False
-    if desired:
-        item.assignee_links.exclude(user_id__in=desired).delete()
-    else:
-        item.assignee_links.all().delete()
-    for user in users:
-        if user.id not in existing:
-            CardAssignee.objects.get_or_create(
-                item=item, user=user, defaults={"assigned_by": assigned_by}
-            )
+    stale = existing - desired
+    if stale:
+        item.assignee_links.filter(user_id__in=stale).delete()
+    new_users = [user for user in users if user.id not in existing]
+    if new_users:
+        CardAssignee.objects.bulk_create(
+            [
+                CardAssignee(item=item, user=user, assigned_by=assigned_by)
+                for user in new_users
+            ],
+            ignore_conflicts=True,
+        )
+        for user in new_users:
             notify_assignment(item, user, assigned_by)
     return True
 
@@ -640,19 +823,33 @@ def _accept_invitation(invitation, user):
     return invitation
 
 
-def _serialize_list(todo_list, current_user, board_role=None):
-    items, children = _active_items(todo_list)
+def _serialize_list(
+    todo_list,
+    current_user,
+    board_role=None,
+    *,
+    active=None,
+    shares=None,
+    pending_invites=None,
+    can_manage=None,
+):
+    if active is None:
+        items, children = _active_items(todo_list)
+    else:
+        items, children = active
     open_count = sum(1 for item in items if not item.is_done)
     top_level = [item for item in items if item.parent_id is None]
-    shares = list(todo_list.shares.select_related("user"))
+    if shares is None:
+        shares = list(todo_list.shares.select_related("user"))
     shared_user_ids = {share.user_id for share in shares}
-    is_board_owner = todo_list.board.owner_id == current_user.id
+    board = todo_list.board
+    is_board_owner = board.owner_id == current_user.id
 
     if is_board_owner:
         role = ROLE_OWNER
     else:
         if board_role is None:
-            board_role = _board_role(current_user, todo_list.board)
+            board_role = _board_role(current_user, board)
         if board_role is not None:
             role = board_role
         elif current_user.id in shared_user_ids:
@@ -663,17 +860,22 @@ def _serialize_list(todo_list, current_user, board_role=None):
         role in (ROLE_OWNER, ROLE_ADMIN, ROLE_EDITOR)
         or current_user.id in shared_user_ids
     )
+    if can_manage is None:
+        can_manage = _can_manage_board(current_user, board, board_role)
+    if pending_invites is None:
+        pending_invites = _pending_list_invites(todo_list) if is_board_owner else []
+    review_on = _review_active(board)
 
     return {
         "id": str(todo_list.id),
         "title": todo_list.title,
         "color": todo_list.color or "",
         "board_id": str(todo_list.board_id),
-        "board_name": todo_list.board.name,
+        "board_name": board.name,
         "is_owner": is_board_owner,
         "is_list_owner": todo_list.owner_id == current_user.id,
         "is_board_owner": is_board_owner,
-        "can_manage": _can_manage_board(current_user, todo_list.board, board_role),
+        "can_manage": can_manage,
         "can_edit": can_edit,
         "read_only": not can_edit,
         "role": role,
@@ -689,19 +891,340 @@ def _serialize_list(todo_list, current_user, board_role=None):
             if is_board_owner
             else []
         ),
-        "pending_invites": (
-            _pending_list_invites(todo_list) if is_board_owner else []
-        ),
+        "pending_invites": pending_invites if is_board_owner else [],
         "open_count": open_count,
         "items": [
             _serialize_item(
                 item,
                 children.get(item.id),
-                include_approval=_review_active(todo_list.board),
+                include_approval=review_on,
             )
             for item in top_level
         ],
     }
+
+
+def _shares_by_list(todo_lists):
+    list_ids = [todo_list.id for todo_list in todo_lists]
+    if not list_ids:
+        return {}
+    shares = {}
+    for share in ListShare.objects.filter(
+        todo_list_id__in=list_ids
+    ).select_related("user"):
+        shares.setdefault(share.todo_list_id, []).append(share)
+    return shares
+
+
+def _pending_list_invites_by_list(todo_lists):
+    list_ids = [todo_list.id for todo_list in todo_lists]
+    if not list_ids:
+        return {}
+    result = {}
+    invitations = (
+        Invitation.objects.filter(
+            todo_list_id__in=list_ids,
+            kind=Invitation.KIND_LIST,
+            accepted_at__isnull=True,
+            expires_at__gt=timezone.now(),
+        ).order_by("created_at")
+    )
+    for invitation in invitations:
+        result.setdefault(invitation.todo_list_id, []).append(
+            _serialize_invitation(invitation)
+        )
+    return result
+
+
+def _board_can_manage_map(user, boards, role_by_id):
+    flags = {}
+    workspace_board_ids = {}
+    for board in boards:
+        role = role_by_id.get(board.id)
+        if board.owner_id == user.id or role in (ROLE_OWNER, ROLE_ADMIN):
+            flags[board.id] = True
+        elif not board.workspace_id:
+            flags[board.id] = False
+        else:
+            workspace_board_ids[board.id] = board.workspace_id
+    if workspace_board_ids:
+        workspace_ids = set(workspace_board_ids.values())
+        owned_workspace_ids = set(
+            Workspace.objects.filter(
+                id__in=workspace_ids, owner=user
+            ).values_list("id", flat=True)
+        )
+        admin_workspace_ids = set(
+            WorkspaceMember.objects.filter(
+                user=user,
+                role=WorkspaceMember.ROLE_ADMIN,
+                workspace_id__in=workspace_ids,
+                workspace__archived_at__isnull=True,
+            ).values_list("workspace_id", flat=True)
+        )
+        for board_id, workspace_id in workspace_board_ids.items():
+            flags[board_id] = (
+                workspace_id in owned_workspace_ids
+                or workspace_id in admin_workspace_ids
+            )
+    return flags
+
+
+def _visible_list_filter(current_user, non_guest_board_ids, guest_board_ids):
+    if non_guest_board_ids and guest_board_ids:
+        return Q(board_id__in=non_guest_board_ids) | Q(
+            board_id__in=list(guest_board_ids), shares__user=current_user
+        )
+    if guest_board_ids:
+        return Q(
+            board_id__in=list(guest_board_ids), shares__user=current_user
+        )
+    return Q(board_id__in=non_guest_board_ids)
+
+
+def _serialize_boards(boards, current_user, roles=None, include_lists=False):
+    boards = list(boards)
+    if not boards:
+        return []
+    if roles is None:
+        roles = permissions.board_roles_for_boards(current_user, boards)
+    role_by_id = {board.id: roles.get(board.id) for board in boards}
+    board_ids = [board.id for board in boards]
+    guest_board_ids = {
+        board_id
+        for board_id in board_ids
+        if role_by_id.get(board_id) == ROLE_GUEST
+    }
+    non_guest_board_ids = [
+        board_id for board_id in board_ids if board_id not in guest_board_ids
+    ]
+
+    visible_lists_by_board = {}
+    list_counts_by_board = {}
+    open_by_board = {board_id: 0 for board_id in board_ids}
+    all_visible_lists = []
+    active_map = {}
+    if include_lists:
+        list_queryset = (
+            TodoList.objects.filter(
+                _visible_list_filter(
+                    current_user, non_guest_board_ids, guest_board_ids
+                ),
+                deleted_at__isnull=True,
+            )
+            .select_related("board", "owner")
+            .order_by("created_at", "id")
+        )
+        if guest_board_ids:
+            list_queryset = list_queryset.distinct()
+        all_visible_lists = list(list_queryset)
+        for todo_list in all_visible_lists:
+            visible_lists_by_board.setdefault(todo_list.board_id, []).append(
+                todo_list
+            )
+        active_map = _active_items_by_list(all_visible_lists)
+        for todo_list in all_visible_lists:
+            items, _children = active_map.get(todo_list.id, ([], {}))
+            open_by_board[todo_list.board_id] += sum(
+                1
+                for item in items
+                if not item.is_done and item.parent_id is None
+            )
+    else:
+        aggregates = (
+            TodoList.objects.filter(
+                _visible_list_filter(
+                    current_user, non_guest_board_ids, guest_board_ids
+                ),
+                deleted_at__isnull=True,
+            )
+            .values("board_id")
+            .annotate(
+                list_count=Count("id", distinct=True),
+                open_count=Count(
+                    "items",
+                    filter=Q(
+                        items__is_done=False,
+                        items__deleted_at__isnull=True,
+                        items__parent__isnull=True,
+                    ),
+                    distinct=True,
+                ),
+            )
+            .order_by()
+        )
+        for row in aggregates:
+            list_counts_by_board[row["board_id"]] = row["list_count"]
+            open_by_board[row["board_id"]] = row["open_count"]
+
+    members_by_board = {}
+    member_board_ids = [
+        board_id
+        for board_id in board_ids
+        if role_by_id.get(board_id) not in (None, ROLE_GUEST)
+    ]
+    if member_board_ids:
+        for membership in (
+            BoardMember.objects.filter(board_id__in=member_board_ids)
+            .select_related("user__profile_image")
+            .order_by("created_at")
+        ):
+            members_by_board.setdefault(membership.board_id, []).append(
+                membership
+            )
+
+    pending_by_board = {}
+    invites_by_list = {}
+    owner_board_ids = [
+        board.id for board in boards if board.owner_id == current_user.id
+    ]
+    if owner_board_ids:
+        owner_board_id_set = set(owner_board_ids)
+        invitation_filter = Q(
+            kind=Invitation.KIND_BOARD, board_id__in=owner_board_ids
+        )
+        if include_lists:
+            owner_list_ids = [
+                todo_list.id
+                for todo_list in all_visible_lists
+                if todo_list.board_id in owner_board_id_set
+            ]
+            if owner_list_ids:
+                invitation_filter |= Q(
+                    kind=Invitation.KIND_LIST, todo_list_id__in=owner_list_ids
+                )
+        for invitation in Invitation.objects.filter(
+            invitation_filter,
+            accepted_at__isnull=True,
+            expires_at__gt=timezone.now(),
+        ).order_by("created_at"):
+            serialized = _serialize_invitation(invitation)
+            if invitation.kind == Invitation.KIND_BOARD:
+                pending_by_board.setdefault(invitation.board_id, []).append(
+                    serialized
+                )
+            else:
+                invites_by_list.setdefault(invitation.todo_list_id, []).append(
+                    serialized
+                )
+
+    can_manage_map = _board_can_manage_map(
+        current_user, boards, role_by_id
+    )
+
+    labels_by_board = {}
+    shares_by_list = {}
+    if include_lists:
+        for label in Label.objects.filter(board_id__in=board_ids).order_by(
+            "board_id", "position", "created_at"
+        ):
+            labels_by_board.setdefault(label.board_id, []).append(
+                serialize_label(label, include_position=True)
+            )
+        shares_by_list = _shares_by_list(all_visible_lists)
+
+    payloads = []
+    for board in boards:
+        role = role_by_id.get(board.id)
+        is_owner = board.owner_id == current_user.id
+        workspace = None
+        if board.workspace_id:
+            workspace = {
+                "id": str(board.workspace_id),
+                "name": board.workspace.name,
+            }
+        members = []
+        if role and role != ROLE_GUEST:
+            members.append(_user_payload(board.owner, ROLE_OWNER))
+            members.extend(
+                _user_payload(member.user, member.role)
+                for member in members_by_board.get(board.id, [])
+            )
+        payload = {
+            "id": str(board.id),
+            "name": board.name,
+            "owner_email": board.owner.email,
+            "role": role,
+            "is_owner": is_owner,
+            "is_board_owner": is_owner,
+            "can_manage": can_manage_map.get(board.id, False),
+            "workspace": workspace,
+            "visibility": board.visibility,
+            "preset_type": board.preset_type,
+            "review_enabled": board.review_enabled,
+            "color": board.color or "",
+            "member_count": len(members),
+            "members": members,
+            "pending_invites": (
+                pending_by_board.get(board.id, []) if is_owner else []
+            ),
+            "list_count": (
+                len(visible_lists_by_board.get(board.id, []))
+                if include_lists
+                else list_counts_by_board.get(board.id, 0)
+            ),
+            "open_count": open_by_board.get(board.id, 0),
+            "created_at": board.created_at.isoformat(),
+            "updated_at": board.updated_at.isoformat(),
+            "archived_at": (
+                board.archived_at.isoformat() if board.archived_at else None
+            ),
+            "revision": board.revision,
+        }
+        if include_lists:
+            payload["lists"] = [
+                _serialize_list(
+                    todo_list,
+                    current_user,
+                    board_role=role,
+                    active=active_map[todo_list.id],
+                    shares=shares_by_list.get(todo_list.id, []),
+                    pending_invites=invites_by_list.get(todo_list.id, []),
+                    can_manage=can_manage_map.get(board.id, False),
+                )
+                for todo_list in visible_lists_by_board.get(board.id, [])
+            ]
+            payload["labels"] = labels_by_board.get(board.id, [])
+        payloads.append(payload)
+    return payloads
+
+
+def _serialize_lists(todo_lists, current_user, roles=None):
+    todo_lists = list(todo_lists)
+    if not todo_lists:
+        return []
+    boards_by_id = {}
+    for todo_list in todo_lists:
+        boards_by_id.setdefault(todo_list.board_id, todo_list.board)
+    unique_boards = list(boards_by_id.values())
+    if roles is None:
+        roles = permissions.board_roles_for_boards(current_user, unique_boards)
+    role_by_id = {
+        board.id: roles.get(board.id) for board in unique_boards
+    }
+    active_map = _active_items_by_list(todo_lists)
+    shares_map = _shares_by_list(todo_lists)
+    owner_lists = [
+        todo_list
+        for todo_list in todo_lists
+        if todo_list.board.owner_id == current_user.id
+    ]
+    invites_map = _pending_list_invites_by_list(owner_lists)
+    can_manage_map = _board_can_manage_map(
+        current_user, unique_boards, role_by_id
+    )
+    return [
+        _serialize_list(
+            todo_list,
+            current_user,
+            board_role=role_by_id.get(todo_list.board_id),
+            active=active_map.get(todo_list.id),
+            shares=shares_map.get(todo_list.id, []),
+            pending_invites=invites_map.get(todo_list.id, []),
+            can_manage=can_manage_map.get(todo_list.board_id, False),
+        )
+        for todo_list in todo_lists
+    ]
 
 
 def _user_payload(user, role):
@@ -721,18 +1244,6 @@ def _board_visible_lists(board, user, role):
     lists = (
         board.lists.filter(deleted_at__isnull=True)
         .select_related("board", "owner")
-        .prefetch_related(
-            Prefetch(
-                "items",
-                queryset=TodoItem.objects.select_related("created_by__profile_image"),
-            ),
-            "items__label_links__label",
-            Prefetch(
-                "items__assignee_links",
-                queryset=CardAssignee.objects.select_related("user__profile_image"),
-            ),
-            "shares__user",
-        )
         .order_by("created_at", "id")
     )
     if role == ROLE_GUEST:
@@ -741,60 +1252,10 @@ def _board_visible_lists(board, user, role):
 
 
 def _serialize_board(board, current_user, role=None, include_lists=False):
-    if role is None:
-        role = _board_role(current_user, board)
-    is_owner = board.owner_id == current_user.id
-    visible_lists = _board_visible_lists(board, current_user, role)
-    workspace = None
-    if board.workspace_id:
-        workspace = {"id": str(board.workspace_id), "name": board.workspace.name}
-
-    members = []
-    if role and role != ROLE_GUEST:
-        members.append(_user_payload(board.owner, ROLE_OWNER))
-        members.extend(
-            _user_payload(member.user, member.role)
-            for member in board.members.select_related("user__profile_image")
-        )
-
-    payload = {
-        "id": str(board.id),
-        "name": board.name,
-        "owner_email": board.owner.email,
-        "role": role,
-        "is_owner": is_owner,
-        "is_board_owner": is_owner,
-        "can_manage": _can_manage_board(current_user, board, role),
-        "workspace": workspace,
-        "visibility": board.visibility,
-        "preset_type": board.preset_type,
-        "review_enabled": board.review_enabled,
-        "color": board.color or "",
-        "member_count": len(members),
-        "members": members,
-        "pending_invites": _pending_board_invites(board) if is_owner else [],
-        "list_count": visible_lists.count(),
-        "open_count": TodoItem.objects.filter(
-            todo_list__in=visible_lists.values("id"),
-            is_done=False,
-            deleted_at__isnull=True,
-            parent__isnull=True,
-        ).count(),
-        "created_at": board.created_at.isoformat(),
-        "updated_at": board.updated_at.isoformat(),
-        "archived_at": board.archived_at.isoformat() if board.archived_at else None,
-        "revision": board.revision,
-    }
-    if include_lists:
-        payload["lists"] = [
-            _serialize_list(todo_list, current_user, board_role=role)
-            for todo_list in visible_lists
-        ]
-        payload["labels"] = [
-            serialize_label(label, include_position=True)
-            for label in board.labels.order_by("position", "created_at")
-        ]
-    return payload
+    roles = None if role is None else {board.id: role}
+    return _serialize_boards(
+        [board], current_user, roles=roles, include_lists=include_lists
+    )[0]
 
 
 def _next_position(todo_list, parent=None):
@@ -1072,33 +1533,24 @@ def notification_unsubscribe(request):
 @require_http_methods(["GET", "POST"])
 def board_create_or_get(request):
     if request.method == "GET":
-        boards = (
+        boards_queryset = (
             Board.objects.filter(
                 Q(owner=request.user)
                 | Q(members__user=request.user)
                 | Q(lists__shares__user=request.user)
                 | permissions.workspace_visible_board_q(request.user)
             )
-            .select_related("owner", "workspace")
+            .select_related("owner__profile_image", "workspace")
             .distinct()
         )
-        archived = request.GET.get("archived") in ("1", "true", "yes")
-        if archived:
-            boards = boards.filter(
+        if request.GET.get("archived") in ("1", "true", "yes"):
+            boards_queryset = boards_queryset.filter(
                 owner=request.user, archived_at__isnull=False
             )
         else:
-            boards = boards.filter(archived_at__isnull=True)
-        roles = _board_roles_map(request.user, {board.id for board in boards})
+            boards_queryset = boards_queryset.filter(archived_at__isnull=True)
         return JsonResponse(
-            {
-                "boards": [
-                    _serialize_board(
-                        board, request.user, roles.get(board.id)
-                    )
-                    for board in boards
-                ]
-            }
+            {"boards": _serialize_boards(list(boards_queryset), request.user)}
         )
 
     data, error = _json_body(request)
@@ -1521,22 +1973,39 @@ def board_sync(request, board_id):
     Clients send ?rev=<last seen revision> and only receive a full board
     snapshot when it changed (or when no revision was supplied).
     """
-    board = _get_accessible_board(request.user, board_id)
-    role = _board_role(request.user, board)
     now = timezone.now()
-    BoardPresence.objects.update_or_create(
-        board=board,
-        user=request.user,
-        defaults={"last_seen_at": now},
+    boards = list(
+        Board.objects.filter(
+            Q(owner=request.user)
+            | Q(members__user=request.user)
+            | Q(lists__shares__user=request.user)
+            | permissions.workspace_visible_board_q(request.user),
+            archived_at__isnull=True,
+        )
+        .select_related("owner__profile_image", "workspace")
+        .distinct()
     )
+    board = next((entry for entry in boards if entry.id == board_id), None)
+    if board is None:
+        raise Http404
+    roles = permissions.board_roles_for_boards(request.user, boards)
+    updated = BoardPresence.objects.filter(
+        board=board, user=request.user
+    ).update(last_seen_at=now)
+    if not updated:
+        BoardPresence.objects.get_or_create(
+            board=board, user=request.user, defaults={"last_seen_at": now}
+        )
     ttl = max(1, int(settings.BOARD_PRESENCE_TTL_SECONDS))
     cutoff = now - timedelta(seconds=ttl)
-    BoardPresence.objects.filter(board=board, last_seen_at__lt=cutoff).delete()
-    presence_rows = (
-        BoardPresence.objects.filter(board=board, last_seen_at__gte=cutoff)
-        .select_related("user")
-        .order_by("last_seen_at", "id")
+    rows = list(
+        BoardPresence.objects.filter(board=board).select_related("user")
     )
+    stale_ids = [row.id for row in rows if row.last_seen_at < cutoff]
+    if stale_ids:
+        BoardPresence.objects.filter(id__in=stale_ids).delete()
+    active_rows = [row for row in rows if row.last_seen_at >= cutoff]
+    active_rows.sort(key=lambda row: (row.last_seen_at, row.id))
     presence = [
         {
             "id": row.user_id,
@@ -1545,21 +2014,9 @@ def board_sync(request, board_id):
             "email": row.user.email,
             "is_self": row.user_id == request.user.id,
         }
-        for row in presence_rows
+        for row in active_rows
     ]
 
-    boards = (
-        Board.objects.filter(
-            Q(owner=request.user)
-            | Q(members__user=request.user)
-            | Q(lists__shares__user=request.user)
-            | permissions.workspace_visible_board_q(request.user),
-            archived_at__isnull=True,
-        )
-        .select_related("owner", "workspace")
-        .distinct()
-    )
-    roles = _board_roles_map(request.user, {item.id for item in boards})
     from .pin_views import pin_version_for
 
     payload = {
@@ -1568,10 +2025,7 @@ def board_sync(request, board_id):
         # propagate to their other sessions without a shared revision bump.
         "pin_version": pin_version_for(request.user, board),
         "changed": False,
-        "boards": [
-            _serialize_board(item, request.user, roles.get(item.id))
-            for item in boards
-        ],
+        "boards": _serialize_boards(boards, request.user, roles=roles),
         "presence": presence,
         "self_id": request.user.id,
     }
@@ -1583,7 +2037,7 @@ def board_sync(request, board_id):
     if client_rev != board.revision:
         payload["changed"] = True
         payload["board"] = _serialize_board(
-            board, request.user, role, include_lists=True
+            board, request.user, roles.get(board.id), include_lists=True
         )
     return JsonResponse(payload)
 
@@ -1601,12 +2055,6 @@ def list_create_or_get(request):
                 | permissions.workspace_visible_board_q(request.user, "board__"),
                 deleted_at__isnull=True,
                 board__archived_at__isnull=True,
-            )
-            .prefetch_related(
-                "items",
-                "items__label_links__label",
-                "items__assignee_links__user",
-                "shares__user",
             )
             .select_related("owner", "board", "board__workspace")
             .distinct()
@@ -1636,16 +2084,11 @@ def list_create_or_get(request):
                 )
             ).distinct()
 
-        board_ids = {todo_list.board_id for todo_list in lists}
-        roles = _board_roles_map(request.user, board_ids)
         return JsonResponse(
             {
-                "lists": [
-                    _serialize_list(
-                        todo_list, request.user, roles.get(todo_list.board_id)
-                    )
-                    for todo_list in lists
-                ]
+                "lists": _serialize_lists(
+                    list(lists), request.user
+                )
             }
         )
 
@@ -2040,6 +2483,19 @@ def item_create(request, list_id):
         # empty) always win.
         assignees = [request.user]
 
+    aggregates = TodoItem.objects.filter(
+        todo_list=todo_list, deleted_at__isnull=True
+    ).aggregate(
+        max_position=Max("position", filter=Q(parent=parent)),
+        open_count=Count("id", filter=Q(is_done=False)),
+    )
+    position = (
+        aggregates["max_position"]
+        if aggregates["max_position"] is not None
+        else -1
+    ) + 1
+    open_count = (aggregates["open_count"] or 0) + 1
+
     with transaction.atomic():
         item = TodoItem.objects.create(
             todo_list=todo_list,
@@ -2050,7 +2506,7 @@ def item_create(request, list_id):
             priority=priority,
             recurrence=recurrence,
             parent=parent,
-            position=_next_position(todo_list, parent),
+            position=position,
         )
         if labels:
             CardLabel.objects.bulk_create(
@@ -2081,12 +2537,13 @@ def item_create(request, list_id):
         target_id=str(item.id),
         detail={"list_id": str(todo_list.id), "text": item.text},
     )
+    _prime_item_links(item, labels=labels, assignees=assignees)
     return JsonResponse(
         {
             "item": _serialize_item(
                 item, include_approval=_review_active(todo_list.board)
             ),
-            "open_count": todo_list.open_items_count,
+            "open_count": open_count,
         },
         status=201,
     )
@@ -2095,7 +2552,9 @@ def item_create(request, list_id):
 @login_required
 @require_http_methods(["PATCH", "DELETE"])
 def item_update_delete(request, item_id):
-    item = _get_accessible_item(request.user, item_id)
+    item = _get_accessible_item(
+        request.user, item_id, with_card_state=True
+    )
     todo_list = item.todo_list
     if not _can_edit_list(request.user, todo_list):
         return _read_only_response()
@@ -2287,22 +2746,19 @@ def item_update_delete(request, item_id):
             detail={"list_id": str(todo_list.id), "changes": changes},
         )
     _bump_board_revision(todo_list.board)
-    item = (
-        TodoItem.objects.prefetch_related(
-            "label_links__label", "assignee_links__user"
-        ).get(pk=item.pk)
-    )
-    subtasks = list(
-        item.subtasks.filter(deleted_at__isnull=True).prefetch_related(
-            "label_links__label", "assignee_links__user"
-        )
-    )
+    if new_labels is not None:
+        _prime_item_links(item, labels=new_labels)
+    if new_assignees is not None:
+        _prime_item_links(item, assignees=new_assignees)
     review_on = _review_active(todo_list.board)
     payload = {
-        "item": _serialize_item(item, subtasks, include_approval=review_on),
+        "item": _serialize_item_with_subtasks(
+            item, include_approval=review_on
+        ),
         "open_count": todo_list.open_items_count,
     }
     if next_item is not None:
+        _prime_item_links(next_item, labels=[], assignees=[])
         payload["next_item"] = _serialize_item(next_item, include_approval=review_on)
     return JsonResponse(payload)
 
@@ -2366,7 +2822,9 @@ def item_move(request, item_id):
     The drag handle, the column selector in the drawer and the keyboard
     fallback all call this endpoint. Subtasks travel with their parent.
     """
-    item = _get_accessible_item(request.user, item_id)
+    item = _get_accessible_item(
+        request.user, item_id, with_card_state=True
+    )
     if item.parent_id is not None:
         return JsonResponse(
             {"error": "Only top-level cards can move between lists."}, status=400
@@ -2435,8 +2893,8 @@ def item_move(request, item_id):
                 todo_list=target_list
             )
 
-        for index, sibling_id in enumerate(sibling_ids):
-            TodoItem.objects.filter(id=sibling_id).update(position=index)
+        _apply_item_positions(sibling_ids)
+        item.position = insert_at
 
         if source_list.id != target_list.id:
             source_ids = list(
@@ -2448,8 +2906,7 @@ def item_move(request, item_id):
                 .order_by("position", "created_at")
                 .values_list("id", flat=True)
             )
-            for index, source_id in enumerate(source_ids):
-                TodoItem.objects.filter(id=source_id).update(position=index)
+            _apply_item_positions(source_ids)
             _log(
                 target_list,
                 request.user,
@@ -2462,9 +2919,8 @@ def item_move(request, item_id):
     return JsonResponse(
         {
             "moved": True,
-            "item": _serialize_item(
+            "item": _serialize_item_with_subtasks(
                 item,
-                item.subtasks.filter(deleted_at__isnull=True),
                 include_approval=_review_active(target_list.board),
             ),
             "from_list_id": str(source_list.id),
@@ -2478,20 +2934,22 @@ def item_move(request, item_id):
 @require_http_methods(["POST"])
 def item_restore(request, item_id):
     """Restores a soft-deleted item (and any subtasks removed with it)."""
-    item = _get_accessible_item(request.user, item_id, include_deleted=True)
+    item = _get_accessible_item(
+        request.user, item_id, include_deleted=True, with_card_state=True
+    )
     if not _can_edit_list(request.user, item.todo_list):
         return _read_only_response()
     if item.deleted_at is not None:
         item.deleted_at = None
         item.save(update_fields=["deleted_at"])
         item.subtasks.filter(deleted_at__isnull=False).update(deleted_at=None)
+        item.has_subtasks = None
         _log(item.todo_list, request.user, "item.restore", f'restored "{item.text}"')
         _bump_board_revision(item.todo_list.board)
     return JsonResponse(
         {
-            "item": _serialize_item(
+            "item": _serialize_item_with_subtasks(
                 item,
-                item.subtasks.filter(deleted_at__isnull=True),
                 include_approval=_review_active(item.todo_list.board),
             ),
             "open_count": item.todo_list.open_items_count,
@@ -2545,14 +3003,22 @@ def reorder_items(request, list_id):
     if not isinstance(ordered_ids, list):
         return JsonResponse({"error": "ordered_ids must be a list."}, status=400)
 
+    positions = {}
+    for index, raw_id in enumerate(ordered_ids):
+        item_uuid = _parse_uuid(raw_id)
+        if item_uuid is None:
+            return JsonResponse({"error": "Invalid item id."}, status=400)
+        positions[item_uuid] = index
+
     with transaction.atomic():
-        for index, item_id in enumerate(ordered_ids):
+        _apply_position_entries(
             TodoItem.objects.filter(
-                id=item_id,
                 todo_list=todo_list,
                 deleted_at__isnull=True,
                 parent__isnull=True,
-            ).update(position=index)
+            ),
+            positions.items(),
+        )
 
     _bump_board_revision(todo_list.board)
     return JsonResponse({"reordered": True})
@@ -2637,6 +3103,13 @@ def trash(request):
             )
         )
         .distinct()
+        .annotate(
+            list_count=Count(
+                "lists",
+                filter=Q(lists__deleted_at__isnull=True),
+                distinct=True,
+            )
+        )
         .order_by("-archived_at")
     )
 
@@ -2669,9 +3142,7 @@ def trash(request):
                     "id": str(board.id),
                     "name": board.name,
                     "archived_at": board.archived_at.isoformat(),
-                    "list_count": board.lists.filter(
-                        deleted_at__isnull=True
-                    ).count(),
+                    "list_count": board.list_count,
                 }
                 for board in archived_boards
             ],
@@ -2701,8 +3172,13 @@ def search_items(request):
             deleted_at__isnull=True,
         )
         .filter(Q(text__icontains=query) | Q(notes__icontains=query))
-        .select_related("todo_list", "todo_list__board")
-        .prefetch_related("label_links__label", "assignee_links__user")
+        .select_related(
+            "todo_list",
+            "todo_list__board",
+            "created_by__profile_image",
+            "approval_by__profile_image",
+        )
+        .prefetch_related(*_active_item_prefetches())
         .distinct()
         .order_by("is_done", "priority", "-created_at")[:50]
     )

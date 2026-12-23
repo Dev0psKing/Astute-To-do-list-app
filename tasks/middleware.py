@@ -14,6 +14,7 @@ from .presence import touch_presence
 
 logger = logging.getLogger(__name__)
 PRESENCE_SESSION_KEY = "_astute_presence_at"
+LANGUAGE_SESSION_KEY = "_astute_language"
 
 
 class LoginRateLimitMiddleware:
@@ -128,17 +129,39 @@ class UserLanguageMiddleware:
             return self.get_response(request)
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
-            try:
-                from .models import UserPreference
+            session = getattr(request, "session", None)
+            # JSON endpoints never render translated templates, so their
+            # per-request lookups can reuse the session value written on page
+            # loads and preference saves. HTML pages always read fresh rows so
+            # a language change in one session applies to the next page load
+            # everywhere.
+            use_session_cache = bool(
+                session is not None and request.path.startswith("/api/")
+            )
+            language = (
+                session.get(LANGUAGE_SESSION_KEY)
+                if use_session_cache
+                else None
+            )
+            if language is None:
+                try:
+                    from .models import UserPreference
 
-                preference = UserPreference.objects.filter(user=user).only("language").first()
-            except Exception:
-                preference = None
-            if preference is not None:
+                    preference = (
+                        UserPreference.objects.filter(user=user)
+                        .only("language")
+                        .first()
+                    )
+                except Exception:
+                    preference = None
+                language = preference.language if preference is not None else ""
+            if session is not None and session.get(LANGUAGE_SESSION_KEY) != language:
+                session[LANGUAGE_SESSION_KEY] = language
+            if language:
                 from django.utils import translation
 
                 allowed = {code for code, _ in settings.LANGUAGES}
-                if preference.language in allowed:
-                    translation.activate(preference.language)
-                    request.LANGUAGE_CODE = preference.language
+                if language in allowed:
+                    translation.activate(language)
+                    request.LANGUAGE_CODE = language
         return self.get_response(request)
