@@ -14,6 +14,23 @@
 .bottom-nav{display:none}
 .column-switcher{display:none}
 
+/* Tablet-only chrome + phone card menu: hidden until their bands below */
+.topbar-slogan{display:none}
+.tablet-promo{display:none}
+.tablet-fab{display:none}
+.menu-view-toggle{display:none}
+.card-menu-btn{display:none}
+
+/* Board meta: "9 tasks • 3 overdue !" (rendered in boardView) */
+.meta-dot{color:var(--ink-3)}
+.meta-overdue{color:var(--bad-ink);font-weight:600}
+.meta-overdue-badge{
+  display:inline-grid;place-items:center;
+  width:16px;height:16px;margin-left:5px;border-radius:50%;
+  background:var(--bad-ink);color:var(--surface);
+  font-size:10px;font-weight:700;line-height:1;vertical-align:-3px;
+}
+
 /* ── Tablet: static sidebar + horizontal snap board (761–1100px) ─────
    The design shows the navy sidebar present on tablet with the board
    running horizontally beside it. 900–1100px keeps the full sidebar;
@@ -66,6 +83,45 @@
   }
   .content-top .top-account-chevron{color:var(--frame-muted)}
 
+  /* Tablet promo strip + raised FAB (design tablet frame). The strip is
+     in-flow in .main so the board simply ends above it; the FAB sits
+     fixed over its right end. Right padding keeps Upgrade clear of it. */
+  .tablet-promo{
+    display:flex;align-items:center;gap:14px;flex:none;
+    margin:0 calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
+    padding:14px 92px 14px 18px;
+    border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent-line);
+  }
+  .tablet-promo-icon{flex:none;color:var(--accent-text);line-height:0}
+  .tablet-promo-icon svg{width:26px;height:26px;fill:currentColor;stroke:none}
+  .tablet-promo-text{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+  .tablet-promo-text strong{font-size:15px;font-weight:700;color:var(--ink)}
+  .tablet-promo-text span{font-size:13px;color:var(--ink-2)}
+  .tablet-promo-btn{
+    flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:var(--body);font-size:13px;font-weight:700;
+    transition:background var(--t-fast) var(--ease);
+  }
+  @media (hover:hover){.tablet-promo-btn:hover{background:var(--accent-hi)}}
+  .tablet-promo-close{
+    flex:none;width:36px;height:36px;display:grid;place-items:center;
+    border:0;border-radius:8px;background:transparent;color:var(--ink-2);
+  }
+  .tablet-promo-close svg{width:16px;height:16px}
+  .tablet-promo-close:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+  .tablet-fab{
+    display:grid;place-items:center;position:fixed;z-index:34;
+    right:calc(20px + var(--safe-right));bottom:calc(20px + var(--safe-bottom));
+    width:60px;height:60px;border:0;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);
+    box-shadow:0 14px 28px -12px color-mix(in srgb,var(--frame-bg) 60%,transparent),
+      inset 0 -2px 0 color-mix(in srgb,var(--accent-ink) 14%,transparent);
+    transition:transform 100ms var(--ease),background var(--t-fast) var(--ease);
+  }
+  .tablet-fab svg{width:26px;height:26px;stroke-width:2.4}
+  .tablet-fab:active{transform:scale(.94);background:var(--accent-hi)}
+
   /* Board: one row of lanes, horizontal snap, next lane peeks */
   .board-scroll{
     overflow-x:auto;overflow-y:hidden;
@@ -112,6 +168,17 @@
    (the design's tablet frame crops it; board space wins). */
 @media (min-width:900px) and (max-width:1100px){
   .sidebar{width:232px}
+  .topbar-slogan{
+    display:block;flex:none;white-space:nowrap;
+    font:500 15px/1 var(--body);color:var(--frame-ink);
+  }
+}
+
+/* Tablet landscape (1024–1100px): all four lanes in view, as in the
+   design frame — fluid widths from the viewport, still scrollable. */
+@media (min-width:1024px) and (max-width:1100px){
+  .board>.column{flex-basis:calc((100vw - 232px - 40px - 48px) / 4);width:auto}
+  .board>.column-new{flex-basis:calc((100vw - 232px - 40px - 48px) / 4);width:auto}
 }
 
 /* Tablet icon rail (761–899px portrait): tick + nav icons + board glyphs.
@@ -152,6 +219,8 @@
   .side-user-menu .menu-panel{
     position:fixed;left:80px;right:auto;top:auto;bottom:70px;width:248px;z-index:70;
   }
+  /* Promo strip on the rail: title + actions only, subtext would squeeze */
+  .tablet-promo-text span{display:none}
   /* Compact header: icon-link share frees the row for title + preset */
   #share-board-btn{padding:6px 10px}
   #share-board-btn .btn-label{
@@ -235,9 +304,15 @@
   .board-actions .board-menu{order:6;flex:none;margin-left:auto}
   .board-title-block h1{font-size:1.375rem}
   .preset-pill{min-height:32px;padding:4px 11px 4px 5px}
-  .board-context{order:4;flex:1 1 calc(100% - 188px);min-width:0;gap:8px}
+  .board-context{order:4;flex:1 1 calc(100% - 56px);min-width:0;gap:8px}
   #board-meta{flex:1 1 auto}
-  .view-toggle{order:5;flex:none}
+  /* Design phone header carries no Kanban/List toggle: it lives in the
+     board menu (secondary actions grouped, per the hierarchy rule). */
+  .board-actions .view-toggle{display:none}
+  .menu-view-toggle{display:flex;flex-direction:column;gap:2px}
+  /* Meta line shows tasks + overdue only ("9 tasks • 3 overdue !");
+     the lists/done tail stays desktop-readable via .meta-rest. */
+  #board-meta .meta-rest:not(.meta-guest){display:none}
   .view-toggle button{height:32px;min-height:32px;padding:0 11px;font-size:12px}
   .view-toggle button svg{width:14px;height:14px}
 
@@ -272,6 +347,31 @@
     color:var(--ink-3);font-size:12px;font-weight:600;
   }
   .board .column-new{background:transparent}
+  /* Card chrome (design phone frames): one vertical ⋮ per card discloses
+     pin/edit; the grip retires (long-press drag keeps its hint banner).
+     Overdue dates own a red first meta line: "Overdue · Dec 23". */
+  .board .card-grip{display:none}
+  .board .card-actions{opacity:0;pointer-events:none}
+  .board .card.is-actions-open .card-actions{opacity:1;pointer-events:auto}
+  .card-menu-btn{
+    display:inline-grid;place-items:center;position:relative;
+    width:36px;height:36px;flex:none;margin-left:2px;border:0;border-radius:8px;
+    background:transparent;color:var(--ink-3);
+  }
+  .card-menu-btn::after{content:"";position:absolute;inset:-4px}
+  .card-menu-btn svg{width:18px;height:18px;fill:currentColor;stroke:none}
+  .card-menu-btn:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+  .card.is-actions-open .card-menu-btn{color:var(--ink)}
+  .board .card-tag.due-over{
+    order:-1;flex-basis:100%;
+    background:transparent;border-color:transparent;
+    color:var(--bad-ink);font-weight:700;padding-left:2px;
+  }
+  .board .card-tag.due-over::before{content:"Overdue · "}
+  .board .card-tag.due-today{
+    background:transparent;border-color:transparent;color:var(--ink-2);font-weight:600;
+  }
+
   .board[data-view="list"]{width:100%;min-width:0}
   .board[data-view="list"]>.column,
   .board[data-view="list"]>.column-new{width:100%;max-width:none;flex-basis:auto}
@@ -357,7 +457,7 @@
   }
   .board-title-block h1{font-size:1.25rem}
   .preset-pill{padding:4px 8px 4px 5px}
-  .board-context{flex-basis:calc(100% - 176px)}
+  .board-context{flex-basis:calc(100% - 56px)}
   .view-toggle button{padding:0 9px;font-size:11.5px}
   .column-switcher{
     padding-left:calc(12px + var(--safe-left));

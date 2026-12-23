@@ -170,6 +170,8 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
         <h3 class="card-title">${esc(item.text)}</h3>
         <span class="card-grip" aria-hidden="true">${ICONS.grip}</span>
         ${hoverActions}
+        <button class="card-menu-btn" type="button" data-card-menu="${esc(item.id)}" aria-expanded="false"
+          aria-label="More actions for card: ${esc(item.text)}" title="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="12" cy="19" r="1.9" /></svg></button>
       </div>
       ${notesPreview}
       <div class="card-meta">${tags.join("")}${cardMetaHTML(item, state.board?.preset_type === "personal" ? "compact" : "standard")}</div>

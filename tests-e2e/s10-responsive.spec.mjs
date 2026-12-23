@@ -1,7 +1,7 @@
 // S10: responsive redesign acceptance — width matrix (overflow + band modes)
 // and phone interactions (column chips, bottom tab bar, add-task pill, card
 // drawer, completion). Screenshots land in %TEMP%/astute-s10-shots.
-import { launchBrowser, newAppContext, login, findBoard, makeChecks, BASE } from './harness.mjs';
+import { launchBrowser, newAppContext, login, findBoard, makeChecks, api, BASE } from './harness.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -51,6 +51,9 @@ const measure = (page) => page.evaluate(() => {
     sidebarX: sidebar ? Math.round(sidebar.x) : -1,
     sidebarTransform: getComputedStyle(document.querySelector('#sidebar')).transform,
     topbarBg: getComputedStyle(document.querySelector('.content-top')).backgroundColor,
+    slogan: vis('.topbar-slogan'),
+    tabletPromo: vis('#tablet-promo'),
+    tabletFab: vis('#tablet-fab'),
   };
 });
 
@@ -71,7 +74,12 @@ try {
       check(`w${w}: bottom tab bar hidden`, !m.bottomNav);
       check(`w${w}: chips hidden`, !m.chips);
       check(`w${w}: sidebar static at left edge`, m.sidebarX === 0 && m.sidebarW >= 64, `w=${m.sidebarW} x=${m.sidebarX}`);
+      if (w <= 1100) {
+        check(`w${w}: tablet promo + FAB visible`, m.tabletPromo && m.tabletFab);
+        check(`w${w}: navy top bar`, m.topbarBg === 'rgb(9, 23, 39)', m.topbarBg);
+      }
     }
+    if (w === 1024) check('w1024: topbar slogan visible', m.slogan);
     if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
     if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
     if (w === 1280) check('w1280: sidebar transform none (static)', m.sidebarTransform === 'none', m.sidebarTransform);
@@ -201,15 +209,60 @@ try {
     }));
     check('checkbox tap toggles completion', before !== after, `${before} -> ${after} ${JSON.stringify(diag)}`);
 
-    // List view retires the switcher; Kanban restores it
-    await page.locator('#board-view-toggle [data-board-view="list"]').tap();
+    // Card ⋮ discloses pin/edit actions on phones
+    const menuBtn = page.locator('.column[data-stage="todo"] .card .card-menu-btn').first();
+    const menuVisible = await menuBtn.isVisible();
+    check('phone card: ⋮ menu button visible', menuVisible);
+    await menuBtn.tap();
+    await page.waitForTimeout(300);
+    const actionsOpen = await page.evaluate(() => {
+      const card = document.querySelector('.column[data-stage="todo"] .card');
+      const actions = card.querySelector('.card-actions');
+      return {
+        openClass: card.classList.contains('is-actions-open'),
+        expanded: card.querySelector('[data-card-menu]')?.getAttribute('aria-expanded'),
+        actionsVisible: actions ? getComputedStyle(actions).opacity === '1' : false,
+      };
+    });
+    check('phone card ⋮: actions disclose', actionsOpen.openClass && actionsOpen.expanded === 'true' && actionsOpen.actionsVisible, JSON.stringify(actionsOpen));
+    await shot('s10-375-cardmenu.png');
+
+    // List view (via the board menu, where the toggle lives on phones)
+    // retires the switcher; Kanban restores it
+    await page.locator('.board-actions .board-menu > summary').tap();
+    await page.waitForTimeout(400);
+    await page.locator('[data-board-view-menu="list"]').tap();
     await page.waitForTimeout(600);
     check('list view: switcher hidden',
       await page.evaluate(() => document.querySelector('#column-switcher')?.classList.contains('hidden')));
-    await page.locator('#board-view-toggle [data-board-view="kanban"]').tap();
+    await page.locator('.board-actions .board-menu > summary').tap();
+    await page.waitForTimeout(400);
+    await page.locator('[data-board-view-menu="kanban"]').tap();
     await page.waitForTimeout(600);
     check('kanban view: switcher back',
       await page.evaluate(() => !document.querySelector('#column-switcher')?.classList.contains('hidden')));
+
+    // Overdue: set a past due date via the API, reload, meta + card line
+    const overdueId = await page.evaluate(
+      () => document.querySelector('.column[data-stage="todo"] .card')?.dataset.cardId,
+    );
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const patched = await api(page, 'PATCH', `/api/items/${overdueId}/`, { due_date: yesterday });
+    check('overdue setup: PATCH accepted', patched.status === 200, `status=${patched.status}`);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.card', { timeout: 20000 });
+    await page.waitForTimeout(700);
+    const overdueState = await page.evaluate(() => ({
+      meta: document.querySelector('#board-meta')?.textContent.replace(/\s+/g, ' ').trim(),
+      overdueTag: !!document.querySelector('.card-tag.due-over'),
+      overdueColor: (() => {
+        const el = document.querySelector('.column[data-stage="todo"] .card-tag.due-over');
+        return el ? getComputedStyle(el).color : null;
+      })(),
+    }));
+    check('overdue: meta shows "1 overdue"', /1 overdue/.test(overdueState.meta ?? ''), overdueState.meta);
+    check('overdue: card tag is the red due-over style', overdueState.overdueTag && overdueState.overdueColor === 'rgb(163, 35, 40)', JSON.stringify(overdueState));
+    await shot('s10-375-overdue.png');
     await ctx.close();
   }
 
@@ -225,6 +278,17 @@ try {
     });
     check('tablet rail: create-board form floats usable', form.shown && form.w >= 240 && form.x >= 72, JSON.stringify(form));
     await page.screenshot({ path: path.join(outDir, 's10-768-newboard.png') });
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelectorAll('#new-board-wrap').forEach((el) => el.classList.add('hidden')));
+
+    // Promo banner dismisses (and stays dismissed via localStorage)
+    await page.locator('#tablet-promo-close').tap();
+    await page.waitForTimeout(300);
+    check('tablet promo: dismiss hides banner',
+      await page.evaluate(() => {
+        const el = document.querySelector('#tablet-promo');
+        return el.classList.contains('hidden') || getComputedStyle(el).display === 'none';
+      }));
     await ctx.close();
   }
 } finally {

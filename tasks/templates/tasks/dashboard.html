@@ -178,6 +178,7 @@
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" /></svg></span>
           <span>Astute</span>
         </a>
+        <span class="topbar-slogan" aria-hidden="true">Plan. Organise. Get more done.</span>
 
         <div class="search-box" id="search-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
@@ -273,6 +274,10 @@
                     <button type="button" data-filter="done" aria-pressed="false">Done <span id="filter-count-done">0</span></button>
                   </div>
                   <div class="feature-filters hidden" id="board-feature-filters" role="group" aria-label="Label and assignee filters"></div>
+                  <div class="menu-view-toggle" role="group" aria-label="Board view">
+                    <button type="button" class="menu-row-btn" data-board-view-menu="kanban">Kanban view</button>
+                    <button type="button" class="menu-row-btn" data-board-view-menu="list">List view</button>
+                  </div>
                   <button class="menu-row-btn" id="sort-priority-btn" type="button">Sort: Manual</button>
                   {% if features.calendar %}<button class="menu-row-btn" id="calendar-btn" type="button">Calendar</button>{% endif %}
                   <button class="menu-row-btn" id="activity-btn" type="button">Activity</button>
@@ -318,6 +323,19 @@
         <div class="board" id="board"></div>
         <div class="board-hint" id="board-hint">Drag cards between lists. <kbd>Ctrl K</kbd> for commands.</div>
       </div>
+
+      <div class="tablet-promo" id="tablet-promo">
+        <span class="tablet-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3z" /></svg></span>
+        <div class="tablet-promo-text">
+          <strong>Upgrade to Astute Pro</strong>
+          <span>Unlock powerful features, advanced analytics and more.</span>
+        </div>
+        <button type="button" class="tablet-promo-btn" id="tablet-promo-btn">Upgrade now<span aria-hidden="true"> →</span></button>
+        <button type="button" class="tablet-promo-close" id="tablet-promo-close" aria-label="Dismiss upgrade banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+      </div>
+      <button type="button" class="tablet-fab" id="tablet-fab" aria-label="New task">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
 
       <div class="board-dots hidden" id="board-dots">
         <span class="sr-only" id="board-dots-label" aria-live="polite"></span>

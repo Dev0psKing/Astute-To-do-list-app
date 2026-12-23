@@ -482,16 +482,26 @@ function renderHeader(board: Board | null): void {
       query || hasFilters
         ? ` <span class="meta-rest">${base.length} ${base.length === 1 ? "match" : "matches"}</span>`
         : "";
+    const overdue = board.lists.reduce(
+      (n, list) => n + list.items.filter((item) => item.is_overdue).length,
+      0,
+    );
+    const tasksWord = open === 1 ? "task" : "tasks";
+    const overdueHTML = overdue
+      ? ` <span class="meta-overdue-wrap"><span class="meta-dot" aria-hidden="true">•</span> <span class="meta-overdue">${overdue} overdue</span><span class="meta-overdue-badge" aria-hidden="true">!</span></span>`
+      : ` <span class="meta-overdue-wrap hidden"></span>`;
     if (board.role === "guest") {
       const names = board.lists.map((list) => list.title).join(", ");
       meta.innerHTML =
-        `<span class="meta-open">${open} open</span> ` +
-        `<span class="meta-rest">Guest access to ${esc(names || "one list")}</span>` +
+        `<span class="meta-open">${open} ${tasksWord}</span>` +
+        overdueHTML +
+        ` <span class="meta-rest meta-guest">Guest access to ${esc(names || "one list")}</span>` +
         matchNote;
     } else {
       meta.innerHTML =
-        `<span class="meta-open">${open} open</span> ` +
-        `<span class="meta-rest">across ${listCountLabel}, ${done} done</span>` +
+        `<span class="meta-open">${open} ${tasksWord}</span>` +
+        overdueHTML +
+        ` <span class="meta-rest">across ${listCountLabel}, ${done} done</span>` +
         matchNote;
     }
   }
@@ -1567,6 +1577,11 @@ function applyBoardView(): void {
     button.classList.toggle("is-active", active);
     button.classList.toggle("active", active);
   });
+  $$<HTMLButtonElement>("#board-menu [data-board-view-menu]").forEach((button) => {
+    const active = button.dataset.boardViewMenu === view;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
   // The column switcher retires in List view; resync without a re-render.
   scheduleBoardDotsSync();
 }
@@ -1813,7 +1828,19 @@ function paintCountsAfterLocalChange(): void {
   const openCount = $("#board-open-count");
   if (openCount) openCount.textContent = String(board.open_count);
   const metaOpen = document.querySelector<HTMLElement>("#board-meta .meta-open");
-  if (metaOpen) metaOpen.textContent = `${board.open_count} open`;
+  if (metaOpen) {
+    metaOpen.textContent = `${board.open_count} ${board.open_count === 1 ? "task" : "tasks"}`;
+  }
+  const overdueWrap = document.querySelector<HTMLElement>("#board-meta .meta-overdue-wrap");
+  if (overdueWrap) {
+    const overdue = board.lists.reduce(
+      (n, list) => n + list.items.filter((item) => item.is_overdue).length,
+      0,
+    );
+    overdueWrap.classList.toggle("hidden", overdue === 0);
+    const overdueEl = overdueWrap.querySelector<HTMLElement>(".meta-overdue");
+    if (overdueEl) overdueEl.textContent = `${overdue} overdue`;
+  }
   // Fast path (the common case): with no search/feature filters every card
   // passes, so counts come from one pass instead of re-filtering the whole
   // board and every list through displayedCards. Outputs are identical.
@@ -2585,6 +2612,28 @@ export function initBoardView(): void {
   boardRoot?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
 
+    const cardMenuBtn = target.closest<HTMLButtonElement>("[data-card-menu]");
+    if (cardMenuBtn) {
+      event.stopPropagation();
+      const card = cardMenuBtn.closest<HTMLElement>(".card");
+      const willOpen = card ? !card.classList.contains("is-actions-open") : false;
+      boardRoot.querySelectorAll(".card.is-actions-open").forEach((openCard) => {
+        openCard.classList.remove("is-actions-open");
+        openCard.querySelector("[data-card-menu]")?.setAttribute("aria-expanded", "false");
+      });
+      if (card && willOpen) {
+        card.classList.add("is-actions-open");
+        cardMenuBtn.setAttribute("aria-expanded", "true");
+      }
+      return;
+    }
+    if (!target.closest(".card-actions")) {
+      boardRoot.querySelectorAll(".card.is-actions-open").forEach((openCard) => {
+        openCard.classList.remove("is-actions-open");
+        openCard.querySelector("[data-card-menu]")?.setAttribute("aria-expanded", "false");
+      });
+    }
+
     const pinBtn = target.closest<HTMLButtonElement>("[data-pin-card]");
     if (pinBtn?.dataset.pinCard) {
       event.stopPropagation();
@@ -2752,6 +2801,23 @@ export function initBoardView(): void {
   });
 
   $("#new-card-btn")?.addEventListener("click", openNewCardForCurrentList);
+  $("#tablet-fab")?.addEventListener("click", openNewCardForCurrentList);
+  $$<HTMLButtonElement>("#board-menu [data-board-view-menu]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeMenus();
+      setBoardView(button.dataset.boardViewMenu === "list" ? "list" : "kanban");
+    });
+  });
+  const tabletPromo = $("#tablet-promo");
+  try {
+    if (window.localStorage.getItem("astute-tablet-promo-dismissed") === "1") {
+      tabletPromo?.classList.add("hidden");
+    }
+  } catch { /* storage unavailable; banner simply shows */ }
+  $("#tablet-promo-close")?.addEventListener("click", () => {
+    tabletPromo?.classList.add("hidden");
+    try { window.localStorage.setItem("astute-tablet-promo-dismissed", "1"); } catch { /* ignore */ }
+  });
   $("#bottomnav-add")?.addEventListener("click", openNewCardForCurrentList);
   $("#bottomnav-search")?.addEventListener("click", () => {
     $("#mobile-search-btn")?.click();

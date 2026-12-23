@@ -255,6 +255,9 @@ function initBoardsSidebar(): void {
   $("#upgrade-pro-btn")?.addEventListener("click", () => {
     toast("Astute Pro is not on sale yet — everything in this workspace is already unlocked.");
   });
+  $("#tablet-promo-btn")?.addEventListener("click", () => {
+    $("#upgrade-pro-btn")?.click();
+  });
 
   $("#top-account-btn")?.addEventListener("click", (event) => {
     event.stopPropagation();
