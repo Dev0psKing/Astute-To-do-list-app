@@ -18,7 +18,7 @@
     <h3 id="email-pro-title">Astute Pro</h3>
     <p>Unlock more power with premium features.</p>
     <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
-    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet. Everything in this workspace is already unlocked.</p>
   </section>
 {% endblock %}
 
@@ -72,7 +72,7 @@
                   <div class="email-menu-panel">
                     <button type="submit" name="action_send">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg>
-                      Resend verification
+                      Send verification code
                     </button>
                     <button type="submit" name="action_primary">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" /></svg>
@@ -106,7 +106,7 @@
       </span>
       <div>
         <h2 id="add-email-title">Add an email address</h2>
-        <p>We'll send a verification link to the new address.</p>
+        <p>We'll email a 6-digit verification code to the new address.</p>
       </div>
     </div>
     <form method="post" action="{% url 'account_email' %}" novalidate>

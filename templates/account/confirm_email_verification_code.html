@@ -1,0 +1,101 @@
+{% extends "account/auth_base.html" %}
+{% load i18n %}
+
+{% block title %}Verify your email | Astute{% endblock %}
+{% block auth_panel_label %}Verify your email{% endblock %}
+
+{% block auth_headline %}Check your inbox.<br />Enter your code.{% endblock %}
+{% block auth_support %}A short code keeps your account secure and works in the installed app, too.{% endblock %}
+
+{% block auth_card %}
+<h2>Verify your email address</h2>
+<p class="auth-card-lede">Enter the 6-digit code we sent to <strong class="auth-email">{{ email }}</strong>. The code expires in 15 minutes.</p>
+
+<form method="post" action="{% url 'account_email_verification_sent' %}" data-auth-form novalidate>
+  {% csrf_token %}
+  {{ redirect_field }}
+  <input type="hidden" name="action" value="verify" />
+
+  {% if verify_form.non_field_errors %}
+  <div role="alert" class="auth-alert">
+    {% for error in verify_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="auth-group">
+    <label for="id_code">Verification code</label>
+    <input
+      id="id_code"
+      name="code"
+      type="text"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      pattern="[0-9]{6}"
+      maxlength="6"
+      class="auth-input auth-code-input"
+      placeholder="000000"
+      spellcheck="false"
+      autocapitalize="none"
+      required
+      {% if verify_form.code.errors %}aria-invalid="true" aria-describedby="code-error"{% endif %}
+    />
+    {% if verify_form.code.errors %}<p class="auth-error" id="code-error" role="alert">{{ verify_form.code.errors.0 }}</p>{% endif %}
+  </div>
+
+  <button type="submit" class="auth-submit">
+    <span class="auth-spinner" aria-hidden="true"></span>
+    <span class="auth-btn-label" data-loading-text="Verifying...">Verify email</span>
+  </button>
+</form>
+
+{% if can_resend %}
+<form method="post" action="{% url 'account_email_verification_sent' %}" class="auth-secondary-form">
+  {% csrf_token %}
+  {{ redirect_field }}
+  <input type="hidden" name="action" value="resend" />
+  <button type="submit" class="auth-secondary">Send a new code</button>
+</form>
+{% endif %}
+
+<form method="post" action="{% url 'account_email_verification_sent' %}" class="auth-secondary-form">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="cancel" />
+  <button type="submit" class="auth-secondary">{% if cancel_url %}Cancel{% else %}Cancel and sign in{% endif %}</button>
+</form>
+
+{% if can_change %}
+<details class="auth-change"{% if change_form.errors %} open{% endif %}>
+  <summary>Use a different email address</summary>
+  <form method="post" action="{% url 'account_email_verification_sent' %}" data-auth-form novalidate>
+    {% csrf_token %}
+    {{ redirect_field }}
+    <input type="hidden" name="action" value="change" />
+
+    <div class="auth-group">
+      <label for="id_change_email">New email address</label>
+      <input
+        id="id_change_email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        class="auth-input"
+        placeholder="you@example.com"
+        required
+        value="{{ change_form.email.value|default:'' }}"
+        {% if change_form.email.errors %}aria-invalid="true" aria-describedby="change-email-error"{% endif %}
+      />
+      {% if change_form.email.errors %}<p class="auth-error" id="change-email-error" role="alert">{{ change_form.email.errors.0 }}</p>{% endif %}
+      <p class="auth-hint">We will send a new 6-digit code to this address.</p>
+    </div>
+
+    <button type="submit" class="auth-secondary">Send code to new address</button>
+  </form>
+</details>
+{% endif %}
+
+{% if cancel_url %}
+<p class="auth-switch">Changed your mind? <a href="{{ cancel_url }}">Back to email settings</a></p>
+{% else %}
+<p class="auth-switch">Need to start over? <a href="{% url 'account_login' %}">Back to sign in</a></p>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,8 @@
-from allauth.account.forms import SignupForm as AllauthSignupForm
+from allauth.account.adapter import get_adapter
+from allauth.account.forms import (
+    ChangeEmailForm as AllauthChangeEmailForm,
+    SignupForm as AllauthSignupForm,
+)
 from allauth.socialaccount.forms import SignupForm as AllauthSocialSignupForm
 from django import forms
 
@@ -108,6 +112,17 @@ class SocialSignupForm(AllauthSocialSignupForm):
                 if field is not None:
                     field.widget.attrs["aria-invalid"] = "true"
                     field.widget.attrs["aria-describedby"] = f"id_{name}-error"
+
+
+class ChangeEmailForm(AllauthChangeEmailForm):
+    """Allauth change-email form with a case-insensitive current-address check."""
+
+    def clean_email(self):
+        email = (self.cleaned_data.get("email") or "").strip()
+        current = (self.email or "").strip().lower()
+        if current and email.lower() == current:
+            raise get_adapter().validation_error("same_as_current")
+        return super().clean_email()
 
 
 class ProfileNameForm(forms.Form):

@@ -8,8 +8,16 @@ import uuid
 from datetime import date, timedelta
 from urllib.parse import urlencode
 
+from allauth.account.internal import flows
+from allauth.account.internal.decorators import login_not_required
+from allauth.account.internal.flows.email_verification_by_code import (
+    EMAIL_VERIFICATION_CODE_SESSION_KEY,
+)
 from allauth.account.models import EmailAddress
-from allauth.account.views import EmailView as AllauthEmailView
+from allauth.account.views import (
+    ConfirmEmailVerificationCodeView,
+    EmailView as AllauthEmailView,
+)
 from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
@@ -36,6 +44,7 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -1401,6 +1410,39 @@ class AccountEmailView(AllauthEmailView):
         context = super().get_context_data(**kwargs)
         context["mfa_enabled"] = is_mfa_enabled(self.request.user)
         return context
+
+
+@method_decorator(login_not_required, name="dispatch")
+@method_decorator(never_cache, name="dispatch")
+class EmailVerificationCodeView(ConfirmEmailVerificationCodeView):
+    """Code verification page with cache safety and change-email validation."""
+
+    def dispatch(self, request, *args, **kwargs):
+        state = request.session.get(EMAIL_VERIFICATION_CODE_SESSION_KEY)
+        if request.user.is_authenticated and state:
+            user_id = state.get("user_id")
+            if user_id is None or str(user_id) != str(request.user.pk):
+                request.session.pop(EMAIL_VERIFICATION_CODE_SESSION_KEY, None)
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("action") == "cancel":
+            request.session.pop(EMAIL_VERIFICATION_CODE_SESSION_KEY, None)
+            if request.user.is_authenticated:
+                return redirect("account_email")
+            flows.logout.logout(request)
+            return redirect("account_login")
+        return super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        if self._action == "change":
+            kwargs["email"] = self._process.email
+        return kwargs
+
+    def _change_form_invalid(self, form):
+        # allauth 65.23 calls this hook but only defines it for phone flows.
+        return self.render_to_response(self.get_context_data(form=form))
 
 
 @login_required

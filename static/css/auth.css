@@ -21,6 +21,7 @@
   --auth-success:#4ADE80;
   --auth-bg-deep:#081120;
   --auth-alert-text:#FECACA;
+  --auth-success-text:#D1FAE5;
   --auth-preview-board:#0B1D33;
   --auth-preview-card:#F6F2E7;
   --auth-preview-ink:#0C2A3A;
@@ -194,6 +195,13 @@
 .auth-input[aria-invalid="true"]{border-color:var(--auth-error)}
 .auth-input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(248,113,113,.18)}
 .auth-field-wrap .auth-input{padding-right:92px}
+.auth-input.auth-code-input{
+  height:58px;padding:0 0 0 .35em;
+  text-align:center;text-indent:0;
+  font-size:26px;font-weight:700;letter-spacing:.35em;
+  font-variant-numeric:tabular-nums;
+}
+.auth-email{color:var(--auth-text);font-weight:600;overflow-wrap:anywhere}
 
 .auth-pw-toggle{
   position:absolute;top:50%;right:6px;transform:translateY(-50%);
@@ -208,7 +216,7 @@
 @media (hover:hover){.auth-pw-toggle:hover{color:var(--auth-text);background:rgba(255,255,255,.06)}}
 .auth-pw-toggle:focus-visible{outline:2px solid var(--auth-primary);outline-offset:1px}
 
-.auth-hint{margin-top:.4rem;font-size:13px;line-height:1.5;color:var(--auth-muted)}
+.auth-hint{margin-top:.4rem;font-size:13px;line-height:1.5;color:var(--auth-text-2)}
 .auth-error{
   display:flex;gap:.4rem;margin-top:.45rem;
   font-size:13px;line-height:1.5;color:var(--auth-error);
@@ -220,6 +228,20 @@
   font-size:14px;line-height:1.55;color:var(--auth-alert-text);
 }
 .auth-alert p+p{margin-top:.3rem}
+.auth-notice{
+  margin-bottom:1.15rem;padding:.8rem 1rem;
+  border:1px solid rgba(245,184,20,.28);border-left:3px solid var(--auth-primary);
+  border-radius:8px;background:rgba(245,184,20,.08);
+  font-size:14px;line-height:1.55;color:var(--auth-text);
+}
+.auth-notice--success{
+  border-color:rgba(74,222,128,.35);border-left-color:var(--auth-success);
+  background:rgba(74,222,128,.08);color:var(--auth-success-text);
+}
+.auth-notice--error{
+  border-color:rgba(248,113,113,.35);border-left-color:var(--auth-error);
+  background:rgba(248,113,113,.08);color:var(--auth-alert-text);
+}
 
 /* Buttons */
 .auth-submit{
@@ -248,7 +270,7 @@
 .auth-divider{
   display:flex;align-items:center;gap:.9rem;
   margin:1.5rem 0 1rem;
-  color:var(--auth-muted);font-size:13px;
+  color:var(--auth-text-2);font-size:13px;
 }
 .auth-divider::before,.auth-divider::after{
   content:"";flex:1;height:1px;background:var(--auth-border);
@@ -300,6 +322,31 @@
   transition:background .2s ease,border-color .2s ease;
 }
 @media (hover:hover){.auth-back:hover{background:var(--auth-surface-hover);border-color:rgba(255,255,255,.24)}}
+.auth-secondary{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:100%;height:50px;padding:0 1.25rem;
+  border:1px solid rgba(255,255,255,.14);border-radius:8px;
+  background:transparent;color:var(--auth-text);
+  font:600 15px/1 var(--auth-body);cursor:pointer;
+  transition:background .2s ease,border-color .2s ease;
+}
+@media (hover:hover){.auth-secondary:hover{background:var(--auth-surface-hover);border-color:rgba(255,255,255,.24)}}
+.auth-card .auth-secondary-form{margin-top:.75rem}
+.auth-change{
+  margin-top:1.35rem;padding-top:1.2rem;
+  border-top:1px solid var(--auth-border);
+}
+.auth-change summary{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  min-height:44px;cursor:pointer;list-style:none;
+  font-size:14px;font-weight:600;color:var(--auth-text-2);
+  transition:color .2s ease;
+}
+.auth-change summary::-webkit-details-marker{display:none}
+.auth-change summary::after{content:"+";font-size:20px;line-height:1;color:var(--auth-primary)}
+.auth-change[open] summary::after{content:"-"}
+@media (hover:hover){.auth-change summary:hover{color:var(--auth-text)}}
+.auth-change form{margin-top:1rem}
 
 /* ── Product preview (decorative Kanban miniature) ─────────── */
 .auth-preview{

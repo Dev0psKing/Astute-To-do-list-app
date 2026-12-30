@@ -647,7 +647,7 @@ python manage.py send_due_reminders
 
 <img src="assets/features/15-account-settings.svg" width="100%" alt="Account settings illustration: a settings shell with Email addresses, Password, Connections and Security and 2FA navigation, profile controls and theme toggle." />
 
-**What it does.** Account management is powered by `django-allauth` and presented in a board-styled settings shell. Sign-in is email-based with a unique email address, and signup asks for a display name, email and a password twice. Email verification is mandatory before password sign-in; configure a working email backend so users can receive confirmation links. Social providers cannot authenticate into or connect to an existing account based only on an email match. Password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords. Sessions last 14 days. Logout is POST-only and CSRF protected.
+**What it does.** Account management is powered by `django-allauth` and presented in a board-styled settings shell. Sign-in is email-based with a unique email address, and signup asks for a display name, email and a password twice. Email verification is mandatory before password sign-in; configure a working email backend so users can receive 6-digit verification codes. Codes expire after 15 minutes, allow three attempts, and can be resent or changed a limited number of times. Social providers cannot authenticate into or connect to an existing account based only on an email match. Password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords. Sessions last 14 days. Logout is POST-only and CSRF protected.
 
 **Settings shell and routes**
 
@@ -907,6 +907,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `GET`, `POST /feedback/bug/` | Signed-in bug report form; on valid POST stores a `FeedbackReport` (`kind="bug"`) and emails `FEEDBACK_EMAIL` with subject `[Astute Bug] <subject>` and the sender as `Reply-To`; redirects to the dashboard with a success notice. Honeypot-filled posts are rejected and the shared per-user throttle returns `429` without storing or emailing |
 | `GET`, `POST /feedback/feedback/` | Signed-in feedback form, separate from bugs; stores `kind="feedback"` and emails `FEEDBACK_EMAIL` with subject `[Astute Feedback] <subject>`; shares the same honeypot and throttle |
 | `/accounts/login/`, `/accounts/signup/` | allauth sign-in and sign-up pages, each linking to the public `/docs/` hub |
+| `GET`, `POST /accounts/confirm-email/` | Email verification code page for signup, unverified sign-in and adding an email address; accepts a 6-digit code (15-minute expiry, 3 attempts), allows two resends and two email changes, returns the styled `429` page when rate limited, and sends `Cache-Control: no-store` |
 | `POST /accounts/logout/` | CSRF-protected logout; GET does not log the user out |
 | `/accounts/email/`, `/accounts/password/change/`, `/accounts/password/reset/` | Email and password management |
 | `GET`, `POST /accounts/profile/` | Update the display name shown on invitations and shared boards; blank falls back to the account email (login required) |
@@ -1487,7 +1488,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 ### Authentication and sessions
 
 - `django-allauth` handles email-based sign-in, signup, password change and reset, social connections and MFA. Email addresses are unique, signup requires email plus a repeated password, and password validation requires at least 8 characters and rejects common, numeric and similarity-based passwords.
-- Email ownership is required before an address is used as an identity: password accounts must confirm by email, and social accounts must provide a verified provider address or confirm it. Social sign-in never auto-connects to an existing account by email. Configure a working email backend and sender.
+- Email ownership is required before an address is used as an identity: password accounts must confirm by email, and social accounts must provide a verified provider address or confirm it. Social sign-in never auto-connects to an existing account by email. Migration `0020` also marks existing primary email addresses unverified, so current users must confirm ownership again. Configure a working email backend and sender.
 - Sessions last 14 days (`SESSION_COOKIE_AGE = 1209600`) and are saved on every request (`SESSION_SAVE_EVERY_REQUEST = True`). Logout requires POST and is CSRF protected (`ACCOUNT_LOGOUT_ON_GET = False`).
 - TOTP two-factor authentication is available from `/accounts/2fa/` with 6-digit 30-second codes and one-time recovery codes. Sensitive changes require reauthentication by default in allauth.
 

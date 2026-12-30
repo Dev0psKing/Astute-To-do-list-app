@@ -1,11 +1,10 @@
 {% extends "account/email/base_message.txt" %}
-{% load account %}
 {% load i18n %}
 
-{% block content %}{% autoescape off %}{% user_display user as user_display %}{% blocktranslate %}You're receiving this email because {{ user_display }} added your email address to an Astute account.{% endblocktranslate %}
+{% block content %}{% autoescape off %}{% if code %}{% blocktranslate %}Your Astute verification code is:{% endblocktranslate %}
 
-{% if code %}{% blocktranslate %}Your email verification code is listed below. Please enter it in your open browser window.{% endblocktranslate %}
+{{ code }}
 
-{{ code }}{% else %}{% blocktranslate %}To confirm this email address, open the link below:
+{% blocktranslate %}Enter this 6-digit code on the verification page to confirm your email address. It expires in 15 minutes and can only be used once. If you did not request it, you can ignore this email.{% endblocktranslate %}{% else %}{% blocktranslate %}Open the link below to confirm your email address:
 
 {{ activate_url }}{% endblocktranslate %}{% endif %}{% endautoescape %}{% endblock content %}

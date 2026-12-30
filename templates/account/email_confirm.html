@@ -13,7 +13,7 @@
     <p class="settings-lede">This email address cannot be confirmed.</p>
   {% endif %}
 {% else %}
-  <p class="settings-lede">This confirmation link is no longer valid.</p>
+  <p class="settings-lede">This verification request is no longer valid.</p>
 {% endif %}
 {% endblock %}
 
@@ -34,9 +34,9 @@
     </div>
   {% endif %}
 {% else %}
-  <div class="notice">This email confirmation link expired or is invalid. Please issue a new email confirmation request.</div>
+  <div class="notice">This verification request expired or is invalid. Please request a new verification code.</div>
   <div class="form-actions">
-    <a class="btn btn-primary" href="{% url 'account_email' %}">Issue a new confirmation request</a>
+    <a class="btn btn-primary" href="{% url 'account_email' %}">Go to email settings</a>
   </div>
 {% endif %}
 {% endblock %}

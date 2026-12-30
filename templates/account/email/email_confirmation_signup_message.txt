@@ -1,0 +1,10 @@
+{% extends "account/email/base_message.txt" %}
+{% load i18n %}
+
+{% block content %}{% autoescape off %}{% if code %}{% blocktranslate %}Your Astute verification code is:{% endblocktranslate %}
+
+{{ code }}
+
+{% blocktranslate %}Enter this 6-digit code on the verification page to finish setting up your account. It expires in 15 minutes and can only be used once. If you did not create an Astute account, you can ignore this email.{% endblocktranslate %}{% else %}{% blocktranslate %}Open the link below to confirm your email address:
+
+{{ activate_url }}{% endblocktranslate %}{% endif %}{% endautoescape %}{% endblock content %}

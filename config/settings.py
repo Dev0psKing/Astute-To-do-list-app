@@ -166,9 +166,25 @@ LOGOUT_REDIRECT_URL = "/accounts/login/"
 
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
-ACCOUNT_FORMS = {"signup": "tasks.forms.SignupForm"}
+ACCOUNT_FORMS = {
+    "signup": "tasks.forms.SignupForm",
+    "change_email": "tasks.forms.ChangeEmailForm",
+}
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+# Verify email ownership with a short numeric code instead of a link. Codes
+# work in the installed PWA and across devices, do not leak through URL logs
+# or email scanner prefetching, and stay inside the current verification flow.
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_MAX_ATTEMPTS = 3
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_TIMEOUT = 15 * 60
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_FORMAT = {
+    "numeric": True,
+    "length": 6,
+    "dashed": False,
+}
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = 2
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_CHANGE = 2
 ACCOUNT_LOGOUT_ON_GET = False  # Enforces POST logout with CSRF protection
 SESSION_COOKIE_AGE = 1209600  # Sessions persist across refreshes for 14 days
 # Presence tracking below refreshes active sessions periodically. Avoid a

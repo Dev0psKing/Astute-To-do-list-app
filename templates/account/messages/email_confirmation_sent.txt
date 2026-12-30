@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans %}We sent a verification code to {{ email }}.{% endblocktrans %}

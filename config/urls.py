@@ -15,14 +15,30 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.shortcuts import render
 from django.urls import path, include
 
 from tasks import views as task_views
+
+
+def handler429(request):
+    """Renders the styled rate-limit page without caching the response."""
+    response = render(request, "429.html", status=429)
+    response["Cache-Control"] = "no-store"
+    return response
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     # Email addresses: allauth view subclass adding real MFA state (see tasks.views).
     path("accounts/email/", task_views.AccountEmailView.as_view(), name="account_email"),
+    # Email verification code page: project subclass adds no-store caching,
+    # pending-email change validation, and safe handling of invalid change forms.
+    path(
+        "accounts/confirm-email/",
+        task_views.EmailVerificationCodeView.as_view(),
+        name="account_email_verification_sent",
+    ),
     # Handles /accounts/login/, /accounts/signup/, /accounts/logout/, /accounts/password/reset/, and OAuth
     path("accounts/", include("allauth.urls")),
     # All application routes and JSON endpoints

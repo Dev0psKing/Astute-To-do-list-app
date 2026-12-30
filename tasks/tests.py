@@ -3712,3 +3712,41 @@ class GoogleEnvConfigTests(SimpleTestCase):
         self.assertEqual(app["client_id"], "client-id")
         self.assertEqual(app["secret"], "secret")
         self.assertEqual(app["name"], "Astute Google")
+
+
+class LegacyEmailMigrationTests(TestCase):
+    def test_corrective_migration_requires_primary_address_reverification(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        from django.db import connection
+
+        unverify_primary_emails = import_module(
+            "tasks.migrations.0020_reverify_primary_email_addresses"
+        ).unverify_primary_emails
+
+        user = User.objects.create_user(
+            username="legacy", email="legacy@example.com", password="StrongPassword123!"
+        )
+        primary = EmailAddress.objects.create(
+            user=user,
+            email=user.email,
+            primary=True,
+            verified=True,
+        )
+        secondary = EmailAddress.objects.create(
+            user=user,
+            email="legacy-alias@example.com",
+            primary=False,
+            verified=True,
+        )
+
+        unverify_primary_emails(
+            apps, Mock(connection=Mock(alias=connection.alias))
+        )
+
+        primary.refresh_from_db()
+        secondary.refresh_from_db()
+        self.assertFalse(primary.verified)
+        self.assertTrue(secondary.verified)
