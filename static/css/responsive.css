@@ -8,6 +8,30 @@
 /* Phone-only brand mark in the topbar (sidebar carries the brand elsewhere) */
 .topbar-brand{display:none}
 
+/* Sidebar space priority (desktop + tablet full sidebar + phone drawer):
+   the workspace list is primary navigation, so it wins the flex budget.
+   The promo yields first (flex-shrink with a floor, content clipped by
+   the sidebar's overflow hidden) and only the section scrolls; the
+   account footer never moves. No fixed section heights: the section
+   sizes to the viewport (at least 180px) and scrolls past that. */
+.sidebar .side-section{min-height:180px}
+.sidebar .side-promo{flex:none;overflow:hidden}
+.sidebar .side-promo .side-upgrade-btn{flex:none}
+/* Tight sidebar (many workspaces, short viewport): the promo yields
+   entirely rather than showing a half-clipped card. The 900px height
+   threshold covers the common 800px-tall laptop viewport, where the
+   pinned promo otherwise starves the workspace list of room. */
+@media (max-height:900px){
+  .sidebar .side-promo{display:none}
+}
+.sidebar .side-section::-webkit-scrollbar{width:4px}
+.sidebar .side-section::-webkit-scrollbar-track{background:transparent}
+@media (hover:hover){
+  .sidebar .side-section::-webkit-scrollbar-thumb:hover{
+    background:color-mix(in srgb,var(--frame-ink) 24%,transparent);
+  }
+}
+
 /* Phone-only chrome (bottom tab bar + column switcher): hidden until the
    phone band below turns them on. The .hidden class (theme.css, !important)
    still wins over the phone display rules when JS retires them. */

@@ -80,6 +80,17 @@ try {
       }
     }
     if (w === 1024) check('w1024: topbar slogan visible', m.slogan);
+    if (w === 1280) {
+      const secH = await page.evaluate(() => {
+        const sec = document.querySelector('.sidebar .side-section');
+        const promo = document.querySelector('.sidebar .side-promo');
+        return {
+          secH: sec ? Math.round(sec.getBoundingClientRect().height) : 0,
+          promoDisplay: promo ? getComputedStyle(promo).display : null,
+        };
+      });
+      check('w1280 short viewport: promo yields, section tall', secH.secH >= 180 && secH.promoDisplay === 'none', JSON.stringify(secH));
+    }
     if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
     if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
     if (w === 1280) check('w1280: sidebar transform none (static)', m.sidebarTransform === 'none', m.sidebarTransform);
