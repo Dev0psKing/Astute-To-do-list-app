@@ -490,7 +490,31 @@ async function renderTrash(): Promise<void> {
     const boards = $("#trash-boards");
     const lists = $("#trash-lists");
     const items = $("#trash-items");
+    const emptyButton = $("#empty-trash-btn") as HTMLButtonElement | null;
     if (!boards || !lists || !items) return;
+    if (emptyButton) {
+      emptyButton.hidden = !trash.can_empty;
+      emptyButton.disabled = false;
+      emptyButton.onclick = async () => {
+        const ok = await confirmAction({
+          title: "Empty trash?",
+          message:
+            "All trashed cards and lists you can manage will be permanently deleted. Archived boards are not included. This cannot be undone.",
+          confirmLabel: "Empty trash",
+        });
+        if (!ok) return;
+        emptyButton.disabled = true;
+        try {
+          await api.emptyTrash();
+          await refresh();
+          await renderTrash();
+          toast("Trash emptied");
+        } catch (error) {
+          showError(error);
+          emptyButton.disabled = false;
+        }
+      };
+    }
 
     boards.innerHTML = trash.boards.length
       ? trash.boards
@@ -516,7 +540,10 @@ async function renderTrash(): Promise<void> {
                 <span>Board: ${esc(entry.board_name)}</span>
                 <span>Deleted ${esc(timeAgo(entry.deleted_at))}</span>
               </div>
-              <button class="btn-text" type="button" data-restore-list="${esc(entry.id)}">Restore</button>
+              <div class="trash-row-actions">
+                <button class="btn-text" type="button" data-restore-list="${esc(entry.id)}">Restore</button>
+                <button class="btn-text danger-text" type="button" data-delete-forever-list="${esc(entry.id)}" aria-label="Permanently delete list: ${esc(entry.title)}">Delete forever</button>
+              </div>
             </div>`
           )
           .join("")
@@ -532,7 +559,14 @@ async function renderTrash(): Promise<void> {
                 <span>List: ${esc(entry.list_title)}</span>
                 <span>Deleted ${esc(timeAgo(entry.deleted_at))}</span>
               </div>
-              <button class="btn-text" type="button" data-restore-item="${esc(entry.id)}">Restore</button>
+              <div class="trash-row-actions">
+                <button class="btn-text" type="button" data-restore-item="${esc(entry.id)}">Restore</button>
+                ${
+                  entry.can_delete
+                    ? `<button class="btn-text danger-text" type="button" data-delete-forever-item="${esc(entry.id)}" aria-label="Permanently delete card: ${esc(entry.text)}">Delete forever</button>`
+                    : ""
+                }
+              </div>
             </div>`
           )
           .join("")
@@ -556,7 +590,31 @@ async function renderTrash(): Promise<void> {
     };
 
     lists.onclick = (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-restore-list]");
+      const target = event.target as HTMLElement;
+      const deleteButton = target.closest<HTMLButtonElement>("[data-delete-forever-list]");
+      if (deleteButton?.dataset.deleteForeverList) {
+        const entry = trash.lists.find((list) => list.id === deleteButton.dataset.deleteForeverList);
+        if (!entry) return;
+        void confirmAction({
+          title: "Delete list forever?",
+          message: `“${entry.title}” and its cards will be permanently deleted. This cannot be undone.`,
+          confirmLabel: "Delete forever",
+        }).then(async (ok) => {
+          if (!ok) return;
+          deleteButton.disabled = true;
+          try {
+            await api.deleteListForever(entry.id);
+            await refresh();
+            await renderTrash();
+            toast("List permanently deleted");
+          } catch (error) {
+            showError(error);
+            deleteButton.disabled = false;
+          }
+        });
+        return;
+      }
+      const button = target.closest<HTMLButtonElement>("[data-restore-list]");
       if (!button?.dataset.restoreList) return;
       button.disabled = true;
       api
@@ -573,7 +631,31 @@ async function renderTrash(): Promise<void> {
     };
 
     items.onclick = (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-restore-item]");
+      const target = event.target as HTMLElement;
+      const deleteButton = target.closest<HTMLButtonElement>("[data-delete-forever-item]");
+      if (deleteButton?.dataset.deleteForeverItem) {
+        const entry = trash.items.find((item) => item.id === deleteButton.dataset.deleteForeverItem);
+        if (!entry) return;
+        void confirmAction({
+          title: "Delete card forever?",
+          message: `“${entry.text}” will be permanently deleted. This cannot be undone.`,
+          confirmLabel: "Delete forever",
+        }).then(async (ok) => {
+          if (!ok) return;
+          deleteButton.disabled = true;
+          try {
+            await api.deleteItemForever(entry.id);
+            await refresh();
+            await renderTrash();
+            toast("Card permanently deleted");
+          } catch (error) {
+            showError(error);
+            deleteButton.disabled = false;
+          }
+        });
+        return;
+      }
+      const button = target.closest<HTMLButtonElement>("[data-restore-item]");
       if (!button?.dataset.restoreItem) return;
       button.disabled = true;
       api
@@ -595,6 +677,11 @@ async function renderTrash(): Promise<void> {
 
 export function openTrash(): void {
   openModal("trash-modal");
+  const emptyButton = $("#empty-trash-btn") as HTMLButtonElement | null;
+  if (emptyButton) {
+    emptyButton.hidden = true;
+    emptyButton.disabled = true;
+  }
   const groups = ["#trash-boards", "#trash-lists", "#trash-items"];
   groups.forEach((selector) => {
     const group = $(selector);

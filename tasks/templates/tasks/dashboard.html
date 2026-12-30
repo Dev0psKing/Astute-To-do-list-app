@@ -4,7 +4,7 @@
 {% block title %}Boards · Astute{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6c" />
+<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6d" />
 <link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet2" />
 <link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6g" />
 <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=resp2" />
@@ -469,7 +469,10 @@
     </button>
   </div>
   <div class="modal-body">
-    <p class="modal-lead">Deleted cards, lists and archived boards stay here until you restore them.</p>
+    <p class="modal-lead">Restore or permanently delete cards and lists. Archived boards can be restored here, but Empty trash will not delete them.</p>
+    <div class="trash-actions">
+      <button class="btn btn-danger" type="button" id="empty-trash-btn" hidden>Empty trash</button>
+    </div>
     <h3 class="modal-subhead">Archived boards</h3>
     <div id="trash-boards" class="trash-group"></div>
     <h3 class="modal-subhead">Lists</h3>
@@ -595,5 +598,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/app.js' %}?v=phase6d"></script>
+<script src="{% static 'js/app.js' %}?v=phase6e"></script>
 {% endblock %}

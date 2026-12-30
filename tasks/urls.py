@@ -207,6 +207,11 @@ urlpatterns = [
         name="api_list_unshare",
     ),
     path("api/lists/<uuid:list_id>/restore/", views.list_restore, name="api_list_restore"),
+    path(
+        "api/lists/<uuid:list_id>/delete-forever/",
+        views.list_delete_forever,
+        name="api_list_delete_forever",
+    ),
     path("api/lists/<uuid:list_id>/activity/", views.list_activity, name="api_list_activity"),
     path("api/lists/<uuid:list_id>/clear-completed/", views.clear_completed, name="api_clear_completed"),
     path("api/lists/<uuid:list_id>/reorder/", views.reorder_items, name="api_reorder_items"),
@@ -217,10 +222,16 @@ urlpatterns = [
     path("api/items/<uuid:item_id>/move/", views.item_move, name="api_item_move"),
     path("api/items/<uuid:item_id>/cover/", views.item_cover, name="api_item_cover"),
     path("api/items/<uuid:item_id>/restore/", views.item_restore, name="api_item_restore"),
+    path(
+        "api/items/<uuid:item_id>/delete-forever/",
+        views.item_delete_forever,
+        name="api_item_delete_forever",
+    ),
 
     # Cross-list features
     path("api/search/", views.search_items, name="api_search"),
     path("api/trash/", views.trash, name="api_trash"),
+    path("api/trash/empty/", views.empty_trash, name="api_trash_empty"),
     path("api/export/", views.export_data, name="api_export"),
     path("api/import/", views.import_data, name="api_import"),
 

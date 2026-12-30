@@ -3032,6 +3032,48 @@ def item_restore(request, item_id):
 
 
 @login_required
+@require_http_methods(["DELETE"])
+def item_delete_forever(request, item_id):
+    """Permanently deletes a trashed card the user is allowed to edit."""
+    item = _get_accessible_item(
+        request.user, item_id, include_deleted=True
+    )
+    if item.deleted_at is None:
+        return JsonResponse(
+            {"error": "Only cards in Trash can be deleted forever."}, status=400
+        )
+    if not _can_edit_list(request.user, item.todo_list):
+        return _read_only_response()
+    board = item.todo_list.board
+    with transaction.atomic():
+        item.delete()
+        _bump_board_revision(board)
+    return JsonResponse({"deleted": True, "id": str(item_id)})
+
+
+@login_required
+@require_http_methods(["DELETE"])
+def list_delete_forever(request, list_id):
+    """Permanently deletes a trashed list and its cards."""
+    todo_list = _get_accessible_list(
+        request.user, list_id, include_deleted=True
+    )
+    if not _can_manage_board_lists(request.user, todo_list.board):
+        return _board_owner_only_response(
+            "Only the board owner or an admin can delete lists forever."
+        )
+    if todo_list.deleted_at is None or todo_list.board.archived_at is not None:
+        return JsonResponse(
+            {"error": "Only lists in Trash can be deleted forever."}, status=400
+        )
+    board = todo_list.board
+    with transaction.atomic():
+        todo_list.delete()
+        _bump_board_revision(board)
+    return JsonResponse({"deleted": True, "id": str(list_id)})
+
+
+@login_required
 @require_http_methods(["POST"])
 def clear_completed(request, list_id):
     """Moves all completed items to the trash (undoable, never hard-deleted)."""
@@ -3120,15 +3162,12 @@ def list_activity(request, list_id):
     )
 
 
-@login_required
-@require_http_methods(["GET"])
-def trash(request):
-    """Lists everything the user can restore: deleted lists, items and boards."""
-    deleted_lists = (
+def _trash_deleted_lists(user):
+    return (
         TodoList.objects.filter(
-            Q(board__owner=request.user)
+            Q(board__owner=user)
             | Q(
-                board__members__user=request.user,
+                board__members__user=user,
                 board__members__role=BoardMember.ROLE_ADMIN,
             ),
             deleted_at__isnull=False,
@@ -3138,26 +3177,104 @@ def trash(request):
         .distinct()
         .order_by("-deleted_at")
     )
+
+
+def _trash_visible_items(user):
     editable_board_ids = Board.objects.filter(
-        members__user=request.user,
+        members__user=user,
         members__role__in=[BoardMember.ROLE_EDITOR, BoardMember.ROLE_ADMIN],
     ).values("id")
-    deleted_items = (
+    return (
         TodoItem.objects.filter(
             deleted_at__isnull=False,
             todo_list__deleted_at__isnull=True,
             todo_list__board__archived_at__isnull=True,
         )
         .filter(
-            Q(todo_list__owner=request.user)
-            | Q(todo_list__board__owner=request.user)
-            | Q(todo_list__shares__user=request.user)
+            Q(todo_list__owner=user)
+            | Q(todo_list__board__owner=user)
+            | Q(todo_list__shares__user=user)
             | Q(todo_list__board_id__in=editable_board_ids)
         )
         .select_related("todo_list", "todo_list__board")
         .distinct()
-        .order_by("-deleted_at")[:200]
     )
+
+
+def _trash_deletable_items(user):
+    return (
+        TodoItem.objects.filter(
+            deleted_at__isnull=False,
+            todo_list__deleted_at__isnull=True,
+            todo_list__board__archived_at__isnull=True,
+        )
+        .filter(
+            Q(todo_list__board__owner=user)
+            | Q(todo_list__shares__user=user)
+            | Q(
+                todo_list__board__members__user=user,
+                todo_list__board__members__role__in=[
+                    BoardMember.ROLE_EDITOR,
+                    BoardMember.ROLE_ADMIN,
+                ],
+            )
+        )
+        .distinct()
+    )
+
+
+@login_required
+@require_http_methods(["POST"])
+def empty_trash(request):
+    """Permanently deletes trashed cards and lists the user can manage."""
+    with transaction.atomic():
+        lists = list(
+            _trash_deleted_lists(request.user).values_list("pk", "board_id")
+        )
+        items = list(
+            _trash_deletable_items(request.user).values_list(
+                "pk", "todo_list__board_id"
+            )
+        )
+        list_ids = [list_id for list_id, _ in lists]
+        item_ids = [item_id for item_id, _ in items]
+        board_ids = {board_id for _, board_id in lists}
+        board_ids.update(board_id for _, board_id in items)
+        if item_ids:
+            TodoItem.objects.filter(
+                pk__in=item_ids,
+                deleted_at__isnull=False,
+                todo_list__deleted_at__isnull=True,
+                todo_list__board__archived_at__isnull=True,
+            ).delete()
+        if list_ids:
+            TodoList.objects.filter(
+                pk__in=list_ids,
+                deleted_at__isnull=False,
+                board__archived_at__isnull=True,
+            ).delete()
+        if board_ids:
+            Board.objects.filter(pk__in=board_ids).update(
+                revision=F("revision") + 1
+            )
+    return JsonResponse({"emptied": True})
+
+
+@login_required
+@require_http_methods(["GET"])
+def trash(request):
+    """Lists deleted lists and cards plus archived boards the user can restore."""
+    deleted_lists = list(_trash_deleted_lists(request.user))
+    deleted_items = list(
+        _trash_visible_items(request.user).order_by("-deleted_at")[:200]
+    )
+    deletable_items = _trash_deletable_items(request.user)
+    deletable_item_ids = set(
+        deletable_items.filter(
+            pk__in=[item.pk for item in deleted_items]
+        ).values_list("pk", flat=True)
+    )
+
     archived_boards = (
         Board.objects.filter(archived_at__isnull=False)
         .filter(
@@ -3208,6 +3325,7 @@ def trash(request):
                     "board_id": str(item.todo_list.board_id),
                     "board_name": item.todo_list.board.name,
                     "deleted_at": item.deleted_at.isoformat(),
+                    "can_delete": item.pk in deletable_item_ids,
                 }
                 for item in deleted_items
             ],
@@ -3220,6 +3338,7 @@ def trash(request):
                 }
                 for board in archived_boards
             ],
+            "can_empty": bool(deleted_lists) or deletable_items.exists(),
         }
     )
 

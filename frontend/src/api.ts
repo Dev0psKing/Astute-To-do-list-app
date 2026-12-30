@@ -376,6 +376,10 @@ export const api = {
     return request(`/api/lists/${listId}/restore/`, { method: "POST" });
   },
 
+  deleteListForever(listId: string): Promise<{ deleted: boolean; id: string }> {
+    return request(`/api/lists/${listId}/delete-forever/`, { method: "DELETE" });
+  },
+
   shareList(
     listId: string,
     email: string
@@ -488,12 +492,20 @@ export const api = {
     return request(`/api/items/${itemId}/restore/`, { method: "POST" });
   },
 
+  deleteItemForever(itemId: string): Promise<{ deleted: boolean; id: string }> {
+    return request(`/api/items/${itemId}/delete-forever/`, { method: "DELETE" });
+  },
+
   getActivity(listId: string): Promise<{ activity: ActivityEntry[] }> {
     return request(`/api/lists/${listId}/activity/`);
   },
 
   getTrash(): Promise<TrashContents> {
     return request("/api/trash/");
+  },
+
+  emptyTrash(): Promise<{ emptied: boolean }> {
+    return request("/api/trash/empty/", { method: "POST" });
   },
 
   search(query: string): Promise<{ results: SearchResult[]; query: string }> {

@@ -1401,6 +1401,9 @@ html.light .drawer-foot .danger-text{border-color:color-mix(in srgb,var(--bad-in
   flex:none;font-size:.78rem;font-weight:600;color:var(--text);
   padding:7px 13px;border:1px solid var(--edge);border-radius:8px;background:var(--well);
 }
+.trash-actions{display:flex;justify-content:flex-end;margin-bottom:10px}
+.trash-row-actions{display:flex;flex:none;align-items:center;justify-content:flex-end;gap:4px}
+.trash-row .danger-text{color:var(--red-solid)}
 @media (hover:hover){.trash-row .btn-text:hover{background:var(--panel-2);border-color:var(--text);text-decoration:none}}
 .trash-foot{display:flex;justify-content:flex-end;margin-top:14px}
 .account-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}

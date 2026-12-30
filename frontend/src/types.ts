@@ -248,12 +248,14 @@ export interface TrashItem {
   board_id: string;
   board_name: string;
   deleted_at: string;
+  can_delete: boolean;
 }
 
 export interface TrashContents {
   boards: TrashBoard[];
   lists: TrashList[];
   items: TrashItem[];
+  can_empty: boolean;
 }
 
 export interface CreateItemPayload {

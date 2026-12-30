@@ -58,7 +58,7 @@ include user identifiers or email addresses.
 | Deadline reminders and email digest | Yes | Yes | Built |
 | Custom reminder timing and multiple reminders per card | No | Yes | New |
 | Trash restore | 14 days | 30, 60, 90 or 180 days (user choice) | Restore built, auto-purge and setting new |
-| Delete forever and Empty trash | Yes | Yes | New, always free |
+| Delete forever and Empty trash | Yes | Yes | Built, always free; archived boards are excluded |
 
 ### 2. Collaboration
 
