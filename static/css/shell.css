@@ -39,7 +39,7 @@
   flex:1 1 auto;min-height:0;
   overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
 }
-.sidebar .side-promo,.sidebar .side-user-menu{flex:none}
+.sidebar .side-promo{flex:none}
 
 /* Brand: bare accent tick + wordmark */
 .side-brand-row{position:relative;display:flex;align-items:center;gap:8px;padding:2px 6px 10px}
@@ -260,43 +260,7 @@ html.light .sidebar .board-item[aria-current="true"] .board-item-count{
   .side-promo .side-upgrade-btn:hover{background:var(--accent-hi)}
 }
 
-/* Account footer + paper account menu */
-.side-user-menu{
-  position:relative;padding-top:10px;
-  border-top:1px solid var(--frame-line);
-}
-.side-user-summary{
-  display:flex;align-items:center;gap:10px;
-  padding:6px;border-radius:8px;cursor:pointer;list-style:none;
-  color:var(--frame-ink);
-}
-.side-user-summary::-webkit-details-marker{display:none}
-.sidebar .user-menu[open]>.side-user-summary{
-  box-shadow:inset 0 0 0 1px var(--frame-line);background:var(--frame-active);
-}
-@media (hover:hover){.side-user-summary:hover{background:var(--frame-hover)}}
-.sidebar .side-user-avatar,
-html.light .sidebar .side-user-avatar{
-  width:32px;height:32px;font-size:11.5px;
-  background:color-mix(in srgb,var(--frame-ink) 14%,var(--frame-panel));
-  color:var(--frame-ink);border:0;
-  box-shadow:inset 0 0 0 1px var(--frame-line);
-}
-.side-user-name{
-  flex:1;min-width:0;
-  font-family:var(--body);font-size:13px;font-weight:600;color:var(--frame-ink);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.side-user-chevron{width:15px;height:15px;flex:none;color:var(--frame-faint)}
-.side-user-menu .menu-panel{
-  position:absolute;left:0;right:0;bottom:calc(100% + 8px);top:auto;
-  width:auto;min-width:0;max-height:min(74dvh,580px);overflow-y:auto;
-  overscroll-behavior:contain;
-  padding:6px;border-radius:12px;
-  background:var(--surface);border:1px solid var(--surface-line);
-  box-shadow:var(--shadow-paper-panel);
-  animation:menu-in 140ms cubic-bezier(.25,.1,.25,1);
-}
+/* Paper account menu (hosted in the topbar; panel anchored in responsive.css) */
 .side-user-panel{
   --text:var(--ink);--muted:var(--ink-2);--faint:var(--ink-3);
   --line:var(--surface-line);--edge:var(--surface-line-strong);
@@ -365,15 +329,12 @@ html.light .sidebar .side-user-avatar{
   html.sidebar-collapsed .brand span:last-child,
   html.sidebar-collapsed .side-nav-item span:not(.side-nav-badge),
   html.sidebar-collapsed .side-nav-badge,
-  html.sidebar-collapsed .side-user-name,
-  html.sidebar-collapsed .side-user-chevron,
   html.sidebar-collapsed .side-new-board span,
   html.sidebar-collapsed .workspace-name,
   html.sidebar-collapsed .side-promo,
   html.sidebar-collapsed .workspace-manage{display:none}
   html.sidebar-collapsed .side-nav-item{justify-content:center;padding:0}
   html.sidebar-collapsed .side-new-board{justify-content:center;width:40px;margin:6px auto 0;padding:7px 0}
-  html.sidebar-collapsed .side-user-summary{justify-content:center;padding:4px}
   html.sidebar-collapsed .sidebar .board-nav{padding-left:0}
   html.sidebar-collapsed .sidebar .workspace-group + .workspace-group{padding-top:8px}
   html.sidebar-collapsed .sidebar .board-item{
@@ -381,18 +342,6 @@ html.light .sidebar .side-user-avatar{
     min-height:42px;padding:5px 0;gap:0;
   }
   html.sidebar-collapsed .sidebar .board-glyph{width:34px;height:34px;border-radius:9px;font-size:13px}
-  html.sidebar-collapsed .side-user-menu .menu-panel{
-    position:fixed;left:80px;right:auto;top:auto;bottom:70px;width:248px;z-index:70;
-  }
-  html.sidebar-collapsed .side-user-panel .side-foot{
-    display:flex;flex-direction:column;gap:2px;border-bottom:0;padding:4px 0;margin:2px 0;
-  }
-  html.sidebar-collapsed .side-user-panel .side-foot button{
-    justify-content:flex-start;min-height:32px;padding:7px 10px;
-    border:0;background:transparent;font-size:13px;color:var(--ink-2);
-  }
-  html.sidebar-collapsed .side-user-panel .side-foot-icon{width:15px;height:15px}
-  html.sidebar-collapsed .side-user-panel .side-upgrade-btn{justify-content:flex-start}
 }
 
 /* ── Main paper work surface (fixed across themes) ─────────── */
@@ -997,7 +946,6 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
   }
   .sidebar .board-item-name{font-size:14px}
   .sidebar .board-glyph{width:26px;height:26px;border-radius:7px;font-size:11.5px}
-  .side-user-summary{min-height:48px;padding:6px 8px}
   .side-user-panel .side-foot button,.side-user-panel .side-upgrade-btn{min-height:44px;font-size:12px}
   .side-new-board{min-height:44px}
   .content-top.topbar{
@@ -1083,5 +1031,5 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .side-user-menu .menu-panel{animation:none}
+  .top-user-panel{animation:none}
 }

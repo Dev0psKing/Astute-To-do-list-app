@@ -18,14 +18,14 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-from .accounts import user_display_name
+from .accounts import user_full_name
 from .audit import record_audit
 from .avatars import avatar_url_for
 from .covers import cover_url_for
 from .community_views import bump_board_revision, display_name, json_body
 from .events import notify_comment
 from .features import feature_enabled, feature_required
-from .middleware import LANGUAGE_SESSION_KEY
+from .middleware import LANGUAGE_SESSION_KEY, trusted_client_ip
 from .gate2_views import MAX_COMMENT_LENGTH, _serialize_comment
 from .models import (
     Board,
@@ -327,9 +327,7 @@ def _is_unlocked(request, link):
 
 
 def _rate_key(link, request):
-    forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-    ip = forwarded.split(",")[0].strip() if forwarded else request.META.get("REMOTE_ADDR", "unknown")
-    return f"guest-link-unlock:{link.id}:{ip}"
+    return f"guest-link-unlock:{link.id}:{trusted_client_ip(request)}"
 
 
 def _rate_limited(link, request):
@@ -367,7 +365,7 @@ def _guest_serialize_item(item):
         "assignees": [
             {
                 "id": link.user_id,
-                "name": user_display_name(link.user) or link.user.email,
+                "name": user_full_name(link.user) or "Member",
                 "avatar_url": avatar_url_for(link.user),
             }
             for link in item.assignee_links.all()
@@ -375,8 +373,7 @@ def _guest_serialize_item(item):
         "creator": (
             {
                 "id": item.created_by_id,
-                "name": user_display_name(item.created_by) or item.created_by.email,
-                "email": item.created_by.email,
+                "name": user_full_name(item.created_by) or "Member",
                 "avatar_url": avatar_url_for(item.created_by),
             }
             if item.created_by_id

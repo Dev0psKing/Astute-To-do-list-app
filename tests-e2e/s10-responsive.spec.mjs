@@ -87,9 +87,13 @@ try {
         return {
           secH: sec ? Math.round(sec.getBoundingClientRect().height) : 0,
           promoDisplay: promo ? getComputedStyle(promo).display : null,
+          footerGone: !document.querySelector('.side-user-summary'),
+          accountInTopbar: !!document.querySelector('.content-top #top-user-menu'),
         };
       });
-      check('w1280 short viewport: promo yields, section tall', secH.secH >= 180 && secH.promoDisplay === 'none', JSON.stringify(secH));
+      check('w1280 short viewport: promo visible, section tall, account in topbar',
+        secH.secH >= 180 && secH.promoDisplay !== 'none' && secH.footerGone && secH.accountInTopbar,
+        JSON.stringify(secH));
     }
     if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
     if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
@@ -183,14 +187,13 @@ try {
     check('bottom-nav Home: becomes active tab',
       await page.evaluate(() => document.querySelector('#bottomnav-home')?.classList.contains('is-active')));
 
-    // Bottom-nav More opens drawer with the account panel expanded
+    // Bottom-nav More opens the drawer (account lives in the topbar now)
     await page.locator('#bottomnav-more').tap();
     await page.waitForTimeout(500);
     const moreState = await page.evaluate(() => ({
       drawer: document.querySelector('#sidebar')?.classList.contains('open'),
-      menuOpen: document.querySelector('.side-user-menu')?.open,
     }));
-    check('bottom-nav More: drawer + account panel open', moreState.drawer && moreState.menuOpen, JSON.stringify(moreState));
+    check('bottom-nav More: drawer opens', moreState.drawer, JSON.stringify(moreState));
     await page.locator('#sidebar-close-btn').click().catch(() => {});
     await page.waitForTimeout(400);
 

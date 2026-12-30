@@ -90,7 +90,7 @@ function closeSidebar(restoreFocus = false): void {
   const wasOpen = sidebar?.classList.contains("open") ?? false;
   sidebar?.classList.remove("open");
   $("#sidebar-backdrop")?.classList.remove("show");
-  const accountMenu = $(".side-user-menu") as HTMLDetailsElement | null;
+  const accountMenu = $("#top-user-menu") as HTMLDetailsElement | null;
   if (accountMenu?.open) {
     accountMenu.open = false;
     $("#top-account-btn")?.setAttribute("aria-expanded", "false");
@@ -157,6 +157,20 @@ function setActiveNav(item: HTMLElement): void {
   item.setAttribute("aria-current", "page");
 }
 
+function syncMyTasksNav(): void {
+  const btn = $("#nav-my-tasks");
+  if (!btn) return;
+  const on = btn.classList.contains("is-active");
+  btn.setAttribute("aria-pressed", String(on));
+}
+
+function clearMyTasksNav(): void {
+  const btn = $("#nav-my-tasks");
+  btn?.classList.remove("is-active");
+  btn?.removeAttribute("aria-current");
+  btn?.setAttribute("aria-pressed", "false");
+}
+
 function initBoardsSidebar(): void {
   syncSidebarToggle();
   $("#workspace-nav")?.addEventListener("click", (event) => {
@@ -207,11 +221,6 @@ function initBoardsSidebar(): void {
     }
     setBottomNavActive("bottomnav-more");
     openSidebar();
-    const menu = $(".side-user-menu") as HTMLDetailsElement | null;
-    if (menu && !menu.open) {
-      menu.open = true;
-      $("#top-account-btn")?.setAttribute("aria-expanded", "true");
-    }
   });
   $("#sidebar-toggle-btn")?.addEventListener("click", toggleDesktopSidebar);
   $("#sidebar-backdrop")?.addEventListener("click", () => closeSidebar(true));
@@ -221,17 +230,30 @@ function initBoardsSidebar(): void {
   $("#trash-btn")?.addEventListener("click", () => closeSidebar());
 
   $("#nav-my-tasks")?.addEventListener("click", (event) => {
-    setActiveNav(event.currentTarget as HTMLElement);
-    $("#nav-my-tasks")?.setAttribute("aria-pressed", "true");
-    state.filter = "open";
-    state.labelFilter = null;
-    state.assignedToMe = false;
-    state.query = "";
+    const btn = event.currentTarget as HTMLElement;
+    const wasActive = btn.classList.contains("is-active");
+    clearMyTasksNav();
+    if (wasActive) {
+      // Second click: back to the full board under Home.
+      const home = $(".side-nav-item[href='/']");
+      if (home) setActiveNav(home);
+      state.filter = "all";
+      state.assignedToMe = false;
+      state.labelFilter = null;
+      state.query = "";
+    } else {
+      setActiveNav(btn);
+      state.filter = "open";
+      state.labelFilter = null;
+      state.assignedToMe = true;
+      state.query = "";
+    }
+    syncMyTasksNav();
     const searchInput = $("#search-input") as HTMLInputElement | null;
     if (searchInput) searchInput.value = "";
     closeSidebar();
     requestRender();
-    $("#board-scroll")?.scrollTo({ top: 0 });
+    $("#board-scroll")?.scrollTo({ top: 0, left: 0 });
   });
 
   $("#nav-shared-btn")?.addEventListener("click", (event) => {
@@ -259,19 +281,16 @@ function initBoardsSidebar(): void {
     $("#upgrade-pro-btn")?.click();
   });
 
-  $("#top-account-btn")?.addEventListener("click", (event) => {
-    event.stopPropagation();
-    const menu = $(".side-user-menu") as HTMLDetailsElement | null;
-    if (!menu) return;
-    menu.open = !menu.open;
-    $("#top-account-btn")?.setAttribute("aria-expanded", String(menu.open));
+  // Account menu is a native <details> in the topbar: the toggle event
+  // keeps aria-expanded honest; on phones opening it also opens the
+  // drawer so the panel (anchored to the topbar) stays reachable.
+  const accountMenu = $("#top-user-menu") as HTMLDetailsElement | null;
+  accountMenu?.addEventListener("toggle", () => {
+    $("#top-account-btn")?.setAttribute("aria-expanded", String(accountMenu.open));
+    if (!accountMenu.open) return;
     const mobile = window.matchMedia("(max-width: 760px)").matches;
-    if (menu.open) {
-      if (mobile) openSidebar();
-      menu.querySelector<HTMLElement>(".user-panel a, .user-panel button")?.focus();
-    } else if (mobile) {
-      closeSidebar();
-    }
+    if (mobile) openSidebar();
+    accountMenu.querySelector<HTMLElement>(".user-panel a, .user-panel button")?.focus();
   });
 
   const wrap = $("#new-board-wrap");

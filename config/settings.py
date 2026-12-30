@@ -168,7 +168,7 @@ ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_FORMS = {"signup": "tasks.forms.SignupForm"}
 ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_EMAIL_VERIFICATION = "none"  # Allows immediate login after sign-up
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_LOGOUT_ON_GET = False  # Enforces POST logout with CSRF protection
 SESSION_COOKIE_AGE = 1209600  # Sessions persist across refreshes for 14 days
 # Presence tracking below refreshes active sessions periodically. Avoid a
@@ -179,10 +179,8 @@ SESSION_SAVE_EVERY_REQUEST = False
 # allauth's /accounts/2fa/ routes are mounted through the existing include.
 MFA_TOTP_ISSUER = "Todo-List"
 MFA_SUPPORTED_TYPES = ["totp", "recovery_codes"]
-# Sign-up uses ACCOUNT_EMAIL_VERIFICATION = "none" (no verification email can
-# be delivered), so requiring a verified address here would make 2FA
-# impossible to switch on. Email is still the unique login identity.
-MFA_ALLOW_UNVERIFIED_EMAIL = True
+# Email ownership must be verified before an address is used as an identity.
+MFA_ALLOW_UNVERIFIED_EMAIL = False
 
 # Social sign-in (Google / Microsoft / GitHub). The auth pages render a
 # button per provider automatically once its OAuth credentials are
@@ -211,12 +209,12 @@ SOCIALACCOUNT_PROVIDERS = {
 _google_app = _google_app_from_env()
 if _google_app:
     SOCIALACCOUNT_PROVIDERS["google"]["APP"] = _google_app
-# A social login whose verified email already belongs to an account signs
-# in to that account instead of returning an "account already exists" error.
-SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
-# Connect the provider once an existing account is matched by verified email,
-# so future Google logins stay linked even if the account email changes.
-SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+# Social accounts cannot sign in to or connect with an existing account based
+# only on an email match. Users must connect providers from an authenticated
+# account.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
+SOCIALACCOUNT_EMAIL_VERIFICATION = "mandatory"
 SOCIALACCOUNT_ADAPTER = "tasks.socialaccount_adapter.AstuteSocialAccountAdapter"
 SOCIALACCOUNT_FORMS = {"signup": "tasks.forms.SocialSignupForm"}
 

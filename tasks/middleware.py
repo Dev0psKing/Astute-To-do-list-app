@@ -17,6 +17,11 @@ PRESENCE_SESSION_KEY = "_astute_presence_at"
 LANGUAGE_SESSION_KEY = "_astute_language"
 
 
+def trusted_client_ip(request):
+    """Return the connection peer IP; forwarded headers are client-controlled."""
+    return request.META.get("REMOTE_ADDR") or "unknown"
+
+
 class LoginRateLimitMiddleware:
     """
     Throttles failed password attempts to slow down credential stuffing.
@@ -32,10 +37,7 @@ class LoginRateLimitMiddleware:
 
     @staticmethod
     def _client_ip(request):
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
-        return request.META.get("REMOTE_ADDR", "unknown")
+        return trusted_client_ip(request)
 
     def __call__(self, request):
         if request.method != "POST" or request.path != "/accounts/login/":

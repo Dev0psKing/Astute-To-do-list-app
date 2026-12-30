@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from .audit import record_audit
+from .gate4_views import _rate_key
 from .models import (
     AuditEvent,
     Board,
@@ -1207,6 +1208,42 @@ class GuestLinkTests(GateTestBase):
                 {"text": "Nope"},
             ).status_code,
             403,
+        )
+
+    def test_guest_payload_does_not_expose_user_emails(self):
+        BoardMember.objects.create(
+            board=self.board, user=self.bob, role=BoardMember.ROLE_EDITOR
+        )
+        item = self.make_item(assignee_ids=[self.bob.id])
+        link = self.create_guest_link({"role": "viewer"})
+        payload = Client().get(
+            reverse("api_guest_link", args=[link.json()["guest_link"]["token"]])
+        ).json()
+        guest_item = payload["lists"][0]["items"][0]
+
+        self.assertNotIn("email", guest_item["creator"])
+        self.assertEqual(guest_item["assignees"][0]["name"], "Bob Builder")
+        serialized = json.dumps(payload)
+        self.assertNotIn("alice@example.com", serialized)
+        self.assertNotIn("bob@example.com", serialized)
+        self.assertEqual(guest_item["id"], item["id"])
+
+    def test_guest_unlock_rate_key_ignores_forwarded_for(self):
+        link = GuestLink.objects.create(
+            board=self.board,
+            created_by=self.alice,
+            role=GuestLink.ROLE_VIEWER,
+            password_hash="unused",
+        )
+        request = RequestFactory().post(
+            "/guest/",
+            HTTP_X_FORWARDED_FOR="198.51.100.10",
+        )
+        request.META["REMOTE_ADDR"] = "203.0.113.20"
+
+        self.assertEqual(
+            _rate_key(link, request),
+            f"guest-link-unlock:{link.id}:203.0.113.20",
         )
 
     def test_editor_list_scope_items_comments_and_notifications(self):

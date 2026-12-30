@@ -255,7 +255,7 @@ class CardCreatorTests(TestCase):
         next_item = res.json()["next_item"]
         self.assertEqual(next_item["creator"]["id"], self.owner.id)
 
-    def test_import_maps_creator_email_and_falls_back_to_importer(self):
+    def test_import_attributes_cards_to_importer_not_untrusted_creator_email(self):
         payload = {
             "version": 2,
             "boards": [
@@ -279,7 +279,7 @@ class CardCreatorTests(TestCase):
         self.assertEqual(res.status_code, 200, res.content)
         items = TodoItem.objects.filter(todo_list__board__name="Imported creators")
         by_text = {item.text: item.created_by for item in items}
-        self.assertEqual(by_text["By owner"], self.owner)
+        self.assertEqual(by_text["By owner"], self.other)
         self.assertEqual(by_text["By ghost"], self.other)
         self.assertEqual(by_text["By nobody"], self.other)
 

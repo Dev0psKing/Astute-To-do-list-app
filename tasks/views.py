@@ -310,12 +310,10 @@ def _find_user_by_email(email):
 
 
 def _user_has_email(user, email):
-    """True when the signed-in account owns the address (User.email or allauth)."""
+    """True when the signed-in account has verified the address."""
     target = (email or "").strip().lower()
     if not target or not getattr(user, "is_authenticated", False):
         return False
-    if (user.email or "").strip().lower() == target:
-        return True
     return EmailAddress.objects.filter(
         user=user, email__iexact=target, verified=True
     ).exists()
@@ -3534,15 +3532,9 @@ def import_data(request):
                         except ValueError:
                             due_date_val = None
                     is_done = bool(raw_item.get("is_done"))
-                    creator_email = raw_item.get("creator_email")
-                    creator = (
-                        User.objects.filter(email__iexact=creator_email).first()
-                        if isinstance(creator_email, str) and creator_email.strip()
-                        else None
-                    ) or request.user
                     parent = TodoItem.objects.create(
                         todo_list=todo_list,
-                        created_by=creator,
+                        created_by=request.user,
                         text=text[:500],
                         notes=_normalize_notes_text(
                             raw_item.get("notes"), truncate=True
@@ -3587,15 +3579,9 @@ def import_data(request):
                                 )
                             except ValueError:
                                 sub_due_date_val = None
-                        sub_creator_email = raw_sub.get("creator_email")
-                        sub_creator = (
-                            User.objects.filter(email__iexact=sub_creator_email).first()
-                            if isinstance(sub_creator_email, str) and sub_creator_email.strip()
-                            else None
-                        ) or request.user
                         child = TodoItem.objects.create(
                             todo_list=todo_list,
-                            created_by=sub_creator,
+                            created_by=request.user,
                             parent=parent,
                             text=sub_text[:500],
                             notes=_normalize_notes_text(

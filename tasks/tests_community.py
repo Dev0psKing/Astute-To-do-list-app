@@ -7,6 +7,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from allauth.account.models import EmailAddress
+
 from .models import (
     ActivityLog,
     Board,
@@ -48,6 +50,13 @@ class CommunityBaseTests(TestCase):
             first_name="Dave",
             last_name="Doer",
         )
+        for user in (cls.alice, cls.bob, cls.carol, cls.dave):
+            EmailAddress.objects.create(
+                user=user,
+                email=user.email,
+                primary=True,
+                verified=True,
+            )
 
     def setUp(self):
         self.client_a = Client()

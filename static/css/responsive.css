@@ -9,20 +9,35 @@
 .topbar-brand{display:none}
 
 /* Sidebar space priority (desktop + tablet full sidebar + phone drawer):
-   the workspace list is primary navigation, so it wins the flex budget.
-   The promo yields first (flex-shrink with a floor, content clipped by
-   the sidebar's overflow hidden) and only the section scrolls; the
-   account footer never moves. No fixed section heights: the section
-   sizes to the viewport (at least 180px) and scrolls past that. */
+   the workspace list is primary navigation and keeps the height it won
+   when the account footer moved to the topbar (panel now anchors there,
+   so it no longer needs sidebar headroom). The promo card is back at
+   every height, pinned above the foot via the section's flex grow.
+   No fixed section heights: the section sizes to the viewport (at
+   least 180px) and scrolls past that. */
 .sidebar .side-section{min-height:180px}
-.sidebar .side-promo{flex:none;overflow:hidden}
+.sidebar .side-promo{flex:none}
 .sidebar .side-promo .side-upgrade-btn{flex:none}
-/* Tight sidebar (many workspaces, short viewport): the promo yields
-   entirely rather than showing a half-clipped card. The 900px height
-   threshold covers the common 800px-tall laptop viewport, where the
-   pinned promo otherwise starves the workspace list of room. */
-@media (max-height:900px){
-  .sidebar .side-promo{display:none}
+/* Short viewports: the full promo cannot fit beside a usable workspace
+   list, so it compacts to a slim strip instead of being chopped at the
+   sidebar foot (content below the fold) or the section top. */
+@media (max-height:760px){
+  .sidebar .side-promo{padding:10px 12px}
+  .sidebar .side-promo-icon svg{width:16px;height:16px}
+  .sidebar .side-promo h3{font-size:13px;margin:5px 0 0}
+  .sidebar .side-promo p{display:none}
+  .sidebar .side-promo .side-upgrade-btn{min-height:32px;margin-top:9px;padding:5px 10px;font-size:12px}
+}
+
+/* Account menu (topbar): panel anchors below the top-right avatar. */
+.top-user-menu{position:relative;flex:none}
+.top-user-menu>summary{list-style:none;cursor:pointer}
+.top-user-menu>summary::-webkit-details-marker{display:none}
+.top-user-panel{
+  position:absolute;top:calc(100% + 10px);right:0;z-index:66;
+  width:min(320px,calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  max-height:min(calc(100dvh - 96px),560px);overflow-y:auto;
+  overscroll-behavior:contain;
 }
 .sidebar .side-section::-webkit-scrollbar{width:4px}
 .sidebar .side-section::-webkit-scrollbar-track{background:transparent}
@@ -219,9 +234,7 @@
   .sidebar .workspace-manage,
   .sidebar .side-new-board span,
   .sidebar .board-item-main,
-  .sidebar .board-item-count,
-  .sidebar .side-user-name,
-  .sidebar .side-user-chevron{display:none}
+  .sidebar .board-item-count{display:none}
   .side-nav-item{justify-content:center;padding:0}
   .side-new-board{justify-content:center;width:40px;margin:6px auto 0;padding:7px 0}
   .sidebar .workspace-head{justify-content:center;padding:4px 0}
@@ -231,7 +244,6 @@
     min-height:42px;padding:5px 0;gap:0;
   }
   .sidebar .board-glyph{width:34px;height:34px;border-radius:9px;font-size:13px}
-  .side-user-summary{justify-content:center;padding:4px}
   .sidebar .side-head.workspace-heading{
     flex-direction:column;align-items:center;gap:4px;padding:10px 0 4px;
   }
@@ -239,9 +251,6 @@
     position:fixed;left:80px;top:110px;z-index:70;width:272px;
     background:var(--frame-panel);border:1px solid var(--frame-line);
     border-radius:12px;box-shadow:var(--shadow-paper-panel);
-  }
-  .side-user-menu .menu-panel{
-    position:fixed;left:80px;right:auto;top:auto;bottom:70px;width:248px;z-index:70;
   }
   /* Promo strip on the rail: title + actions only, subtext would squeeze */
   .tablet-promo-text span{display:none}

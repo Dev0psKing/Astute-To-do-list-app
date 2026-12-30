@@ -159,7 +159,7 @@ function renderWorkspaceSelect(): void {
 function prettifyAccountName(): void {
   // Server falls back to the email when no display name is set; show the
   // local-part words instead of a truncated address in the footer.
-  const nameEl = $(".side-user-name");
+  const nameEl = $(".top-user-panel .user-id strong");
   const current = nameEl?.textContent?.trim() ?? "";
   if (!nameEl || !current.includes("@") || nameEl.dataset.prettified) return;
   const words = current

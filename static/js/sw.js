@@ -1,12 +1,9 @@
 /* Todo-List service worker: installable PWA + graceful offline reads. */
-const CACHE = "todo-shell-v14";
+const CACHE = "todo-shell-v15";
 const OFFLINE_URL = "/static/offline.html";
 // Django's ManifestStaticFilesStorage appends a 12-char content hash to
 // collected assets, so a hashed URL is immutable across builds.
 const HASHED_ASSET = /\.[0-9a-f]{12}\.[^/]+$/i;
-// 10s live-sync polls are online-only; caching every poll response would
-// rewrite CacheStorage forever on low-end devices for no offline benefit.
-const SYNC_ENDPOINT = /\/sync\/?$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -80,19 +77,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // API reads: network-first, fall back to the last successful response.
+  // API responses can contain authenticated user data; never persist them.
   if (url.pathname.startsWith("/api/")) {
-    if (SYNC_ENDPOINT.test(url.pathname)) return;
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
+    event.respondWith(fetch(request));
   }
 });

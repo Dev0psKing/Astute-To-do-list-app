@@ -133,40 +133,6 @@
         <button class="side-upgrade-btn" id="upgrade-pro-btn" type="button">Upgrade to Pro</button>
       </section>
 
-      <details class="menu user-menu side-user-menu">
-        <summary class="side-user-summary" title="{{ request.user.email }}" aria-label="Account menu">
-          <span class="avatar side-user-avatar" aria-hidden="true">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</span>
-          <span class="side-user-name">{{ request.user.get_full_name|default:request.user.email }}</span>
-          <svg class="side-user-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </summary>
-        <div class="menu-panel user-panel side-user-panel">
-          <div class="user-id">
-            <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
-            <span>{{ request.user.email }}</span>
-          </div>
-          <div class="side-foot">
-            <button id="trash-btn" type="button" aria-label="Trash" title="Trash"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
-            <button id="export-btn" type="button" aria-label="Export" title="Export"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
-            <button id="import-btn" type="button" aria-label="Import" title="Import"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
-            <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
-          </div>
-          {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
-          {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">Preferences</button>{% endif %}
-          <a href="{% url 'profile_settings' %}">Profile</a>
-          <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
-          <a href="{% url 'report_bug' %}">Report a bug</a>
-          <a href="{% url 'send_feedback' %}">Send feedback</a>
-          <a href="/accounts/2fa/">Security &amp; two-factor</a>
-          <a href="{% url 'notification_settings' %}">Notifications</a>
-          <form method="POST" action="{% url 'account_logout' %}">
-            {% csrf_token %}
-            <button type="submit">Log out</button>
-          </form>
-          <div class="side-account-foot">
-            <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
-          </div>
-        </div>
-      </details>
     </aside>
 
     <main class="main">
@@ -208,10 +174,39 @@
             </div>
           </div>
           {% endif %}
-          <button class="top-account-btn" id="top-account-btn" type="button" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" title="{{ request.user.email }}">
-            <span class="avatar avatar-top" aria-hidden="true">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</span>
-            <svg class="top-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-          </button>
+          <details class="menu user-menu top-user-menu" id="top-user-menu">
+            <summary class="top-account-btn" id="top-account-btn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" title="{{ request.user.email }}">
+              <span class="avatar avatar-top" aria-hidden="true">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</span>
+              <svg class="top-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </summary>
+            <div class="menu-panel user-panel side-user-panel top-user-panel">
+              <div class="user-id">
+                <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+                <span>{{ request.user.email }}</span>
+              </div>
+              <div class="side-foot">
+                <button id="trash-btn" type="button" aria-label="Trash" title="Trash"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
+                <button id="export-btn" type="button" aria-label="Export" title="Export"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
+                <button id="import-btn" type="button" aria-label="Import" title="Import"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
+                <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
+              </div>
+              {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
+              {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">Preferences</button>{% endif %}
+              <a href="{% url 'profile_settings' %}">Profile</a>
+              <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+              <a href="{% url 'report_bug' %}">Report a bug</a>
+              <a href="{% url 'send_feedback' %}">Send feedback</a>
+              <a href="/accounts/2fa/">Security &amp; two-factor</a>
+              <a href="{% url 'notification_settings' %}">Notifications</a>
+              <form method="POST" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit">Log out</button>
+              </form>
+              <div class="side-account-foot">
+                <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
+              </div>
+            </div>
+          </details>
         </div>
       </header>
 

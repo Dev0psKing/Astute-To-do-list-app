@@ -61,10 +61,7 @@ def display_name(user):
 
 
 def find_user_by_email(email):
-    """Finds an account by its login email or any verified allauth email."""
-    user = User.objects.filter(email__iexact=email).first()
-    if user is not None:
-        return user
+    """Finds an account only through an address verified by django-allauth."""
     address = (
         EmailAddress.objects.select_related("user")
         .filter(email__iexact=email, verified=True)

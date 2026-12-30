@@ -88,8 +88,7 @@ def _owner_identifiers(user):
 def is_app_owner(user):
     """True for active staff accounts or emails configured in OWNER_EMAILS.
 
-    Checks both ``User.email`` and any addresses stored by django-allauth so
-    an account whose login email lives on ``EmailAddress`` still gets access.
+    Email-based access requires a verified django-allauth address.
     """
     if not getattr(user, "is_authenticated", False):
         return False
@@ -100,14 +99,14 @@ def is_app_owner(user):
     owners = owner_emails()
     if not owners:
         return False
-    if (getattr(user, "email", "") or "").strip().lower() in owners:
-        return True
     email_addresses = getattr(user, "emailaddress_set", None)
     if email_addresses is None:
         return False
     return any(
         (address or "").strip().lower() in owners
-        for address in email_addresses.values_list("email", flat=True)
+        for address in email_addresses.filter(verified=True).values_list(
+            "email", flat=True
+        )
     )
 
 

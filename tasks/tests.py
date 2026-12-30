@@ -13,7 +13,13 @@ from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import EmailMessage, EmailMultiAlternatives
 from django.core.management import call_command
-from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.test import (
+    Client,
+    RequestFactory,
+    SimpleTestCase,
+    TestCase,
+    override_settings,
+)
 from django.urls import reverse
 from django.utils import timezone
 
@@ -23,6 +29,7 @@ from allauth.socialaccount.models import SocialAccount, SocialApp
 from .accounts import join_name, split_name, user_display_name, user_full_name
 from .analytics import build_analytics, classify_account, is_app_owner
 from .email_backends import ResendEmailBackend
+from .middleware import LoginRateLimitMiddleware, trusted_client_ip
 from .models import (
     ActivityLog,
     Board,
@@ -47,6 +54,20 @@ from .presence import STATS_CACHE_KEY
 User = get_user_model()
 
 
+class TrustedClientIpTests(SimpleTestCase):
+    def test_forwarded_header_does_not_override_connection_peer(self):
+        request = RequestFactory().post(
+            "/accounts/login/",
+            HTTP_X_FORWARDED_FOR="198.51.100.10",
+        )
+        request.META["REMOTE_ADDR"] = "203.0.113.20"
+
+        self.assertEqual(trusted_client_ip(request), "203.0.113.20")
+        self.assertEqual(
+            LoginRateLimitMiddleware._client_ip(request), "203.0.113.20"
+        )
+
+
 class TodoAppTests(TestCase):
     def setUp(self):
         self.user_a = User.objects.create_user(
@@ -55,6 +76,10 @@ class TodoAppTests(TestCase):
         self.user_b = User.objects.create_user(
             username="bob", email="bob@example.com", password="StrongPassword123!"
         )
+        for user in (self.user_a, self.user_b):
+            EmailAddress.objects.create(
+                user=user, email=user.email, primary=True, verified=True
+            )
         self.client_a = Client()
         self.client_b = Client()
         self.client_a.force_login(self.user_a)
@@ -1326,8 +1351,14 @@ class TodoAppTests(TestCase):
         self.assertEqual(worker["Content-Type"], "application/javascript")
         self.assertEqual(worker["Service-Worker-Allowed"], "/")
         self.assertIn(b"addEventListener", worker.content)
-        self.assertIn(b"todo-shell-v14", worker.content)
+        self.assertIn(b"todo-shell-v15", worker.content)
         self.assertIn(b"Static assets: hashed files are immutable", worker.content)
+        self.assertIn(
+            b"API responses can contain authenticated user data", worker.content
+        )
+        self.assertNotIn(
+            b"caches.match(request)", worker.content.split(b"API responses")[1]
+        )
 
     def test_mfa_routes_are_mounted(self):
         anon = Client()
@@ -1429,6 +1460,10 @@ class NotificationAndPresenceTests(TestCase):
             email="obi@example.com",
             password="StrongPassword123!",
         )
+        for user in (self.user, self.other):
+            EmailAddress.objects.create(
+                user=user, email=user.email, primary=True, verified=True
+            )
 
     def login(self, client, email, password="StrongPassword123!", **extra):
         return client.post(
@@ -1462,8 +1497,17 @@ class NotificationAndPresenceTests(TestCase):
         new_user = User.objects.get(email="newmember@example.com")
         self.assertEqual(new_user.first_name, "New")
         self.assertEqual(new_user.last_name, "Member")
-        self.assertEqual(len(mail.outbox), 1)
-        message = mail.outbox[0]
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertFalse(
+            EmailAddress.objects.get(user=new_user, email=new_user.email).verified
+        )
+        self.assertNotIn("_auth_user_id", client.session)
+        message = next(
+            message for message in mail.outbox if "Welcome to Astute" in message.subject
+        )
+        self.assertTrue(
+            any("Confirm" in message.subject for message in mail.outbox)
+        )
         self.assertEqual(message.to, [new_user.email])
         self.assertIn("Welcome to Astute", message.subject)
         self.assertIn("https://astute.example.test/", message.body)
@@ -1474,6 +1518,27 @@ class NotificationAndPresenceTests(TestCase):
         self.assertTrue(message.alternatives)
         self.assertEqual(message.alternatives[0][1], "text/html")
         self.assertIn("Welcome aboard", message.alternatives[0][0])
+
+    def test_password_login_requires_verified_email(self):
+        user = User.objects.create_user(
+            username="unverified",
+            email="unverified@example.com",
+            password="StrongPassword123!",
+        )
+        EmailAddress.objects.create(
+            user=user,
+            email=user.email,
+            primary=True,
+            verified=False,
+        )
+        client = Client()
+
+        client.post(
+            reverse("account_login"),
+            {"login": user.email, "password": "StrongPassword123!"},
+        )
+
+        self.assertNotIn("_auth_user_id", client.session)
 
     def test_login_alert_sent_only_for_new_devices(self):
         first = Client()
@@ -1831,6 +1896,9 @@ class AccountNameTests(TestCase):
             email="legendarycolins@example.com",
             password="StrongPassword123!",
         )
+        EmailAddress.objects.create(
+            user=self.user, email=self.user.email, primary=True, verified=True
+        )
         self.client = Client()
         self.client.force_login(self.user)
 
@@ -1849,8 +1917,16 @@ class AccountNameTests(TestCase):
         user = User.objects.get(email="newmember@example.com")
         self.assertEqual((user.first_name, user.last_name), ("Ada", "Lovelace"))
         self.assertEqual(user_full_name(user), "Ada Lovelace")
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("Welcome to Astute, Ada Lovelace!", mail.outbox[0].body)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertTrue(
+            any(
+                "Welcome to Astute, Ada Lovelace!" in message.body
+                for message in mail.outbox
+            )
+        )
+        self.assertFalse(
+            EmailAddress.objects.get(user=user, email=user.email).verified
+        )
 
     def test_signup_requires_a_name(self):
         anonymous = Client()
@@ -2019,6 +2095,12 @@ class CollaborationInvitationTests(TestCase):
         self.other = User.objects.create_user(
             username="other", email="other@example.com", password="StrongPassword123!"
         )
+        EmailAddress.objects.create(
+            user=self.owner, email=self.owner.email, primary=True, verified=True
+        )
+        EmailAddress.objects.create(
+            user=self.other, email=self.other.email, primary=True, verified=True
+        )
         self.client_owner = Client()
         self.client_owner.force_login(self.owner)
         self.client_other = Client()
@@ -2097,10 +2179,20 @@ class CollaborationInvitationTests(TestCase):
             },
         )
         self.assertEqual(signup.status_code, 302)
-        self.assertEqual(signup.url, invite_path)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("Welcome to Astute", mail.outbox[0].subject)
+        self.assertIn("/accounts/confirm-email/", signup.url)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertTrue(
+            any("Welcome to Astute" in message.subject for message in mail.outbox)
+        )
 
+        new_user = User.objects.get(email="newbie@example.com")
+        verified_email = EmailAddress.objects.get(
+            user=new_user, email="newbie@example.com"
+        )
+        self.assertFalse(verified_email.verified)
+        verified_email.verified = True
+        verified_email.save(update_fields=["verified"])
+        anonymous.force_login(new_user)
         page_after_signup = anonymous.get(invite_path)
         self.assertContains(page_after_signup, "Accept invitation")
 
@@ -2146,6 +2238,9 @@ class CollaborationInvitationTests(TestCase):
 
         guest = User.objects.create_user(
             username="guest", email="guest@example.com", password="StrongPassword123!"
+        )
+        EmailAddress.objects.create(
+            user=guest, email=guest.email, primary=True, verified=True
         )
         guest_client = Client()
         login = guest_client.post(
@@ -2273,6 +2368,9 @@ class CollaborationInvitationTests(TestCase):
 
         newbie = User.objects.create_user(
             username="newbie", email="newbie@example.com", password="StrongPassword123!"
+        )
+        EmailAddress.objects.create(
+            user=newbie, email=newbie.email, primary=True, verified=True
         )
         newbie_client = Client()
         newbie_client.force_login(newbie)
@@ -2482,16 +2580,20 @@ class CollaborationInvitationTests(TestCase):
 
     def test_unverified_allauth_email_does_not_match(self):
         board = self.create_board()
+        unverified_user = User.objects.create_user(
+            username="unverified",
+            email="unverified-user@example.com",
+            password="StrongPassword123!",
+        )
         EmailAddress.objects.create(
             user=self.other, email="unverified@example.com", verified=False
         )
-        res = self.invite_to_board(board["id"], "unverified@example.com", "viewer")
-        self.assertEqual(res.status_code, 200)
-        self.assertTrue(res.json()["invitation_sent"])
-        self.assertTrue(res.json()["pending_invite"])
-        self.assertFalse(
-            BoardMember.objects.filter(board_id=board["id"], user=self.other).exists()
-        )
+        for email in ("unverified@example.com", unverified_user.email):
+            res = self.invite_to_board(board["id"], email, "viewer")
+            self.assertEqual(res.status_code, 200)
+            self.assertTrue(res.json()["invitation_sent"])
+            self.assertTrue(res.json()["pending_invite"])
+        self.assertFalse(BoardMember.objects.filter(board_id=board["id"]).exists())
 
     def test_invitation_accepts_verified_allauth_email(self):
         board = self.create_board()
@@ -2534,8 +2636,18 @@ class LiveSyncTests(TestCase):
         self.member = User.objects.create_user(
             username="member", email="member@example.com", password="StrongPassword123!"
         )
+        for user in (self.owner, self.member):
+            EmailAddress.objects.create(
+                user=user, email=user.email, primary=True, verified=True
+            )
         self.outsider = User.objects.create_user(
             username="outsider", email="outsider@example.com", password="StrongPassword123!"
+        )
+        EmailAddress.objects.create(
+            user=self.outsider,
+            email=self.outsider.email,
+            primary=True,
+            verified=True,
         )
         self.client_owner = Client()
         self.client_member = Client()
@@ -2840,6 +2952,9 @@ class OwnerInsightsTests(TestCase):
         self.owner = User.objects.create_user(
             username="boss", email="owner@gmail.com", password="StrongPassword123!"
         )
+        EmailAddress.objects.create(
+            user=self.owner, email=self.owner.email, primary=True, verified=True
+        )
         self.alice = User.objects.create_user(
             username="alice", email="alice@gmail.com", password="StrongPassword123!"
         )
@@ -2954,6 +3069,14 @@ class OwnerInsightsTests(TestCase):
             user=other, email="alice@gmail.com", primary=True, verified=True
         )
         self.assertFalse(is_app_owner(other))
+
+    def test_unverified_owner_email_does_not_grant_insights_access(self):
+        unverified = User.objects.create_user(
+            username="unverified-owner",
+            email="owner@gmail.com",
+            password="StrongPassword123!",
+        )
+        self.assertFalse(is_app_owner(unverified))
 
     def test_build_analytics_reconciles_public_counter_and_real_members(self):
         analytics = build_analytics(now=self.now)
@@ -3459,7 +3582,7 @@ class GoogleSocialAuthTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].subject, "Welcome to Astute")
 
-    def test_google_callback_signs_in_existing_email_account_and_connects(self):
+    def test_google_callback_does_not_auto_connect_to_unverified_account(self):
         user = User.objects.create_user(
             username="existing",
             email="existing@example.com",
@@ -3485,14 +3608,20 @@ class GoogleSocialAuthTests(TestCase):
             },
         )
         self.assertEqual(callback.status_code, 302)
-        self.assertEqual(callback["Location"], "/")
-        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
-        self.assertEqual(User.objects.count(), 1)
-        self.assertTrue(
+        self.assertNotEqual(callback["Location"], "/")
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertFalse(
             SocialAccount.objects.filter(
                 user=user, provider="google", uid="google-uid-existing"
             ).exists()
         )
+
+    def test_email_identity_requires_verification_and_disables_auto_connect(self):
+        self.assertEqual(settings.ACCOUNT_EMAIL_VERIFICATION, "mandatory")
+        self.assertEqual(settings.SOCIALACCOUNT_EMAIL_VERIFICATION, "mandatory")
+        self.assertFalse(settings.MFA_ALLOW_UNVERIFIED_EMAIL)
+        self.assertFalse(settings.SOCIALACCOUNT_EMAIL_AUTHENTICATION)
+        self.assertFalse(settings.SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT)
 
     def test_environment_google_app_wins_over_database_social_app(self):
         site = Site.objects.get(pk=settings.SITE_ID)
