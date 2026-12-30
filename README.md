@@ -1252,7 +1252,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 | Variable | Default or example | Purpose |
 | --- | --- | --- |
 | `DEBUG` | `False`; only the literal string `True` enables debug mode | Local development sets `True`; production leaves it false and activates HTTPS, secure cookie and HSTS settings |
-| `SECRET_KEY` | `unsafe-dev-key-change-in-production` fallback; set a strong random value in production | Django cryptographic signing and session protection |
+| `SECRET_KEY` | Required when `DEBUG=False`; a random temporary key is generated when unset in development | Django cryptographic signing and session protection |
 | `DATABASE_URL` | PostgreSQL URL in `.env.example`, e.g. `postgresql://user:password@host:5432/dbname?sslmode=require` | Parsed by `dj-database-url`; SQLite URLs such as `sqlite:///db.sqlite3` work locally; tests override to SQLite unless `CI` is set |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hostnames accepted by Django |
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated trusted origins; Vercel hostnames are appended automatically as `https://...` |

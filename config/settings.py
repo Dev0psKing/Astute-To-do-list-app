@@ -1,6 +1,8 @@
 import os
 import sys
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 import dj_database_url
 from dotenv import load_dotenv
 
@@ -10,8 +12,13 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Core Security Settings
-SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-dev-key-change-in-production")
 DEBUG = os.getenv("DEBUG", "False") == "True"
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("SECRET_KEY must be configured when DEBUG is disabled.")
+    SECRET_KEY = get_random_secret_key()
+
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
