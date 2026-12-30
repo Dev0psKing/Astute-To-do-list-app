@@ -17,6 +17,7 @@ export interface AppState {
   query: string;
   labelFilter: string | null;
   assignedToMe: boolean;
+  myTasksActive: boolean;
   selfId: number | null;
   quickAddListId: string | null;
   newListOpen: boolean;
@@ -38,6 +39,7 @@ export const state: AppState = {
   query: "",
   labelFilter: null,
   assignedToMe: false,
+  myTasksActive: false,
   selfId: null,
   quickAddListId: null,
   newListOpen: false,

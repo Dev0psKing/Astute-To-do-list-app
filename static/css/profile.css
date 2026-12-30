@@ -89,8 +89,7 @@ body:has(.profile-page, .email-page, .password-page, .mfa-page, .notifications-p
   color:var(--frame-faint);overflow-wrap:anywhere;
 }
 
-/* Astute Pro card (Profile sidebar only). Pro is not sold yet, so the button
-   only reveals the same explanatory note as the dashboard promo. */
+/* Plans and support entry in the account settings sidebar. */
 .profile-pro-card{
   margin-top:auto;background:var(--frame-panel);border:1px solid var(--frame-line);
   border-radius:16px;padding:18px;color:var(--frame-ink);
@@ -100,9 +99,11 @@ body:has(.profile-page, .email-page, .password-page, .mfa-page, .notifications-p
 .profile-pro-card h3{font-family:var(--display);font-size:1rem;letter-spacing:-.01em;margin-top:10px}
 .profile-pro-card p{color:var(--frame-muted);font-size:.82rem;line-height:1.5;margin-top:5px;text-wrap:pretty}
 .profile-pro-btn{
+  display:flex;align-items:center;justify-content:center;
   width:100%;min-height:42px;margin-top:14px;padding:0 16px;
   border-radius:10px;background:var(--yellow);color:var(--on-yellow);
-  font-weight:700;font-size:.88rem;transition:background .15s ease-out,transform .15s ease-out;
+  font-weight:700;font-size:.88rem;text-decoration:none;
+  transition:background .15s ease-out,transform .15s ease-out;
 }
 @media (hover:hover){.profile-pro-btn:hover{background:var(--yellow-hi)}}
 .profile-pro-btn:active{transform:scale(.98)}

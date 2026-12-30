@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Plans &amp; support · Astute{% endblock %}
+
+{% block extra_head %}
+<meta name="description" content="Compare Astute Standard and the planned Pro subscription. See how to support Astute when contributions become available." />
+<link rel="stylesheet" href="{% static 'css/plans.css' %}?v=plans1" />
+{% endblock %}
+
+{% block content %}
+<div class="plans-page" id="plans-top">
+  <a class="plans-skip" href="#plans-main">Skip to plans</a>
+  <header class="plans-topbar">
+    <a class="plans-brand" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'docs_hub' %}{% endif %}">
+      <span class="plans-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
+      </span>
+      <span>Astute</span>
+    </a>
+    <nav class="plans-nav" aria-label="Plans and account">
+      <a href="#support-astute">Support Astute</a>
+      <a class="plans-nav-help" href="{% url 'docs_hub' %}">Help</a>
+      {% if request.user.is_authenticated %}
+        <a class="plans-nav-primary" href="{% url 'dashboard' %}">Back to boards</a>
+      {% else %}
+        <a href="{% url 'account_login' %}">Sign in</a>
+        <a class="plans-nav-primary" href="{% url 'account_signup' %}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="plans-main" id="plans-main" tabindex="-1">
+    <section class="plans-intro" aria-labelledby="plans-title">
+      <p class="plans-kicker">Plans &amp; support</p>
+      <h1 id="plans-title">Keep your work moving as Astute grows.</h1>
+      <p class="plans-lede">Start with the tools you need for everyday work. Pro is being prepared for people who want more room, longer history and deeper insight.</p>
+      <p class="plans-preview" role="status"><strong>Preview only.</strong> Pro and donations are not available to purchase yet. The prices and trial terms below are drafts.</p>
+    </section>
+
+    <section class="plans-options" aria-label="Astute plans">
+      <article class="plans-standard" aria-labelledby="standard-title">
+        <p class="plans-status">Available now</p>
+        <h2 id="standard-title">Standard</h2>
+        <p class="plans-price">Free</p>
+        <p class="plans-description">A capable home for your tasks, boards and small collaborations.</p>
+        <ul class="plans-list">
+          <li>Boards, lists, cards and subtasks</li>
+          <li>Search, reminders and recurring tasks</li>
+          <li>Sharing, themes and accessibility options</li>
+          <li>Export your data and keep account security features</li>
+          <li>Delete your account and all boards or workspaces you own</li>
+        </ul>
+        <p class="plans-note">Core task management, export, email verification, two-factor authentication and account deletion stay free.</p>
+      </article>
+
+      <article class="plans-pro" aria-labelledby="pro-title">
+        <div class="plans-pro-heading">
+          <div>
+            <p class="plans-status">Planned, not on sale</p>
+            <h2 id="pro-title">Pro</h2>
+          </div>
+          <p class="plans-pro-price"><strong>$5</strong><span> / month</span></p>
+        </div>
+        <p class="plans-year-price">Draft annual price: $48 / year</p>
+        <p class="plans-description">More flexibility for people whose work has outgrown the basics.</p>
+        <ul class="plans-list">
+          <li>Longer Trash retention, with a choice of 30, 60, 90 or 180 days</li>
+          <li>More room for boards, workspaces and collaborators</li>
+          <li>Custom reminder timing and multiple reminders per card</li>
+          <li>Longer activity history, insights, saved views and bulk actions</li>
+          <li>AI assistance is planned and will require clear consent</li>
+        </ul>
+        <p class="plans-note">A 14-day trial is part of the draft proposal; final trial and billing terms are not set.</p>
+      </article>
+    </section>
+
+    <section class="plans-support" id="support-astute" aria-labelledby="support-title">
+      <div>
+        <p class="plans-kicker">Optional one-time contribution</p>
+        <h2 id="support-title">Support Astute</h2>
+        <p>A contribution will be a separate way to support the app. It will not unlock Pro or change your plan.</p>
+      </div>
+      <p class="plans-support-status" role="status">Contribution options are not available yet.</p>
+    </section>
+
+    <footer class="plans-footer">
+      <p>Security, privacy and access to your own data are not premium features.</p>
+      <a href="{% url 'docs_hub' %}#section-plans">Read the full plan outline</a>
+      <a href="#plans-top">Back to top</a>
+    </footer>
+  </main>
+</div>
+{% endblock %}

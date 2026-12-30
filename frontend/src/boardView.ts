@@ -419,7 +419,10 @@ function renderHeader(board: Board | null): void {
     clearBoardAccentDOM();
     if (openCount) openCount.textContent = "0";
     if (guestPill) guestPill.classList.add("hidden");
-    if (title) title.textContent = "Boards";
+    if (title) {
+      title.textContent = "Boards";
+      title.removeAttribute("aria-label");
+    }
     if (meta) meta.textContent = "Create a board from the sidebar to get started.";
     if (people) people.innerHTML = "";
     share?.classList.add("hidden");
@@ -458,7 +461,13 @@ function renderHeader(board: Board | null): void {
   );
 
   if (openCount) openCount.textContent = String(open);
-  if (title) title.textContent = board.name;
+  if (title) {
+    title.textContent = board.name;
+    title.setAttribute(
+      "aria-label",
+      state.assignedToMe ? `${board.name}, assigned to me` : board.name
+    );
+  }
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
   const isBoardOwner = board.is_board_owner || board.is_owner || board.role === "owner";
   if (workspaceName || presetWorkspace) {
@@ -539,7 +548,7 @@ function renderHeader(board: Board | null): void {
     const listCountLabel = `${board.lists.length} ${board.lists.length === 1 ? "list" : "lists"}`;
     const matchNote =
       query || hasFilters
-        ? ` <span class="meta-rest">${base.length} ${base.length === 1 ? "match" : "matches"}</span>`
+        ? ` <span class="meta-rest">${base.length} ${base.length === 1 ? "matching task" : "matching tasks"}</span>`
         : "";
     const overdue = board.lists.reduce(
       (n, list) => n + list.items.filter((item) => item.is_overdue).length,

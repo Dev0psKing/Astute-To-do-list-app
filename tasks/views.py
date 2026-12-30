@@ -18,6 +18,7 @@ from allauth.account.views import (
     ConfirmEmailVerificationCodeView,
     EmailView as AllauthEmailView,
 )
+from allauth.core.exceptions import ReauthenticationRequired
 from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
@@ -67,7 +68,13 @@ from .community_views import (
     parse_uuid,
     serialize_label,
 )
-from .forms import BugReportForm, FeedbackForm, NotificationPreferenceForm, ProfileNameForm
+from .forms import (
+    AccountDeletionForm,
+    BugReportForm,
+    FeedbackForm,
+    NotificationPreferenceForm,
+    ProfileNameForm,
+)
 from .models import (
     ActivityLog,
     Board,
@@ -1291,6 +1298,12 @@ def docs_hub(request):
     return render(request, "tasks/docs.html")
 
 
+@require_http_methods(["GET"])
+def plans_page(request):
+    """Public preview of Astute plans and future support options."""
+    return render(request, "tasks/plans.html")
+
+
 def _feedback_view(
     request,
     *,
@@ -1483,6 +1496,27 @@ def profile_settings(request):
             "mfa_enabled": is_mfa_enabled(request.user),
         },
     )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+@never_cache
+def account_delete(request):
+    """Permanently deletes the signed-in user's account and owned app data."""
+    form = AccountDeletionForm(
+        request.POST if request.method == "POST" else None,
+        user=request.user,
+    )
+    if request.method == "POST" and form.is_valid():
+        if not flows.reauthentication.did_recently_reauthenticate(request):
+            raise ReauthenticationRequired
+        user = request.user
+        with transaction.atomic():
+            user.delete()
+        flows.logout.logout(request)
+        messages.success(request, "Your Astute account has been deleted.")
+        return redirect("account_login")
+    return render(request, "tasks/account_delete.html", {"form": form})
 
 
 @login_required

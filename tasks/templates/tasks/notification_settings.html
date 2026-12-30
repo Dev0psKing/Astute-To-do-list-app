@@ -6,19 +6,18 @@
 
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile4" />
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile5" />
 <link rel="stylesheet" href="{% static 'css/notifications.css' %}?v=notifications1" />
 {% endblock %}
-
 {% block settings_sidebar_extra %}
   <section class="profile-pro-card" aria-labelledby="notif-pro-title">
     <span class="profile-pro-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
     </span>
-    <h3 id="notif-pro-title">Astute Pro</h3>
-    <p>Unlock more power with premium features.</p>
-    <button class="profile-pro-btn" id="notif-pro-btn" type="button" aria-describedby="notif-pro-note">Upgrade to Pro</button>
-    <p class="profile-pro-note" id="notif-pro-note" role="status" hidden>Astute Pro is not on sale yet. Everything in this workspace is already unlocked.</p>
+    <h3 id="notif-pro-title">Plans &amp; support</h3>
+    <p>See what’s planned for Pro and how to support Astute.</p>
+    <a class="profile-pro-btn" id="notif-pro-btn" href="{% url 'plans' %}" aria-describedby="notif-pro-note">View plans &amp; support</a>
+    <span class="sr-only" id="notif-pro-note">Pro and donation options are previews and are not available to purchase yet.</span>
   </section>
 {% endblock %}
 
@@ -190,18 +189,4 @@
     </div>
   </form>
 </div>
-{% endblock %}
-
-{% block scripts %}
-{{ block.super }}
-<script>
-  (function () {
-    // Astute Pro is not sold yet (same message as the dashboard promo); no checkout is invented here.
-    var proBtn = document.getElementById("notif-pro-btn");
-    var proNote = document.getElementById("notif-pro-note");
-    if (proBtn && proNote) {
-      proBtn.addEventListener("click", function () { proNote.hidden = false; });
-    }
-  })();
-</script>
 {% endblock %}

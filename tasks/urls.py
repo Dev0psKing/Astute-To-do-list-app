@@ -11,6 +11,7 @@ urlpatterns = [
 
     # Public help and FAQ hub (no login required)
     path("docs/", views.docs_hub, name="docs_hub"),
+    path("plans/", views.plans_page, name="plans"),
 
     # Signed-in help flows: bug reports and feedback go to separate inbox emails
     path("feedback/bug/", views.report_bug, name="report_bug"),
@@ -25,6 +26,7 @@ urlpatterns = [
 
     # Profile display name used on invitations and shared boards
     path("accounts/profile/", views.profile_settings, name="profile_settings"),
+    path("accounts/delete/", views.account_delete, name="account_delete"),
 
     # Notification preferences and signed-token unsubscribe page
     path("accounts/notifications/", views.notification_settings, name="notification_settings"),

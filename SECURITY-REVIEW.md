@@ -28,11 +28,11 @@ finding in this review; import attribution is covered above.
 
 ## Verification performed
 
-- `python manage.py test tasks.tests tasks.tests_gates tasks.tests_community tasks.tests_avatars` — 175 tests passed.
-- `python manage.py check` — passed.
-- `python manage.py makemigrations --check --dry-run` — no model changes detected.
+- `python manage.py test tasks.tests tasks.tests_gates tasks.tests_community tasks.tests_avatars` - 175 tests passed.
+- `python manage.py check` - passed.
+- `python manage.py makemigrations --check --dry-run` - no model changes detected.
 - Production settings were checked with `DEBUG=False` and no email provider; startup failed closed as intended.
-- `git diff --check` — passed.
+- `git diff --check` - passed.
 
 ## Before accepting payments
 

@@ -142,7 +142,7 @@ AI implementation notes:
 | Social sign-in (Google, Microsoft, GitHub) | Yes | Yes | Built |
 | New-device login alerts | Yes | Yes | Built |
 | Profile, avatar, display name and email management | Yes | Yes | Built |
-| Account deletion | Yes | Yes | Check existing flow, add if missing |
+| Account deletion | Yes | Yes | Built in Profile settings; deletes owned boards and workspaces |
 | Device and session list with remote sign-out | No | Yes | New |
 | Workspace-enforced 2FA | No | Yes | New, later |
 | SSO and SAML | No | No | Team tier later |

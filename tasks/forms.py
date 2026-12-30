@@ -163,6 +163,27 @@ class ProfileNameForm(forms.Form):
         return self.user
 
 
+class AccountDeletionForm(forms.Form):
+    email_confirmation = forms.EmailField(
+        label="Email address",
+        widget=forms.EmailInput(
+            attrs={"class": "field-control", "autocomplete": "email"}
+        ),
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_email_confirmation(self):
+        email = self.cleaned_data["email_confirmation"].strip()
+        if email.casefold() != self.user.email.strip().casefold():
+            raise forms.ValidationError(
+                "Enter your current email address to confirm account deletion."
+            )
+        return email
+
+
 class _FeedbackForm(forms.Form):
     """Shared validation for bug reports and feedback messages."""
 

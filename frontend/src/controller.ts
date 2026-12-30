@@ -68,9 +68,32 @@ export async function loadWorkspaces(): Promise<Workspace[]> {
   return state.workspaces;
 }
 
+function resetMyTasksNav(): void {
+  state.myTasksActive = false;
+  const btn = document.querySelector<HTMLElement>("#nav-my-tasks");
+  btn?.classList.remove("is-active");
+  btn?.removeAttribute("aria-current");
+  btn?.setAttribute("aria-pressed", "false");
+  btn?.setAttribute("aria-label", "My Tasks: show tasks assigned to you");
+  const home = document.querySelector<HTMLElement>(".side-nav-item[href='/']");
+  if (home && !home.classList.contains("is-active")) {
+    document
+      .querySelectorAll<HTMLElement>(".side-nav-item.is-active")
+      .forEach((node) => {
+        node.classList.remove("is-active");
+        node.removeAttribute("aria-current");
+      });
+    home.classList.add("is-active");
+    home.setAttribute("aria-current", "page");
+  }
+  const status = document.querySelector<HTMLElement>("#my-tasks-status");
+  if (status) status.textContent = "";
+}
+
 function resetBoardViewFilters(resetQuery = true): void {
   state.labelFilter = null;
   state.assignedToMe = false;
+  resetMyTasksNav();
   if (!resetQuery) return;
   state.query = "";
   const input = document.getElementById("search-input") as HTMLInputElement | null;

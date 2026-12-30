@@ -6,7 +6,7 @@
 
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile2" />
+<link rel="stylesheet" href="{% static 'css/profile.css' %}?v=profile3" />
 {% endblock %}
 
 {% block settings_sidebar_extra %}
@@ -14,10 +14,10 @@
     <span class="profile-pro-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
     </span>
-    <h3 id="profile-pro-title">Astute Pro</h3>
-    <p>Unlock more power with premium features.</p>
-    <button class="profile-pro-btn" id="profile-pro-btn" type="button" aria-describedby="profile-pro-note">Upgrade to Pro</button>
-    <p class="profile-pro-note" id="profile-pro-note" role="status" hidden>Astute Pro is not on sale yet &mdash; everything in this workspace is already unlocked.</p>
+    <h3 id="profile-pro-title">Plans &amp; support</h3>
+    <p>See what’s planned for Pro and how to support Astute.</p>
+    <a class="profile-pro-btn" id="profile-pro-btn" href="{% url 'plans' %}" aria-describedby="profile-pro-note">View plans &amp; support</a>
+    <span class="sr-only" id="profile-pro-note">Pro and donation options are previews and are not available to purchase yet.</span>
   </section>
 {% endblock %}
 
@@ -218,12 +218,6 @@
     input.addEventListener("change", function () {
       nameEl.textContent = input.files && input.files[0] ? input.files[0].name : "No file chosen";
     });
-  }
-  // Astute Pro is not sold yet (same message as the dashboard promo); no checkout is invented here.
-  var proBtn = document.getElementById("profile-pro-btn");
-  var proNote = document.getElementById("profile-pro-note");
-  if (proBtn && proNote) {
-    proBtn.addEventListener("click", function () { proNote.hidden = false; });
   }
 })();
 </script>

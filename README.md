@@ -1278,7 +1278,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `FEEDBACK_RATE_LIMIT` | `5` | Shared per-user submission cap across both feedback forms within `FEEDBACK_RATE_WINDOW` |
 | `FEEDBACK_RATE_WINDOW` | `600` | Seconds the shared feedback throttle window lasts; over-limit POSTs return `429` without storing or emailing |
 | `ACCOUNT_EMAIL_SUBJECT_PREFIX` | `[Astute] ` | Prefix for allauth account email subjects; a trailing space is added automatically |
-| `EMAIL_BACKEND` | Auto: Resend if `RESEND_API_KEY` is set, SMTP if `EMAIL_HOST` is set, otherwise `django.core.mail.backends.console.EmailBackend` | Explicit Django email backend path overrides auto-selection; the console backend only prints messages to the terminal |
+| `EMAIL_BACKEND` | Auto: Resend if `RESEND_API_KEY` is set, SMTP if `EMAIL_HOST` is set, otherwise console in development | Explicit Django email backend path overrides auto-selection; startup fails with the console backend when `DEBUG=False` |
 | `RESEND_API_KEY` | empty | Resend API key; setting it selects `tasks.email_backends.ResendEmailBackend` automatically (HTTPS API, recommended on Vercel) |
 | `DEFAULT_FROM_EMAIL` | `Astute <noreply@todoapp.local>` | Sender for password resets, account emails and reminders; use a verified sender/domain in production |
 | `EMAIL_HOST` | unset/`localhost` | SMTP host; setting it selects Django's SMTP backend automatically |

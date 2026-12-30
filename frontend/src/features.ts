@@ -76,6 +76,28 @@ export function itemMatchesFeatureFilters(item: TodoItem): boolean {
   return true;
 }
 
+export function clearMyTasksNavFromFeatures(): void {
+  state.myTasksActive = false;
+  const btn = document.querySelector<HTMLElement>("#nav-my-tasks");
+  btn?.classList.remove("is-active");
+  btn?.removeAttribute("aria-current");
+  btn?.setAttribute("aria-pressed", "false");
+  btn?.setAttribute("aria-label", "My Tasks: show tasks assigned to you");
+  const home = document.querySelector<HTMLElement>(".side-nav-item[href='/']");
+  if (home && !home.classList.contains("is-active")) {
+    document
+      .querySelectorAll<HTMLElement>(".side-nav-item.is-active")
+      .forEach((node) => {
+        node.classList.remove("is-active");
+        node.removeAttribute("aria-current");
+      });
+    home.classList.add("is-active");
+    home.setAttribute("aria-current", "page");
+  }
+  const status = document.querySelector<HTMLElement>("#my-tasks-status");
+  if (status) status.textContent = "";
+}
+
 export function renderBoardFeatureFilters(): void {
   const container = $("#board-feature-filters");
   if (!container) return;
@@ -90,6 +112,7 @@ export function renderBoardFeatureFilters(): void {
   }
   if (state.assignedToMe && members.length === 0) {
     state.assignedToMe = false;
+    clearMyTasksNavFromFeatures();
   }
 
   const showLabels = labels.length > 0;
@@ -932,6 +955,7 @@ export function initFeatures(): void {
     );
     if (!button) return;
     state.assignedToMe = !state.assignedToMe;
+    if (!state.assignedToMe) clearMyTasksNavFromFeatures();
     button.setAttribute("aria-pressed", String(state.assignedToMe));
     requestRender("board");
   });

@@ -160,19 +160,29 @@ function setActiveNav(item: HTMLElement): void {
 function syncMyTasksNav(): void {
   const btn = $("#nav-my-tasks");
   if (!btn) return;
-  const on = btn.classList.contains("is-active");
+  const on = state.myTasksActive;
+  btn.classList.toggle("is-active", on);
+  if (on) btn.setAttribute("aria-current", "page");
+  else btn.removeAttribute("aria-current");
   btn.setAttribute("aria-pressed", String(on));
+  btn.setAttribute(
+    "aria-label",
+    on
+      ? "My Tasks: showing tasks assigned to you"
+      : "My Tasks: show tasks assigned to you"
+  );
+  const status = $("#my-tasks-status");
+  if (status) status.textContent = on ? "Showing tasks assigned to you" : "";
 }
 
 function clearMyTasksNav(): void {
-  const btn = $("#nav-my-tasks");
-  btn?.classList.remove("is-active");
-  btn?.removeAttribute("aria-current");
-  btn?.setAttribute("aria-pressed", "false");
+  state.myTasksActive = false;
+  syncMyTasksNav();
 }
 
 function initBoardsSidebar(): void {
   syncSidebarToggle();
+  syncMyTasksNav();
   $("#workspace-nav")?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
     const manage = target.closest<HTMLButtonElement>("[data-workspace-manage]");
@@ -200,8 +210,15 @@ function initBoardsSidebar(): void {
     }
   });
   $("#bottomnav-home")?.addEventListener("click", () => {
+    clearMyTasksNav();
+    state.filter = "all";
+    state.assignedToMe = false;
+    state.labelFilter = null;
+    const home = $(".side-nav-item[href='/']");
+    if (home) setActiveNav(home);
     closeSidebar();
     setBottomNavActive("bottomnav-home");
+    requestRender();
     $("#board-scroll")?.scrollTo({ top: 0, left: 0 });
   });
   $("#bottomnav-boards")?.addEventListener("click", () => {
@@ -229,25 +246,22 @@ function initBoardsSidebar(): void {
   // dismissing the sheet lands back on the board, not the menu.
   $("#trash-btn")?.addEventListener("click", () => closeSidebar());
 
-  $("#nav-my-tasks")?.addEventListener("click", (event) => {
-    const btn = event.currentTarget as HTMLElement;
-    const wasActive = btn.classList.contains("is-active");
-    clearMyTasksNav();
-    if (wasActive) {
+  $("#nav-my-tasks")?.addEventListener("click", () => {
+    if (state.myTasksActive) {
       // Second click: back to the full board under Home.
+      state.myTasksActive = false;
       const home = $(".side-nav-item[href='/']");
       if (home) setActiveNav(home);
       state.filter = "all";
       state.assignedToMe = false;
-      state.labelFilter = null;
-      state.query = "";
     } else {
-      setActiveNav(btn);
+      state.myTasksActive = true;
+      setActiveNav($("#nav-my-tasks") as HTMLElement);
       state.filter = "open";
-      state.labelFilter = null;
       state.assignedToMe = true;
-      state.query = "";
     }
+    state.labelFilter = null;
+    state.query = "";
     syncMyTasksNav();
     const searchInput = $("#search-input") as HTMLInputElement | null;
     if (searchInput) searchInput.value = "";
@@ -272,13 +286,6 @@ function initBoardsSidebar(): void {
   $("#nav-analytics-btn")?.addEventListener("click", () => {
     closeSidebar();
     openAnalytics();
-  });
-
-  $("#upgrade-pro-btn")?.addEventListener("click", () => {
-    toast("Astute Pro is not on sale yet: everything in this workspace is already unlocked.");
-  });
-  $("#tablet-promo-btn")?.addEventListener("click", () => {
-    $("#upgrade-pro-btn")?.click();
   });
 
   // Account menu is a native <details> in the topbar: the toggle event

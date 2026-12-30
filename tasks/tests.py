@@ -3714,6 +3714,45 @@ class GoogleEnvConfigTests(SimpleTestCase):
         self.assertEqual(app["name"], "Astute Google")
 
 
+class EmailBackendConfigTests(SimpleTestCase):
+    def test_production_rejects_console_backend(self):
+        from config.settings import _email_backend_from_env
+
+        for backend in (
+            "",
+            "django.core.mail.backends.console.EmailBackend",
+        ):
+            with self.subTest(backend=backend), patch.dict(
+                os.environ,
+                {
+                    "EMAIL_BACKEND": backend,
+                    "RESEND_API_KEY": "",
+                    "EMAIL_HOST": "",
+                },
+            ):
+                with self.assertRaisesMessage(
+                    ImproperlyConfigured,
+                    "Configure a deliverable email backend when DEBUG is disabled.",
+                ):
+                    _email_backend_from_env(debug=False)
+
+    def test_development_can_use_console_backend(self):
+        from config.settings import _email_backend_from_env
+
+        with patch.dict(
+            os.environ,
+            {
+                "EMAIL_BACKEND": "",
+                "RESEND_API_KEY": "",
+                "EMAIL_HOST": "",
+            },
+        ):
+            self.assertEqual(
+                _email_backend_from_env(debug=True),
+                "django.core.mail.backends.console.EmailBackend",
+            )
+
+
 class LegacyEmailMigrationTests(TestCase):
     def test_corrective_migration_requires_primary_address_reverification(self):
         from importlib import import_module
