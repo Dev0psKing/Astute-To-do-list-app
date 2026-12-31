@@ -1661,7 +1661,9 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 only. See [`LICENSE`](LICENSE). The npm package metadata uses the matching SPDX identifier, `AGPL-3.0-only`.
+Astute's original code and artwork are licensed under the GNU Affero General Public License v3.0 only. See [`LICENSE`](LICENSE). The npm package metadata uses the matching SPDX identifier, `AGPL-3.0-only`.
+
+The bundled Bricolage Grotesque and Instrument Sans font files remain under the SIL Open Font License 1.1; they are not relicensed by the project license. Keep their notices in [`OFL-BricolageGrotesque.txt`](static/fonts/OFL-BricolageGrotesque.txt) and [`OFL-InstrumentSans.txt`](static/fonts/OFL-InstrumentSans.txt). Third-party package dependencies likewise retain their upstream licenses and notices.
 
 ---
 
