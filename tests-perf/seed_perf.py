@@ -14,14 +14,26 @@ import django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
+from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 
 from tasks.models import Board, TodoItem, TodoList
 
 User = get_user_model()
+
+
+def verify_email(user):
+    EmailAddress.objects.update_or_create(
+        user=user,
+        email=user.email,
+        defaults={"primary": True, "verified": True},
+    )
+
+
 user, _ = User.objects.get_or_create(email="perf@e2e.local", defaults={"username": "perf"})
 user.set_password("E2ePass2026!")
 user.save()
+verify_email(user)
 
 
 def make_board(name, list_count, cards_per_list):
@@ -51,6 +63,7 @@ b300, l300 = make_board("PerfBoard300", 10, 30)
 user2, _ = User.objects.get_or_create(email="perf2@e2e.local", defaults={"username": "perf2"})
 user2.set_password("E2ePass2026!")
 user2.save()
+verify_email(user2)
 pb2, _ = Board.objects.get_or_create(name="Perf2Board", owner=user2, defaults={"preset_type": "team"})
 pl2, _ = TodoList.objects.get_or_create(title="List 1", board=pb2, owner=user2)
 TodoItem.objects.get_or_create(text="Perf2Card L1 C1", todo_list=pl2, defaults={"created_by": user2, "position": 0})
