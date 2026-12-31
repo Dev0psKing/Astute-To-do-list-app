@@ -52,7 +52,7 @@ include user identifiers or email addresses.
 | Search and command palette | Yes | Yes | Built |
 | Themes and accessibility options | Yes | Yes | Built |
 | Languages (EN, FR, ES, PT, SW) | Yes | Yes | Built (flag) |
-| PWA and offline shell | Yes | Yes | Built (flag) |
+| Installable PWA and offline task workspace | Yes | Yes | Built (flag); saved-device access only |
 | Low-data mode | Yes | Yes | Built (flag) |
 | Calendar agenda view | Yes | Yes | Built (flag) |
 | Deadline reminders and email digest | Yes | Yes | Built |
@@ -154,7 +154,7 @@ AI implementation notes:
 - Account deletion
 - 2FA, email verification and login alerts
 - Basic trash restore (14 days)
-- Core tasks, reminders, search, offline shell, themes and languages
+- Core tasks, reminders, search, offline task workspace, themes and languages
 - Reporting bugs and sending feedback
 
 ## Suggested launch order

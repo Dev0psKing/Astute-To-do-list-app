@@ -1,6 +1,7 @@
 /* Todo-List service worker: installable PWA + graceful offline reads. */
-const CACHE = "todo-shell-v15";
+const CACHE = "todo-shell-v18";
 const OFFLINE_URL = "/static/offline.html";
+const OFFLINE_APP_URL = "/static/js/offline-app.js";
 // Django's ManifestStaticFilesStorage appends a 12-char content hash to
 // collected assets, so a hashed URL is immutable across builds.
 const HASHED_ASSET = /\.[0-9a-f]{12}\.[^/]+$/i;
@@ -9,7 +10,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll([OFFLINE_URL]))
+      .then((cache) => cache.addAll([OFFLINE_URL, OFFLINE_APP_URL]))
       .then(() => self.skipWaiting())
   );
 });
@@ -39,6 +40,10 @@ self.addEventListener("fetch", (event) => {
 
   // Page loads: always try the network; show a friendly page when offline.
   if (request.mode === "navigate") {
+    if (self.navigator.onLine === false) {
+      event.respondWith(caches.match(OFFLINE_URL));
+      return;
+    }
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     return;
   }

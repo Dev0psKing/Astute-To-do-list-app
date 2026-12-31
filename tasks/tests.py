@@ -113,6 +113,30 @@ class TodoAppTests(TestCase):
         self.assertEqual(res.status_code, 201)
         return res.json()["item"]
 
+    def test_offline_task_create_retry_is_idempotent_and_list_scoped(self):
+        list_id = self.make_list("Offline tasks")
+        task_id = "20000000-0000-4000-8000-000000000001"
+        url = reverse("api_item_create", args=[list_id])
+        payload = {"id": task_id, "text": "Drafted offline"}
+
+        first = self.post_json(self.client_a, url, payload)
+        retry = self.post_json(self.client_a, url, payload)
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(retry.status_code, 200)
+        self.assertEqual(first.json()["item"]["id"], task_id)
+        self.assertEqual(retry.json()["item"]["id"], task_id)
+        self.assertEqual(TodoItem.objects.filter(todo_list_id=list_id).count(), 1)
+
+        other_list_id = self.make_list("Different list")
+        collision = self.post_json(
+            self.client_a,
+            reverse("api_item_create", args=[other_list_id]),
+            payload,
+        )
+        self.assertEqual(collision.status_code, 409)
+        self.assertEqual(TodoItem.objects.filter(id=task_id).count(), 1)
+
     # ------------------------------------------------------------------
     # Core authentication / isolation (original suite)
     # ------------------------------------------------------------------
@@ -1345,13 +1369,25 @@ class TodoAppTests(TestCase):
         self.assertEqual(data["scope"], "/")
         self.assertEqual(data["display"], "standalone")
         self.assertTrue(any(icon["type"] == "image/svg+xml" for icon in data["icons"]))
+        self.assertTrue(
+            any(icon["sizes"] == "192x192" and icon["type"] == "image/png" for icon in data["icons"])
+        )
+        self.assertTrue(
+            any(
+                icon["sizes"] == "512x512"
+                and icon["type"] == "image/png"
+                and icon["purpose"] == "maskable"
+                for icon in data["icons"]
+            )
+        )
 
         worker = self.client.get(reverse("pwa_service_worker"))
         self.assertEqual(worker.status_code, 200)
         self.assertEqual(worker["Content-Type"], "application/javascript")
         self.assertEqual(worker["Service-Worker-Allowed"], "/")
         self.assertIn(b"addEventListener", worker.content)
-        self.assertIn(b"todo-shell-v15", worker.content)
+        self.assertIn(b"todo-shell-v18", worker.content)
+        self.assertIn(b"/static/js/offline-app.js", worker.content)
         self.assertIn(b"Static assets: hashed files are immutable", worker.content)
         self.assertIn(
             b"API responses can contain authenticated user data", worker.content

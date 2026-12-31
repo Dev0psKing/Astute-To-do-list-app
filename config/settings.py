@@ -380,8 +380,8 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 
 # --- Community Suite feature flags (Gate 2-5) -------------------------------
-# Default ON in DEBUG and during `manage.py test`; OFF in production unless
-# explicitly enabled through the environment.
+# Community add-ons default ON in DEBUG and tests, then OFF in production.
+# Offline is a core Standard feature and defaults ON unless explicitly disabled.
 _flag_default = DEBUG or "test" in sys.argv
 FEATURE_COMMENTS = _env_bool("FEATURE_COMMENTS", _flag_default)
 FEATURE_NOTIFICATIONS = _env_bool("FEATURE_NOTIFICATIONS", _flag_default)
@@ -390,7 +390,7 @@ FEATURE_TEMPLATES = _env_bool("FEATURE_TEMPLATES", _flag_default)
 FEATURE_CALENDAR = _env_bool("FEATURE_CALENDAR", _flag_default)
 FEATURE_TRANSFER = _env_bool("FEATURE_TRANSFER", _flag_default)
 FEATURE_GUEST_LINKS = _env_bool("FEATURE_GUEST_LINKS", _flag_default)
-FEATURE_OFFLINE = _env_bool("FEATURE_OFFLINE", _flag_default)
+FEATURE_OFFLINE = _env_bool("FEATURE_OFFLINE", True)
 FEATURE_LOW_DATA = _env_bool("FEATURE_LOW_DATA", _flag_default)
 FEATURE_I18N = _env_bool("FEATURE_I18N", _flag_default)
 

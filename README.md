@@ -131,7 +131,7 @@ Every feature area below has its own board-style visual and practical usage note
 | 15 | Account and settings | Email, password, connected accounts, help hub and feedback | [Open](#feature-15) |
 | 16 | Two-factor authentication | TOTP authenticator setup with one-time recovery codes | [Open](#feature-16) |
 | 17 | Login security | Email-only login, throttling, password rules and HTTPS hardening | [Open](#feature-17) |
-| 18 | PWA and offline behavior | Installable shell, offline fallback page and service worker caching | [Open](#feature-18) |
+| 18 | PWA and offline behavior | Installable app with saved boards and queued task edits when offline | [Open](#feature-18) |
 | 19 | Themes and accessibility | Persistent light and navy themes plus keyboard and ARIA support | [Open](#feature-19) |
 
 ---
@@ -781,33 +781,34 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 
 ### 18 · PWA and offline behavior
 
-<img src="assets/features/18-pwa-offline.svg" width="100%" alt="PWA and offline illustration: an installable Todo-List app card, the You're offline fallback page with a Try again button, and a service worker panel listing network-first navigation, cache-first static assets, uncached API reads and uncached sensitive routes." />
+<img src="assets/features/18-pwa-offline.svg" width="100%" alt="PWA and offline illustration: an installable Astute app with saved boards, locally queued task edits, reconnect and sync, and a service worker that never caches API responses." />
 
-**What it does.** Astute is installable as a progressive web app with a web manifest, maskable icons and a service worker served from the site root. The PWA experience favors fresh data when online and a clear fallback when offline instead of silently showing stale or broken screens.
+**What it does.** Astute is installable as a progressive web app with a web manifest, platform-friendly icons and a service worker served from the site root. On a device that has signed in and opened boards online, it also provides a local workspace for recently used boards and queues supported task edits until the account can be revalidated online.
 
 **Manifest and service worker**
 
-- `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: portrait-primary`, theme and background color `#012a40`, and two SVG icons: `icons/icon.svg` (`any`) and `icons/icon-maskable.svg` (`maskable`).
+- `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: any`, theme and background color `#012a40`, and PNG plus SVG icons for standard and maskable use.
 - `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
-- The cache name is `todo-shell-v15`. Install precaches `/static/offline.html` and calls `skipWaiting`; activate removes old caches (including API responses cached by older workers) and calls `clients.claim`.
+- The cache name is `todo-shell-v18`. Install precaches `/static/offline.html` and `/static/js/offline-app.js`, then calls `skipWaiting`; activate removes old caches (including API responses cached by older workers) and calls `clients.claim`.
 - The worker only handles same-origin `GET` requests. It skips everything under `/accounts/` and `/sw.js`; API responses are fetched directly and are never persisted by the worker.
 
 **Caching strategies**
 
 | Request type | Strategy | Offline behavior |
 | --- | --- | --- |
-| Page navigations | Network first | Falls back to the precached `/static/offline.html` page |
+| Page navigations | Network first | Falls back to `/static/offline.html`, which opens the saved local workspace when available |
 | `/static/*` assets | Hashed files cache-first; unhashed files network-first | Hashed build assets are served from cache without waiting on the network; unhashed files fetch fresh copies online and fall back to the cache when offline |
-| `/api/*` GET reads | Network only | API data is never stored by the service worker and is unavailable offline |
-| Non-GET requests | Not intercepted | Require a connection; there is no offline mutation queue |
+| `/api/*` GET reads | Network only | API data is never stored by the service worker; task edits are separately kept in a user-scoped local queue |
+| Non-GET requests | Not intercepted by the worker | Supported task edits and new tasks queue in local storage and sync through authenticated API requests after reconnect |
 
-The offline page reads `You're offline.` followed by `Your lists are saved on the server. Reconnect to add, edit or complete tasks. Anything you changed earlier is waiting there.` and a `Try again` button. Changes you make while online are saved to the server; actions taken without a connection fail rather than queuing in the background.
+The offline workspace can reopen cached boards, add tasks to editable lists, mark tasks complete, and edit task names and notes. It keeps at most five board snapshots and 100 queued changes per user. If local storage is unavailable or full, a new change is not reported as saved. Server-side access is checked again during sync; rejected changes remain queued for review instead of being silently discarded. Account authentication, collaboration features and other unsupported operations still require a connection.
 
 **How to use it**
 
-1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), load it once so the worker installs, then use your browser's install or `Add to home screen` action.
-2. Go offline and reload: page navigations show the styled offline page with `Try again`. Reconnect and click `Try again` to load the app again.
-3. In DevTools you can inspect the `todo-shell-v15` cache and the service worker under Application, or simulate offline mode in Network. If you need a clean state, unregister the worker and clear site data.
+1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), sign in, open a board, and let the worker install before using your browser's install or `Add to home screen` action. Install options vary by OS and browser; iOS uses Safari's Share menu.
+2. Go offline and open or reload Astute. Saved boards remain available; supported edits queue on that device. Use `Reconnect and sync` when back online.
+3. Offline access is local access to a previously saved workspace, not a way to verify a password or sign in on a new device. Shared-device mode disables local workspace storage. Clear saved data before handing the browser profile to another person.
+4. In DevTools inspect the `todo-shell-v18` cache and the service worker under Application, or simulate offline mode in Network. The worker cache holds only the fallback shell and static assets, never authenticated API responses.
 
 ---
 
@@ -1386,7 +1387,7 @@ Astute-To-do-list-app/
 │   ├── css/                        # theme.css, board.css, settings.css, docs.css, app.css
 │   ├── icons/                      # icon.svg and icon-maskable.svg
 │   ├── js/
-│   │   ├── sw.js                   # Service worker (todo-shell-v15)
+│   │   ├── sw.js                   # Service worker (todo-shell-v18)
 │   │   └── app.js                  # Generated esbuild bundle, gitignored
 │   └── offline.html                # Precached offline fallback page
 ├── templates/                      # base.html, settings shell, auth/MFA/social templates
@@ -1510,7 +1511,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - When `DEBUG=False`, the app enforces HTTPS redirects, secure session and CSRF cookies, recognizes `X-Forwarded-Proto` from a TLS-terminating proxy and sends HSTS headers for one year with subdomains and preload.
 - Login POSTs are throttled by `LoginRateLimitMiddleware` using `REMOTE_ADDR`; it deliberately ignores client-supplied `X-Forwarded-For`. Configure a trusted proxy to set `REMOTE_ADDR` to the normalized client address, or users behind one proxy may share a rate-limit bucket. Allauth's layered limits also apply.
 - The cron endpoint fails closed: an unset `CRON_SECRET` or a mismatched Authorization header returns `401 {"error":"Not found."}` without running the command.
-- The service worker does not cache `/accounts/*`, `/api/*` or `/sw.js`. API data requires a network connection; only the offline page and static assets are cached in `todo-shell-v15`. Activating the new worker deletes old caches so responses saved by older workers are removed.
+- The service worker does not cache `/accounts/*`, `/api/*` or `/sw.js`. API data is not persisted in Cache Storage. Offline board snapshots and queued task edits live in user-scoped browser storage, are disabled in shared-device mode, and are cleared on logout or through the offline-data controls. Activating the new worker deletes old caches so responses saved by older workers are removed.
 - `/health` is public and only reports a database ping. `/admin/` is the standard Django admin protected by staff authentication.
 
 ### Operational hygiene

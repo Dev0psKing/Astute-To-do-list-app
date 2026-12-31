@@ -28,7 +28,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.validators import validate_email
-from django.db import connection, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import (
     Case,
     Count,
@@ -2500,6 +2500,34 @@ def item_create(request, list_id):
     if error:
         return error
 
+    client_item_id = None
+    if "id" in data:
+        try:
+            client_item_id = uuid.UUID(str(data["id"]))
+        except (ValueError, TypeError, AttributeError):
+            return JsonResponse({"error": "Invalid task id."}, status=400)
+        existing = TodoItem.objects.filter(id=client_item_id).first()
+        if existing:
+            if (
+                existing.todo_list_id != todo_list.id
+                or existing.created_by_id != request.user.id
+                or existing.deleted_at is not None
+            ):
+                return JsonResponse(
+                    {"error": "This offline task cannot be synced."}, status=409
+                )
+            open_count = TodoItem.objects.filter(
+                todo_list=todo_list, deleted_at__isnull=True, is_done=False
+            ).count()
+            return JsonResponse(
+                {
+                    "item": _serialize_item(
+                        existing, include_approval=_review_active(todo_list.board)
+                    ),
+                    "open_count": open_count,
+                }
+            )
+
     text = (data.get("text") or "").strip()
     if not text:
         return JsonResponse({"error": "Task text cannot be empty."}, status=400)
@@ -2570,31 +2598,59 @@ def item_create(request, list_id):
     ) + 1
     open_count = (aggregates["open_count"] or 0) + 1
 
-    with transaction.atomic():
-        item = TodoItem.objects.create(
-            todo_list=todo_list,
-            created_by=request.user,
-            text=text[:500],
-            notes=notes,
-            due_date=due_date_val,
-            priority=priority,
-            recurrence=recurrence,
-            parent=parent,
-            position=position,
+    try:
+        with transaction.atomic():
+            item_fields = {
+                "todo_list": todo_list,
+                "created_by": request.user,
+                "text": text[:500],
+                "notes": notes,
+                "due_date": due_date_val,
+                "priority": priority,
+                "recurrence": recurrence,
+                "parent": parent,
+                "position": position,
+            }
+            if client_item_id is not None:
+                item_fields["id"] = client_item_id
+            item = TodoItem.objects.create(**item_fields)
+            if labels:
+                CardLabel.objects.bulk_create(
+                    [CardLabel(item=item, label=label) for label in labels]
+                )
+            if assignees:
+                CardAssignee.objects.bulk_create(
+                    [
+                        CardAssignee(
+                            item=item, user=user, assigned_by=request.user
+                        )
+                        for user in assignees
+                    ]
+                )
+    except IntegrityError:
+        if client_item_id is None:
+            raise
+        existing = TodoItem.objects.filter(id=client_item_id).first()
+        if existing is None:
+            raise
+        if (
+            existing.todo_list_id != todo_list.id
+            or existing.created_by_id != request.user.id
+            or existing.deleted_at is not None
+        ):
+            return JsonResponse(
+                {"error": "This offline task cannot be synced."}, status=409
+            )
+        return JsonResponse(
+            {
+                "item": _serialize_item(
+                    existing, include_approval=_review_active(todo_list.board)
+                ),
+                "open_count": TodoItem.objects.filter(
+                    todo_list=todo_list, deleted_at__isnull=True, is_done=False
+                ).count(),
+            }
         )
-        if labels:
-            CardLabel.objects.bulk_create(
-                [CardLabel(item=item, label=label) for label in labels]
-            )
-        if assignees:
-            CardAssignee.objects.bulk_create(
-                [
-                    CardAssignee(
-                        item=item, user=user, assigned_by=request.user
-                    )
-                    for user in assignees
-                ]
-            )
     if parent:
         detail = f'added the subtask "{item.text}" under "{parent.text}"'
     else:
@@ -3875,7 +3931,10 @@ def manifest(request):
             # stable URL; production always has the manifest by build time.
             return f"{settings.STATIC_URL}{path}"
 
-    icon = asset("icons/icon.svg")
+    icon_192 = asset("icons/icon-192.png")
+    icon_512 = asset("icons/icon-512.png")
+    maskable_png = asset("icons/icon-maskable-512.png")
+    icon_svg = asset("icons/icon.svg")
     maskable = asset("icons/icon-maskable.svg")
     data = {
         "name": "Todo-List",
@@ -3889,7 +3948,15 @@ def manifest(request):
         "background_color": "#012a40",
         "theme_color": "#012a40",
         "icons": [
-            {"src": icon, "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+            {"src": icon_192, "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": icon_512, "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": icon_svg, "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+            {
+                "src": maskable_png,
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable",
+            },
             {
                 "src": maskable,
                 "sizes": "any",

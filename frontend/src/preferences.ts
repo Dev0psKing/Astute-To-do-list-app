@@ -11,6 +11,7 @@ import {
 } from "./flags";
 import {
   clearOfflineData,
+  clearSnapshot,
   pendingOfflineUpdates,
   setSharedDevicePreference,
 } from "./offline";
@@ -171,10 +172,14 @@ function renderPreferencesModal(preferences: UserPreferences): void {
   body
     .querySelector<HTMLButtonElement>("#clear-offline-data-btn")
     ?.addEventListener("click", () => {
-      clearOfflineData();
+      const cleared = clearOfflineData() && clearSnapshot();
       setPreferencesError("");
       renderPreferencesModal(currentPreferences ?? preferences);
-      toast("Offline data cleared");
+      if (cleared) {
+        toast("Offline data cleared");
+      } else {
+        setPreferencesError("Some saved data could not be removed from this browser.");
+      }
     });
 }
 

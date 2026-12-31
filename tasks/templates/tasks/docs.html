@@ -366,16 +366,17 @@
             <span class="docs-num" aria-hidden="true">08</span>
             <div>
               <h2 id="section-offline-title">Install &amp; offline</h2>
-              <p class="docs-section-sub">Astute is an installable progressive web app with a clear offline fallback.</p>
+              <p class="docs-section-sub">Install Astute and keep a saved workspace available when your device loses its connection.</p>
             </div>
           </header>
           <div class="docs-prose">
             <p>Open Astute over HTTPS (or <code>localhost</code>) and use your browser’s <strong>Install app</strong> or <strong>Add to Home screen</strong> action.</p>
             <ol class="docs-steps">
-              <li>Load Astute once while online so the service worker can install and cache the app shell and static assets.</li>
-              <li>When you are offline, page navigations show a friendly offline screen with a <strong>Try again</strong> button. Reconnect and press it to reload.</li>
-              <li>Changes require a connection; there is no offline edit queue. Actions taken without a connection fail instead of pretending to save.</li>
-              <li>Sensitive routes such as account pages and exports are never cached by the service worker.</li>
+              <li>Sign in while online and open a board once. Astute saves a small set of recently used boards on this browser so the offline workspace can reopen them.</li>
+              <li>Offline, you can review saved tasks, add tasks to editable lists, mark tasks complete, and edit task names and notes. Those edits stay on this device until you reconnect.</li>
+              <li>Choose <strong>Reconnect and sync</strong> when a connection is available. Astute signs in with your normal server session and syncs queued changes; if that session expired, sign in online first.</li>
+              <li>Offline access is only for a workspace previously saved on this device. You cannot authenticate a new device or verify a password offline. Shared-device mode disables saved offline workspace data.</li>
+              <li>Use <strong>Clear saved data</strong> on the offline screen or <strong>Clear offline data</strong> in Preferences before handing this device to someone else. Account pages and API responses are never cached by the service worker.</li>
             </ol>
           </div>
         </section>
@@ -495,7 +496,7 @@
                 </tbody>
               </table>
             </div>
-            <p><strong>Core productivity (both plans).</strong> Boards, lists, cards and subtasks; quick add; drag and keyboard moves; priorities, due dates, notes and labels; recurring tasks; search; command palette; themes; accessibility options; languages; PWA and offline shell; low-data mode; calendar agenda; deadline reminders; comments with @mentions; in-app and email notifications; JSON export and import. Standard includes up to 10 boards, 3 collaborators per board, 3 active single-list shares, 2 active viewer guest links per board, 3 saved board templates and a 14-day activity log.</p>
+            <p><strong>Core productivity (both plans).</strong> Boards, lists, cards and subtasks; quick add; drag and keyboard moves; priorities, due dates, notes and labels; recurring tasks; search; command palette; themes; accessibility options; languages; installable PWA with saved-device offline task editing; low-data mode; calendar agenda; deadline reminders; comments with @mentions; in-app and email notifications; JSON export and import. Standard includes up to 10 boards, 3 collaborators per board, 3 active single-list shares, 2 active viewer guest links per board, 3 saved board templates and a 14-day activity log.</p>
             <p><strong>Trash and retention.</strong> Deleted cards and lists stay in Trash so you can restore them. Standard keeps them for 14 days. Pro lets you choose 30, 60, 90 or 180 days. The retention window is set when an item is deleted, so items already in Trash keep their window if you cancel. Content on a shared board follows the board owner's plan. Use <strong>Delete forever</strong> for an item or list, or <strong>Empty trash</strong> to permanently remove the trashed cards and lists you can manage. Archived boards are excluded from Empty trash and are not auto-deleted. Permanent deletion and Empty trash are free on both plans.</p>
             <div class="docs-table-wrap" role="region" aria-label="Pro collaboration and history features" tabindex="0">
               <table class="docs-table">
@@ -533,7 +534,7 @@
             </div>
             <p><strong>AI safety.</strong> AI output is always labelled as a suggestion. Anything that changes boards, invites people or sends email needs your confirmation. Provider keys stay on the server, and requests are rate limited and metered per account.</p>
             <p><strong>Security and account (both plans).</strong> Email verification, password reset, two-factor authentication with recovery codes, social sign-in, new-device login alerts, profile and avatar management, account deletion, export and feedback forms. Delete your account from Profile settings. This permanently deletes boards and workspaces you own, including those shared with others; collaborators lose access. Boards and workspaces owned by others remain, but you lose access to them. Previously submitted feedback remains in support records with its captured email address. Pro adds a device and session list with remote sign-out, and later workspace-enforced 2FA. SSO and SAML are planned for a future Team tier.</p>
-            <p><strong>Always free.</strong> Export your data, Delete forever, account deletion, 2FA, email verification, login alerts, basic 14-day trash restore, core tasks, reminders, search, offline shell, themes and languages.</p>
+            <p><strong>Always free.</strong> Export your data, Delete forever, account deletion, 2FA, email verification, login alerts, basic 14-day trash restore, core tasks, reminders, search, the installable offline task workspace, themes and languages.</p>
             <p><strong>Existing data.</strong> If limits arrive after you already created more than Standard allows, you keep full access to what you have, including editing and deleting it. You only hit a limit when creating new items above the allowance.</p>
           </div>
         </section>

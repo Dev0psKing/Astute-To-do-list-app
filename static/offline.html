@@ -2,41 +2,62 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#012a40" />
-  <title>Offline | Todo-List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#091727" />
+  <title>Offline workspace | Astute</title>
   <style>
-    :root { color-scheme: dark; }
-    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-    body {
-      margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center;
-      background: #012a40; color: #f4f7f8;
-      padding: calc(2rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left));
-      font: 400 16px/1.6 "Instrument Sans", system-ui, sans-serif; text-align: center;
-      -webkit-tap-highlight-color: transparent;
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #091727; color: #eef4f7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 1rem; }
+    button, input, textarea, select { font: inherit; }
+    button { min-height: 42px; border: 1px solid #456071; border-radius: 6px; padding: .5rem .85rem; background: #132638; color: inherit; cursor: pointer; }
+    button:disabled, input:disabled, textarea:disabled { opacity: .58; cursor: not-allowed; }
+    input, textarea, select { border: 1px solid #456071; border-radius: 5px; padding: .55rem; background: #0c1e2d; color: inherit; }
+    :focus-visible { outline: 3px solid #f2b50d; outline-offset: 2px; }
+    .offline-shell { max-width: 860px; margin: 0 auto; }
+    .offline-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #334858; padding: .5rem 0 1rem; }
+    .brand { font-weight: 750; font-size: 1.15rem; }
+    .connection { color: #b6c8d2; font-size: .9rem; }
+    .offline-intro { padding: 1.1rem 0 .7rem; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); margin: 0 0 .35rem; }
+    h2 { font-size: 1.2rem; margin: 1.5rem 0 .7rem; }
+    p { color: #bac9d2; margin: .35rem 0; }
+    .notice { border-left: 3px solid #f2b50d; padding: .65rem .85rem; margin: 1rem 0; background: #122638; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem 0; }
+    .toolbar label { display: grid; gap: .25rem; font-size: .9rem; }
+    .board-select { min-width: min(100%, 20rem); }
+    .list { margin: 1rem 0; padding: 1rem; border: 1px solid #334858; border-radius: 8px; background: #0d1d2b; }
+    .list h2 { margin: 0 0 .8rem; }
+    .task { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .65rem; padding: .55rem 0; border-top: 1px solid #263a49; }
+    .task-check { width: 1.15rem; height: 1.15rem; accent-color: #f2b50d; }
+    .task-text { width: 100%; }
+    .task.done .task-text { color: #9eafb9; text-decoration: line-through; }
+    details { grid-column: 2; color: #bac9d2; font-size: .9rem; }
+    details textarea { display: block; width: 100%; min-height: 4.5rem; margin: .5rem 0; resize: vertical; }
+    .add-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: .75rem; }
+    .empty { padding: .7rem 0; color: #9fb3c0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+    .primary { border-color: #f2b50d; background: #f2b50d; color: #14222c; font-weight: 700; }
+    .danger { color: #ffc2b8; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 520px) {
+      body { padding: .75rem; }
+      .offline-header { align-items: flex-start; flex-direction: column; gap: .2rem; }
+      .add-task { grid-template-columns: 1fr; }
+      .add-task button { justify-self: start; }
     }
-    main { max-width: 26rem; }
-    .mark { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; font-size: 1.3rem; }
-    .mark::before {
-      content: "✓"; display: grid; place-items: center; width: 1.5rem; height: 1.5rem;
-      border-radius: 4px; background: #f2b50d; color: #14222c; font-weight: 800;
-    }
-    h1 { font-size: 2rem; margin: 1.5rem 0 .5rem; letter-spacing: -.02em; }
-    p { color: #9fb6c3; margin: 0 0 1.5rem; }
-    button {
-      font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 4px;
-      min-height: 44px; padding: .7rem 1.4rem; background: #f2b50d; color: #14222c;
-      touch-action: manipulation;
-    }
-    button:active { transform: scale(.98); background: #ffc62e; }
   </style>
 </head>
 <body>
-  <main>
-    <span class="mark">Todo-List</span>
-    <h1>You're offline.</h1>
-    <p>Your lists are saved on the server. Reconnect to add, edit or complete tasks. Anything you changed earlier is waiting there.</p>
-    <button type="button" onclick="location.reload()">Try again</button>
-  </main>
+  <div id="app" data-feature-offline="1" data-user-id="">
+    <main class="offline-shell">
+      <header class="offline-header">
+        <div class="brand">Astute <span aria-hidden="true">·</span> Offline</div>
+        <div class="connection" id="offline-connection" role="status" aria-live="polite">Checking saved workspace…</div>
+      </header>
+      <div id="offline-app"></div>
+    </main>
+  </div>
+  <script src="/static/js/offline-app.js" defer></script>
 </body>
 </html>
