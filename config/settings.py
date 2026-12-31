@@ -380,19 +380,18 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 
 # --- Community Suite feature flags (Gate 2-5) -------------------------------
-# Community add-ons default ON in DEBUG and tests, then OFF in production.
-# Offline is a core Standard feature and defaults ON unless explicitly disabled.
-_flag_default = DEBUG or "test" in sys.argv
-FEATURE_COMMENTS = _env_bool("FEATURE_COMMENTS", _flag_default)
-FEATURE_NOTIFICATIONS = _env_bool("FEATURE_NOTIFICATIONS", _flag_default)
-FEATURE_AUDIT = _env_bool("FEATURE_AUDIT", _flag_default)
-FEATURE_TEMPLATES = _env_bool("FEATURE_TEMPLATES", _flag_default)
-FEATURE_CALENDAR = _env_bool("FEATURE_CALENDAR", _flag_default)
-FEATURE_TRANSFER = _env_bool("FEATURE_TRANSFER", _flag_default)
-FEATURE_GUEST_LINKS = _env_bool("FEATURE_GUEST_LINKS", _flag_default)
+# Every feature is enabled by default and can still be disabled per deployment
+# by setting its FEATURE_* environment variable to a false value.
+FEATURE_COMMENTS = _env_bool("FEATURE_COMMENTS", True)
+FEATURE_NOTIFICATIONS = _env_bool("FEATURE_NOTIFICATIONS", True)
+FEATURE_AUDIT = _env_bool("FEATURE_AUDIT", True)
+FEATURE_TEMPLATES = _env_bool("FEATURE_TEMPLATES", True)
+FEATURE_CALENDAR = _env_bool("FEATURE_CALENDAR", True)
+FEATURE_TRANSFER = _env_bool("FEATURE_TRANSFER", True)
+FEATURE_GUEST_LINKS = _env_bool("FEATURE_GUEST_LINKS", True)
 FEATURE_OFFLINE = _env_bool("FEATURE_OFFLINE", True)
-FEATURE_LOW_DATA = _env_bool("FEATURE_LOW_DATA", _flag_default)
-FEATURE_I18N = _env_bool("FEATURE_I18N", _flag_default)
+FEATURE_LOW_DATA = _env_bool("FEATURE_LOW_DATA", True)
+FEATURE_I18N = _env_bool("FEATURE_I18N", True)
 
 # Guest link brute-force throttling (per token + client fingerprint).
 GUEST_LINK_RATE_LIMIT = int(os.getenv("GUEST_LINK_RATE_LIMIT", "8"))
