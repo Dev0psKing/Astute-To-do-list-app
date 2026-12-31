@@ -1354,6 +1354,9 @@ msgstr "Membres"
 msgid "More"
 msgstr "Plus"
 
+msgid "More room for your work · Coming soon"
+msgstr "Plus d'espace pour votre travail · Bientôt disponible"
+
 msgid "Move quickly"
 msgstr "Aller vite"
 

@@ -129,10 +129,14 @@
       </section>
 
       <section class="side-promo" aria-label="{% trans "Plans and support" %}">
-        <span class="side-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg></span>
-        <h3>{% trans "Plans & support Astute" %}</h3>
-        <p>{% trans "Explore the Pro preview or find out how to support the app." %}</p>
-        <a class="side-upgrade-btn" id="upgrade-pro-btn" href="{% url 'plans' %}">{% trans "View plans" %}</a>
+        <div class="side-promo-head">
+          <span class="side-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg></span>
+          <div class="side-promo-copy">
+            <h3>{% trans "Astute Pro" %}</h3>
+            <p>{% trans "More room for your work · Coming soon" %}</p>
+          </div>
+        </div>
+        <a class="side-upgrade-btn" id="upgrade-pro-btn" href="{% url 'plans' %}">{% trans "View plans" %}<span class="side-upgrade-arrow" aria-hidden="true">→</span></a>
       </section>
 
     </aside>
