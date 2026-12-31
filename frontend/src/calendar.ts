@@ -28,8 +28,8 @@ let initialized = false;
 let requestToken = 0;
 
 function daysBetween(start: string, end: string): number {
-  const a = new Date(`${start}T00:00:00`);
-  const b = new Date(`${end}T00:00:00`);
+  const a = new Date(tHTML`${start}T00:00:00`);
+  const b = new Date(tHTML`${end}T00:00:00`);
   if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return NaN;
   return Math.round((b.getTime() - a.getTime()) / 86_400_000);
 }
@@ -53,7 +53,7 @@ function calendarItemHTML(item: CalendarItem): string {
   const labels = (item.labels ?? [])
     .map(
       (label) =>
-        `<span class="calendar-label"><i style="background:${esc(
+        tHTML`<span class="calendar-label"><i style="background:${esc(
           label.color
         )}" aria-hidden="true"></i>${esc(label.name)}</span>`
     )
@@ -78,7 +78,7 @@ function calendarItemHTML(item: CalendarItem): string {
           )} · ${esc(item.priority_label)} priority${
             item.is_done ? " · Done" : item.is_overdue ? " · Overdue" : ""
           }</span>
-          ${labels ? `<span class="calendar-labels">${labels}</span>` : ""}
+          ${labels ? tHTML`<span class="calendar-labels">${labels}</span>` : ""}
         </span>
       </button>
     </li>`;
@@ -100,7 +100,7 @@ function renderCalendar(): void {
   const groupHTML = Array.from(groups.entries())
     .sort(([a], [b]) => a.localeCompare(b))
     .map(
-      ([date, entries]) => `
+      ([date, entries]) => tHTML`
         <section class="calendar-day" aria-label="${esc(dateHeading(date))}">
           <h3 class="calendar-day-head">${esc(dateHeading(date))}</h3>
           <ul class="calendar-list">${entries.map(calendarItemHTML).join("")}</ul>
@@ -108,7 +108,7 @@ function renderCalendar(): void {
     )
     .join("");
 
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">See every card with a due date across your boards and lists.</p>
     <form class="calendar-filter-form" id="calendar-filter-form">
       <div class="field-group">
@@ -129,14 +129,14 @@ function renderCalendar(): void {
     <div id="calendar-results">
       ${
         loading
-          ? `<p class="modal-note">Loading calendar…</p>`
+          ? tHTML`<p class="modal-note">Loading calendar…</p>`
           : loadError
-          ? `<div class="empty-state"><strong>Could not load the calendar</strong>${esc(
+          ? tHTML`<div class="empty-state"><strong>Could not load the calendar</strong>${esc(
               loadError
             )}</div>`
           : items.length
           ? groupHTML
-          : `<div class="empty-state"><strong>No due dates in this range</strong>Add due dates to cards to see them on the calendar.</div>`
+          : tHTML`<div class="empty-state"><strong>No due dates in this range</strong>Add due dates to cards to see them on the calendar.</div>`
       }
     </div>`;
   bindCalendar();
@@ -218,7 +218,7 @@ export function openCalendarModal(start?: string, end?: string): void {
   items = [];
   loading = true;
   loadError = "";
-  body.innerHTML = `<p class="modal-lead">Loading calendar…</p>`;
+  body.innerHTML = tHTML`<p class="modal-lead">Loading calendar…</p>`;
   openModal("calendar-modal");
   void loadCalendar();
 }

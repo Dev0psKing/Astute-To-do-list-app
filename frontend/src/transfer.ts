@@ -49,7 +49,7 @@ function payloadCounts(payload: ExportPayload): { boards: number; lists: number 
 export async function exportAll(): Promise<void> {
   try {
     const data = (await api.exportData()) as ExportPayload;
-    downloadJSON(data, `astute-export-${new Date().toISOString().slice(0, 10)}.json`);
+    downloadJSON(data, tHTML`astute-export-${new Date().toISOString().slice(0, 10)}.json`);
     toast("Exported every board as JSON");
   } catch (error) {
     showError(error);
@@ -72,7 +72,7 @@ export async function exportBoard(board: Board): Promise<void> {
       lists: found.lists ?? [],
     };
     downloadJSON(payload, filenameFor(board.name));
-    toast(`Exported "${board.name}"`);
+    toast(tHTML`Exported "${board.name}"`);
   } catch (error) {
     showError(error);
   }
@@ -83,11 +83,11 @@ export async function importPayload(payload: unknown): Promise<void> {
   await refresh();
   const labels = result.imported_labels ?? 0;
   toast(
-    `Imported ${result.imported_lists} ${
+    tHTML`Imported ${result.imported_lists} ${
       result.imported_lists === 1 ? "list" : "lists"
     }, ${result.imported_items} ${
       result.imported_items === 1 ? "card" : "cards"
-    }${labels ? ` and ${labels} ${labels === 1 ? "label" : "labels"}` : ""}`
+    }${labels ? tHTML` and ${labels} ${labels === 1 ? "label" : "labels"}` : ""}`
   );
 }
 
@@ -112,10 +112,10 @@ export async function importFile(file: File): Promise<void> {
 
   const ok = await confirmAction({
     title: "Import this file?",
-    message: `This adds ${counts.lists} ${
+    message: tHTML`This adds ${counts.lists} ${
       counts.lists === 1 ? "list" : "lists"
     }${
-      counts.boards ? ` across ${counts.boards} ${counts.boards === 1 ? "board" : "boards"}` : ""
+      counts.boards ? tHTML` across ${counts.boards} ${counts.boards === 1 ? "board" : "boards"}` : ""
     } to your workspace. Existing boards stay untouched.`,
     confirmLabel: "Import",
     danger: false,

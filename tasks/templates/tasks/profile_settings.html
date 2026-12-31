@@ -1,7 +1,8 @@
 {% extends "settings_base.html" %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Profile | Astute{% endblock %}
+{% block title %}{% trans "Profile | Astute" %}{% endblock %}
 {% block nav_profile %} aria-current="page"{% endblock %}
 
 {% block extra_head %}
@@ -14,10 +15,10 @@
     <span class="profile-pro-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
     </span>
-    <h3 id="profile-pro-title">Plans &amp; support</h3>
-    <p>See what’s planned for Pro and how to support Astute.</p>
-    <a class="profile-pro-btn" id="profile-pro-btn" href="{% url 'plans' %}" aria-describedby="profile-pro-note">View plans &amp; support</a>
-    <span class="sr-only" id="profile-pro-note">Pro and donation options are previews and are not available to purchase yet.</span>
+    <h3 id="profile-pro-title">{% trans "Plans & support" %}</h3>
+    <p>{% trans "See what’s planned for Pro and how to support Astute." %}</p>
+    <a class="profile-pro-btn" id="profile-pro-btn" href="{% url 'plans' %}" aria-describedby="profile-pro-note">{% trans "View plans & support" %}</a>
+    <span class="sr-only" id="profile-pro-note">{% trans "Pro and donation options are previews and are not available to purchase yet." %}</span>
   </section>
 {% endblock %}
 
@@ -28,8 +29,8 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
     </span>
     <div class="profile-hero-text">
-      <h1>Profile</h1>
-      <p class="settings-lede">Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead.</p>
+      <h1>{% trans "Profile" %}</h1>
+      <p class="settings-lede">{% trans "Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead." %}</p>
     </div>
     <svg class="profile-hero-art" viewBox="0 0 320 170" aria-hidden="true" focusable="false">
       <ellipse class="art-blob-soft" cx="248" cy="18" rx="150" ry="86" />
@@ -45,31 +46,31 @@
           <path d="M6 22 2 26M11 14 5 16M17 8l-3 6" />
         </svg>
         {% if avatar_profile %}
-          <img class="profile-picture-preview" src="{% url 'api_avatar' request.user.id %}?v={{ avatar_profile.updated_at|date:'U' }}" alt="Your current profile picture" width="132" height="132" />
+          <img class="profile-picture-preview" src="{% url 'api_avatar' request.user.id %}?v={{ avatar_profile.updated_at|date:'U' }}" alt="{% trans "Your current profile picture" %}" width="132" height="132" />
           <span class="profile-avatar-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 6.5" /></svg></span>
         {% else %}
           <span class="profile-picture-preview profile-picture-initial" aria-hidden="true">{{ request.user.email|first|upper }}</span>
         {% endif %}
-        <label class="profile-avatar-edit" for="avatar-upload" aria-hidden="true" title="Change picture">
+        <label class="profile-avatar-edit" for="avatar-upload" aria-hidden="true" title="{% trans "Change picture" %}">
           <svg viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" /></svg>
         </label>
       </div>
       <div class="profile-picture-main">
-        <h2 id="profile-picture-title">Profile picture</h2>
-        <p class="profile-picture-copy">Shown next to your name on boards, cards and comments. Square crops are automatic.</p>
+        <h2 id="profile-picture-title">{% trans "Profile picture" %}</h2>
+        <p class="profile-picture-copy">{% trans "Shown next to your name on boards, cards and comments. Square crops are automatic." %}</p>
         <form method="post" action="{% url 'profile_settings' %}" enctype="multipart/form-data" id="avatar-upload-form">
           {% csrf_token %}
-          <label class="field-label sr-only" for="avatar-upload">Upload a picture</label>
+          <label class="field-label sr-only" for="avatar-upload">{% trans "Upload a picture" %}</label>
           <div class="profile-file-row">
             <input id="avatar-upload" class="profile-file-input" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-hint" />
             <label class="profile-file-label" for="avatar-upload" aria-hidden="true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m5 19 5-5 3 3 3-2 3 4" /></svg>
-              Choose File
+              {% trans "Choose File" %}
             </label>
-            <span class="profile-file-name" id="avatar-file-name">No file chosen</span>
-            <button class="btn profile-upload-btn" type="submit">Upload picture</button>
+            <span class="profile-file-name" id="avatar-file-name">{% trans "No file chosen" %}</span>
+            <button class="btn profile-upload-btn" type="submit">{% trans "Upload picture" %}</button>
           </div>
-          <p class="field-hint" id="avatar-hint">JPEG, PNG or WebP. Large phone photos are shrunk automatically.</p>
+          <p class="field-hint" id="avatar-hint">{% trans "JPEG, PNG or WebP. Large phone photos are shrunk automatically." %}</p>
         </form>
         {% if avatar_profile %}
           <form method="post" action="{% url 'profile_settings' %}">
@@ -77,7 +78,7 @@
             <input type="hidden" name="remove_avatar" value="1" />
             <button class="btn profile-remove-btn" type="submit">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
-              Remove picture
+              {% trans "Remove picture" %}
             </button>
           </form>
         {% endif %}
@@ -101,8 +102,8 @@
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
       </span>
       <div>
-        <h2 id="profile-name-title">Your name</h2>
-        <p>Shown instead of your email on collaboration invitations.</p>
+        <h2 id="profile-name-title">{% trans "Your name" %}</h2>
+        <p>{% trans "Shown instead of your email on collaboration invitations." %}</p>
       </div>
     </div>
     <form method="post" action="{% url 'profile_settings' %}" novalidate>
@@ -122,7 +123,7 @@
             type="text"
             autocomplete="name"
             maxlength="150"
-            placeholder="Name shown on invitations"
+            placeholder="{% trans "Name shown on invitations" %}"
             value="{{ form.name.value|default:'' }}"
             aria-describedby="profile-name-hint{% if form.name.errors %} profile-name-error{% endif %}"
             {% if form.name.errors %}aria-invalid="true"{% endif %}
@@ -132,11 +133,11 @@
           {% endif %}
           <p class="field-hint" id="profile-name-hint">{{ form.name.help_text }}</p>
         </div>
-        <p class="field-hint">Signed in as {{ request.user.email }}.</p>
+        <p class="field-hint">{% trans "Signed in as" %} {{ request.user.email }}.</p>
       </div>
       <div class="panel-foot">
-        <button class="btn btn-primary profile-save-btn" type="submit">Save name</button>
-        <a class="btn btn-text" href="{% url 'dashboard' %}">Back to boards</a>
+        <button class="btn btn-primary profile-save-btn" type="submit">{% trans "Save name" %}</button>
+        <a class="btn btn-text" href="{% url 'dashboard' %}">{% trans "Back to boards" %}</a>
       </div>
     </form>
   </section>
@@ -153,18 +154,18 @@
       </span>
     </span>
     <div class="profile-security-text">
-      <h2 id="profile-security-title">{% if mfa_enabled %}Your account is secure{% else %}Your account security{% endif %}</h2>
+      <h2 id="profile-security-title">{% if mfa_enabled %}{% trans "Your account is secure" %}{% else %}{% trans "Your account security" %}{% endif %}</h2>
       {% if mfa_enabled %}
-        <p>Two-factor authentication is on. Signing in asks for a code from your authenticator app.</p>
-        <span class="profile-security-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" /></svg> Two-factor on</span>
+        <p>{% trans "Two-factor authentication is on. Signing in asks for a code from your authenticator app." %}</p>
+        <span class="profile-security-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4 4L19 6.5" /></svg> {% trans "Two-factor on" %}</span>
       {% else %}
-        <p>Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step.</p>
-        <span class="profile-security-pill is-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> Two-factor off</span>
+        <p>{% trans "Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step." %}</p>
+        <span class="profile-security-pill is-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> {% trans "Two-factor off" %}</span>
       {% endif %}
     </div>
     <a class="profile-security-cta" href="{% url 'mfa_index' %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-      {% if mfa_enabled %}Secure account{% else %}Set up 2FA{% endif %}
+      {% if mfa_enabled %}{% trans "Secure account" %}{% else %}{% trans "Set up 2FA" %}{% endif %}
     </a>
     {% if mfa_enabled %}
       <svg class="profile-security-sparkle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14 2 18M8 5 6 1M13 8V3" /></svg>
@@ -185,7 +186,7 @@
     if (!file || file.size <= SUBMIT_OVER || !window.createImageBitmap) return;
     event.preventDefault();
     var button = form.querySelector('button[type="submit"]');
-    if (button) { button.disabled = true; button.textContent = "Preparing picture…"; }
+    if (button) { button.disabled = true; button.textContent = window.t("Preparing picture…"); }
     createImageBitmap(file).then(function (bitmap) {
       var scale = Math.min(1, MAX_DIM / Math.max(bitmap.width, bitmap.height));
       var w = Math.max(1, Math.round(bitmap.width * scale));
@@ -216,7 +217,7 @@
   var nameEl = document.getElementById("avatar-file-name");
   if (input && nameEl) {
     input.addEventListener("change", function () {
-      nameEl.textContent = input.files && input.files[0] ? input.files[0].name : "No file chosen";
+      nameEl.textContent = input.files && input.files[0] ? input.files[0].name : window.t("No file chosen");
     });
   }
 })();

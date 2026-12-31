@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Account settings · Astute{% endblock %}
+{% block title %}{% trans "Account settings · Astute" %}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase4" />
@@ -12,37 +13,37 @@
 <div class="app" id="app">
   <header class="topbar">
     <div class="topbar-left">
-      <a class="brand" href="{% url 'dashboard' %}" aria-label="Astute boards">
+      <a class="brand" href="{% url 'dashboard' %}" aria-label="{% trans "Astute boards" %}">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>
         </span>
-        <span>Astute</span>
+        <span>{% trans "Astute" %}</span>
       </a>
     </div>
 
-    <span class="settings-topbar-title">Account settings</span>
+    <span class="settings-topbar-title">{% trans "Account settings" %}</span>
 
     <div class="topbar-right">
-      <a class="settings-open-boards" href="{% url 'dashboard' %}">Open boards</a>
+      <a class="settings-open-boards" href="{% url 'dashboard' %}">{% trans "Open boards" %}</a>
       <details class="menu user-menu">
-        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="Account menu">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</summary>
+        <summary class="avatar avatar-top" title="{{ request.user.email }}" aria-label="{% trans "Account menu" %}">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</summary>
         <div class="menu-panel user-panel">
           <div class="user-id">
             <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
             <span>{{ request.user.email }}</span>
           </div>
-          <a href="{% url 'dashboard' %}">Back to boards</a>
-          <a href="{% url 'profile_settings' %}">Profile</a>
-          <a href="{% url 'plans' %}">Plans &amp; support</a>
-          <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
-          <a href="{% url 'account_delete' %}"{% block nav_delete_account %}{% endblock %}>Delete account</a>
-          <a href="{% url 'report_bug' %}">Report a bug</a>
-          <a href="{% url 'send_feedback' %}">Send feedback</a>
-          <a href="{% url 'mfa_index' %}">Security &amp; two-factor</a>
-          <a href="{% url 'notification_settings' %}">Notifications</a>
+          <a href="{% url 'dashboard' %}">{% trans "Back to boards" %}</a>
+          <a href="{% url 'profile_settings' %}">{% trans "Profile" %}</a>
+          <a href="{% url 'plans' %}">{% trans "Plans & support" %}</a>
+          <a href="{% url 'docs_hub' %}">{% trans "Help & FAQ" %}</a>
+          <a href="{% url 'account_delete' %}"{% block nav_delete_account %}{% endblock %}>{% trans "Delete account" %}</a>
+          <a href="{% url 'report_bug' %}">{% trans "Report a bug" %}</a>
+          <a href="{% url 'send_feedback' %}">{% trans "Send feedback" %}</a>
+          <a href="{% url 'mfa_index' %}">{% trans "Security & two-factor" %}</a>
+          <a href="{% url 'notification_settings' %}">{% trans "Notifications" %}</a>
           <form method="post" action="{% url 'account_logout' %}">
             {% csrf_token %}
-            <button type="submit">Log out</button>
+            <button type="submit">{% trans "Log out" %}</button>
           </form>
         </div>
       </details>
@@ -51,16 +52,16 @@
 
   <div class="settings-shell">
     <aside class="settings-side">
-      <h2>Settings</h2>
-      <nav class="settings-nav" aria-label="Account settings">
-        <a href="{% url 'profile_settings' %}"{% block nav_profile %}{% endblock %}>Profile</a>
-        <a href="{% url 'account_email' %}"{% block nav_email %}{% endblock %}>Email addresses</a>
-        <a href="{% url 'account_change_password' %}"{% block nav_password %}{% endblock %}>Password</a>
-        <a href="{% url 'socialaccount_connections' %}"{% block nav_connections %}{% endblock %}>Connections</a>
-        <a href="{% url 'mfa_index' %}"{% block nav_security %}{% endblock %}>Security &amp; 2FA</a>
-        <a href="{% url 'notification_settings' %}"{% block nav_notifications %}{% endblock %}>Notifications</a>
-        <a href="{% url 'plans' %}">Plans &amp; support</a>
-        <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+      <h2>{% trans "Settings" %}</h2>
+      <nav class="settings-nav" aria-label="{% trans "Account settings" %}">
+        <a href="{% url 'profile_settings' %}"{% block nav_profile %}{% endblock %}>{% trans "Profile" %}</a>
+        <a href="{% url 'account_email' %}"{% block nav_email %}{% endblock %}>{% trans "Email addresses" %}</a>
+        <a href="{% url 'account_change_password' %}"{% block nav_password %}{% endblock %}>{% trans "Password" %}</a>
+        <a href="{% url 'socialaccount_connections' %}"{% block nav_connections %}{% endblock %}>{% trans "Connections" %}</a>
+        <a href="{% url 'mfa_index' %}"{% block nav_security %}{% endblock %}>{% trans "Security & 2FA" %}</a>
+        <a href="{% url 'notification_settings' %}"{% block nav_notifications %}{% endblock %}>{% trans "Notifications" %}</a>
+        <a href="{% url 'plans' %}">{% trans "Plans & support" %}</a>
+        <a href="{% url 'docs_hub' %}">{% trans "Help & FAQ" %}</a>
       </nav>
       {% block settings_sidebar_extra %}{% endblock %}
     </aside>

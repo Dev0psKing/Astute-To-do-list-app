@@ -1,7 +1,8 @@
 {% extends "settings_base.html" %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Notifications · Astute{% endblock %}
+{% block title %}{% trans "Notifications · Astute" %}{% endblock %}
 {% block nav_notifications %} aria-current="page"{% endblock %}
 
 {% block extra_head %}
@@ -14,10 +15,10 @@
     <span class="profile-pro-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5l-1.6 8.5H4.6L3 8.5Z" /></svg>
     </span>
-    <h3 id="notif-pro-title">Plans &amp; support</h3>
-    <p>See what’s planned for Pro and how to support Astute.</p>
-    <a class="profile-pro-btn" id="notif-pro-btn" href="{% url 'plans' %}" aria-describedby="notif-pro-note">View plans &amp; support</a>
-    <span class="sr-only" id="notif-pro-note">Pro and donation options are previews and are not available to purchase yet.</span>
+    <h3 id="notif-pro-title">{% trans "Plans & support" %}</h3>
+    <p>{% trans "See what’s planned for Pro and how to support Astute." %}</p>
+    <a class="profile-pro-btn" id="notif-pro-btn" href="{% url 'plans' %}" aria-describedby="notif-pro-note">{% trans "View plans & support" %}</a>
+    <span class="sr-only" id="notif-pro-note">{% trans "Pro and donation options are previews and are not available to purchase yet." %}</span>
   </section>
 {% endblock %}
 
@@ -29,9 +30,9 @@
     </span>
     <span class="notifications-hero-divider" aria-hidden="true"></span>
     <div class="notifications-hero-text">
-      <span class="notifications-kicker">Notifications</span>
-      <h1>Notification preferences</h1>
-      <p class="settings-lede">Choose what Astute sends you and where you want to receive updates.</p>
+      <span class="notifications-kicker">{% trans "Notifications" %}</span>
+      <h1>{% trans "Notification preferences" %}</h1>
+      <p class="settings-lede">{% trans "Choose what Astute sends you and where you want to receive updates." %}</p>
     </div>
   </header>
 
@@ -49,20 +50,20 @@
           <svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
         </span>
         <div>
-          <h2 id="emails-title">Email notifications</h2>
-          <p>Get notified by email about important activity on your boards.</p>
+          <h2 id="emails-title">{% trans "Email notifications" %}</h2>
+          <p>{% trans "Get notified by email about important activity on your boards." %}</p>
         </div>
       </div>
       <div class="panel-body">
         <fieldset class="choice-list">
-          <legend class="sr-only">Email notification types</legend>
+          <legend class="sr-only">{% trans "Email notification types" %}</legend>
 
           <label class="notif-row" for="{{ form.deadline_reminders.id_for_label }}">
             <span class="notif-row-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18M8 14h2M11.5 14h2M15 14h2M8 17.5h2M11.5 17.5h2" /></svg>
             </span>
-            <span class="notif-row-title">Deadline reminders</span>
-            <span class="notif-row-desc">Get notified when a task is due or overdue, in a daily digest grouped by board.</span>
+            <span class="notif-row-title">{% trans "Deadline reminders" %}</span>
+            <span class="notif-row-desc">{% trans "Get notified when a task is due or overdue, in a daily digest grouped by board." %}</span>
             {{ form.deadline_reminders }}
             <span class="notif-switch" aria-hidden="true"><span class="notif-knob"></span></span>
           </label>
@@ -71,8 +72,8 @@
             <span class="notif-row-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" /></svg>
             </span>
-            <span class="notif-row-title">Card comments</span>
-            <span class="notif-row-desc">An email when someone comments on a card assigned to you.</span>
+            <span class="notif-row-title">{% trans "Card comments" %}</span>
+            <span class="notif-row-desc">{% trans "An email when someone comments on a card assigned to you." %}</span>
             {{ form.comment_emails }}
             <span class="notif-switch" aria-hidden="true"><span class="notif-knob"></span></span>
           </label>
@@ -81,8 +82,8 @@
             <span class="notif-row-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
             </span>
-            <span class="notif-row-title">Mentions</span>
-            <span class="notif-row-desc">An email when someone @mentions you in a comment.</span>
+            <span class="notif-row-title">{% trans "Mentions" %}</span>
+            <span class="notif-row-desc">{% trans "An email when someone @mentions you in a comment." %}</span>
             {{ form.mention_emails }}
             <span class="notif-switch" aria-hidden="true"><span class="notif-knob"></span></span>
           </label>
@@ -91,8 +92,8 @@
             <span class="notif-row-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><circle cx="10" cy="8" r="4" /><path d="M3 21c0-4 3.6-6.5 8-6.5 1.6 0 3 .4 4.2 1.1" /><path d="M19 8v6M16 11h6" /></svg>
             </span>
-            <span class="notif-row-title">Assignments</span>
-            <span class="notif-row-desc">An email when someone assigns you to a card.</span>
+            <span class="notif-row-title">{% trans "Assignments" %}</span>
+            <span class="notif-row-desc">{% trans "An email when someone assigns you to a card." %}</span>
             {{ form.assignment_emails }}
             <span class="notif-switch" aria-hidden="true"><span class="notif-knob"></span></span>
           </label>
@@ -101,13 +102,13 @@
             <span class="notif-row-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>
             </span>
-            <span class="notif-row-title">New-device login alerts</span>
-            <span class="notif-row-desc">An email when your account is used from a browser we have not seen before.</span>
+            <span class="notif-row-title">{% trans "New-device login alerts" %}</span>
+            <span class="notif-row-desc">{% trans "An email when your account is used from a browser we have not seen before." %}</span>
             {{ form.login_alerts }}
             <span class="notif-switch" aria-hidden="true"><span class="notif-knob"></span></span>
           </label>
         </fieldset>
-        <p class="field-hint notif-service-note">Password-reset emails are service messages and are always sent. The welcome email is a one-time message after sign-up.</p>
+        <p class="field-hint notif-service-note">{% trans "Password-reset emails are service messages and are always sent. The welcome email is a one-time message after sign-up." %}</p>
       </div>
     </section>
 
@@ -117,8 +118,8 @@
           <svg viewBox="0 0 24 24" focusable="false"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
         </span>
         <div>
-          <h2 id="timing-title">Reminder timing</h2>
-          <p>Control when a card starts appearing in your deadline digest.</p>
+          <h2 id="timing-title">{% trans "Reminder timing" %}</h2>
+          <p>{% trans "Control when a card starts appearing in your deadline digest." %}</p>
         </div>
       </div>
       <div class="panel-body">
@@ -126,8 +127,8 @@
           <span class="notif-row-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
           </span>
-          <label class="field-label notif-timing-label" for="id_reminder_lead_days">Days ahead to include</label>
-          <span class="field-hint notif-timing-hint" id="reminder-lead-days-hint">0 sends only cards due today or overdue. Choose up to 14 days ahead.</span>
+          <label class="field-label notif-timing-label" for="id_reminder_lead_days">{% trans "Days ahead to include" %}</label>
+          <span class="field-hint notif-timing-hint" id="reminder-lead-days-hint">{% trans "0 sends only cards due today or overdue. Choose up to 14 days ahead." %}</span>
           <div class="notif-timing-control">
             <input
               class="field-control notif-timing-input"
@@ -151,8 +152,8 @@
           <span class="notif-row-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>
           </span>
-          <label class="field-label notif-timing-label" for="id_timezone">Your timezone</label>
-          <span class="field-hint notif-timing-hint" id="timezone-hint">Decides what &ldquo;today&rdquo; means for your reminders.</span>
+          <label class="field-label notif-timing-label" for="id_timezone">{% trans "Your timezone" %}</label>
+          <span class="field-hint notif-timing-hint" id="timezone-hint">{% trans "Decides what “today” means for your reminders." %}</span>
           <div class="notif-timing-control">
             <select
               class="field-control notif-timing-input"
@@ -172,7 +173,7 @@
         </div>
 
         {% if preference.last_digest_sent_at %}
-          <p class="field-hint notif-last-digest">Last deadline digest sent {{ preference.last_digest_sent_at|date:"j M Y, H:i" }} UTC.</p>
+          <p class="field-hint notif-last-digest">{% trans "Last deadline digest sent" %} {{ preference.last_digest_sent_at|date:"j M Y, H:i" }} {% trans "UTC." %}</p>
         {% endif %}
       </div>
     </section>
@@ -180,11 +181,11 @@
     <div class="notifications-foot">
       <p class="notif-foot-note">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" fill="var(--ink)" /><path d="m8 12.5 2.5 2.5L16 9.5" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        <span>Your choices apply after you save.</span>
+        <span>{% trans "Your choices apply after you save." %}</span>
       </p>
       <div class="notif-foot-actions">
-        <button class="btn btn-text notif-reset-btn" type="submit" name="reset_defaults" value="1">Reset to defaults</button>
-        <button class="btn btn-primary notifications-save-btn" type="submit">Save preferences</button>
+        <button class="btn btn-text notif-reset-btn" type="submit" name="reset_defaults" value="1">{% trans "Reset to defaults" %}</button>
+        <button class="btn btn-primary notifications-save-btn" type="submit">{% trans "Save preferences" %}</button>
       </div>
     </div>
   </form>

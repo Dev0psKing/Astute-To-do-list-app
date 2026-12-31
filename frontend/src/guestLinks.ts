@@ -77,7 +77,7 @@ function linkRowHTML(link: GuestLinkEntry): string {
         }>Copy</button>
         ${
           canRevoke
-            ? `<button type="button" class="btn btn-danger btn-sm" data-revoke-guest-link="${esc(
+            ? tHTML`<button type="button" class="btn btn-danger btn-sm" data-revoke-guest-link="${esc(
                 link.id
               )}">Revoke</button>`
             : ""
@@ -95,17 +95,17 @@ function renderGuestLinksModal(): void {
   if (!body) return;
   const board = state.board;
   if (!board) {
-    body.innerHTML = `<div class="empty-state"><strong>No board selected</strong>Open a board first to manage guest links.</div>`;
+    body.innerHTML = tHTML`<div class="empty-state"><strong>No board selected</strong>Open a board first to manage guest links.</div>`;
     return;
   }
   const lists = board.lists;
   const listOptions = lists
     .map(
       (list) =>
-        `<option value="${esc(list.id)}">${esc(list.title)}</option>`
+        tHTML`<option value="${esc(list.id)}">${esc(list.title)}</option>`
     )
     .join("");
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">Share “${esc(
       board.name
     )}” with someone outside the workspace using a link. Viewer links are read-only; editor links let a guest add and edit cards in one list.</p>
@@ -145,12 +145,12 @@ function renderGuestLinksModal(): void {
       <h3 class="modal-subhead">Existing links</h3>
       ${
         loading && !links.length
-          ? `<p class="modal-note">Loading guest links…</p>`
+          ? tHTML`<p class="modal-note">Loading guest links…</p>`
           : loadError && !links.length
-          ? `<p class="modal-note" role="alert">${esc(loadError)}</p>`
+          ? tHTML`<p class="modal-note" role="alert">${esc(loadError)}</p>`
           : links.length
-          ? `<ul class="guest-link-list">${links.map(linkRowHTML).join("")}</ul>`
-          : `<p class="modal-note">No guest links yet.</p>`
+          ? tHTML`<ul class="guest-link-list">${links.map(linkRowHTML).join("")}</ul>`
+          : tHTML`<p class="modal-note">No guest links yet.</p>`
       }
     </div>`;
   bindGuestLinksModal();
@@ -337,7 +337,7 @@ export function openGuestLinksModal(): void {
   loadError = "";
   loading = true;
   lastCreatedId = null;
-  body.innerHTML = `<p class="modal-lead">Loading guest links…</p>`;
+  body.innerHTML = tHTML`<p class="modal-lead">Loading guest links…</p>`;
   openModal("guest-links-modal");
   void loadGuestLinks(board.id);
 }

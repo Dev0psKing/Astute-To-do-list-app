@@ -828,8 +828,8 @@ export async function flushOfflineQueue(): Promise<number> {
         const isCreate = entry.kind === "create";
         response = await fetch(
           isCreate
-            ? `/api/lists/${encodeURIComponent(entry.listId ?? "")}/items/`
-            : `/api/items/${encodeURIComponent(entry.itemId)}/`,
+            ? tHTML`/api/lists/${encodeURIComponent(entry.listId ?? "")}/items/`
+            : tHTML`/api/items/${encodeURIComponent(entry.itemId)}/`,
           {
           method: isCreate ? "POST" : "PATCH",
           headers: {
@@ -895,13 +895,13 @@ export function updateOfflineBanner(): void {
   if (text) {
     if (offline) {
       text.innerHTML = pending
-        ? `You're offline. ${esc(pending)} ${pending === 1 ? "change is" : "changes are"} saved on this device and will sync when you reconnect.`
+        ? tHTML`You're offline. ${esc(pending)} ${pending === 1 ? "change is" : "changes are"} saved on this device and will sync when you reconnect.`
         : "You're offline. Boards stay available from this device and changes save locally.";
     } else {
       const failed = readQueue().filter((entry) => Boolean(entry.error)).length;
       text.textContent = failed
-        ? `${failed} saved ${failed === 1 ? "change needs" : "changes need"} attention before syncing.`
-        : `Syncing ${pending} saved ${pending === 1 ? "change" : "changes"}…`;
+        ? tHTML`${failed} saved ${failed === 1 ? "change needs" : "changes need"} attention before syncing.`
+        : tHTML`Syncing ${pending} saved ${pending === 1 ? "change" : "changes"}…`;
     }
   }
 }

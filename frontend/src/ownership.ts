@@ -30,10 +30,10 @@ function renderTransferModal(): void {
   if (!body) return;
   const board = state.board;
   if (!board) {
-    body.innerHTML = `<div class="empty-state"><strong>No board selected</strong>Open a board first to transfer it.</div>`;
+    body.innerHTML = tHTML`<div class="empty-state"><strong>No board selected</strong>Open a board first to transfer it.</div>`;
     return;
   }
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">Hand over “${esc(
       board.name
     )}” to another Astute account. They become the board owner; you stay on the board as an admin.</p>
@@ -71,8 +71,8 @@ function bindTransferModal(): void {
     }
     void (async () => {
       const ok = await confirmAction({
-        title: `Transfer “${board.name}”?`,
-        message: `${email} will become the owner and can manage members, sharing and deletion. You will remain as a board admin.`,
+        title: tHTML`Transfer “${board.name}”?`,
+        message: tHTML`${email} will become the owner and can manage members, sharing and deletion. You will remain as a board admin.`,
         confirmLabel: "Transfer ownership",
       });
       if (!ok) return;
@@ -86,7 +86,7 @@ function bindTransferModal(): void {
         closeModal("transfer-modal");
         await refresh();
         toast(
-          `Transferred “${result.board.name}” to ${result.new_owner.name || result.new_owner.email}`
+          tHTML`Transferred “${result.board.name}” to ${result.new_owner.name || result.new_owner.email}`
         );
       } catch (error) {
         submitting = false;
@@ -107,7 +107,7 @@ export function openTransferModal(): void {
   if (!board || !(board.is_owner || board.role === "owner")) return;
   const body = $("#transfer-modal-body");
   if (!body) return;
-  body.innerHTML = `<p class="modal-lead">Loading transfer options…</p>`;
+  body.innerHTML = tHTML`<p class="modal-lead">Loading transfer options…</p>`;
   openModal("transfer-modal");
   renderTransferModal();
 }

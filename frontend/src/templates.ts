@@ -73,7 +73,7 @@ function newBoardFormHTML(template: BoardTemplate): string {
             ${workspaces
               .map(
                 (workspace) =>
-                  `<option value="${esc(workspace.id)}" ${
+                  tHTML`<option value="${esc(workspace.id)}" ${
                     scopeWorkspaceId === workspace.id ? "selected" : ""
                   }>${esc(workspace.name)}</option>`
               )
@@ -104,14 +104,14 @@ function templateRowHTML(template: BoardTemplate): string {
   const board = state.board;
   const canApplyToBoard = Boolean(board && canManageBoardLists(board));
   const badge = template.is_system
-    ? `<span class="template-badge is-system">Built-in</span>`
+    ? tHTML`<span class="template-badge is-system">Built-in</span>`
     : template.workspace
-    ? `<span class="template-badge">${esc(template.workspace.name)}</span>`
-    : `<span class="template-badge">Personal</span>`;
+    ? tHTML`<span class="template-badge">${esc(template.workspace.name)}</span>`
+    : tHTML`<span class="template-badge">Personal</span>`;
   const summary = [
-    `${counts.labels} ${counts.labels === 1 ? "label" : "labels"}`,
-    `${counts.lists} ${counts.lists === 1 ? "list" : "lists"}`,
-    `${counts.items} ${counts.items === 1 ? "card" : "cards"}`,
+    tHTML`${counts.labels} ${counts.labels === 1 ? "label" : "labels"}`,
+    tHTML`${counts.lists} ${counts.lists === 1 ? "list" : "lists"}`,
+    tHTML`${counts.items} ${counts.items === 1 ? "card" : "cards"}`,
   ].join(" · ");
   return `
     <li class="template-row" data-template-id="${esc(template.id)}">
@@ -124,13 +124,13 @@ function templateRowHTML(template: BoardTemplate): string {
       </div>
       ${
         template.description
-          ? `<p class="template-desc">${esc(template.description)}</p>`
+          ? tHTML`<p class="template-desc">${esc(template.description)}</p>`
           : ""
       }
       <div class="template-actions">
         ${
           canApplyToBoard
-            ? `<button type="button" class="btn btn-line btn-sm" data-template-apply-board="${esc(
+            ? tHTML`<button type="button" class="btn btn-line btn-sm" data-template-apply-board="${esc(
                 template.id
               )}">Apply to this board</button>`
             : ""
@@ -140,7 +140,7 @@ function templateRowHTML(template: BoardTemplate): string {
         )}">Use as new board</button>
         ${
           template.can_delete
-            ? `<button type="button" class="btn-text danger-text template-delete-btn" data-template-delete="${esc(
+            ? tHTML`<button type="button" class="btn-text danger-text template-delete-btn" data-template-delete="${esc(
                 template.id
               )}">Delete</button>`
             : ""
@@ -163,7 +163,7 @@ function renderTemplatesModal(): void {
   );
 
   const saveSection = canSaveBoard
-    ? `<details class="template-save-board">
+    ? tHTML`<details class="template-save-board">
          <summary>Save “${esc(board?.name ?? "this board")}” as a template</summary>
          <form id="template-save-form" class="template-save-form">
            <label class="sr-only" for="template-save-name">Template name</label>
@@ -177,22 +177,22 @@ function renderTemplatesModal(): void {
        </details>`
     : "";
 
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">Start from a reusable set of lists, labels and cards, or save this board for later.</p>
     <p class="form-error hidden" id="templates-error" role="alert" aria-live="assertive"></p>
     ${saveSection}
     ${
       loadingTemplates && !templates.length
-        ? `<p class="modal-note">Loading templates…</p>`
+        ? tHTML`<p class="modal-note">Loading templates…</p>`
         : templatesError && !templates.length
-        ? `<div class="empty-state"><strong>Could not load templates</strong>${esc(
+        ? tHTML`<div class="empty-state"><strong>Could not load templates</strong>${esc(
             templatesError
           )}</div>`
         : templates.length
-        ? `<ul class="template-list">${templates
+        ? tHTML`<ul class="template-list">${templates
             .map(templateRowHTML)
             .join("")}</ul>`
-        : `<p class="modal-note">No templates yet.</p>`
+        : tHTML`<p class="modal-note">No templates yet.</p>`
     }`;
 
   bindTemplatesModal();
@@ -232,7 +232,7 @@ function bindTemplatesModal(): void {
       })
       .then(async ({ template }) => {
         templates = [template, ...templates];
-        toast(`Saved “${template.name}” as a template`);
+        toast(tHTML`Saved “${template.name}” as a template`);
         await loadTemplates(scopeWorkspaceId);
       })
       .catch((error: unknown) => {
@@ -252,7 +252,7 @@ function bindTemplatesModal(): void {
       if (!template || !board) return;
       void (async () => {
         const ok = await confirmAction({
-          title: `Apply “${template.name}” to “${board.name}”?`,
+          title: tHTML`Apply “${template.name}” to “${board.name}”?`,
           message:
             "The template's labels, lists and cards will be added to this board. Existing cards stay as they are.",
           confirmLabel: "Apply template",
@@ -265,7 +265,7 @@ function bindTemplatesModal(): void {
           closeModal("templates-modal");
           await refresh();
           toast(
-            `Applied “${template.name}” · ${result.applied.lists_created} lists and ${result.applied.items_created} cards added`
+            tHTML`Applied “${template.name}” · ${result.applied.lists_created} lists and ${result.applied.items_created} cards added`
           );
         } catch (error) {
           button.disabled = false;
@@ -286,7 +286,7 @@ function bindTemplatesModal(): void {
       expandedNewBoardId = expandedNewBoardId === id ? null : id;
       renderTemplatesModal();
       const input = document.querySelector<HTMLInputElement>(
-        `[data-template-new-board-form="${CSS.escape(id)}"] [data-template-board-name]`
+        tHTML`[data-template-new-board-form="${CSS.escape(id)}"] [data-template-board-name]`
       );
       input?.focus();
       input?.select();
@@ -334,7 +334,7 @@ function bindTemplatesModal(): void {
           closeModal("templates-modal");
           await refresh();
           await selectBoard(result.board.id);
-          toast(`Created “${result.board.name}” from “${template.name}”`);
+          toast(tHTML`Created “${result.board.name}” from “${template.name}”`);
         })
         .catch((error: unknown) => {
           if (submit) submit.disabled = false;
@@ -353,7 +353,7 @@ function bindTemplatesModal(): void {
       if (!template) return;
       void (async () => {
         const ok = await confirmAction({
-          title: `Delete template “${template.name}”?`,
+          title: tHTML`Delete template “${template.name}”?`,
           message: "Boards already created from this template are not affected.",
           confirmLabel: "Delete template",
         });
@@ -364,7 +364,7 @@ function bindTemplatesModal(): void {
           templates = templates.filter((entry) => entry.id !== template.id);
           if (expandedNewBoardId === template.id) expandedNewBoardId = null;
           renderTemplatesModal();
-          toast(`Deleted template “${template.name}”`);
+          toast(tHTML`Deleted template “${template.name}”`);
         } catch (error) {
           button.disabled = false;
           setTemplatesError(
@@ -409,7 +409,7 @@ export function openTemplatesModal(workspaceId?: string): void {
   expandedNewBoardId = null;
   templates = [];
   templatesError = "";
-  body.innerHTML = `<p class="modal-lead">Loading templates…</p>`;
+  body.innerHTML = tHTML`<p class="modal-lead">Loading templates…</p>`;
   openModal("templates-modal");
   void loadTemplates(workspaceId);
 }

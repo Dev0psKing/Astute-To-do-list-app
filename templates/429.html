@@ -1,19 +1,20 @@
 {% extends "account/auth_base.html" %}
+{% load i18n %}
 
-{% block title %}Too many requests | Astute{% endblock %}
-{% block auth_panel_label %}Too many requests{% endblock %}
+{% block title %}{% trans "Too many requests | Astute" %}{% endblock %}
+{% block auth_panel_label %}{% trans "Too many requests" %}{% endblock %}
 
-{% block auth_headline %}Pause for<br />a moment.{% endblock %}
-{% block auth_support %}A short wait keeps sign-in and email verification secure.{% endblock %}
+{% block auth_headline %}{% trans "Pause for" %}<br />{% trans "a moment." %}{% endblock %}
+{% block auth_support %}{% trans "A short wait keeps sign-in and email verification secure." %}{% endblock %}
 
 {% block auth_messages %}{% endblock %}
 
 {% block auth_card %}
-<h2>Too many requests</h2>
-<p class="auth-card-lede">Repeated attempts are paused for a short time to protect your account and inbox. Wait a little while, then try again.</p>
+<h2>{% trans "Too many requests" %}</h2>
+<p class="auth-card-lede">{% trans "Repeated attempts are paused for a short time to protect your account and inbox. Wait a little while, then try again." %}</p>
 {% if user.is_authenticated %}
-<a class="auth-back" href="{% url 'dashboard' %}">Back to Astute</a>
+<a class="auth-back" href="{% url 'dashboard' %}">{% trans "Back to Astute" %}</a>
 {% else %}
-<a class="auth-back" href="{% url 'account_login' %}">Back to sign in</a>
+<a class="auth-back" href="{% url 'account_login' %}">{% trans "Back to sign in" %}</a>
 {% endif %}
 {% endblock %}

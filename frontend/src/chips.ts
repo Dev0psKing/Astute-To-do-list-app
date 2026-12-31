@@ -117,7 +117,7 @@ export function cardLabelHTML(label: ItemLabel): string {
 
 export function cardAssigneeHTML(assignee: ItemAssignee): string {
   const name = assignee.name || assignee.email;
-  const text = `Assigned to ${name}`;
+  const text = tHTML`Assigned to ${name}`;
   return avatarHTML(assignee, {
     className: "avatar card-assignee",
     title: text,
@@ -137,24 +137,24 @@ export function cardMetaHTML(
   const labels = item?.labels ?? [];
   const assignees = item?.assignees ?? [];
   const labelHTML = labels.length
-    ? `<span class="card-labels">${labels.map(cardLabelHTML).join("")}</span>`
+    ? tHTML`<span class="card-labels">${labels.map(cardLabelHTML).join("")}</span>`
     : "";
   let identityHTML = "";
   if (assignees.length) {
     const cap = density === "compact" ? 1 : 3;
     const shown = assignees.slice(0, cap);
     const overflow = assignees.length - shown.length;
-    identityHTML = `<span class="card-assignees">${shown.map(cardAssigneeHTML).join("")}${
+    identityHTML = tHTML`<span class="card-assignees">${shown.map(cardAssigneeHTML).join("")}${
       overflow > 0
-        ? `<span class="avatar card-assignee avatar-more" aria-hidden="true">+${overflow}</span>`
+        ? tHTML`<span class="avatar card-assignee avatar-more" aria-hidden="true">+${overflow}</span>`
         : ""
     }</span>`;
   } else if (item?.creator) {
     const creatorName = item.creator.name || item.creator.email;
-    identityHTML = `<span class="card-assignees">${avatarHTML(item.creator, {
+    identityHTML = tHTML`<span class="card-assignees">${avatarHTML(item.creator, {
       className: "avatar card-assignee",
-      title: `Created by ${creatorName}`,
-      ariaLabel: `Created by ${creatorName}`,
+      title: tHTML`Created by ${creatorName}`,
+      ariaLabel: tHTML`Created by ${creatorName}`,
     })}</span>`;
   } else {
     // No identity on the card face (absence is not rendered as text);
@@ -171,17 +171,17 @@ export function cardAriaMeta(
   const labels = item?.labels ?? [];
   const assignees = item?.assignees ?? [];
   const parts: string[] = [];
-  if (labels.length) parts.push(`Labels: ${labels.map((label) => label.name).join(", ")}.`);
+  if (labels.length) parts.push(tHTML`Labels: ${labels.map((label) => label.name).join(", ")}.`);
   if (assignees.length) {
     parts.push(
-      `Assigned to: ${assignees
+      tHTML`Assigned to: ${assignees
         .map((assignee) => assignee.name || assignee.email)
         .join(", ")}.`
     );
   }
   if (item?.creator && !assignees.some((a) => a.id === item.creator?.id)) {
     parts.push(
-      `Created by: ${item.creator.name || item.creator.email}.`
+      tHTML`Created by: ${item.creator.name || item.creator.email}.`
     );
   } else if (!item?.creator && !assignees.length) {
     parts.push("Unassigned.");
@@ -191,7 +191,7 @@ export function cardAriaMeta(
 
 function pickerEmptyHTML(editable: boolean, empty: string): string {
   return `<p class="picker-empty">${
-    editable ? `No ${empty} yet.` : `No ${empty}.`
+    editable ? tHTML`No ${empty} yet.` : tHTML`No ${empty}.`
   }</p>`;
 }
 
@@ -206,7 +206,7 @@ export function labelPickerHTML(
   const selected = new Set(selectedIds);
   const rows = list
     .map((label) => {
-      const id = `drawer-label-${label.id}`;
+      const id = tHTML`drawer-label-${label.id}`;
       const bg = normalizeHexColor(label.color);
       const ink = labelInkColor(bg);
       return `<li class="picker-row">
@@ -241,7 +241,7 @@ export function assigneePickerHTML(
       const userId = member.user_id ?? member.id;
       if (seen.has(userId)) return "";
       seen.add(userId);
-      const id = `drawer-assignee-${userId}`;
+      const id = tHTML`drawer-assignee-${userId}`;
       const name = member.name || member.email;
       return `<li class="picker-row">
         <label class="check-toggle picker-check" for="${esc(id)}">

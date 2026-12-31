@@ -1,0 +1,4238 @@
+{
+  "Sign in | Astute": {
+    "fr": "Connexion | Astute",
+    "es": "Iniciar sesión | Astute",
+    "pt": "Entrar | Astute",
+    "sw": "Ingia | Astute"
+  },
+  "Sign in": {
+    "fr": "Se connecter",
+    "es": "Iniciar sesión",
+    "pt": "Entrar",
+    "sw": "Ingia"
+  },
+  "Sign in to continue with your plans.": {
+    "fr": "Connectez-vous pour poursuivre vos projets.",
+    "es": "Inicia sesión para continuar con tus planes.",
+    "pt": "Entre para continuar com os seus planos.",
+    "sw": "Ingia ili kuendelea na mipango yako."
+  },
+  "Create account | Astute": {
+    "fr": "Créer un compte | Astute",
+    "es": "Crear cuenta | Astute",
+    "pt": "Criar conta | Astute",
+    "sw": "Fungua akaunti | Astute"
+  },
+  "Create account": {
+    "fr": "Créer un compte",
+    "es": "Crear cuenta",
+    "pt": "Criar conta",
+    "sw": "Fungua akaunti"
+  },
+  "Create an account": {
+    "fr": "Créer un compte",
+    "es": "Crear una cuenta",
+    "pt": "Criar uma conta",
+    "sw": "Fungua akaunti"
+  },
+  "Create your account": {
+    "fr": "Créez votre compte",
+    "es": "Crea tu cuenta",
+    "pt": "Crie a sua conta",
+    "sw": "Fungua akaunti yako"
+  },
+  "Creating account…": {
+    "fr": "Création du compte…",
+    "es": "Creando cuenta…",
+    "pt": "A criar conta…",
+    "sw": "Inafungua akaunti…"
+  },
+  "Welcome back": {
+    "fr": "Bon retour",
+    "es": "Bienvenido de nuevo",
+    "pt": "Bem-vindo de volta",
+    "sw": "Karibu tena"
+  },
+  "Welcome back to your workspace. Your next move starts here.": {
+    "fr": "Bon retour dans votre espace de travail. Votre prochaine étape commence ici.",
+    "es": "Bienvenido de nuevo a tu espacio de trabajo. Tu próximo paso empieza aquí.",
+    "pt": "Bem-vindo de volta ao seu espaço de trabalho. O seu próximo passo começa aqui.",
+    "sw": "Karibu tena kwenye nafasi yako ya kazi. Hatua yako inayofuata inaanza hapa."
+  },
+  "Pick up where": {
+    "fr": "Reprenez là où",
+    "es": "Retoma donde",
+    "pt": "Continue de onde",
+    "sw": "Endelea pale"
+  },
+  "you left off.": {
+    "fr": "vous vous étiez arrêté.",
+    "es": "lo dejaste.",
+    "pt": "parou.",
+    "sw": "ulipoishia."
+  },
+  "Plan with clarity.": {
+    "fr": "Planifiez sereinement.",
+    "es": "Planifica con claridad.",
+    "pt": "Planeie com clareza.",
+    "sw": "Panga kwa uwazi."
+  },
+  "Get things done.": {
+    "fr": "Passez à l'action.",
+    "es": "Consigue hacer las cosas.",
+    "pt": "Faça as coisas acontecerem.",
+    "sw": "Kamilisha mambo."
+  },
+  "Start organising your work with Astute.": {
+    "fr": "Commencez à organiser votre travail avec Astute.",
+    "es": "Empieza a organizar tu trabajo con Astute.",
+    "pt": "Comece a organizar o seu trabalho com o Astute.",
+    "sw": "Anza kupanga kazi zako na Astute."
+  },
+  "Your tasks, projects and plans. All in one place, ready for what comes next.": {
+    "fr": "Vos tâches, projets et plans. Au même endroit, prêts pour la suite.",
+    "es": "Tus tareas, proyectos y planes. Todo en un mismo lugar, listo para lo que venga.",
+    "pt": "As suas tarefas, projetos e planos. Tudo num só lugar, pronto para o que vem a seguir.",
+    "sw": "Kazi zako, miradi na mipango. Vyote mahali pamoja, tayari kwa kile kinachofuata."
+  },
+  "Email address": {
+    "fr": "Adresse e-mail",
+    "es": "Correo electrónico",
+    "pt": "Endereço de e-mail",
+    "sw": "Barua pepe"
+  },
+  "Email addresses": {
+    "fr": "Adresses e-mail",
+    "es": "Correos electrónicos",
+    "pt": "Endereços de e-mail",
+    "sw": "Anwani za barua pepe"
+  },
+  "Email addresses · Astute": {
+    "fr": "Adresses e-mail · Astute",
+    "es": "Correos electrónicos · Astute",
+    "pt": "Endereços de e-mail · Astute",
+    "sw": "Anwani za barua pepe · Astute"
+  },
+  "Email addresses on this account": {
+    "fr": "Adresses e-mail de ce compte",
+    "es": "Correos electrónicos de esta cuenta",
+    "pt": "Endereços de e-mail desta conta",
+    "sw": "Anwani za barua pepe za akaunti hii"
+  },
+  "Your email addresses": {
+    "fr": "Vos adresses e-mail",
+    "es": "Tus correos electrónicos",
+    "pt": "Os seus endereços de e-mail",
+    "sw": "Anwani zako za barua pepe"
+  },
+  "Password": {
+    "fr": "Mot de passe",
+    "es": "Contraseña",
+    "pt": "Palavra-passe",
+    "sw": "Nenosiri"
+  },
+  "Forgot password?": {
+    "fr": "Mot de passe oublié ?",
+    "es": "¿Olvidaste tu contraseña?",
+    "pt": "Esqueceu a palavra-passe?",
+    "sw": "Umesahau nenosiri?"
+  },
+  "Full name": {
+    "fr": "Nom complet",
+    "es": "Nombre completo",
+    "pt": "Nome completo",
+    "sw": "Jina kamili"
+  },
+  "Name shown on invitations": {
+    "fr": "Nom affiché sur les invitations",
+    "es": "Nombre que aparece en las invitaciones",
+    "pt": "Nome apresentado nos convites",
+    "sw": "Jina linaloonekana kwenye mialiko"
+  },
+  "Shown on invitations you send.": {
+    "fr": "Affiché sur les invitations que vous envoyez.",
+    "es": "Aparece en las invitaciones que envías.",
+    "pt": "Apresentado nos convites que envia.",
+    "sw": "Linaonekana kwenye mialiko unayotuma."
+  },
+  "At least 8 characters": {
+    "fr": "Au moins 8 caractères",
+    "es": "Al menos 8 caracteres",
+    "pt": "Pelo menos 8 caracteres",
+    "sw": "Angalau herufi 8"
+  },
+  "At least 8 characters. A longer passphrase or password manager works best.": {
+    "fr": "Au moins 8 caractères. Une phrase secrète plus longue ou un gestionnaire de mots de passe est préférable.",
+    "es": "Al menos 8 caracteres. Una frase de contraseña más larga o un gestor de contraseñas funciona mejor.",
+    "pt": "Pelo menos 8 caracteres. Uma frase-passe mais longa ou um gestor de palavras-passe funciona melhor.",
+    "sw": "Angalau herufi 8. Maneno marefu ya siri au kidhibiti cha nenosiri hufanya kazi vizuri zaidi."
+  },
+  "Confirm password": {
+    "fr": "Confirmer le mot de passe",
+    "es": "Confirmar contraseña",
+    "pt": "Confirmar palavra-passe",
+    "sw": "Thibitisha nenosiri"
+  },
+  "Confirm new password": {
+    "fr": "Confirmer le nouveau mot de passe",
+    "es": "Confirmar nueva contraseña",
+    "pt": "Confirmar nova palavra-passe",
+    "sw": "Thibitisha nenosiri jipya"
+  },
+  "Confirm your new password": {
+    "fr": "Confirmez votre nouveau mot de passe",
+    "es": "Confirma tu nueva contraseña",
+    "pt": "Confirme a nova palavra-passe",
+    "sw": "Thibitisha nenosiri lako jipya"
+  },
+  "New password": {
+    "fr": "Nouveau mot de passe",
+    "es": "Nueva contraseña",
+    "pt": "Nova palavra-passe",
+    "sw": "Nenosiri jipya"
+  },
+  "New password | Astute": {
+    "fr": "Nouveau mot de passe | Astute",
+    "es": "Nueva contraseña | Astute",
+    "pt": "Nova palavra-passe | Astute",
+    "sw": "Nenosiri jipya | Astute"
+  },
+  "Current password": {
+    "fr": "Mot de passe actuel",
+    "es": "Contraseña actual",
+    "pt": "Palavra-passe atual",
+    "sw": "Nenosiri la sasa"
+  },
+  "Change password": {
+    "fr": "Changer le mot de passe",
+    "es": "Cambiar contraseña",
+    "pt": "Alterar palavra-passe",
+    "sw": "Badilisha nenosiri"
+  },
+  "Change password · Astute": {
+    "fr": "Changer le mot de passe · Astute",
+    "es": "Cambiar contraseña · Astute",
+    "pt": "Alterar palavra-passe · Astute",
+    "sw": "Badilisha nenosiri · Astute"
+  },
+  "Enter current password": {
+    "fr": "Saisissez le mot de passe actuel",
+    "es": "Introduce la contraseña actual",
+    "pt": "Introduza a palavra-passe atual",
+    "sw": "Weka nenosiri la sasa"
+  },
+  "Enter your current password": {
+    "fr": "Saisissez votre mot de passe actuel",
+    "es": "Introduce tu contraseña actual",
+    "pt": "Introduza a sua palavra-passe atual",
+    "sw": "Weka nenosiri lako la sasa"
+  },
+  "Enter your new password": {
+    "fr": "Saisissez votre nouveau mot de passe",
+    "es": "Introduce tu nueva contraseña",
+    "pt": "Introduza a nova palavra-passe",
+    "sw": "Weka nenosiri lako jipya"
+  },
+  "Choose a strong password and avoid using the same password across sites.": {
+    "fr": "Choisissez un mot de passe fort et évitez de réutiliser le même mot de passe sur plusieurs sites.",
+    "es": "Elige una contraseña segura y evita usar la misma en varios sitios.",
+    "pt": "Escolha uma palavra-passe forte e evite usar a mesma em vários sites.",
+    "sw": "Chagua nenosiri imara na epuka kutumia nenosiri moja kwenye tovuti nyingi."
+  },
+  "Password changed": {
+    "fr": "Mot de passe modifié",
+    "es": "Contraseña cambiada",
+    "pt": "Palavra-passe alterada",
+    "sw": "Nenosiri limebadilishwa"
+  },
+  "Password changed | Astute": {
+    "fr": "Mot de passe modifié | Astute",
+    "es": "Contraseña cambiada | Astute",
+    "pt": "Palavra-passe alterada | Astute",
+    "sw": "Nenosiri limebadilishwa | Astute"
+  },
+  "Your password has been changed.": {
+    "fr": "Votre mot de passe a été modifié.",
+    "es": "Tu contraseña ha sido cambiada.",
+    "pt": "A sua palavra-passe foi alterada.",
+    "sw": "Nenosiri lako limebadilishwa."
+  },
+  "Your password has been changed. You can sign in with your new password now.": {
+    "fr": "Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
+    "es": "Tu contraseña ha sido cambiada. Ya puedes iniciar sesión con tu nueva contraseña.",
+    "pt": "A sua palavra-passe foi alterada. Já pode entrar com a nova palavra-passe.",
+    "sw": "Nenosiri lako limebadilishwa. Sasa unaweza kuingia kwa nenosiri lako jipya."
+  },
+  "All sorted.": {
+    "fr": "Tout est réglé.",
+    "es": "Todo listo.",
+    "pt": "Tudo pronto.",
+    "sw": "Yote yamekamilika."
+  },
+  "Set password": {
+    "fr": "Définir un mot de passe",
+    "es": "Establecer contraseña",
+    "pt": "Definir palavra-passe",
+    "sw": "Weka nenosiri"
+  },
+  "Set password · Astute": {
+    "fr": "Définir un mot de passe · Astute",
+    "es": "Establecer contraseña · Astute",
+    "pt": "Definir palavra-passe · Astute",
+    "sw": "Weka nenosiri · Astute"
+  },
+  "Create a password": {
+    "fr": "Créer un mot de passe",
+    "es": "Crear una contraseña",
+    "pt": "Criar uma palavra-passe",
+    "sw": "Unda nenosiri"
+  },
+  "Use at least 8 characters.": {
+    "fr": "Utilisez au moins 8 caractères.",
+    "es": "Usa al menos 8 caracteres.",
+    "pt": "Use pelo menos 8 caracteres.",
+    "sw": "Tumia angalau herufi 8."
+  },
+  "Use at least 8 characters. A unique passphrase or a password manager works best.": {
+    "fr": "Utilisez au moins 8 caractères. Une phrase secrète unique ou un gestionnaire de mots de passe est préférable.",
+    "es": "Usa al menos 8 caracteres. Una frase de contraseña única o un gestor de contraseñas funciona mejor.",
+    "pt": "Use pelo menos 8 caracteres. Uma frase-passe única ou um gestor de palavras-passe funciona melhor.",
+    "sw": "Tumia angalau herufi 8. Maneno ya siri ya kipekee au kidhibiti cha nenosiri hufanya kazi vizuri zaidi."
+  },
+  "Your account doesn't have a password yet. Add one so you can sign in with your email as well as your connected account.": {
+    "fr": "Votre compte n'a pas encore de mot de passe. Ajoutez-en un pour vous connecter avec votre e-mail en plus de votre compte connecté.",
+    "es": "Tu cuenta aún no tiene contraseña. Añade una para iniciar sesión con tu correo electrónico además de tu cuenta conectada.",
+    "pt": "A sua conta ainda não tem palavra-passe. Adicione uma para entrar com o seu e-mail além da sua conta ligada.",
+    "sw": "Akaunti yako haina nenosiri bado. Ongeza moja ili uweze kuingia kwa barua pepe yako pamoja na akaunti yako iliyounganishwa."
+  },
+  "Save password": {
+    "fr": "Enregistrer le mot de passe",
+    "es": "Guardar contraseña",
+    "pt": "Guardar palavra-passe",
+    "sw": "Hifadhi nenosiri"
+  },
+  "Saving password…": {
+    "fr": "Enregistrement du mot de passe…",
+    "es": "Guardando contraseña…",
+    "pt": "A guardar palavra-passe…",
+    "sw": "Inahifadhi nenosiri…"
+  },
+  "Reset password | Astute": {
+    "fr": "Réinitialiser le mot de passe | Astute",
+    "es": "Restablecer contraseña | Astute",
+    "pt": "Redefinir palavra-passe | Astute",
+    "sw": "Weka upya nenosiri | Astute"
+  },
+  "Reset your password": {
+    "fr": "Réinitialisez votre mot de passe",
+    "es": "Restablece tu contraseña",
+    "pt": "Redefina a sua palavra-passe",
+    "sw": "Weka upya nenosiri lako"
+  },
+  "Enter your email address and we’ll help you get back into your account.": {
+    "fr": "Saisissez votre adresse e-mail et nous vous aiderons à retrouver l'accès à votre compte.",
+    "es": "Introduce tu correo electrónico y te ayudaremos a recuperar el acceso a tu cuenta.",
+    "pt": "Introduza o seu endereço de e-mail e ajudá-lo-emos a recuperar o acesso à sua conta.",
+    "sw": "Weka anwani yako ya barua pepe na tutakusaidia kurejesha akaunti yako."
+  },
+  "Forgot your password? It happens. Let’s get you back into your account.": {
+    "fr": "Mot de passe oublié ? Cela arrive. Retrouvons l'accès à votre compte.",
+    "es": "¿Olvidaste tu contraseña? Sucede. Vamos a recuperar el acceso a tu cuenta.",
+    "pt": "Esqueceu a palavra-passe? Acontece. Vamos recuperar o acesso à sua conta.",
+    "sw": "Umesahau nenosiri? Inatokea. Hebu tukurudishe kwenye akaunti yako."
+  },
+  "Let’s get you": {
+    "fr": "Retrouvons",
+    "es": "Recuperemos",
+    "pt": "Vamos recuperar",
+    "sw": "Hebu tukurudishe"
+  },
+  "back on track.": {
+    "fr": "votre élan.",
+    "es": "el acceso.",
+    "pt": "o acesso.",
+    "sw": "kwenye njia."
+  },
+  "One last step, then you’re back into your workspace.": {
+    "fr": "Une dernière étape, puis vous retrouvez votre espace de travail.",
+    "es": "Un último paso y vuelves a tu espacio de trabajo.",
+    "pt": "Só mais um passo e está de volta ao seu espaço de trabalho.",
+    "sw": "Hatua moja tu ya mwisho, kisha unarudi kwenye nafasi yako ya kazi."
+  },
+  "Choose a new password": {
+    "fr": "Choisissez un nouveau mot de passe",
+    "es": "Elige una nueva contraseña",
+    "pt": "Escolha uma nova palavra-passe",
+    "sw": "Chagua nenosiri jipya"
+  },
+  "Send reset link": {
+    "fr": "Envoyer le lien de réinitialisation",
+    "es": "Enviar enlace de restablecimiento",
+    "pt": "Enviar ligação de redefinição",
+    "sw": "Tuma kiungo cha kuweka upya"
+  },
+  "Sending reset link…": {
+    "fr": "Envoi du lien de réinitialisation…",
+    "es": "Enviando enlace de restablecimiento…",
+    "pt": "A enviar ligação de redefinição…",
+    "sw": "Inatuma kiungo cha kuweka upya…"
+  },
+  "Reset link sent": {
+    "fr": "Lien de réinitialisation envoyé",
+    "es": "Enlace de restablecimiento enviado",
+    "pt": "Ligação de redefinição enviada",
+    "sw": "Kiungo cha kuweka upya kimetumwa"
+  },
+  "Check your inbox": {
+    "fr": "Consultez votre boîte de réception",
+    "es": "Revisa tu bandeja de entrada",
+    "pt": "Verifique a sua caixa de entrada",
+    "sw": "Angalia kikasha chako"
+  },
+  "Check your inbox.": {
+    "fr": "Consultez votre boîte de réception.",
+    "es": "Revisa tu bandeja de entrada.",
+    "pt": "Verifique a sua caixa de entrada.",
+    "sw": "Angalia kikasha chako."
+  },
+  "Check your inbox | Astute": {
+    "fr": "Consultez votre boîte de réception | Astute",
+    "es": "Revisa tu bandeja de entrada | Astute",
+    "pt": "Verifique a sua caixa de entrada | Astute",
+    "sw": "Angalia kikasha chako | Astute"
+  },
+  "If an account exists for that email, a reset link is on its way.": {
+    "fr": "Si un compte existe pour cet e-mail, un lien de réinitialisation est en route.",
+    "es": "Si existe una cuenta para ese correo, el enlace de restablecimiento está en camino.",
+    "pt": "Se existir uma conta para esse e-mail, a ligação de redefinição está a caminho.",
+    "sw": "Ikiwa akaunti ipo kwa barua pepe hiyo, kiungo cha kuweka upya kinakuja."
+  },
+  "If an account exists for that email, we have sent password reset instructions.": {
+    "fr": "Si un compte existe pour cet e-mail, nous avons envoyé les instructions de réinitialisation du mot de passe.",
+    "es": "Si existe una cuenta para ese correo, hemos enviado las instrucciones para restablecer la contraseña.",
+    "pt": "Se existir uma conta para esse e-mail, enviámos as instruções para redefinir a palavra-passe.",
+    "sw": "Ikiwa akaunti ipo kwa barua pepe hiyo, tumetuma maelekezo ya kuweka upya nenosiri."
+  },
+  "Back to sign in": {
+    "fr": "Retour à la connexion",
+    "es": "Volver a iniciar sesión",
+    "pt": "Voltar a entrar",
+    "sw": "Rudi kwenye kuingia"
+  },
+  "Back to Astute": {
+    "fr": "Retour à Astute",
+    "es": "Volver a Astute",
+    "pt": "Voltar ao Astute",
+    "sw": "Rudi kwa Astute"
+  },
+  "Link expired": {
+    "fr": "Lien expiré",
+    "es": "Enlace caducado",
+    "pt": "Ligação expirada",
+    "sw": "Kiungo kimeisha muda"
+  },
+  "This reset link has expired or was already used.": {
+    "fr": "Ce lien de réinitialisation a expiré ou a déjà été utilisé.",
+    "es": "Este enlace de restablecimiento ha caducado o ya se usó.",
+    "pt": "Esta ligação de redefinição expirou ou já foi utilizada.",
+    "sw": "Kiungo hiki cha kuweka upya kimeisha muda au tayari kimetumika."
+  },
+  "Send a new one": {
+    "fr": "Envoyer un nouveau lien",
+    "es": "Enviar uno nuevo",
+    "pt": "Enviar uma nova",
+    "sw": "Tuma kipya"
+  },
+  "Already have an account?": {
+    "fr": "Vous avez déjà un compte ?",
+    "es": "¿Ya tienes una cuenta?",
+    "pt": "Já tem uma conta?",
+    "sw": "Tayari una akaunti?"
+  },
+  "New to Astute?": {
+    "fr": "Nouveau sur Astute ?",
+    "es": "¿Nuevo en Astute?",
+    "pt": "Novo no Astute?",
+    "sw": "Mgeni kwa Astute?"
+  },
+  "Verify your email": {
+    "fr": "Vérifiez votre e-mail",
+    "es": "Verifica tu correo electrónico",
+    "pt": "Verifique o seu e-mail",
+    "sw": "Thibitisha barua pepe yako"
+  },
+  "Verify your email | Astute": {
+    "fr": "Vérifiez votre e-mail | Astute",
+    "es": "Verifica tu correo electrónico | Astute",
+    "pt": "Verifique o seu e-mail | Astute",
+    "sw": "Thibitisha barua pepe yako | Astute"
+  },
+  "Verify your email address": {
+    "fr": "Vérifiez votre adresse e-mail",
+    "es": "Verifica tu dirección de correo electrónico",
+    "pt": "Verifique o seu endereço de e-mail",
+    "sw": "Thibitisha anwani yako ya barua pepe"
+  },
+  "Enter your code.": {
+    "fr": "Saisissez votre code.",
+    "es": "Introduce tu código.",
+    "pt": "Introduza o seu código.",
+    "sw": "Weka msimbo wako."
+  },
+  "A short code keeps your account secure and works in the installed app, too.": {
+    "fr": "Un code court protège votre compte et fonctionne aussi dans l'application installée.",
+    "es": "Un código corto mantiene tu cuenta segura y también funciona en la aplicación instalada.",
+    "pt": "Um código curto mantém a sua conta segura e também funciona na aplicação instalada.",
+    "sw": "Msimbo mfupi unalinda akaunti yako na pia hufanya kazi kwenye programu iliyosakinishwa."
+  },
+  "Enter the 6-digit code we sent to": {
+    "fr": "Saisissez le code à 6 chiffres que nous avons envoyé à",
+    "es": "Introduce el código de 6 dígitos que enviamos a",
+    "pt": "Introduza o código de 6 dígitos que enviámos para",
+    "sw": "Weka msimbo wa tarakimu 6 tuliotuma kwa"
+  },
+  ". The code expires in 15 minutes.": {
+    "fr": ". Le code expire dans 15 minutes.",
+    "es": ". El código caduca en 15 minutos.",
+    "pt": ". O código expira em 15 minutos.",
+    "sw": ". Msimbo unaisha muda baada ya dakika 15."
+  },
+  "Verification code": {
+    "fr": "Code de vérification",
+    "es": "Código de verificación",
+    "pt": "Código de verificação",
+    "sw": "Msimbo wa uthibitishaji"
+  },
+  "Verify email": {
+    "fr": "Vérifier l'e-mail",
+    "es": "Verificar correo",
+    "pt": "Verificar e-mail",
+    "sw": "Thibitisha barua pepe"
+  },
+  "Verifying...": {
+    "fr": "Vérification...",
+    "es": "Verificando...",
+    "pt": "A verificar...",
+    "sw": "Inathibitisha..."
+  },
+  "Send a new code": {
+    "fr": "Envoyer un nouveau code",
+    "es": "Enviar un nuevo código",
+    "pt": "Enviar um novo código",
+    "sw": "Tuma msimbo mpya"
+  },
+  "Use a different email address": {
+    "fr": "Utiliser une autre adresse e-mail",
+    "es": "Usar otra dirección de correo electrónico",
+    "pt": "Usar outro endereço de e-mail",
+    "sw": "Tumia anwani nyingine ya barua pepe"
+  },
+  "New email address": {
+    "fr": "Nouvelle adresse e-mail",
+    "es": "Nueva dirección de correo electrónico",
+    "pt": "Novo endereço de e-mail",
+    "sw": "Anwani mpya ya barua pepe"
+  },
+  "We will send a new 6-digit code to this address.": {
+    "fr": "Nous enverrons un nouveau code à 6 chiffres à cette adresse.",
+    "es": "Enviaremos un nuevo código de 6 dígitos a esta dirección.",
+    "pt": "Enviaremos um novo código de 6 dígitos para este endereço.",
+    "sw": "Tutatuma msimbo mpya wa tarakimu 6 kwa anwani hii."
+  },
+  "Send code to new address": {
+    "fr": "Envoyer le code à la nouvelle adresse",
+    "es": "Enviar código a la nueva dirección",
+    "pt": "Enviar código para o novo endereço",
+    "sw": "Tuma msimbo kwenye anwani mpya"
+  },
+  "Changed your mind?": {
+    "fr": "Vous avez changé d'avis ?",
+    "es": "¿Has cambiado de opinión?",
+    "pt": "Mudou de ideias?",
+    "sw": "Umebadili mawazo?"
+  },
+  "Back to email settings": {
+    "fr": "Retour aux paramètres e-mail",
+    "es": "Volver a ajustes de correo",
+    "pt": "Voltar às definições de e-mail",
+    "sw": "Rudi kwenye mipangilio ya barua pepe"
+  },
+  "Need to start over?": {
+    "fr": "Besoin de recommencer ?",
+    "es": "¿Necesitas empezar de nuevo?",
+    "pt": "Precisa de começar de novo?",
+    "sw": "Unahitaji kuanza upya?"
+  },
+  "Cancel and sign in": {
+    "fr": "Annuler et se connecter",
+    "es": "Cancelar e iniciar sesión",
+    "pt": "Cancelar e entrar",
+    "sw": "Ghairi na uingie"
+  },
+  "Cancel": {
+    "fr": "Annuler",
+    "es": "Cancelar",
+    "pt": "Cancelar",
+    "sw": "Ghairi"
+  },
+  "Pause for": {
+    "fr": "Pause pour",
+    "es": "Pausa por",
+    "pt": "Pausa por",
+    "sw": "Pumzika kwa"
+  },
+  "a moment.": {
+    "fr": "un instant.",
+    "es": "un momento.",
+    "pt": "um momento.",
+    "sw": "muda kidogo."
+  },
+  "A short wait keeps sign-in and email verification secure.": {
+    "fr": "Une courte attente protège la connexion et la vérification e-mail.",
+    "es": "Una breve espera mantiene seguros el inicio de sesión y la verificación de correo.",
+    "pt": "Uma breve espera mantém seguros o início de sessão e a verificação de e-mail.",
+    "sw": "Kusubiri kidogo kunalinda kuingia na uthibitishaji wa barua pepe."
+  },
+  "Too many requests": {
+    "fr": "Trop de requêtes",
+    "es": "Demasiadas solicitudes",
+    "pt": "Demasiados pedidos",
+    "sw": "Maombi mengi mno"
+  },
+  "Too many requests | Astute": {
+    "fr": "Trop de requêtes | Astute",
+    "es": "Demasiadas solicitudes | Astute",
+    "pt": "Demasiados pedidos | Astute",
+    "sw": "Maombi mengi mno | Astute"
+  },
+  "Too many attempts | Todo-List": {
+    "fr": "Trop de tentatives | Astute",
+    "es": "Demasiados intentos | Astute",
+    "pt": "Demasiadas tentativas | Astute",
+    "sw": "Majaribio mengi mno | Astute"
+  },
+  "Repeated attempts are paused for a short time to protect your account and inbox. Wait a little while, then try again.": {
+    "fr": "Les tentatives répétées sont mises en pause un court instant pour protéger votre compte et votre boîte de réception. Patientez un peu, puis réessayez.",
+    "es": "Los intentos repetidos se pausan durante un breve tiempo para proteger tu cuenta y tu bandeja de entrada. Espera un poco y vuelve a intentarlo.",
+    "pt": "As tentativas repetidas são pausadas durante um curto período para proteger a sua conta e a sua caixa de entrada. Aguarde um pouco e tente novamente.",
+    "sw": "Majaribio ya mara kwa mara yamesimamishwa kwa muda mfupi kulinda akaunti yako na kikasha chako. Subiri kidogo, kisha ujaribu tena."
+  },
+  "Show": {
+    "fr": "Afficher",
+    "es": "Mostrar",
+    "pt": "Mostrar",
+    "sw": "Onyesha"
+  },
+  "Show password": {
+    "fr": "Afficher le mot de passe",
+    "es": "Mostrar contraseña",
+    "pt": "Mostrar palavra-passe",
+    "sw": "Onyesha nenosiri"
+  },
+  "Hide password": {
+    "fr": "Masquer le mot de passe",
+    "es": "Ocultar contraseña",
+    "pt": "Ocultar palavra-passe",
+    "sw": "Ficha nenosiri"
+  },
+  "Hide": {
+    "fr": "Masquer",
+    "es": "Ocultar",
+    "pt": "Ocultar",
+    "sw": "Ficha"
+  },
+  "Sign out": {
+    "fr": "Se déconnecter",
+    "es": "Cerrar sesión",
+    "pt": "Sair",
+    "sw": "Toka"
+  },
+  "Sign out · Astute": {
+    "fr": "Se déconnecter · Astute",
+    "es": "Cerrar sesión · Astute",
+    "pt": "Sair · Astute",
+    "sw": "Toka · Astute"
+  },
+  "Are you sure you want to sign out of Todo-List on this device?": {
+    "fr": "Voulez-vous vraiment vous déconnecter d'Astute sur cet appareil ?",
+    "es": "¿Seguro que quieres cerrar sesión en Astute en este dispositivo?",
+    "pt": "Tem a certeza de que quer sair do Astute neste dispositivo?",
+    "sw": "Una uhakika unataka kutoka kwenye Astute kwenye kifaa hiki?"
+  },
+  "Signing out ends this session. You'll need to enter your credentials again to get back to your boards.": {
+    "fr": "Se déconnecter met fin à cette session. Vous devrez saisir à nouveau vos identifiants pour retrouver vos tableaux.",
+    "es": "Cerrar sesión termina esta sesión. Tendrás que introducir tus credenciales de nuevo para volver a tus tableros.",
+    "pt": "Sair termina esta sessão. Terá de introduzir novamente as suas credenciais para voltar aos seus quadros.",
+    "sw": "Kutoka kunamaliza kipindi hiki. Utahitaji kuweka tena taarifa zako za kuingia ili kurudi kwenye mbao zako."
+  },
+  "Stay signed in": {
+    "fr": "Rester connecté",
+    "es": "Seguir con la sesión iniciada",
+    "pt": "Manter sessão iniciada",
+    "sw": "Baki umeingia"
+  },
+  "Account settings": {
+    "fr": "Paramètres du compte",
+    "es": "Ajustes de la cuenta",
+    "pt": "Definições da conta",
+    "sw": "Mipangilio ya akaunti"
+  },
+  "Account settings · Astute": {
+    "fr": "Paramètres du compte · Astute",
+    "es": "Ajustes de la cuenta · Astute",
+    "pt": "Definições da conta · Astute",
+    "sw": "Mipangilio ya akaunti · Astute"
+  },
+  "Account": {
+    "fr": "Compte",
+    "es": "Cuenta",
+    "pt": "Conta",
+    "sw": "Akaunti"
+  },
+  "Account menu": {
+    "fr": "Menu du compte",
+    "es": "Menú de la cuenta",
+    "pt": "Menu da conta",
+    "sw": "Menyu ya akaunti"
+  },
+  "Astute boards": {
+    "fr": "Tableaux Astute",
+    "es": "Tableros de Astute",
+    "pt": "Quadros do Astute",
+    "sw": "Mbao za Astute"
+  },
+  "Open boards": {
+    "fr": "Ouvrir les tableaux",
+    "es": "Abrir tableros",
+    "pt": "Abrir quadros",
+    "sw": "Fungua mbao"
+  },
+  "Open board": {
+    "fr": "Ouvrir le tableau",
+    "es": "Abrir tablero",
+    "pt": "Abrir quadro",
+    "sw": "Fungua ubao"
+  },
+  "Back to boards": {
+    "fr": "Retour aux tableaux",
+    "es": "Volver a los tableros",
+    "pt": "Voltar aos quadros",
+    "sw": "Rudi kwenye mbao"
+  },
+  "Settings": {
+    "fr": "Paramètres",
+    "es": "Ajustes",
+    "pt": "Definições",
+    "sw": "Mipangilio"
+  },
+  "Profile": {
+    "fr": "Profil",
+    "es": "Perfil",
+    "pt": "Perfil",
+    "sw": "Wasifu"
+  },
+  "Profile | Astute": {
+    "fr": "Profil | Astute",
+    "es": "Perfil | Astute",
+    "pt": "Perfil | Astute",
+    "sw": "Wasifu | Astute"
+  },
+  "Profile picture": {
+    "fr": "Photo de profil",
+    "es": "Foto de perfil",
+    "pt": "Fotografia de perfil",
+    "sw": "Picha ya wasifu"
+  },
+  "Your current profile picture": {
+    "fr": "Votre photo de profil actuelle",
+    "es": "Tu foto de perfil actual",
+    "pt": "A sua fotografia de perfil atual",
+    "sw": "Picha yako ya sasa ya wasifu"
+  },
+  "Plans & support": {
+    "fr": "Offres et assistance",
+    "es": "Planes y soporte",
+    "pt": "Planos e suporte",
+    "sw": "Mipango na usaidizi"
+  },
+  "Plans and support": {
+    "fr": "Offres et assistance",
+    "es": "Planes y soporte",
+    "pt": "Planos e suporte",
+    "sw": "Mipango na usaidizi"
+  },
+  "Plans & support Astute": {
+    "fr": "Offres et assistance Astute",
+    "es": "Planes y soporte Astute",
+    "pt": "Planos e suporte Astute",
+    "sw": "Mipango na usaidizi Astute"
+  },
+  "Plans & support Astute ": {
+    "fr": "Offres et assistance Astute ",
+    "es": "Planes y soporte Astute ",
+    "pt": "Planos e suporte Astute ",
+    "sw": "Mipango na usaidizi Astute "
+  },
+  "Help & FAQ": {
+    "fr": "Aide et FAQ",
+    "es": "Ayuda y preguntas frecuentes",
+    "pt": "Ajuda e FAQ",
+    "sw": "Usaidizi na Maswali"
+  },
+  "Help": {
+    "fr": "Aide",
+    "es": "Ayuda",
+    "pt": "Ajuda",
+    "sw": "Usaidizi"
+  },
+  "Delete account": {
+    "fr": "Supprimer le compte",
+    "es": "Eliminar cuenta",
+    "pt": "Eliminar conta",
+    "sw": "Futa akaunti"
+  },
+  "Delete account · Astute": {
+    "fr": "Supprimer le compte · Astute",
+    "es": "Eliminar cuenta · Astute",
+    "pt": "Eliminar conta · Astute",
+    "sw": "Futa akaunti · Astute"
+  },
+  "Report a bug": {
+    "fr": "Signaler un bug",
+    "es": "Informar de un error",
+    "pt": "Comunicar um erro",
+    "sw": "Ripoti hitilafu"
+  },
+  "Send feedback": {
+    "fr": "Envoyer un avis",
+    "es": "Enviar comentarios",
+    "pt": "Enviar feedback",
+    "sw": "Tuma maoni"
+  },
+  "Security & two-factor": {
+    "fr": "Sécurité et double authentification",
+    "es": "Seguridad y doble factor",
+    "pt": "Segurança e dois fatores",
+    "sw": "Usalama na uthibitishaji mara mbili"
+  },
+  "Security & 2FA": {
+    "fr": "Sécurité et 2FA",
+    "es": "Seguridad y 2FA",
+    "pt": "Segurança e 2FA",
+    "sw": "Usalama na 2FA"
+  },
+  "Security": {
+    "fr": "Sécurité",
+    "es": "Seguridad",
+    "pt": "Segurança",
+    "sw": "Usalama"
+  },
+  "Connections": {
+    "fr": "Connexions",
+    "es": "Conexiones",
+    "pt": "Ligações",
+    "sw": "Miunganisho"
+  },
+  "Notifications": {
+    "fr": "Notifications",
+    "es": "Notificaciones",
+    "pt": "Notificações",
+    "sw": "Arifa"
+  },
+  "Log out": {
+    "fr": "Se déconnecter",
+    "es": "Cerrar sesión",
+    "pt": "Sair",
+    "sw": "Toka"
+  },
+  "Preferences": {
+    "fr": "Préférences",
+    "es": "Preferencias",
+    "pt": "Preferências",
+    "sw": "Mapendeleo"
+  },
+  "Owner analytics": {
+    "fr": "Analytique du propriétaire",
+    "es": "Analítica del propietario",
+    "pt": "Análise do proprietário",
+    "sw": "Uchambuzi wa mmiliki"
+  },
+  "Trash": {
+    "fr": "Corbeille",
+    "es": "Papelera",
+    "pt": "Reciclagem",
+    "sw": "Takataka"
+  },
+  "Export": {
+    "fr": "Exporter",
+    "es": "Exportar",
+    "pt": "Exportar",
+    "sw": "Hamisha"
+  },
+  "Import": {
+    "fr": "Importer",
+    "es": "Importar",
+    "pt": "Importar",
+    "sw": "Leta"
+  },
+  "Your name": {
+    "fr": "Votre nom",
+    "es": "Tu nombre",
+    "pt": "O seu nome",
+    "sw": "Jina lako"
+  },
+  "Your account is secure": {
+    "fr": "Votre compte est sécurisé",
+    "es": "Tu cuenta está segura",
+    "pt": "A sua conta está segura",
+    "sw": "Akaunti yako ni salama"
+  },
+  "Your account security": {
+    "fr": "Sécurité de votre compte",
+    "es": "Seguridad de tu cuenta",
+    "pt": "Segurança da sua conta",
+    "sw": "Usalama wa akaunti yako"
+  },
+  "Two-factor authentication is on. Signing in asks for a code from your authenticator app.": {
+    "fr": "La double authentification est activée. La connexion demande un code de votre application d'authentification.",
+    "es": "La autenticación en dos pasos está activada. Al iniciar sesión se pide un código de tu aplicación de autenticación.",
+    "pt": "A autenticação de dois fatores está ativada. Ao entrar, é pedido um código da sua aplicação de autenticação.",
+    "sw": "Uthibitishaji wa hatua mbili umewashwa. Kuingia kunahitaji msimbo kutoka kwenye programu yako ya uthibitishaji."
+  },
+  "Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step.": {
+    "fr": "La double authentification est désactivée. Activez une application d'authentification pour ajouter une seconde étape de connexion.",
+    "es": "La autenticación en dos pasos está desactivada. Activa una aplicación de autenticación para añadir un segundo paso al iniciar sesión.",
+    "pt": "A autenticação de dois fatores está desativada. Ative uma aplicação de autenticação para adicionar um segundo passo ao entrar.",
+    "sw": "Uthibitishaji wa hatua mbili umezimwa. Washa programu ya uthibitishaji ili kuongeza hatua ya pili ya kuingia."
+  },
+  "Two-factor on": {
+    "fr": "Double authentification activée",
+    "es": "Doble factor activado",
+    "pt": "Dois fatores ativados",
+    "sw": "Hatua mbili imewashwa"
+  },
+  "Two-factor off": {
+    "fr": "Double authentification désactivée",
+    "es": "Doble factor desactivado",
+    "pt": "Dois fatores desativados",
+    "sw": "Hatua mbili imezimwa"
+  },
+  "Secure account": {
+    "fr": "Compte sécurisé",
+    "es": "Cuenta segura",
+    "pt": "Conta segura",
+    "sw": "Akaunti salama"
+  },
+  "Set up 2FA": {
+    "fr": "Activer la 2FA",
+    "es": "Configurar 2FA",
+    "pt": "Configurar 2FA",
+    "sw": "Weka 2FA"
+  },
+  "Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead.": {
+    "fr": "Votre nom apparaît sur les invitations que vous envoyez et pour les personnes avec qui vous partagez des tableaux ou des listes. Si vous le laissez vide, Astute utilise votre adresse e-mail à la place.",
+    "es": "Tu nombre aparece en las invitaciones que envías y para las personas con las que compartes tableros o listas. Si lo dejas en blanco, Astute usa tu dirección de correo electrónico en su lugar.",
+    "pt": "O seu nome aparece nos convites que envia e para as pessoas com quem partilha quadros ou listas. Se o deixar em branco, o Astute usa o seu endereço de e-mail.",
+    "sw": "Jina lako linaonekana kwenye mialiko unayotuma na kwa watu unaoshirikiana nao mbao au orodha. Ukiliacha wazi, Astute hutumia anwani yako ya barua pepe."
+  },
+  "Shown next to your name on boards, cards and comments. Square crops are automatic.": {
+    "fr": "Affichée à côté de votre nom sur les tableaux, les cartes et les commentaires. Le recadrage carré est automatique.",
+    "es": "Se muestra junto a tu nombre en tableros, tarjetas y comentarios. El recorte cuadrado es automático.",
+    "pt": "Apresentada ao lado do seu nome em quadros, cartões e comentários. O recorte quadrado é automático.",
+    "sw": "Inaonekana kando ya jina lako kwenye mbao, kadi na maoni. Ukataji wa mraba hufanyika kiotomatiki."
+  },
+  "Shown instead of your email on collaboration invitations.": {
+    "fr": "Affiché au lieu de votre e-mail sur les invitations à collaborer.",
+    "es": "Se muestra en lugar de tu correo en las invitaciones de colaboración.",
+    "pt": "Apresentado em vez do seu e-mail nos convites de colaboração.",
+    "sw": "Linaonekana badala ya barua pepe yako kwenye mialiko ya kushirikiana."
+  },
+  "Upload a picture": {
+    "fr": "Téléverser une image",
+    "es": "Subir una imagen",
+    "pt": "Carregar uma imagem",
+    "sw": "Pakia picha"
+  },
+  "Upload picture": {
+    "fr": "Téléverser l'image",
+    "es": "Subir imagen",
+    "pt": "Carregar imagem",
+    "sw": "Pakia picha"
+  },
+  "Remove picture": {
+    "fr": "Supprimer l'image",
+    "es": "Eliminar imagen",
+    "pt": "Remover imagem",
+    "sw": "Ondoa picha"
+  },
+  "Change picture": {
+    "fr": "Changer l'image",
+    "es": "Cambiar imagen",
+    "pt": "Alterar imagem",
+    "sw": "Badilisha picha"
+  },
+  "No file chosen": {
+    "fr": "Aucun fichier choisi",
+    "es": "Ningún archivo seleccionado",
+    "pt": "Nenhum ficheiro selecionado",
+    "sw": "Hakuna faili lililochaguliwa"
+  },
+  "Choose File": {
+    "fr": "Choisir un fichier",
+    "es": "Elegir archivo",
+    "pt": "Escolher ficheiro",
+    "sw": "Chagua faili"
+  },
+  "JPEG, PNG or WebP. Large phone photos are shrunk automatically.": {
+    "fr": "JPEG, PNG ou WebP. Les grandes photos de téléphone sont réduites automatiquement.",
+    "es": "JPEG, PNG o WebP. Las fotos grandes de teléfono se reducen automáticamente.",
+    "pt": "JPEG, PNG ou WebP. As fotografias grandes do telemóvel são reduzidas automaticamente.",
+    "sw": "JPEG, PNG au WebP. Picha kubwa za simu hupunguzwa kiotomatiki."
+  },
+  "Preparing picture…": {
+    "fr": "Préparation de l'image…",
+    "es": "Preparando imagen…",
+    "pt": "A preparar imagem…",
+    "sw": "Inaandaa picha…"
+  },
+  "Save name": {
+    "fr": "Enregistrer le nom",
+    "es": "Guardar nombre",
+    "pt": "Guardar nome",
+    "sw": "Hifadhi jina"
+  },
+  "Signed in as": {
+    "fr": "Connecté en tant que",
+    "es": "Sesión iniciada como",
+    "pt": "Sessão iniciada como",
+    "sw": "Umeingia kama"
+  },
+  "Your preference has been updated.": {
+    "fr": "Votre préférence a été mise à jour.",
+    "es": "Tu preferencia se ha actualizado.",
+    "pt": "A sua preferência foi atualizada.",
+    "sw": "Mapendeleo yako yamesasishwa."
+  },
+  "Notification settings": {
+    "fr": "Paramètres de notification",
+    "es": "Ajustes de notificaciones",
+    "pt": "Definições de notificações",
+    "sw": "Mipangilio ya arifa"
+  },
+  "Notifications · Astute": {
+    "fr": "Notifications · Astute",
+    "es": "Notificaciones · Astute",
+    "pt": "Notificações · Astute",
+    "sw": "Arifa · Astute"
+  },
+  "Notification preferences": {
+    "fr": "Préférences de notification",
+    "es": "Preferencias de notificación",
+    "pt": "Preferências de notificação",
+    "sw": "Mapendeleo ya arifa"
+  },
+  "Choose what Astute sends you and where you want to receive updates.": {
+    "fr": "Choisissez ce qu'Astute vous envoie et où recevoir les mises à jour.",
+    "es": "Elige qué te envía Astute y dónde quieres recibir las novedades.",
+    "pt": "Escolha o que o Astute lhe envia e onde quer receber atualizações.",
+    "sw": "Chagua kile Astute inakutumia na mahali unapotaka kupokea taarifa."
+  },
+  "Email notifications": {
+    "fr": "Notifications par e-mail",
+    "es": "Notificaciones por correo",
+    "pt": "Notificações por e-mail",
+    "sw": "Arifa za barua pepe"
+  },
+  "Get notified by email about important activity on your boards.": {
+    "fr": "Recevez un e-mail pour les activités importantes sur vos tableaux.",
+    "es": "Recibe un correo sobre la actividad importante en tus tableros.",
+    "pt": "Receba um e-mail sobre a atividade importante nos seus quadros.",
+    "sw": "Pata arifa kwa barua pepe kuhusu shughuli muhimu kwenye mbao zako."
+  },
+  "Deadline reminders": {
+    "fr": "Rappels d'échéance",
+    "es": "Recordatorios de plazo",
+    "pt": "Lembretes de prazo",
+    "sw": "Vikumbusho vya muda"
+  },
+  "Get notified when a task is due or overdue, in a daily digest grouped by board.": {
+    "fr": "Recevez une notification lorsqu'une tâche arrive à échéance ou est en retard, dans un résumé quotidien groupé par tableau.",
+    "es": "Recibe una notificación cuando una tarea vence o está atrasada, en un resumen diario agrupado por tablero.",
+    "pt": "Receba uma notificação quando uma tarefa vence ou está atrasada, num resumo diário agrupado por quadro.",
+    "sw": "Pata arifa kazi inapohitajika au kuchelewa, katika muhtasari wa kila siku uliopangwa kwa ubao."
+  },
+  "Card comments": {
+    "fr": "Commentaires des cartes",
+    "es": "Comentarios de tarjetas",
+    "pt": "Comentários dos cartões",
+    "sw": "Maoni ya kadi"
+  },
+  "An email when someone comments on a card assigned to you.": {
+    "fr": "Un e-mail lorsqu'une personne commente une carte qui vous est assignée.",
+    "es": "Un correo cuando alguien comenta en una tarjeta asignada a ti.",
+    "pt": "Um e-mail quando alguém comenta num cartão atribuído a si.",
+    "sw": "Barua pepe mtu anapotoa maoni kwenye kadi uliyopewa."
+  },
+  "Mentions": {
+    "fr": "Mentions",
+    "es": "Menciones",
+    "pt": "Menções",
+    "sw": "Vidokezo"
+  },
+  "An email when someone @mentions you in a comment.": {
+    "fr": "Un e-mail lorsqu'une personne vous mentionne dans un commentaire.",
+    "es": "Un correo cuando alguien te menciona en un comentario.",
+    "pt": "Um e-mail quando alguém o menciona num comentário.",
+    "sw": "Barua pepe mtu anapokutaja kwenye maoni."
+  },
+  "Assignments": {
+    "fr": "Assignations",
+    "es": "Asignaciones",
+    "pt": "Atribuições",
+    "sw": "Kazi ulizopewa"
+  },
+  "An email when someone assigns you to a card.": {
+    "fr": "Un e-mail lorsqu'une personne vous assigne une carte.",
+    "es": "Un correo cuando alguien te asigna una tarjeta.",
+    "pt": "Um e-mail quando alguém o atribui a um cartão.",
+    "sw": "Barua pepe mtu anapokupa kadi."
+  },
+  "New-device login alerts": {
+    "fr": "Alertes de connexion depuis un nouvel appareil",
+    "es": "Alertas de inicio de sesión en un dispositivo nuevo",
+    "pt": "Alertas de início de sessão num novo dispositivo",
+    "sw": "Tahadhari za kuingia kwenye kifaa kipya"
+  },
+  "An email when your account is used from a browser we have not seen before.": {
+    "fr": "Un e-mail lorsque votre compte est utilisé depuis un navigateur que nous n'avons jamais vu.",
+    "es": "Un correo cuando se usa tu cuenta desde un navegador que no hemos visto antes.",
+    "pt": "Um e-mail quando a sua conta é usada a partir de um navegador que nunca vimos.",
+    "sw": "Barua pepe akaunti yako inapotumika kwenye kivinjari tusichokijua."
+  },
+  "Password-reset emails are service messages and are always sent. The welcome email is a one-time message after sign-up.": {
+    "fr": "Les e-mails de réinitialisation du mot de passe sont des messages de service toujours envoyés. L'e-mail de bienvenue est envoyé une seule fois après l'inscription.",
+    "es": "Los correos de restablecimiento de contraseña son mensajes de servicio y siempre se envían. El correo de bienvenida se envía una sola vez tras registrarte.",
+    "pt": "Os e-mails de redefinição de palavra-passe são mensagens de serviço e são sempre enviados. O e-mail de boas-vindas é enviado uma única vez após o registo.",
+    "sw": "Barua pepe za kuweka upya nenosiri ni ujumbe wa huduma na hutumwa kila mara. Barua pepe ya kukaribisha hutumwa mara moja baada ya kujisajili."
+  },
+  "Reminder timing": {
+    "fr": "Moment des rappels",
+    "es": "Momento de los recordatorios",
+    "pt": "Momento dos lembretes",
+    "sw": "Muda wa vikumbusho"
+  },
+  "Control when a card starts appearing in your deadline digest.": {
+    "fr": "Déterminez quand une carte commence à apparaître dans votre résumé d'échéances.",
+    "es": "Controla cuándo empieza a aparecer una tarjeta en tu resumen de plazos.",
+    "pt": "Controle quando um cartão começa a aparecer no seu resumo de prazos.",
+    "sw": "Dhibiti kadi inapoanza kuonekana kwenye muhtasari wako wa muda."
+  },
+  "Days ahead to include": {
+    "fr": "Jours à l'avance à inclure",
+    "es": "Días de antelación a incluir",
+    "pt": "Dias de antecedência a incluir",
+    "sw": "Siku za mapema za kujumuisha"
+  },
+  "0 sends only cards due today or overdue. Choose up to 14 days ahead.": {
+    "fr": "0 envoie uniquement les cartes à échéance aujourd'hui ou en retard. Choisissez jusqu'à 14 jours à l'avance.",
+    "es": "0 envía solo tarjetas que vencen hoy o están atrasadas. Elige hasta 14 días de antelación.",
+    "pt": "0 envia apenas cartões que vencem hoje ou estão atrasados. Escolha até 14 dias de antecedência.",
+    "sw": "0 hutuma kadi zinazohitajika leo au zilizochelewa tu. Chagua hadi siku 14 mapema."
+  },
+  "Your timezone": {
+    "fr": "Votre fuseau horaire",
+    "es": "Tu zona horaria",
+    "pt": "O seu fuso horário",
+    "sw": "Saa za eneo lako"
+  },
+  "Decides what “today” means for your reminders.": {
+    "fr": "Détermine ce que « aujourd'hui » signifie pour vos rappels.",
+    "es": "Decide qué significa “hoy” para tus recordatorios.",
+    "pt": "Decide o que “hoje” significa para os seus lembretes.",
+    "sw": "Huamua maana ya “leo” kwa vikumbusho vyako."
+  },
+  "Your choices apply after you save.": {
+    "fr": "Vos choix s'appliquent après l'enregistrement.",
+    "es": "Tus opciones se aplican después de guardar.",
+    "pt": "As suas escolhas aplicam-se depois de guardar.",
+    "sw": "Chaguo zako hutumika baada ya kuhifadhi."
+  },
+  "Reset to defaults": {
+    "fr": "Rétablir les valeurs par défaut",
+    "es": "Restablecer valores predeterminados",
+    "pt": "Repor predefinições",
+    "sw": "Rejesha chaguomsingi"
+  },
+  "Save preferences": {
+    "fr": "Enregistrer les préférences",
+    "es": "Guardar preferencias",
+    "pt": "Guardar preferências",
+    "sw": "Hifadhi mapendeleo"
+  },
+  "Last deadline digest sent": {
+    "fr": "Dernier résumé d'échéances envoyé",
+    "es": "Último resumen de plazos enviado",
+    "pt": "Último resumo de prazos enviado",
+    "sw": "Muhtasari wa mwisho wa muda uliotumwa"
+  },
+  "UTC.": {
+    "fr": "UTC.",
+    "es": "UTC.",
+    "pt": "UTC.",
+    "sw": "UTC."
+  },
+  "You can permanently delete your Astute account from here.": {
+    "fr": "Vous pouvez supprimer définitivement votre compte Astute ici.",
+    "es": "Puedes eliminar permanentemente tu cuenta de Astute desde aquí.",
+    "pt": "Pode eliminar permanentemente a sua conta Astute aqui.",
+    "sw": "Unaweza kufuta akaunti yako ya Astute kabisa hapa."
+  },
+  "Before you delete your account": {
+    "fr": "Avant de supprimer votre compte",
+    "es": "Antes de eliminar tu cuenta",
+    "pt": "Antes de eliminar a sua conta",
+    "sw": "Kabla ya kufuta akaunti yako"
+  },
+  "This cannot be undone.": {
+    "fr": "Cette action est irréversible.",
+    "es": "Esto no se puede deshacer.",
+    "pt": "Isto não pode ser anulado.",
+    "sw": "Hili haliwezi kutenduliwa."
+  },
+  "Your account and all boards and workspaces you own will be permanently deleted. Shared collaborators will lose access to those boards and workspaces.": {
+    "fr": "Votre compte ainsi que tous les tableaux et espaces de travail que vous possédez seront définitivement supprimés. Les personnes avec qui vous partagez ces éléments perdront l'accès.",
+    "es": "Tu cuenta y todos los tableros y espacios de trabajo que posees se eliminarán permanentemente. Los colaboradores perderán el acceso a esos tableros y espacios.",
+    "pt": "A sua conta e todos os quadros e espaços de trabalho que possui serão eliminados permanentemente. Os colaboradores perderão o acesso a esses quadros e espaços.",
+    "sw": "Akaunti yako na mbao na nafasi zote za kazi unazomiliki zitafutwa kabisa. Washiriki wataondolewa uwezo wa kuzifikia."
+  },
+  "Boards and workspaces owned by other people are not deleted, but you will lose access to them.": {
+    "fr": "Les tableaux et espaces de travail appartenant à d'autres personnes ne sont pas supprimés, mais vous en perdrez l'accès.",
+    "es": "Los tableros y espacios de trabajo de otras personas no se eliminan, pero perderás el acceso a ellos.",
+    "pt": "Os quadros e espaços de trabalho de outras pessoas não são eliminados, mas irá perder o acesso.",
+    "sw": "Mbao na nafasi za kazi za watu wengine hazitafutwa, lakini utapoteza uwezo wa kuzifikia."
+  },
+  "Previously submitted bug reports and feedback stay in Astute's support records, including the email address captured with each report.": {
+    "fr": "Les signalements de bugs et avis envoyés précédemment restent dans les dossiers d'assistance d'Astute, y compris l'adresse e-mail associée à chaque envoi.",
+    "es": "Los informes de errores y comentarios enviados anteriormente permanecen en los registros de soporte de Astute, incluida la dirección de correo asociada a cada envío.",
+    "pt": "Os relatórios de erros e comentários enviados anteriormente permanecem nos registos de apoio do Astute, incluindo o endereço de e-mail associado a cada envio.",
+    "sw": "Ripoti za hitilafu na maoni yaliyotumwa awali yanabaki kwenye kumbukumbu za usaidizi za Astute, ikiwemo barua pepe iliyorekodiwa na kila ripoti."
+  },
+  "Download your data before deleting your account.": {
+    "fr": "Téléchargez vos données avant de supprimer votre compte.",
+    "es": "Descarga tus datos antes de eliminar tu cuenta.",
+    "pt": "Transfira os seus dados antes de eliminar a sua conta.",
+    "sw": "Pakua data yako kabla ya kufuta akaunti yako."
+  },
+  "Type your email address to confirm": {
+    "fr": "Saisissez votre adresse e-mail pour confirmer",
+    "es": "Escribe tu dirección de correo para confirmar",
+    "pt": "Introduza o seu endereço de e-mail para confirmar",
+    "sw": "Andika anwani yako ya barua pepe ili kuthibitisha"
+  },
+  "exactly as shown on your account.": {
+    "fr": "exactement telle qu'indiquée sur votre compte.",
+    "es": "exactamente como aparece en tu cuenta.",
+    "pt": "exatamente como aparece na sua conta.",
+    "sw": "kama inavyoonekana kwenye akaunti yako."
+  },
+  "Permanently delete my account": {
+    "fr": "Supprimer définitivement mon compte",
+    "es": "Eliminar mi cuenta permanentemente",
+    "pt": "Eliminar a minha conta permanentemente",
+    "sw": "Futa akaunti yangu kabisa"
+  },
+  "Report a bug · Astute": {
+    "fr": "Signaler un bug · Astute",
+    "es": "Informar de un error · Astute",
+    "pt": "Comunicar um erro · Astute",
+    "sw": "Ripoti hitilafu · Astute"
+  },
+  "Tell us what went wrong. Your report is emailed straight to the Astute team with your account email as the reply address, so we can follow up if needed.": {
+    "fr": "Dites-nous ce qui s'est mal passé. Votre signalement est envoyé directement à l'équipe Astute avec l'adresse e-mail de votre compte comme adresse de réponse, afin que nous puissions vous répondre si besoin.",
+    "es": "Cuéntanos qué salió mal. Tu informe se envía directamente al equipo de Astute con el correo de tu cuenta como dirección de respuesta, para que podamos contactarte si es necesario.",
+    "pt": "Diga-nos o que correu mal. O seu relatório é enviado diretamente para a equipa Astute com o e-mail da sua conta como endereço de resposta, para podermos responder se necessário.",
+    "sw": "Tuambie nini kilienda kombo. Ripoti yako inatumwa moja kwa moja kwa timu ya Astute ukiwa na barua pepe ya akaunti yako kama anwani ya kujibu, ili tuweze kufuatilia ikihitajika."
+  },
+  "What went wrong?": {
+    "fr": "Que s'est-il passé ?",
+    "es": "¿Qué salió mal?",
+    "pt": "O que correu mal?",
+    "sw": "Nini kilienda kombo?"
+  },
+  "What happened?": {
+    "fr": "Que s'est-il passé ?",
+    "es": "¿Qué ocurrió?",
+    "pt": "O que aconteceu?",
+    "sw": "Nini kilitokea?"
+  },
+  "Topic": {
+    "fr": "Sujet",
+    "es": "Tema",
+    "pt": "Tópico",
+    "sw": "Mada"
+  },
+  "Optional, but it helps us understand the context.": {
+    "fr": "Facultatif, mais cela nous aide à comprendre le contexte.",
+    "es": "Opcional, pero nos ayuda a entender el contexto.",
+    "pt": "Opcional, mas ajuda-nos a compreender o contexto.",
+    "sw": "Si lazima, lakini hutusaidia kuelewa muktadha."
+  },
+  "Helps us find the right board or screen. Leave blank if you are not sure.": {
+    "fr": "Nous aide à trouver le bon tableau ou écran. Laissez vide si vous n'êtes pas sûr.",
+    "es": "Nos ayuda a encontrar el tablero o la pantalla correctos. Déjalo en blanco si no estás seguro.",
+    "pt": "Ajuda-nos a encontrar o quadro ou ecrã certo. Deixe em branco se não tiver a certeza.",
+    "sw": "Hutusaidia kupata ubao au skrini sahihi. Acha wazi usipokuwa na uhakika."
+  },
+  "A clear summary and the steps you took help us reproduce the problem faster.": {
+    "fr": "Un résumé clair et les étapes suivies nous aident à reproduire le problème plus rapidement.",
+    "es": "Un resumen claro y los pasos que seguiste nos ayudan a reproducir el problema más rápido.",
+    "pt": "Um resumo claro e os passos que seguiu ajudam-nos a reproduzir o problema mais depressa.",
+    "sw": "Muhtasari wazi na hatua ulizochukua hutusaidia kuzalisha tatizo haraka zaidi."
+  },
+  "Send bug report": {
+    "fr": "Envoyer le signalement",
+    "es": "Enviar informe de error",
+    "pt": "Enviar relatório de erro",
+    "sw": "Tuma ripoti ya hitilafu"
+  },
+  "Send feedback · Astute": {
+    "fr": "Envoyer un avis · Astute",
+    "es": "Enviar comentarios · Astute",
+    "pt": "Enviar feedback · Astute",
+    "sw": "Tuma maoni · Astute"
+  },
+  "Ideas, compliments and rough edges are all welcome. Every note is read.": {
+    "fr": "Les idées, les compliments et les points rugueux sont tous bienvenus. Chaque message est lu.",
+    "es": "Ideas, felicitaciones y asperezas son bienvenidas. Todos los mensajes se leen.",
+    "pt": "Ideias, elogios e pontos a melhorar são todos bem-vindos. Todas as mensagens são lidas.",
+    "sw": "Mawazo, pongezi na mambo yanayohitaji kuboreshwa yote yanakaribishwa. Kila ujumbe unasomwa."
+  },
+  "Share what works well, what feels rough or what you would like to see next. Your note is emailed to the Astute team with your account email as the reply address.": {
+    "fr": "Partagez ce qui fonctionne bien, ce qui semble perfectible ou ce que vous aimeriez voir ensuite. Votre message est envoyé à l'équipe Astute avec l'adresse e-mail de votre compte comme adresse de réponse.",
+    "es": "Comparte lo que funciona bien, lo que resulta incómodo o lo que te gustaría ver después. Tu mensaje se envía al equipo de Astute con el correo de tu cuenta como dirección de respuesta.",
+    "pt": "Partilhe o que funciona bem, o que parece difícil ou o que gostaria de ver a seguir. A sua mensagem é enviada para a equipa Astute com o e-mail da sua conta como endereço de resposta.",
+    "sw": "Shiriki kinachofanya kazi vizuri, kinachokera au unachotaka kiona baadaye. Ujumbe wako unatumwa kwa timu ya Astute ukiwa na barua pepe ya akaunti yako kama anwani ya kujibu."
+  },
+  "Your feedback": {
+    "fr": "Votre avis",
+    "es": "Tus comentarios",
+    "pt": "O seu feedback",
+    "sw": "Maoni yako"
+  },
+  "Your thoughts": {
+    "fr": "Vos remarques",
+    "es": "Tus impresiones",
+    "pt": "As suas ideias",
+    "sw": "Mawazo yako"
+  },
+  "You're invited": {
+    "fr": "Vous êtes invité",
+    "es": "Estás invitado",
+    "pt": "Foi convidado",
+    "sw": "Umealikwa"
+  },
+  "Invitation · Astute": {
+    "fr": "Invitation · Astute",
+    "es": "Invitación · Astute",
+    "pt": "Convite · Astute",
+    "sw": "Mwaliko · Astute"
+  },
+  "Accept invitation": {
+    "fr": "Accepter l'invitation",
+    "es": "Aceptar invitación",
+    "pt": "Aceitar convite",
+    "sw": "Kubali mwaliko"
+  },
+  "Invitation accepted": {
+    "fr": "Invitation acceptée",
+    "es": "Invitación aceptada",
+    "pt": "Convite aceite",
+    "sw": "Mwaliko umekubaliwa"
+  },
+  "Invitation expired": {
+    "fr": "Invitation expirée",
+    "es": "Invitación caducada",
+    "pt": "Convite expirado",
+    "sw": "Mwaliko umeisha muda"
+  },
+  "Invitation unavailable": {
+    "fr": "Invitation indisponible",
+    "es": "Invitación no disponible",
+    "pt": "Convite indisponível",
+    "sw": "Mwaliko haupatikani"
+  },
+  "This invitation has already been accepted.": {
+    "fr": "Cette invitation a déjà été acceptée.",
+    "es": "Esta invitación ya ha sido aceptada.",
+    "pt": "Este convite já foi aceite.",
+    "sw": "Mwaliko huu tayari umekubaliwa."
+  },
+  "This invitation link has expired.": {
+    "fr": "Ce lien d'invitation a expiré.",
+    "es": "Este enlace de invitación ha caducado.",
+    "pt": "Esta ligação de convite expirou.",
+    "sw": "Kiungo hiki cha mwaliko kimeisha muda."
+  },
+  "This invitation is for": {
+    "fr": "Cette invitation est destinée à",
+    "es": "Esta invitación es para",
+    "pt": "Este convite é para",
+    "sw": "Mwaliko huu ni wa"
+  },
+  "invited you to join the board": {
+    "fr": "vous a invité à rejoindre le tableau",
+    "es": "te ha invitado a unirte al tablero",
+    "pt": "convidou-o para se juntar ao quadro",
+    "sw": "amekualika kujiunga na ubao"
+  },
+  "invited you to join the workspace": {
+    "fr": "vous a invité à rejoindre l'espace de travail",
+    "es": "te ha invitado a unirte al espacio de trabajo",
+    "pt": "convidou-o para se juntar ao espaço de trabalho",
+    "sw": "amekualika kujiunga na nafasi ya kazi"
+  },
+  "invited you to edit the list": {
+    "fr": "vous a invité à modifier la liste",
+    "es": "te ha invitado a editar la lista",
+    "pt": "convidou-o para editar a lista",
+    "sw": "amekualika kuhariri orodha"
+  },
+  "Sign out, then open the link from your email again to accept it with the right account.": {
+    "fr": "Déconnectez-vous, puis rouvrez le lien depuis votre e-mail pour accepter avec le bon compte.",
+    "es": "Cierra sesión y vuelve a abrir el enlace desde tu correo para aceptar con la cuenta correcta.",
+    "pt": "Saia e abra novamente a ligação do seu e-mail para aceitar com a conta certa.",
+    "sw": "Toka, kisha ufungue tena kiungo kutoka kwenye barua pepe yako ili ukubali kwa akaunti sahihi."
+  },
+  "Guest access": {
+    "fr": "Accès invité",
+    "es": "Acceso de invitado",
+    "pt": "Acesso de convidado",
+    "sw": "Ufikiaji wa mgeni"
+  },
+  "Guest links": {
+    "fr": "Liens invités",
+    "es": "Enlaces de invitado",
+    "pt": "Ligações de convidado",
+    "sw": "Viungo vya wageni"
+  },
+  "Enter the password to open": {
+    "fr": "Saisissez le mot de passe pour ouvrir",
+    "es": "Introduce la contraseña para abrir",
+    "pt": "Introduza a palavra-passe para abrir",
+    "sw": "Weka nenosiri ili kufungua"
+  },
+  "Enter the password to open this shared board.": {
+    "fr": "Saisissez le mot de passe pour ouvrir ce tableau partagé.",
+    "es": "Introduce la contraseña para abrir este tablero compartido.",
+    "pt": "Introduza a palavra-passe para abrir este quadro partilhado.",
+    "sw": "Weka nenosiri ili kufungua ubao huu ulioshirikiwa."
+  },
+  "Open shared board": {
+    "fr": "Ouvrir le tableau partagé",
+    "es": "Abrir tablero compartido",
+    "pt": "Abrir quadro partilhado",
+    "sw": "Fungua ubao ulioshirikiwa"
+  },
+  "Loading shared board…": {
+    "fr": "Chargement du tableau partagé…",
+    "es": "Cargando tablero compartido…",
+    "pt": "A carregar quadro partilhado…",
+    "sw": "Inapakia ubao ulioshirikiwa…"
+  },
+  "This board or list is no longer available.": {
+    "fr": "Ce tableau ou cette liste n'est plus disponible.",
+    "es": "Este tablero o lista ya no está disponible.",
+    "pt": "Este quadro ou lista já não está disponível.",
+    "sw": "Ubao huu au orodha hii haipatikani tena."
+  },
+  "Password required": {
+    "fr": "Mot de passe requis",
+    "es": "Contraseña requerida",
+    "pt": "Palavra-passe necessária",
+    "sw": "Nenosiri linahitajika"
+  },
+  "Open the app": {
+    "fr": "Ouvrir l'application",
+    "es": "Abrir la aplicación",
+    "pt": "Abrir a aplicação",
+    "sw": "Fungua programu"
+  },
+  "Too many sign-in attempts": {
+    "fr": "Trop de tentatives de connexion",
+    "es": "Demasiados intentos de inicio de sesión",
+    "pt": "Demasiadas tentativas de início de sessão",
+    "sw": "Majaribio mengi mno ya kuingia"
+  },
+  "Slow down a moment.": {
+    "fr": "Ralentissez un instant.",
+    "es": "Baja el ritmo un momento.",
+    "pt": "Abrande um momento.",
+    "sw": "Punguza kasi kidogo."
+  },
+  "Try again shortly": {
+    "fr": "Réessayez bientôt",
+    "es": "Inténtalo de nuevo en breve",
+    "pt": "Tente novamente em breve",
+    "sw": "Jaribu tena baada ya muda mfupi"
+  },
+  "You have sent several messages recently. Please wait a few minutes before sending another.": {
+    "fr": "Vous avez envoyé plusieurs messages récemment. Veuillez patienter quelques minutes avant d'en envoyer un autre.",
+    "es": "Has enviado varios mensajes recientemente. Espera unos minutos antes de enviar otro.",
+    "pt": "Enviou várias mensagens recentemente. Aguarde alguns minutos antes de enviar outra.",
+    "sw": "Umetuma ujumbe kadhaa hivi karibuni. Tafadhali subiri dakika chache kabla ya kutuma mwingine."
+  },
+  "If this keeps happening, reset your password from the sign-in page.": {
+    "fr": "Si cela continue, réinitialisez votre mot de passe depuis la page de connexion.",
+    "es": "Si esto sigue ocurriendo, restablece tu contraseña desde la página de inicio de sesión.",
+    "pt": "Se isto continuar a acontecer, redefina a sua palavra-passe na página de entrada.",
+    "sw": "Ikiwa hali hii inaendelea, weka upya nenosiri lako kwenye ukurasa wa kuingia."
+  },
+  "+ Add list": {
+    "fr": "+ Ajouter une liste",
+    "es": "+ Añadir lista",
+    "pt": "+ Adicionar lista",
+    "sw": "+ Ongeza orodha"
+  },
+  "A list share lets someone edit that one list without seeing the rest of the board.": {
+    "fr": "Un partage de liste permet à une personne de modifier cette seule liste sans voir le reste du tableau.",
+    "es": "Compartir una lista permite a alguien editar esa lista sin ver el resto del tablero.",
+    "pt": "Partilhar uma lista permite que alguém edite apenas essa lista sem ver o resto do quadro.",
+    "sw": "Kushiriki orodha humruhusu mtu kuhariri orodha hiyo bila kuona ubao mzima."
+  },
+  "Access": {
+    "fr": "Accès",
+    "es": "Acceso",
+    "pt": "Acesso",
+    "sw": "Ufikiaji"
+  },
+  "across {0}, {1} done": {
+    "fr": "sur {0}, {1} terminées",
+    "es": "en {0}, {1} hechas",
+    "pt": "em {0}, {1} concluídas",
+    "sw": "kati ya {0}, {1} zimekamilika"
+  },
+  "Actions for {0}": {
+    "fr": "Actions pour {0}",
+    "es": "Acciones para {0}",
+    "pt": "Ações para {0}",
+    "sw": "Vitendo vya {0}"
+  },
+  "Activity": {
+    "fr": "Activité",
+    "es": "Actividad",
+    "pt": "Atividade",
+    "sw": "Shughuli"
+  },
+  "Add a comment": {
+    "fr": "Ajouter un commentaire",
+    "es": "Añadir un comentario",
+    "pt": "Adicionar um comentário",
+    "sw": "Ongeza maoni"
+  },
+  "Add an email address": {
+    "fr": "Ajouter une adresse e-mail",
+    "es": "Añadir una dirección de correo",
+    "pt": "Adicionar um endereço de e-mail",
+    "sw": "Ongeza anwani ya barua pepe"
+  },
+  "Add an email address below to secure your account.": {
+    "fr": "Ajoutez une adresse e-mail ci-dessous pour sécuriser votre compte.",
+    "es": "Añade una dirección de correo abajo para proteger tu cuenta.",
+    "pt": "Adicione um endereço de e-mail abaixo para proteger a sua conta.",
+    "sw": "Ongeza anwani ya barua pepe hapa chini ili kulinda akaunti yako."
+  },
+  "Add email": {
+    "fr": "Ajouter un e-mail",
+    "es": "Añadir correo",
+    "pt": "Adicionar e-mail",
+    "sw": "Ongeza barua pepe"
+  },
+  "Add label": {
+    "fr": "Ajouter une étiquette",
+    "es": "Añadir etiqueta",
+    "pt": "Adicionar etiqueta",
+    "sw": "Ongeza lebo"
+  },
+  "Add member": {
+    "fr": "Ajouter un membre",
+    "es": "Añadir miembro",
+    "pt": "Adicionar membro",
+    "sw": "Ongeza mwanachama"
+  },
+  "Add task": {
+    "fr": "Ajouter une tâche",
+    "es": "Añadir tarea",
+    "pt": "Adicionar tarefa",
+    "sw": "Ongeza kazi"
+  },
+  "Add Task": {
+    "fr": "Ajouter une tâche",
+    "es": "Añadir tarea",
+    "pt": "Adicionar tarefa",
+    "sw": "Ongeza kazi"
+  },
+  "Added “{0}”": {
+    "fr": "« {0} » ajouté",
+    "es": "Se añadió “{0}”",
+    "pt": "“{0}” adicionado",
+    "sw": "“{0}” imeongezwa"
+  },
+  "Added {0} to workspace": {
+    "fr": "{0} ajouté à l'espace de travail",
+    "es": "{0} añadido al espacio de trabajo",
+    "pt": "{0} adicionado ao espaço de trabalho",
+    "sw": "{0} ameongezwa kwenye nafasi ya kazi"
+  },
+  "Added label “{0}”": {
+    "fr": "Étiquette « {0} » ajoutée",
+    "es": "Etiqueta “{0}” añadida",
+    "pt": "Etiqueta “{0}” adicionada",
+    "sw": "Lebo “{0}” imeongezwa"
+  },
+  "Admin": {
+    "fr": "Administrateur",
+    "es": "Administrador",
+    "pt": "Administrador",
+    "sw": "Msimamizi"
+  },
+  "Admins manage this workspace, its members and boards. Members can view boards shared with the workspace. The email must belong to an existing Astute account.": {
+    "fr": "Les administrateurs gèrent cet espace de travail, ses membres et ses tableaux. Les membres peuvent voir les tableaux partagés avec l'espace de travail. L'e-mail doit appartenir à un compte Astute existant.",
+    "es": "Los administradores gestionan este espacio de trabajo, sus miembros y tableros. Los miembros pueden ver los tableros compartidos con el espacio. El correo debe pertenecer a una cuenta de Astute existente.",
+    "pt": "Os administradores gerem este espaço de trabalho, os seus membros e quadros. Os membros podem ver os quadros partilhados com o espaço. O e-mail tem de pertencer a uma conta Astute existente.",
+    "sw": "Wasimamizi husimamia nafasi hii ya kazi, wanachama wake na mbao. Wanachama wanaweza kuona mbao zilizoshirikiwa na nafasi ya kazi. Barua pepe lazima iwe ya akaunti iliyopo ya Astute."
+  },
+  "All": {
+    "fr": "Tout",
+    "es": "Todo",
+    "pt": "Tudo",
+    "sw": "Zote"
+  },
+  "All labels": {
+    "fr": "Toutes les étiquettes",
+    "es": "Todas las etiquetas",
+    "pt": "Todas as etiquetas",
+    "sw": "Lebo zote"
+  },
+  "All lists": {
+    "fr": "Toutes les listes",
+    "es": "Todas las listas",
+    "pt": "Todas as listas",
+    "sw": "Orodha zote"
+  },
+  "Alternative options": {
+    "fr": "Autres options",
+    "es": "Otras opciones",
+    "pt": "Outras opções",
+    "sw": "Chaguo mbadala"
+  },
+  "Analytics": {
+    "fr": "Analyse",
+    "es": "Analítica",
+    "pt": "Análise",
+    "sw": "Uchambuzi"
+  },
+  "and expires on": {
+    "fr": "et expire le",
+    "es": "y caduca el",
+    "pt": "e expira em",
+    "sw": "na inaisha muda tarehe"
+  },
+  "Applied “{0}” · {1} lists and {2} cards added": {
+    "fr": "« {0} » appliqué · {1} listes et {2} cartes ajoutées",
+    "es": "“{0}” aplicado · {1} listas y {2} tarjetas añadidas",
+    "pt": "“{0}” aplicado · {1} listas e {2} cartões adicionados",
+    "sw": "“{0}” imetumika · orodha {1} na kadi {2} zimeongezwa"
+  },
+  "Apply “{0}” to “{1}”?": {
+    "fr": "Appliquer « {0} » à « {1} » ?",
+    "es": "¿Aplicar “{0}” a “{1}”?",
+    "pt": "Aplicar “{0}” a “{1}”?",
+    "sw": "Tumia “{0}” kwa “{1}”?"
+  },
+  "Apply to this board": {
+    "fr": "Appliquer à ce tableau",
+    "es": "Aplicar a este tablero",
+    "pt": "Aplicar a este quadro",
+    "sw": "Tumia kwenye ubao huu"
+  },
+  "Approved": {
+    "fr": "Approuvé",
+    "es": "Aprobado",
+    "pt": "Aprovado",
+    "sw": "Imeidhinishwa"
+  },
+  "Archive “{0}”?": {
+    "fr": "Archiver « {0} » ?",
+    "es": "¿Archivar “{0}”?",
+    "pt": "Arquivar “{0}”?",
+    "sw": "Kuweka kwenye kumbukumbu “{0}”?"
+  },
+  "Archive board": {
+    "fr": "Archiver le tableau",
+    "es": "Archivar tablero",
+    "pt": "Arquivar quadro",
+    "sw": "Weka ubao kwenye kumbukumbu"
+  },
+  "Archived {3}": {
+    "fr": "{3} archivé",
+    "es": "{3} archivado",
+    "pt": "{3} arquivado",
+    "sw": "{3} imewekwa kwenye kumbukumbu"
+  },
+  "Archived boards": {
+    "fr": "Tableaux archivés",
+    "es": "Tableros archivados",
+    "pt": "Quadros arquivados",
+    "sw": "Mbao zilizowekwa kwenye kumbukumbu"
+  },
+  "Archived workspace “{0}”": {
+    "fr": "Espace de travail « {0} » archivé",
+    "es": "Espacio de trabajo “{0}” archivado",
+    "pt": "Espaço de trabalho “{0}” arquivado",
+    "sw": "Nafasi ya kazi “{0}” imewekwa kwenye kumbukumbu"
+  },
+  "Are you sure?": {
+    "fr": "Êtes-vous sûr ?",
+    "es": "¿Estás seguro?",
+    "pt": "Tem a certeza?",
+    "sw": "Una uhakika?"
+  },
+  "Ask": {
+    "fr": "Demander",
+    "es": "Preguntar",
+    "pt": "Perguntar",
+    "sw": "Uliza"
+  },
+  "Assigned to {0}": {
+    "fr": "Assigné à {0}",
+    "es": "Asignado a {0}",
+    "pt": "Atribuído a {0}",
+    "sw": "Imepewa {0}"
+  },
+  "Assigned to me": {
+    "fr": "Assigné à moi",
+    "es": "Asignado a mí",
+    "pt": "Atribuído a mim",
+    "sw": "Imenipewa mimi"
+  },
+  "Assigned to: {0}.": {
+    "fr": "Assigné à : {0}.",
+    "es": "Asignado a: {0}.",
+    "pt": "Atribuído a: {0}.",
+    "sw": "Imepewa: {0}."
+  },
+  "Assignee(s)": {
+    "fr": "Responsable(s)",
+    "es": "Responsable(s)",
+    "pt": "Responsável(is)",
+    "sw": "Wajibu"
+  },
+  "Astute": {
+    "fr": "Astute",
+    "es": "Astute",
+    "pt": "Astute",
+    "sw": "Astute"
+  },
+  "Astute home": {
+    "fr": "Accueil Astute",
+    "es": "Inicio de Astute",
+    "pt": "Início do Astute",
+    "sw": "Nyumbani kwa Astute"
+  },
+  "Astute Pro": {
+    "fr": "Astute Pro",
+    "es": "Astute Pro",
+    "pt": "Astute Pro",
+    "sw": "Astute Pro"
+  },
+  "Astute Pro is not on sale yet. Everything in this workspace is already unlocked.": {
+    "fr": "Astute Pro n'est pas encore en vente. Tout est déjà débloqué dans cet espace de travail.",
+    "es": "Astute Pro aún no está a la venta. Todo en este espacio de trabajo ya está desbloqueado.",
+    "pt": "O Astute Pro ainda não está à venda. Tudo neste espaço de trabalho já está desbloqueado.",
+    "sw": "Astute Pro bado haijauzwa. Kila kitu katika nafasi hii ya kazi tayari kimefunguliwa."
+  },
+  "Audit · {0}": {
+    "fr": "Audit · {0}",
+    "es": "Auditoría · {0}",
+    "pt": "Auditoria · {0}",
+    "sw": "Ukaguzi · {0}"
+  },
+  "Audit log": {
+    "fr": "Journal d'audit",
+    "es": "Registro de auditoría",
+    "pt": "Registo de auditoria",
+    "sw": "Kumbukumbu ya ukaguzi"
+  },
+  "Awaiting approval": {
+    "fr": "En attente d'approbation",
+    "es": "Pendiente de aprobación",
+    "pt": "A aguardar aprovação",
+    "sw": "Inasubiri idhini"
+  },
+  "Board": {
+    "fr": "Tableau",
+    "es": "Tablero",
+    "pt": "Quadro",
+    "sw": "Ubao"
+  },
+  "Board actions": {
+    "fr": "Actions du tableau",
+    "es": "Acciones del tablero",
+    "pt": "Ações do quadro",
+    "sw": "Vitendo vya ubao"
+  },
+  "Board name": {
+    "fr": "Nom du tableau",
+    "es": "Nombre del tablero",
+    "pt": "Nome do quadro",
+    "sw": "Jina la ubao"
+  },
+  "Board type": {
+    "fr": "Type de tableau",
+    "es": "Tipo de tablero",
+    "pt": "Tipo de quadro",
+    "sw": "Aina ya ubao"
+  },
+  "Board type menu": {
+    "fr": "Menu du type de tableau",
+    "es": "Menú del tipo de tablero",
+    "pt": "Menu do tipo de quadro",
+    "sw": "Menyu ya aina ya ubao"
+  },
+  "Board view": {
+    "fr": "Vue du tableau",
+    "es": "Vista del tablero",
+    "pt": "Vista do quadro",
+    "sw": "Mwonekano wa ubao"
+  },
+  "Board: {1}": {
+    "fr": "Tableau : {1}",
+    "es": "Tablero: {1}",
+    "pt": "Quadro: {1}",
+    "sw": "Ubao: {1}"
+  },
+  "Boards": {
+    "fr": "Tableaux",
+    "es": "Tableros",
+    "pt": "Quadros",
+    "sw": "Mbao"
+  },
+  "Boards · Astute": {
+    "fr": "Tableaux · Astute",
+    "es": "Tableros · Astute",
+    "pt": "Quadros · Astute",
+    "sw": "Mbao · Astute"
+  },
+  "Built-in": {
+    "fr": "Intégré",
+    "es": "Integrado",
+    "pt": "Integrado",
+    "sw": "Imejengwa ndani"
+  },
+  "By priority": {
+    "fr": "Par priorité",
+    "es": "Por prioridad",
+    "pt": "Por prioridade",
+    "sw": "Kwa kipaumbele"
+  },
+  "Calendar": {
+    "fr": "Calendrier",
+    "es": "Calendario",
+    "pt": "Calendário",
+    "sw": "Kalenda"
+  },
+  "Can edit": {
+    "fr": "Peut modifier",
+    "es": "Puede editar",
+    "pt": "Pode editar",
+    "sw": "Anaweza kuhariri"
+  },
+  "Can edit cards in this list": {
+    "fr": "Peut modifier les cartes de cette liste",
+    "es": "Puede editar tarjetas en esta lista",
+    "pt": "Pode editar cartões nesta lista",
+    "sw": "Anaweza kuhariri kadi kwenye orodha hii"
+  },
+  "Card in": {
+    "fr": "Carte dans",
+    "es": "Tarjeta en",
+    "pt": "Cartão em",
+    "sw": "Kadi katika"
+  },
+  "Card title": {
+    "fr": "Titre de la carte",
+    "es": "Título de la tarjeta",
+    "pt": "Título do cartão",
+    "sw": "Kichwa cha kadi"
+  },
+  "Cards": {
+    "fr": "Cartes",
+    "es": "Tarjetas",
+    "pt": "Cartões",
+    "sw": "Kadi"
+  },
+  "Changed your mind? You can turn emails back on any time in your notification settings.": {
+    "fr": "Vous avez changé d'avis ? Vous pouvez réactiver les e-mails à tout moment dans vos paramètres de notification.",
+    "es": "¿Has cambiado de opinión? Puedes volver a activar los correos en cualquier momento en tus ajustes de notificaciones.",
+    "pt": "Mudou de ideias? Pode voltar a ativar os e-mails a qualquer momento nas definições de notificações.",
+    "sw": "Umebadili mawazo? Unaweza kuwasha tena barua pepe wakati wowote kwenye mipangilio yako ya arifa."
+  },
+  "Changes will appear here as your team works.": {
+    "fr": "Les modifications apparaîtront ici au fil du travail de votre équipe.",
+    "es": "Los cambios aparecerán aquí mientras trabaja tu equipo.",
+    "pt": "As alterações aparecerão aqui à medida que a sua equipa trabalha.",
+    "sw": "Mabadiliko yataonekana hapa timu yako inapofanya kazi."
+  },
+  "Clear done cards": {
+    "fr": "Effacer les cartes terminées",
+    "es": "Borrar tarjetas hechas",
+    "pt": "Limpar cartões concluídos",
+    "sw": "Futa kadi zilizokamilika"
+  },
+  "Cleared {0} done {1}": {
+    "fr": "{0} {1} terminées effacées",
+    "es": "{0} {1} hechas borradas",
+    "pt": "{0} {1} concluídos limpos",
+    "sw": "{0} {1} zilizokamilika zimefutwa"
+  },
+  "Close": {
+    "fr": "Fermer",
+    "es": "Cerrar",
+    "pt": "Fechar",
+    "sw": "Funga"
+  },
+  "Close boards": {
+    "fr": "Fermer les tableaux",
+    "es": "Cerrar tableros",
+    "pt": "Fechar quadros",
+    "sw": "Funga mbao"
+  },
+  "Close card": {
+    "fr": "Fermer la carte",
+    "es": "Cerrar tarjeta",
+    "pt": "Fechar cartão",
+    "sw": "Funga kadi"
+  },
+  "Close dialog": {
+    "fr": "Fermer la boîte de dialogue",
+    "es": "Cerrar diálogo",
+    "pt": "Fechar caixa de diálogo",
+    "sw": "Funga kidirisha"
+  },
+  "Collapse sidebar": {
+    "fr": "Réduire la barre latérale",
+    "es": "Contraer barra lateral",
+    "pt": "Recolher barra lateral",
+    "sw": "Kunja utepe wa kando"
+  },
+  "Column {0} of {1}{2}": {
+    "fr": "Colonne {0} sur {1}{2}",
+    "es": "Columna {0} de {1}{2}",
+    "pt": "Coluna {0} de {1}{2}",
+    "sw": "Safu {0} kati ya {1}{2}"
+  },
+  "Command palette": {
+    "fr": "Palette de commandes",
+    "es": "Paleta de comandos",
+    "pt": "Paleta de comandos",
+    "sw": "Patala ya amri"
+  },
+  "Commands": {
+    "fr": "Commandes",
+    "es": "Comandos",
+    "pt": "Comandos",
+    "sw": "Amri"
+  },
+  "Comment can be at most {0} characters.": {
+    "fr": "Un commentaire peut contenir au maximum {0} caractères.",
+    "es": "Un comentario puede tener como máximo {0} caracteres.",
+    "pt": "Um comentário pode ter no máximo {0} caracteres.",
+    "sw": "Maoni yanaweza kuwa na herufi {0} kwa kiwango cha juu."
+  },
+  "Community activity": {
+    "fr": "Activité de la communauté",
+    "es": "Actividad de la comunidad",
+    "pt": "Atividade da comunidade",
+    "sw": "Shughuli za jamii"
+  },
+  "Completed - next occurrence {0}": {
+    "fr": "Terminé - prochaine occurrence {0}",
+    "es": "Completado - próxima aparición {0}",
+    "pt": "Concluído - próxima ocorrência {0}",
+    "sw": "Imekamilika - tukio lijalo {0}"
+  },
+  "Confirm": {
+    "fr": "Confirmer",
+    "es": "Confirmar",
+    "pt": "Confirmar",
+    "sw": "Thibitisha"
+  },
+  "Confirm access": {
+    "fr": "Confirmer l'accès",
+    "es": "Confirmar acceso",
+    "pt": "Confirmar acesso",
+    "sw": "Thibitisha ufikiaji"
+  },
+  "Confirm access · Astute": {
+    "fr": "Confirmer l'accès · Astute",
+    "es": "Confirmar acceso · Astute",
+    "pt": "Confirmar acesso · Astute",
+    "sw": "Thibitisha ufikiaji · Astute"
+  },
+  "Confirm email": {
+    "fr": "Confirmer l'e-mail",
+    "es": "Confirmar correo",
+    "pt": "Confirmar e-mail",
+    "sw": "Thibitisha barua pepe"
+  },
+  "Confirm email address": {
+    "fr": "Confirmer l'adresse e-mail",
+    "es": "Confirmar dirección de correo",
+    "pt": "Confirmar endereço de e-mail",
+    "sw": "Thibitisha anwani ya barua pepe"
+  },
+  "Confirm email address · Astute": {
+    "fr": "Confirmer l'adresse e-mail · Astute",
+    "es": "Confirmar dirección de correo · Astute",
+    "pt": "Confirmar endereço de e-mail · Astute",
+    "sw": "Thibitisha anwani ya barua pepe · Astute"
+  },
+  "Continue with": {
+    "fr": "Continuer avec",
+    "es": "Continuar con",
+    "pt": "Continuar com",
+    "sw": "Endelea na"
+  },
+  "Could not load preferences": {
+    "fr": "Impossible de charger les préférences",
+    "es": "No se pudieron cargar las preferencias",
+    "pt": "Não foi possível carregar as preferências",
+    "sw": "Imeshindwa kupakia mapendeleo"
+  },
+  "Could not load the audit log": {
+    "fr": "Impossible de charger le journal d'audit",
+    "es": "No se pudo cargar el registro de auditoría",
+    "pt": "Não foi possível carregar o registo de auditoria",
+    "sw": "Imeshindwa kupakia kumbukumbu ya ukaguzi"
+  },
+  "Could not load this workspace": {
+    "fr": "Impossible de charger cet espace de travail",
+    "es": "No se pudo cargar este espacio de trabajo",
+    "pt": "Não foi possível carregar este espaço de trabalho",
+    "sw": "Imeshindwa kupakia nafasi hii ya kazi"
+  },
+  "Could not save preferences.": {
+    "fr": "Impossible d'enregistrer les préférences.",
+    "es": "No se pudieron guardar las preferencias.",
+    "pt": "Não foi possível guardar as preferências.",
+    "sw": "Imeshindwa kuhifadhi mapendeleo."
+  },
+  "Create": {
+    "fr": "Créer",
+    "es": "Crear",
+    "pt": "Criar",
+    "sw": "Unda"
+  },
+  "Create a board from the sidebar to start.": {
+    "fr": "Créez un tableau depuis la barre latérale pour commencer.",
+    "es": "Crea un tablero desde la barra lateral para empezar.",
+    "pt": "Crie um quadro a partir da barra lateral para começar.",
+    "sw": "Unda ubao kwenye utepe wa kando ili uanze."
+  },
+  "Create a board from the sidebar, then your analytics will show up here.": {
+    "fr": "Créez un tableau depuis la barre latérale, puis vos statistiques apparaîtront ici.",
+    "es": "Crea un tablero desde la barra lateral y tus estadísticas aparecerán aquí.",
+    "pt": "Crie um quadro a partir da barra lateral e as suas estatísticas aparecerão aqui.",
+    "sw": "Unda ubao kwenye utepe wa kando, kisha takwimu zako zitaonekana hapa."
+  },
+  "Create guest link": {
+    "fr": "Créer un lien invité",
+    "es": "Crear enlace de invitado",
+    "pt": "Criar ligação de convidado",
+    "sw": "Unda kiungo cha mgeni"
+  },
+  "Create workspace": {
+    "fr": "Créer un espace de travail",
+    "es": "Crear espacio de trabajo",
+    "pt": "Criar espaço de trabalho",
+    "sw": "Unda nafasi ya kazi"
+  },
+  "Created “{0}”": {
+    "fr": "« {0} » créé",
+    "es": "Se creó “{0}”",
+    "pt": "“{0}” criado",
+    "sw": "“{0}” imeundwa"
+  },
+  "Created “{0}” from “{1}”": {
+    "fr": "« {0} » créé à partir de « {1} »",
+    "es": "Se creó “{0}” desde “{1}”",
+    "pt": "“{0}” criado a partir de “{1}”",
+    "sw": "“{0}” imeundwa kutoka “{1}”"
+  },
+  "Created by: {0}.": {
+    "fr": "Créé par : {0}.",
+    "es": "Creado por: {0}.",
+    "pt": "Criado por: {0}.",
+    "sw": "Imeundwa na: {0}."
+  },
+  "Created workspace “{0}”": {
+    "fr": "Espace de travail « {0} » créé",
+    "es": "Espacio de trabajo “{0}” creado",
+    "pt": "Espaço de trabalho “{0}” criado",
+    "sw": "Nafasi ya kazi “{0}” imeundwa"
+  },
+  "Ctrl + K": {
+    "fr": "Ctrl + K",
+    "es": "Ctrl + K",
+    "pt": "Ctrl + K",
+    "sw": "Ctrl + K"
+  },
+  "Ctrl K": {
+    "fr": "Ctrl K",
+    "es": "Ctrl K",
+    "pt": "Ctrl K",
+    "sw": "Ctrl K"
+  },
+  "Custom {0} color": {
+    "fr": "Couleur {0} personnalisée",
+    "es": "Color {0} personalizado",
+    "pt": "Cor {0} personalizada",
+    "sw": "Rangi maalum ya {0}"
+  },
+  "Custom {0} color {1}, selected": {
+    "fr": "Couleur {0} personnalisée {1}, sélectionnée",
+    "es": "Color {0} personalizado {1}, seleccionado",
+    "pt": "Cor {0} personalizada {1}, selecionada",
+    "sw": "Rangi maalum ya {0} {1}, imechaguliwa"
+  },
+  "Custom board color {0}, selected": {
+    "fr": "Couleur de tableau personnalisée {0}, sélectionnée",
+    "es": "Color de tablero personalizado {0}, seleccionado",
+    "pt": "Cor de quadro personalizada {0}, selecionada",
+    "sw": "Rangi maalum ya ubao {0}, imechaguliwa"
+  },
+  "Custom color: {0}": {
+    "fr": "Couleur personnalisée : {0}",
+    "es": "Color personalizado: {0}",
+    "pt": "Cor personalizada: {0}",
+    "sw": "Rangi maalum: {0}"
+  },
+  "Custom column color {0}, selected": {
+    "fr": "Couleur de colonne personnalisée {0}, sélectionnée",
+    "es": "Color de columna personalizado {0}, seleccionado",
+    "pt": "Cor de coluna personalizada {0}, selecionada",
+    "sw": "Rangi maalum ya safu {0}, imechaguliwa"
+  },
+  "Delete": {
+    "fr": "Supprimer",
+    "es": "Eliminar",
+    "pt": "Eliminar",
+    "sw": "Futa"
+  },
+  "Delete “{0}”?": {
+    "fr": "Supprimer « {0} » ?",
+    "es": "¿Eliminar “{0}”?",
+    "pt": "Eliminar “{0}”?",
+    "sw": "Futa “{0}”?"
+  },
+  "Delete comment by {1}": {
+    "fr": "Supprimer le commentaire de {1}",
+    "es": "Eliminar comentario de {1}",
+    "pt": "Eliminar comentário de {1}",
+    "sw": "Futa maoni ya {1}"
+  },
+  "Delete forever": {
+    "fr": "Supprimer définitivement",
+    "es": "Eliminar para siempre",
+    "pt": "Eliminar para sempre",
+    "sw": "Futa milele"
+  },
+  "Delete list": {
+    "fr": "Supprimer la liste",
+    "es": "Eliminar lista",
+    "pt": "Eliminar lista",
+    "sw": "Futa orodha"
+  },
+  "Delete template “{0}”?": {
+    "fr": "Supprimer le modèle « {0} » ?",
+    "es": "¿Eliminar plantilla “{0}”?",
+    "pt": "Eliminar modelo “{0}”?",
+    "sw": "Futa kiolezo “{0}”?"
+  },
+  "Deleted {2}": {
+    "fr": "{2} supprimé",
+    "es": "{2} eliminado",
+    "pt": "{2} eliminado",
+    "sw": "{2} imefutwa"
+  },
+  "Deleted {3}": {
+    "fr": "{3} supprimé",
+    "es": "{3} eliminado",
+    "pt": "{3} eliminado",
+    "sw": "{3} imefutwa"
+  },
+  "Deleted label “{0}”": {
+    "fr": "Étiquette « {0} » supprimée",
+    "es": "Etiqueta “{0}” eliminada",
+    "pt": "Etiqueta “{0}” eliminada",
+    "sw": "Lebo “{0}” imefutwa"
+  },
+  "Deleted template “{0}”": {
+    "fr": "Modèle « {0} » supprimé",
+    "es": "Plantilla “{0}” eliminada",
+    "pt": "Modelo “{0}” eliminado",
+    "sw": "Kiolezo “{0}” kimefutwa"
+  },
+  "Description": {
+    "fr": "Description",
+    "es": "Descripción",
+    "pt": "Descrição",
+    "sw": "Maelezo"
+  },
+  "Dismiss upgrade banner": {
+    "fr": "Fermer la bannière de mise à niveau",
+    "es": "Cerrar el banner de mejora",
+    "pt": "Fechar o banner de atualização",
+    "sw": "Funga bango la kuboresha"
+  },
+  "Does not repeat": {
+    "fr": "Ne se répète pas",
+    "es": "No se repite",
+    "pt": "Não se repete",
+    "sw": "Hairudii"
+  },
+  "Done": {
+    "fr": "Terminé",
+    "es": "Hecho",
+    "pt": "Concluído",
+    "sw": "Imekamilika"
+  },
+  "Drag cards between lists.": {
+    "fr": "Glissez les cartes entre les listes.",
+    "es": "Arrastra las tarjetas entre listas.",
+    "pt": "Arraste cartões entre listas.",
+    "sw": "Buruta kadi kati ya orodha."
+  },
+  "Due {0}": {
+    "fr": "Échéance {0}",
+    "es": "Vence {0}",
+    "pt": "Vence {0}",
+    "sw": "Mwisho {0}"
+  },
+  "Due {0}.": {
+    "fr": "Échéance {0}.",
+    "es": "Vence {0}.",
+    "pt": "Vence {0}.",
+    "sw": "Mwisho {0}."
+  },
+  "Due {1}": {
+    "fr": "Échéance {1}",
+    "es": "Vence {1}",
+    "pt": "Vence {1}",
+    "sw": "Mwisho {1}"
+  },
+  "Due date": {
+    "fr": "Date d'échéance",
+    "es": "Fecha de vencimiento",
+    "pt": "Data de vencimento",
+    "sw": "Tarehe ya mwisho"
+  },
+  "Edit": {
+    "fr": "Modifier",
+    "es": "Editar",
+    "pt": "Editar",
+    "sw": "Hariri"
+  },
+  "Edit comment": {
+    "fr": "Modifier le commentaire",
+    "es": "Editar comentario",
+    "pt": "Editar comentário",
+    "sw": "Hariri maoni"
+  },
+  "Edit comment by {1}": {
+    "fr": "Modifier le commentaire de {1}",
+    "es": "Editar comentario de {1}",
+    "pt": "Editar comentário de {1}",
+    "sw": "Hariri maoni ya {1}"
+  },
+  "edited {0}": {
+    "fr": "modifié {0}",
+    "es": "editado {0}",
+    "pt": "editado {0}",
+    "sw": "imehaririwa {0}"
+  },
+  "Editor": {
+    "fr": "Éditeur",
+    "es": "Editor",
+    "pt": "Editor",
+    "sw": "Mhariri"
+  },
+  "Editor · add and edit cards": {
+    "fr": "Éditeur · ajouter et modifier des cartes",
+    "es": "Editor · añadir y editar tarjetas",
+    "pt": "Editor · adicionar e editar cartões",
+    "sw": "Mhariri · ongeza na uhariri kadi"
+  },
+  "Editor links must target one list. Leave expiry blank to keep the link until you revoke it.": {
+    "fr": "Les liens d'éditeur doivent cibler une seule liste. Laissez l'expiration vide pour conserver le lien jusqu'à sa révocation.",
+    "es": "Los enlaces de editor deben apuntar a una sola lista. Deja la caducidad vacía para conservar el enlace hasta revocarlo.",
+    "pt": "As ligações de editor têm de apontar para uma única lista. Deixe a expiração em branco para manter a ligação até a revogar.",
+    "sw": "Viungo vya mhariri lazima vielekee orodha moja. Acha muda muda wa kuisha ili kiungo kidumu hadi ukibatilishe."
+  },
+  "Editors add and edit cards. Viewers can read everything but cannot change it. People without an account get an email invitation they can accept after signing up.": {
+    "fr": "Les éditeurs ajoutent et modifient des cartes. Les lecteurs peuvent tout lire sans rien modifier. Les personnes sans compte reçoivent une invitation par e-mail qu'elles peuvent accepter après inscription.",
+    "es": "Los editores añaden y editan tarjetas. Los lectores pueden ver todo pero no cambiarlo. Las personas sin cuenta reciben una invitación por correo que pueden aceptar tras registrarse.",
+    "pt": "Os editores adicionam e editam cartões. Os leitores podem ver tudo mas não alterar. Quem não tem conta recebe um convite por e-mail que pode aceitar após o registo.",
+    "sw": "Wahariri huongeza na kuhariri kadi. Watazamaji wanaweza kusoma kila kitu lakini hawawezi kubadilisha. Watu wasio na akaunti hupata mwaliko wa barua pepe wanaoweza kukubali baada ya kujisajili."
+  },
+  "Email notification types": {
+    "fr": "Types de notifications par e-mail",
+    "es": "Tipos de notificación por correo",
+    "pt": "Tipos de notificação por e-mail",
+    "sw": "Aina za arifa za barua pepe"
+  },
+  "Empty trash": {
+    "fr": "Vider la corbeille",
+    "es": "Vaciar papelera",
+    "pt": "Esvaziar reciclagem",
+    "sw": "Ondoa yote kwenye takataka"
+  },
+  "Enter": {
+    "fr": "Entrée",
+    "es": "Intro",
+    "pt": "Enter",
+    "sw": "Ingia"
+  },
+  "Enter your password to continue.": {
+    "fr": "Saisissez votre mot de passe pour continuer.",
+    "es": "Introduce tu contraseña para continuar.",
+    "pt": "Introduza a sua palavra-passe para continuar.",
+    "sw": "Weka nenosiri lako ili kuendelea."
+  },
+  "Esc": {
+    "fr": "Échap",
+    "es": "Esc",
+    "pt": "Esc",
+    "sw": "Esc"
+  },
+  "Every day": {
+    "fr": "Tous les jours",
+    "es": "Todos los días",
+    "pt": "Todos os dias",
+    "sw": "Kila siku"
+  },
+  "Every month": {
+    "fr": "Tous les mois",
+    "es": "Todos los meses",
+    "pt": "Todos os meses",
+    "sw": "Kila mwezi"
+  },
+  "Every week": {
+    "fr": "Toutes les semaines",
+    "es": "Todas las semanas",
+    "pt": "Todas as semanas",
+    "sw": "Kila wiki"
+  },
+  "Existing links": {
+    "fr": "Liens existants",
+    "es": "Enlaces existentes",
+    "pt": "Ligações existentes",
+    "sw": "Viungo vilivyopo"
+  },
+  "Expires after (days)": {
+    "fr": "Expire après (jours)",
+    "es": "Caduca después de (días)",
+    "pt": "Expira após (dias)",
+    "sw": "Inaisha baada ya (siku)"
+  },
+  "Explore plans": {
+    "fr": "Découvrir les offres",
+    "es": "Explorar planes",
+    "pt": "Explorar planos",
+    "sw": "Gundua mipango"
+  },
+  "Explore the Pro preview or find out how to support the app.": {
+    "fr": "Découvrez l'aperçu Pro ou comment soutenir l'application.",
+    "es": "Explora la vista previa de Pro o descubre cómo apoyar la aplicación.",
+    "pt": "Explore a pré-visualização do Pro ou saiba como apoiar a aplicação.",
+    "sw": "Gundua onyesho la Pro au jinsi ya kusaidia programu."
+  },
+  "Export board": {
+    "fr": "Exporter le tableau",
+    "es": "Exportar tablero",
+    "pt": "Exportar quadro",
+    "sw": "Hamisha ubao"
+  },
+  "Exported \"{0}\"": {
+    "fr": "« {0} » exporté",
+    "es": "\"{0}\" exportado",
+    "pt": "\"{0}\" exportado",
+    "sw": "\"{0}\" limehamishwa"
+  },
+  "Filter by label": {
+    "fr": "Filtrer par étiquette",
+    "es": "Filtrar por etiqueta",
+    "pt": "Filtrar por etiqueta",
+    "sw": "Chuja kwa lebo"
+  },
+  "Filter cards": {
+    "fr": "Filtrer les cartes",
+    "es": "Filtrar tarjetas",
+    "pt": "Filtrar cartões",
+    "sw": "Chuja kadi"
+  },
+  "For your security this address is temporarily blocked after repeated failed\n      passwords. Wait a few minutes, then try again.": {
+    "fr": "Pour votre sécurité, cette adresse est temporairement bloquée après plusieurs mots de passe erronés. Patientez quelques minutes, puis réessayez.",
+    "es": "Por tu seguridad, esta dirección se bloquea temporalmente tras varios intentos fallidos de contraseña. Espera unos minutos y vuelve a intentarlo.",
+    "pt": "Para sua segurança, este endereço é bloqueado temporariamente após várias palavras-passe falhadas. Aguarde alguns minutos e tente novamente.",
+    "sw": "Kwa usalama wako, anwani hii imezuiwa kwa muda baada ya nenosiri kukosewa mara kadhaa. Subiri dakika chache, kisha ujaribu tena."
+  },
+  "From": {
+    "fr": "De",
+    "es": "De",
+    "pt": "De",
+    "sw": "Kutoka"
+  },
+  "Go to {0}": {
+    "fr": "Aller à {0}",
+    "es": "Ir a {0}",
+    "pt": "Ir para {0}",
+    "sw": "Nenda kwa {0}"
+  },
+  "Go to Astute": {
+    "fr": "Aller à Astute",
+    "es": "Ir a Astute",
+    "pt": "Ir para Astute",
+    "sw": "Nenda kwa Astute"
+  },
+  "Go to email settings": {
+    "fr": "Aller aux paramètres e-mail",
+    "es": "Ir a ajustes de correo",
+    "pt": "Ir para as definições de e-mail",
+    "sw": "Nenda kwenye mipangilio ya barua pepe"
+  },
+  "Got it": {
+    "fr": "Compris",
+    "es": "Entendido",
+    "pt": "Entendido",
+    "sw": "Nimeelewa"
+  },
+  "Guest": {
+    "fr": "Invité",
+    "es": "Invitado",
+    "pt": "Convidado",
+    "sw": "Mgeni"
+  },
+  "Guest access to {0}": {
+    "fr": "Accès invité à {0}",
+    "es": "Acceso de invitado a {0}",
+    "pt": "Acesso de convidado a {0}",
+    "sw": "Ufikiaji wa mgeni kwa {0}"
+  },
+  "Hand over “{0}” to another Astute account. They become the board owner; you stay on the board as an admin.": {
+    "fr": "Transférez « {0} » à un autre compte Astute. Ce compte devient propriétaire du tableau ; vous restez administrateur du tableau.",
+    "es": "Transfiere “{0}” a otra cuenta de Astute. Pasará a ser el propietario del tablero; tú seguirás como administrador.",
+    "pt": "Transfira “{0}” para outra conta Astute. Essa conta passa a ser proprietária do quadro; a sua conta fica como administradora.",
+    "sw": "Kabidhi “{0}” kwa akaunti nyingine ya Astute. Huyo anakuwa mmiliki wa ubao; wewe unabaki kama msimamizi wa ubao."
+  },
+  "Home": {
+    "fr": "Accueil",
+    "es": "Inicio",
+    "pt": "Início",
+    "sw": "Nyumbani"
+  },
+  "Imported {0} {1}, {2} {3}{4}": {
+    "fr": "{0} {1} importés, {2} {3}{4}",
+    "es": "{0} {1} importados, {2} {3}{4}",
+    "pt": "{0} {1} importados, {2} {3}{4}",
+    "sw": "{0} {1} zimeingizwa, {2} {3}{4}"
+  },
+  "in {0}": {
+    "fr": "dans {0}",
+    "es": "en {0}",
+    "pt": "em {0}",
+    "sw": "katika {0}"
+  },
+  "Invitation created for {0}, but the email could not be sent.": {
+    "fr": "Invitation créée pour {0}, mais l'e-mail n'a pas pu être envoyé.",
+    "es": "Invitación creada para {0}, pero no se pudo enviar el correo.",
+    "pt": "Convite criado para {0}, mas não foi possível enviar o e-mail.",
+    "sw": "Mwaliko umeundwa kwa {0}, lakini barua pepe haikuweza kutumwa."
+  },
+  "Invitation sent to {0}": {
+    "fr": "Invitation envoyée à {0}",
+    "es": "Invitación enviada a {0}",
+    "pt": "Convite enviado para {0}",
+    "sw": "Mwaliko umetumwa kwa {0}"
+  },
+  "Invite": {
+    "fr": "Inviter",
+    "es": "Invitar",
+    "pt": "Convidar",
+    "sw": "Alika"
+  },
+  "Invited {0} as {1}": {
+    "fr": "{0} invité en tant que {1}",
+    "es": "{0} invitado como {1}",
+    "pt": "{0} convidado como {1}",
+    "sw": "{0} amealikwa kama {1}"
+  },
+  "Invited as {0}": {
+    "fr": "Invité en tant que {0}",
+    "es": "Invitado como {0}",
+    "pt": "Convidado como {0}",
+    "sw": "Umealikwa kama {0}"
+  },
+  "Invited to edit {0}": {
+    "fr": "Invité à modifier {0}",
+    "es": "Invitado a editar {0}",
+    "pt": "Convidado para editar {0}",
+    "sw": "Umealikwa kuhariri {0}"
+  },
+  "is an email address for": {
+    "fr": "est une adresse e-mail pour",
+    "es": "es una dirección de correo de",
+    "pt": "é um endereço de e-mail de",
+    "sw": "ni anwani ya barua pepe ya"
+  },
+  "Jump to {0}": {
+    "fr": "Aller à {0}",
+    "es": "Saltar a {0}",
+    "pt": "Ir para {0}",
+    "sw": "Rukia {0}"
+  },
+  "Kanban": {
+    "fr": "Kanban",
+    "es": "Kanban",
+    "pt": "Kanban",
+    "sw": "Kanban"
+  },
+  "Kanban view": {
+    "fr": "Vue Kanban",
+    "es": "Vista Kanban",
+    "pt": "Vista Kanban",
+    "sw": "Mwonekano wa Kanban"
+  },
+  "Keep them on": {
+    "fr": "Les laisser activées",
+    "es": "Mantenerlos activados",
+    "pt": "Manter ativados",
+    "sw": "Ziache zikiwa zimewashwa"
+  },
+  "Keep your account secure": {
+    "fr": "Protégez votre compte",
+    "es": "Protege tu cuenta",
+    "pt": "Proteja a sua conta",
+    "sw": "Linda akaunti yako"
+  },
+  "Label and assignee filters": {
+    "fr": "Filtres d'étiquettes et de responsables",
+    "es": "Filtros de etiquetas y responsables",
+    "pt": "Filtros de etiquetas e responsáveis",
+    "sw": "Vichujio vya lebo na wahusika"
+  },
+  "Label name": {
+    "fr": "Nom de l'étiquette",
+    "es": "Nombre de la etiqueta",
+    "pt": "Nome da etiqueta",
+    "sw": "Jina la lebo"
+  },
+  "Labels": {
+    "fr": "Étiquettes",
+    "es": "Etiquetas",
+    "pt": "Etiquetas",
+    "sw": "Lebo"
+  },
+  "Labels are managed by the board owner or an admin.": {
+    "fr": "Les étiquettes sont gérées par le propriétaire ou un administrateur du tableau.",
+    "es": "Las etiquetas las gestiona el propietario o un administrador del tablero.",
+    "pt": "As etiquetas são geridas pelo proprietário ou por um administrador do quadro.",
+    "sw": "Lebo husimamiwa na mmiliki au msimamizi wa ubao."
+  },
+  "Labels are shared across every card on this board. Pick any color and add as many as you need.": {
+    "fr": "Les étiquettes sont partagées entre toutes les cartes de ce tableau. Choisissez une couleur et ajoutez-en autant que nécessaire.",
+    "es": "Las etiquetas se comparten en todas las tarjetas de este tablero. Elige cualquier color y añade tantas como necesites.",
+    "pt": "As etiquetas são partilhadas em todos os cartões deste quadro. Escolha qualquer cor e adicione quantas precisar.",
+    "sw": "Lebo hushirikiwa kwenye kila kadi ya ubao huu. Chagua rangi yoyote na uongeze nyingi unavyohitaji."
+  },
+  "Labels on this board": {
+    "fr": "Étiquettes de ce tableau",
+    "es": "Etiquetas de este tablero",
+    "pt": "Etiquetas deste quadro",
+    "sw": "Lebo za ubao huu"
+  },
+  "Labels: {0}.": {
+    "fr": "Étiquettes : {0}.",
+    "es": "Etiquetas: {0}.",
+    "pt": "Etiquetas: {0}.",
+    "sw": "Lebo: {0}."
+  },
+  "Leave blank for no password": {
+    "fr": "Laisser vide pour aucun mot de passe",
+    "es": "Déjalo en blanco para no usar contraseña",
+    "pt": "Deixe em branco para não usar palavra-passe",
+    "sw": "Acha wazi kwa kutokuwa na nenosiri"
+  },
+  "Leave this field empty": {
+    "fr": "Laissez ce champ vide",
+    "es": "Deja este campo vacío",
+    "pt": "Deixe este campo vazio",
+    "sw": "Acha sehemu hii wazi"
+  },
+  "Link unavailable": {
+    "fr": "Lien indisponible",
+    "es": "Enlace no disponible",
+    "pt": "Ligação indisponível",
+    "sw": "Kiungo hakipatikani"
+  },
+  "List": {
+    "fr": "Liste",
+    "es": "Lista",
+    "pt": "Lista",
+    "sw": "Orodha"
+  },
+  "list {0}": {
+    "fr": "liste {0}",
+    "es": "lista {0}",
+    "pt": "lista {0}",
+    "sw": "orodha {0}"
+  },
+  "List view": {
+    "fr": "Vue liste",
+    "es": "Vista de lista",
+    "pt": "Vista de lista",
+    "sw": "Mwonekano wa orodha"
+  },
+  "List: {2}": {
+    "fr": "Liste : {2}",
+    "es": "Lista: {2}",
+    "pt": "Lista: {2}",
+    "sw": "Orodha: {2}"
+  },
+  "Lists": {
+    "fr": "Listes",
+    "es": "Listas",
+    "pt": "Listas",
+    "sw": "Orodha"
+  },
+  "Lists on this board": {
+    "fr": "Listes de ce tableau",
+    "es": "Listas de este tablero",
+    "pt": "Listas deste quadro",
+    "sw": "Orodha za ubao huu"
+  },
+  "Loading audit log…": {
+    "fr": "Chargement du journal d'audit…",
+    "es": "Cargando registro de auditoría…",
+    "pt": "A carregar registo de auditoria…",
+    "sw": "Inapakia kumbukumbu ya ukaguzi…"
+  },
+  "Loading calendar…": {
+    "fr": "Chargement du calendrier…",
+    "es": "Cargando calendario…",
+    "pt": "A carregar calendário…",
+    "sw": "Inapakia kalenda…"
+  },
+  "Loading comments…": {
+    "fr": "Chargement des commentaires…",
+    "es": "Cargando comentarios…",
+    "pt": "A carregar comentários…",
+    "sw": "Inapakia maoni…"
+  },
+  "Loading guest links…": {
+    "fr": "Chargement des liens invités…",
+    "es": "Cargando enlaces de invitado…",
+    "pt": "A carregar ligações de convidado…",
+    "sw": "Inapakia viungo vya wageni…"
+  },
+  "Loading notifications…": {
+    "fr": "Chargement des notifications…",
+    "es": "Cargando notificaciones…",
+    "pt": "A carregar notificações…",
+    "sw": "Inapakia arifa…"
+  },
+  "Loading preferences…": {
+    "fr": "Chargement des préférences…",
+    "es": "Cargando preferencias…",
+    "pt": "A carregar preferências…",
+    "sw": "Inapakia mapendeleo…"
+  },
+  "Loading templates…": {
+    "fr": "Chargement des modèles…",
+    "es": "Cargando plantillas…",
+    "pt": "A carregar modelos…",
+    "sw": "Inapakia violezo…"
+  },
+  "Loading transfer options…": {
+    "fr": "Chargement des options de transfert…",
+    "es": "Cargando opciones de transferencia…",
+    "pt": "A carregar opções de transferência…",
+    "sw": "Inapakia chaguo za uhamishaji…"
+  },
+  "Loading workspace…": {
+    "fr": "Chargement de l'espace de travail…",
+    "es": "Cargando espacio de trabajo…",
+    "pt": "A carregar espaço de trabalho…",
+    "sw": "Inapakia nafasi ya kazi…"
+  },
+  "Loading…": {
+    "fr": "Chargement…",
+    "es": "Cargando…",
+    "pt": "A carregar…",
+    "sw": "Inapakia…"
+  },
+  "Make personal board": {
+    "fr": "Rendre le tableau personnel",
+    "es": "Hacer tablero personal",
+    "pt": "Tornar quadro pessoal",
+    "sw": "Fanya ubao wa kibinafsi"
+  },
+  "Make primary": {
+    "fr": "Définir comme principale",
+    "es": "Establecer como principal",
+    "pt": "Definir como principal",
+    "sw": "Fanya kuwa kuu"
+  },
+  "Make team board": {
+    "fr": "Rendre le tableau d'équipe",
+    "es": "Hacer tablero de equipo",
+    "pt": "Tornar quadro de equipa",
+    "sw": "Fanya ubao wa timu"
+  },
+  "Manage": {
+    "fr": "Gérer",
+    "es": "Gestionar",
+    "pt": "Gerir",
+    "sw": "Simamia"
+  },
+  "Manage “{0}” and who can collaborate inside it.": {
+    "fr": "Gérez « {0} » et les personnes autorisées à y collaborer.",
+    "es": "Gestiona “{0}” y quién puede colaborar en él.",
+    "pt": "Gira “{0}” e quem pode colaborar nele.",
+    "sw": "Simamia “{0}” na nani anaweza kushirikiana humo."
+  },
+  "Manage {1} workspace": {
+    "fr": "Gérer l'espace de travail {1}",
+    "es": "Gestionar el espacio de trabajo {1}",
+    "pt": "Gerir o espaço de trabalho {1}",
+    "sw": "Simamia nafasi ya kazi {1}"
+  },
+  "Manage email addresses": {
+    "fr": "Gérer les adresses e-mail",
+    "es": "Gestionar direcciones de correo",
+    "pt": "Gerir endereços de e-mail",
+    "sw": "Simamia anwani za barua pepe"
+  },
+  "Manage labels": {
+    "fr": "Gérer les étiquettes",
+    "es": "Gestionar etiquetas",
+    "pt": "Gerir etiquetas",
+    "sw": "Simamia lebo"
+  },
+  "Manage workspace": {
+    "fr": "Gérer l'espace de travail",
+    "es": "Gestionar espacio de trabajo",
+    "pt": "Gerir espaço de trabalho",
+    "sw": "Simamia nafasi ya kazi"
+  },
+  "Mark all read": {
+    "fr": "Tout marquer comme lu",
+    "es": "Marcar todo como leído",
+    "pt": "Marcar tudo como lido",
+    "sw": "Weka zote kama zilizosomwa"
+  },
+  "Mark complete": {
+    "fr": "Marquer comme terminé",
+    "es": "Marcar como completado",
+    "pt": "Marcar como concluído",
+    "sw": "Weka kama imekamilika"
+  },
+  "Member": {
+    "fr": "Membre",
+    "es": "Miembro",
+    "pt": "Membro",
+    "sw": "Mwanachama"
+  },
+  "Members": {
+    "fr": "Membres",
+    "es": "Miembros",
+    "pt": "Membros",
+    "sw": "Wanachama"
+  },
+  "More": {
+    "fr": "Plus",
+    "es": "Más",
+    "pt": "Mais",
+    "sw": "Zaidi"
+  },
+  "Move quickly": {
+    "fr": "Aller vite",
+    "es": "Moverse rápido",
+    "pt": "Mover-se depressa",
+    "sw": "Tembea haraka"
+  },
+  "Move to list": {
+    "fr": "Déplacer vers la liste",
+    "es": "Mover a la lista",
+    "pt": "Mover para a lista",
+    "sw": "Hamisha hadi orodha"
+  },
+  "Moved to {0}": {
+    "fr": "Déplacé vers {0}",
+    "es": "Movido a {0}",
+    "pt": "Movido para {0}",
+    "sw": "Imehamishwa hadi {0}"
+  },
+  "My Tasks": {
+    "fr": "Mes tâches",
+    "es": "Mis tareas",
+    "pt": "As minhas tarefas",
+    "sw": "Kazi zangu"
+  },
+  "My Tasks: show tasks assigned to you": {
+    "fr": "Mes tâches : afficher les tâches qui vous sont assignées",
+    "es": "Mis tareas: mostrar tareas asignadas a ti",
+    "pt": "As minhas tarefas: mostrar tarefas atribuídas a si",
+    "sw": "Kazi zangu: onyesha kazi ulizopewa"
+  },
+  "My workspace": {
+    "fr": "Mon espace de travail",
+    "es": "Mi espacio de trabajo",
+    "pt": "O meu espaço de trabalho",
+    "sw": "Nafasi yangu ya kazi"
+  },
+  "Navigate": {
+    "fr": "Naviguer",
+    "es": "Navegar",
+    "pt": "Navegar",
+    "sw": "Sogeza"
+  },
+  "New board": {
+    "fr": "Nouveau tableau",
+    "es": "Nuevo tablero",
+    "pt": "Novo quadro",
+    "sw": "Ubao mpya"
+  },
+  "New label": {
+    "fr": "Nouvelle étiquette",
+    "es": "Nueva etiqueta",
+    "pt": "Nova etiqueta",
+    "sw": "Lebo mpya"
+  },
+  "New label color": {
+    "fr": "Couleur de la nouvelle étiquette",
+    "es": "Color de la nueva etiqueta",
+    "pt": "Cor da nova etiqueta",
+    "sw": "Rangi ya lebo mpya"
+  },
+  "New owner's email": {
+    "fr": "E-mail du nouveau propriétaire",
+    "es": "Correo del nuevo propietario",
+    "pt": "E-mail do novo proprietário",
+    "sw": "Barua pepe ya mmiliki mpya"
+  },
+  "New task": {
+    "fr": "Nouvelle tâche",
+    "es": "Nueva tarea",
+    "pt": "Nova tarefa",
+    "sw": "Kazi mpya"
+  },
+  "New Task": {
+    "fr": "Nouvelle tâche",
+    "es": "Nueva tarea",
+    "pt": "Nova tarefa",
+    "sw": "Kazi mpya"
+  },
+  "No {0} yet.": {
+    "fr": "Aucun {0} pour le moment.",
+    "es": "Aún no hay {0}.",
+    "pt": "Ainda não há {0}.",
+    "sw": "Bado hakuna {0}."
+  },
+  "No {0}.": {
+    "fr": "Aucun {0}.",
+    "es": "Sin {0}.",
+    "pt": "Sem {0}.",
+    "sw": "Hakuna {0}."
+  },
+  "No audit events yet": {
+    "fr": "Aucun événement d'audit pour le moment",
+    "es": "Aún no hay eventos de auditoría",
+    "pt": "Ainda não há eventos de auditoria",
+    "sw": "Bado hakuna matukio ya ukaguzi"
+  },
+  "No board selected": {
+    "fr": "Aucun tableau sélectionné",
+    "es": "Ningún tablero seleccionado",
+    "pt": "Nenhum quadro selecionado",
+    "sw": "Hakuna ubao uliochaguliwa"
+  },
+  "No boards yet": {
+    "fr": "Aucun tableau pour le moment",
+    "es": "Aún no hay tableros",
+    "pt": "Ainda não há quadros",
+    "sw": "Bado hakuna mbao"
+  },
+  "No boards yet. Use New board to add one.": {
+    "fr": "Aucun tableau pour le moment. Utilisez Nouveau tableau pour en ajouter un.",
+    "es": "Aún no hay tableros. Usa Nuevo tablero para añadir uno.",
+    "pt": "Ainda não há quadros. Use Novo quadro para adicionar um.",
+    "sw": "Bado hakuna mbao. Tumia Ubao mpya kuongeza moja."
+  },
+  "No comments yet. Start the conversation.": {
+    "fr": "Aucun commentaire pour le moment. Lancez la conversation.",
+    "es": "Aún no hay comentarios. Inicia la conversación.",
+    "pt": "Ainda não há comentários. Comece a conversa.",
+    "sw": "Bado hakuna maoni. Anza mazungumzo."
+  },
+  "No email addresses": {
+    "fr": "Aucune adresse e-mail",
+    "es": "Sin direcciones de correo",
+    "pt": "Sem endereços de e-mail",
+    "sw": "Hakuna anwani za barua pepe"
+  },
+  "Not": {
+    "fr": "Non",
+    "es": "No",
+    "pt": "Não",
+    "sw": "Siyo"
+  },
+  "Not verified yet": {
+    "fr": "Pas encore vérifiée",
+    "es": "Aún no verificada",
+    "pt": "Ainda não verificada",
+    "sw": "Bado haijathibitishwa"
+  },
+  "Nothing to update.": {
+    "fr": "Rien à mettre à jour.",
+    "es": "Nada que actualizar.",
+    "pt": "Nada para atualizar.",
+    "sw": "Hakuna cha kusasisha."
+  },
+  "Notifications, {0} unread": {
+    "fr": "Notifications, {0} non lues",
+    "es": "Notificaciones, {0} sin leer",
+    "pt": "Notificações, {0} não lidas",
+    "sw": "Arifa, {0} hazijasomwa"
+  },
+  "Offline data cleared": {
+    "fr": "Données hors ligne effacées",
+    "es": "Datos sin conexión borrados",
+    "pt": "Dados offline limpos",
+    "sw": "Data ya nje ya mtandao imefutwa"
+  },
+  "on the board": {
+    "fr": "sur le tableau",
+    "es": "en el tablero",
+    "pt": "no quadro",
+    "sw": "kwenye ubao"
+  },
+  "Only the workspace owner or an admin can manage members and settings.": {
+    "fr": "Seul le propriétaire de l'espace de travail ou un administrateur peut gérer les membres et les paramètres.",
+    "es": "Solo el propietario del espacio de trabajo o un administrador puede gestionar miembros y ajustes.",
+    "pt": "Apenas o proprietário do espaço de trabalho ou um administrador pode gerir membros e definições.",
+    "sw": "Ni mmiliki wa nafasi ya kazi au msimamizi pekee anayeweza kusimamia wanachama na mipangilio."
+  },
+  "open": {
+    "fr": "ouvertes",
+    "es": "abiertas",
+    "pt": "abertos",
+    "sw": "zilizo wazi"
+  },
+  "Open": {
+    "fr": "Ouvert",
+    "es": "Abierto",
+    "pt": "Aberto",
+    "sw": "Wazi"
+  },
+  "Open a board first to manage guest links.": {
+    "fr": "Ouvrez d'abord un tableau pour gérer les liens invités.",
+    "es": "Abre primero un tablero para gestionar los enlaces de invitado.",
+    "pt": "Abra primeiro um quadro para gerir as ligações de convidado.",
+    "sw": "Fungua ubao kwanza ili kusimamia viungo vya wageni."
+  },
+  "Open a board first to transfer it.": {
+    "fr": "Ouvrez d'abord un tableau pour le transférer.",
+    "es": "Abre primero un tablero para transferirlo.",
+    "pt": "Abra primeiro um quadro para o transferir.",
+    "sw": "Fungua ubao kwanza ili kuuhamisha."
+  },
+  "Open the card": {
+    "fr": "Ouvrir la carte",
+    "es": "Abrir la tarjeta",
+    "pt": "Abrir o cartão",
+    "sw": "Fungua kadi"
+  },
+  "Open the command palette (Ctrl+K)": {
+    "fr": "Ouvrir la palette de commandes (Ctrl+K)",
+    "es": "Abrir la paleta de comandos (Ctrl+K)",
+    "pt": "Abrir a paleta de comandos (Ctrl+K)",
+    "sw": "Fungua patala ya amri (Ctrl+K)"
+  },
+  "Open workspace": {
+    "fr": "Ouvrir l'espace de travail",
+    "es": "Abrir espacio de trabajo",
+    "pt": "Abrir espaço de trabalho",
+    "sw": "Fungua nafasi ya kazi"
+  },
+  "or continue with": {
+    "fr": "ou continuer avec",
+    "es": "o continuar con",
+    "pt": "ou continuar com",
+    "sw": "au endelea na"
+  },
+  "Overdue. Was due {0}.": {
+    "fr": "En retard. Échéance dépassée le {0}.",
+    "es": "Atrasada. Vencía el {0}.",
+    "pt": "Atrasada. Vencia em {0}.",
+    "sw": "Imechelewa. Ilitakiwa kukamilika {0}."
+  },
+  "P1 · High": {
+    "fr": "P1 · Élevée",
+    "es": "P1 · Alta",
+    "pt": "P1 · Alta",
+    "sw": "P1 · Juu"
+  },
+  "P2 · Medium": {
+    "fr": "P2 · Moyenne",
+    "es": "P2 · Media",
+    "pt": "P2 · Média",
+    "sw": "P2 · Wastani"
+  },
+  "P3 · Low": {
+    "fr": "P3 · Faible",
+    "es": "P3 · Baja",
+    "pt": "P3 · Baixa",
+    "sw": "P3 · Chini"
+  },
+  "Password (optional)": {
+    "fr": "Mot de passe (facultatif)",
+    "es": "Contraseña (opcional)",
+    "pt": "Palavra-passe (opcional)",
+    "sw": "Nenosiri (si lazima)"
+  },
+  "People": {
+    "fr": "Personnes",
+    "es": "Personas",
+    "pt": "Pessoas",
+    "sw": "Watu"
+  },
+  "People with access": {
+    "fr": "Personnes ayant accès",
+    "es": "Personas con acceso",
+    "pt": "Pessoas com acesso",
+    "sw": "Watu wenye ufikiaji"
+  },
+  "Permanently delete list: {5}": {
+    "fr": "Supprimer définitivement la liste : {5}",
+    "es": "Eliminar permanentemente la lista: {5}",
+    "pt": "Eliminar permanentemente a lista: {5}",
+    "sw": "Futa kabisa orodha: {5}"
+  },
+  "Personal": {
+    "fr": "Personnel",
+    "es": "Personal",
+    "pt": "Pessoal",
+    "sw": "Kibinafsi"
+  },
+  "Personal board": {
+    "fr": "Tableau personnel",
+    "es": "Tablero personal",
+    "pt": "Quadro pessoal",
+    "sw": "Ubao wa kibinafsi"
+  },
+  "Plan. Organise. Get more done.": {
+    "fr": "Planifiez. Organisez. Faites plus.",
+    "es": "Planifica. Organiza. Haz más.",
+    "pt": "Planeie. Organize. Faça mais.",
+    "sw": "Panga. Panga vyema. Kamilisha zaidi."
+  },
+  "Please confirm that": {
+    "fr": "Veuillez confirmer que",
+    "es": "Confirma que",
+    "pt": "Confirme que",
+    "sw": "Tafadhali thibitisha kwamba"
+  },
+  "Please reauthenticate to safeguard your account.": {
+    "fr": "Veuillez vous réauthentifier pour protéger votre compte.",
+    "es": "Vuelve a autenticarte para proteger tu cuenta.",
+    "pt": "Volte a autenticar-se para proteger a sua conta.",
+    "sw": "Tafadhali thibitisha tena ili kulinda akaunti yako."
+  },
+  "Please try again.": {
+    "fr": "Veuillez réessayer.",
+    "es": "Inténtalo de nuevo.",
+    "pt": "Tente novamente.",
+    "sw": "Tafadhali jaribu tena."
+  },
+  "Post comment": {
+    "fr": "Publier le commentaire",
+    "es": "Publicar comentario",
+    "pt": "Publicar comentário",
+    "sw": "Chapisha maoni"
+  },
+  "Preferences saved": {
+    "fr": "Préférences enregistrées",
+    "es": "Preferencias guardadas",
+    "pt": "Preferências guardadas",
+    "sw": "Mapendeleo yamehifadhiwa"
+  },
+  "Primary": {
+    "fr": "Principal",
+    "es": "Principal",
+    "pt": "Principal",
+    "sw": "Kuu"
+  },
+  "Priority": {
+    "fr": "Priorité",
+    "es": "Prioridad",
+    "pt": "Prioridade",
+    "sw": "Kipaumbele"
+  },
+  "Private board": {
+    "fr": "Tableau privé",
+    "es": "Tablero privado",
+    "pt": "Quadro privado",
+    "sw": "Ubao wa faragha"
+  },
+  "Pro and donation options are previews and are not available to purchase yet.": {
+    "fr": "Les options Pro et don sont des aperçus et ne sont pas encore disponibles à l'achat.",
+    "es": "Las opciones Pro y de donación son vistas previas y aún no se pueden comprar.",
+    "pt": "As opções Pro e de donativo são pré-visualizações e ainda não estão disponíveis para compra.",
+    "sw": "Chaguo za Pro na mchango ni onyesho na bado hazipatikani kwa ununuzi."
+  },
+  "Remove": {
+    "fr": "Retirer",
+    "es": "Quitar",
+    "pt": "Remover",
+    "sw": "Ondoa"
+  },
+  "Remove {0}?": {
+    "fr": "Retirer {0} ?",
+    "es": "¿Quitar {0}?",
+    "pt": "Remover {0}?",
+    "sw": "Ondoa {0}?"
+  },
+  "Remove {5}": {
+    "fr": "Retirer {5}",
+    "es": "Quitar {5}",
+    "pt": "Remover {5}",
+    "sw": "Ondoa {5}"
+  },
+  "Remove access for {3}": {
+    "fr": "Retirer l'accès à {3}",
+    "es": "Quitar acceso a {3}",
+    "pt": "Remover acesso a {3}",
+    "sw": "Ondoa ufikiaji wa {3}"
+  },
+  "Remove member": {
+    "fr": "Retirer le membre",
+    "es": "Quitar miembro",
+    "pt": "Remover membro",
+    "sw": "Ondoa mwanachama"
+  },
+  "Rename board": {
+    "fr": "Renommer le tableau",
+    "es": "Renombrar tablero",
+    "pt": "Mudar o nome do quadro",
+    "sw": "Badilisha jina la ubao"
+  },
+  "Rename list": {
+    "fr": "Renommer la liste",
+    "es": "Renombrar lista",
+    "pt": "Mudar o nome da lista",
+    "sw": "Badilisha jina la orodha"
+  },
+  "Repeat": {
+    "fr": "Répéter",
+    "es": "Repetir",
+    "pt": "Repetir",
+    "sw": "Rudia"
+  },
+  "Repeats {0}": {
+    "fr": "Se répète {0}",
+    "es": "Se repite {0}",
+    "pt": "Repete {0}",
+    "sw": "Hujirudia {0}"
+  },
+  "Repeats {0}.": {
+    "fr": "Se répète {0}.",
+    "es": "Se repite {0}.",
+    "pt": "Repete {0}.",
+    "sw": "Hujirudia {0}."
+  },
+  "Restore": {
+    "fr": "Restaurer",
+    "es": "Restaurar",
+    "pt": "Restaurar",
+    "sw": "Rejesha"
+  },
+  "Restore or permanently delete cards and lists. Archived boards can be restored here, but Empty trash will not delete them.": {
+    "fr": "Restaurez ou supprimez définitivement des cartes et des listes. Les tableaux archivés peuvent être restaurés ici, mais Vider la corbeille ne les supprimera pas.",
+    "es": "Restaura o elimina permanentemente tarjetas y listas. Los tableros archivados se pueden restaurar aquí, pero Vaciar papelera no los eliminará.",
+    "pt": "Restaure ou elimine permanentemente cartões e listas. Os quadros arquivados podem ser restaurados aqui, mas Esvaziar reciclagem não os elimina.",
+    "sw": "Rejesha au futa kabisa kadi na orodha. Mbao zilizowekwa kwenye kumbukumbu zinaweza kurejeshwa hapa, lakini Ondoa yote kwenye takataka hazitazifuta."
+  },
+  "Revoke": {
+    "fr": "Révoquer",
+    "es": "Revocar",
+    "pt": "Revogar",
+    "sw": "Batilisha"
+  },
+  "Role": {
+    "fr": "Rôle",
+    "es": "Rol",
+    "pt": "Função",
+    "sw": "Wajibu"
+  },
+  "Role for {1}": {
+    "fr": "Rôle de {1}",
+    "es": "Rol de {1}",
+    "pt": "Função de {1}",
+    "sw": "Wajibu wa {1}"
+  },
+  "Run": {
+    "fr": "Exécuter",
+    "es": "Ejecutar",
+    "pt": "Executar",
+    "sw": "Endesha"
+  },
+  "Save": {
+    "fr": "Enregistrer",
+    "es": "Guardar",
+    "pt": "Guardar",
+    "sw": "Hifadhi"
+  },
+  "Save “{0}” as a template": {
+    "fr": "Enregistrer « {0} » comme modèle",
+    "es": "Guardar “{0}” como plantilla",
+    "pt": "Guardar “{0}” como modelo",
+    "sw": "Hifadhi “{0}” kama kiolezo"
+  },
+  "Save template": {
+    "fr": "Enregistrer le modèle",
+    "es": "Guardar plantilla",
+    "pt": "Guardar modelo",
+    "sw": "Hifadhi kiolezo"
+  },
+  "Saved “{0}” as a template": {
+    "fr": "« {0} » enregistré comme modèle",
+    "es": "“{0}” guardado como plantilla",
+    "pt": "“{0}” guardado como modelo",
+    "sw": "“{0}” imehifadhiwa kama kiolezo"
+  },
+  "Saved label “{0}”": {
+    "fr": "Étiquette « {0} » enregistrée",
+    "es": "Etiqueta “{0}” guardada",
+    "pt": "Etiqueta “{0}” guardada",
+    "sw": "Lebo “{0}” imehifadhiwa"
+  },
+  "Search": {
+    "fr": "Rechercher",
+    "es": "Buscar",
+    "pt": "Pesquisar",
+    "sw": "Tafuta"
+  },
+  "Search commands": {
+    "fr": "Rechercher des commandes",
+    "es": "Buscar comandos",
+    "pt": "Pesquisar comandos",
+    "sw": "Tafuta amri"
+  },
+  "Search results": {
+    "fr": "Résultats de recherche",
+    "es": "Resultados de búsqueda",
+    "pt": "Resultados da pesquisa",
+    "sw": "Matokeo ya utafutaji"
+  },
+  "Search tasks": {
+    "fr": "Rechercher des tâches",
+    "es": "Buscar tareas",
+    "pt": "Pesquisar tarefas",
+    "sw": "Tafuta kazi"
+  },
+  "Search tasks, boards, or teammates": {
+    "fr": "Rechercher des tâches, tableaux ou coéquipiers",
+    "es": "Buscar tareas, tableros o compañeros",
+    "pt": "Pesquisar tarefas, quadros ou colegas",
+    "sw": "Tafuta kazi, mbao au wenzako"
+  },
+  "Search tasks, boards, or teammates…": {
+    "fr": "Rechercher des tâches, tableaux ou coéquipiers…",
+    "es": "Buscar tareas, tableros o compañeros…",
+    "pt": "Pesquisar tarefas, quadros ou colegas…",
+    "sw": "Tafuta kazi, mbao au wenzako…"
+  },
+  "See every card with a due date across your boards and lists.": {
+    "fr": "Voyez chaque carte ayant une date d'échéance dans vos tableaux et listes.",
+    "es": "Ve todas las tarjetas con fecha de vencimiento en tus tableros y listas.",
+    "pt": "Veja todos os cartões com data de vencimento nos seus quadros e listas.",
+    "sw": "Ona kila kadi yenye tarehe ya mwisho kwenye mbao na orodha zako."
+  },
+  "See what’s planned for Pro and how to support Astute.": {
+    "fr": "Découvrez ce qui est prévu pour Pro et comment soutenir Astute.",
+    "es": "Descubre lo previsto para Pro y cómo apoyar a Astute.",
+    "pt": "Descubra o que está previsto para o Pro e como apoiar o Astute.",
+    "sw": "Gundua kinachopangwa kwa Pro na jinsi ya kusaidia Astute."
+  },
+  "See what’s planned for Pro and how to support the app.": {
+    "fr": "Découvrez ce qui est prévu pour Pro et comment soutenir l'application.",
+    "es": "Descubre lo previsto para Pro y cómo apoyar la aplicación.",
+    "pt": "Descubra o que está previsto para o Pro e como apoiar a aplicação.",
+    "sw": "Gundua kinachopangwa kwa Pro na jinsi ya kusaidia programu."
+  },
+  "Select an address, then choose what to do with it.": {
+    "fr": "Sélectionnez une adresse, puis choisissez l'action à effectuer.",
+    "es": "Selecciona una dirección y elige qué hacer con ella.",
+    "pt": "Selecione um endereço e escolha o que fazer com ele.",
+    "sw": "Chagua anwani, kisha uchague la kufanya nayo."
+  },
+  "Send verification code": {
+    "fr": "Envoyer le code de vérification",
+    "es": "Enviar código de verificación",
+    "pt": "Enviar código de verificação",
+    "sw": "Tuma msimbo wa uthibitishaji"
+  },
+  "Sending from": {
+    "fr": "Envoi depuis",
+    "es": "Enviando desde",
+    "pt": "A enviar de",
+    "sw": "Inatuma kutoka"
+  },
+  "Share": {
+    "fr": "Partager",
+    "es": "Compartir",
+    "pt": "Partilhar",
+    "sw": "Shiriki"
+  },
+  "Share “{0}” with someone outside the workspace using a link. Viewer links are read-only; editor links let a guest add and edit cards in one list.": {
+    "fr": "Partagez « {0} » avec une personne hors de l'espace de travail grâce à un lien. Les liens lecteur sont en lecture seule ; les liens éditeur permettent à un invité d'ajouter et de modifier des cartes dans une liste.",
+    "es": "Comparte “{0}” con alguien fuera del espacio de trabajo mediante un enlace. Los enlaces de lector son de solo lectura; los de editor permiten a un invitado añadir y editar tarjetas en una lista.",
+    "pt": "Partilhe “{0}” com alguém fora do espaço de trabalho através de uma ligação. As ligações de leitor são apenas de leitura; as de editor permitem a um convidado adicionar e editar cartões numa lista.",
+    "sw": "Shiriki “{0}” na mtu nje ya nafasi ya kazi kwa kiungo. Viungo vya msomaji ni vya kusoma tu; viungo vya mhariri humruhusu mgeni kuongeza na kuhariri kadi kwenye orodha moja."
+  },
+  "Share this list": {
+    "fr": "Partager cette liste",
+    "es": "Compartir esta lista",
+    "pt": "Partilhar esta lista",
+    "sw": "Shiriki orodha hii"
+  },
+  "Share with workspace": {
+    "fr": "Partager avec l'espace de travail",
+    "es": "Compartir con el espacio de trabajo",
+    "pt": "Partilhar com o espaço de trabalho",
+    "sw": "Shiriki na nafasi ya kazi"
+  },
+  "Shared board": {
+    "fr": "Tableau partagé",
+    "es": "Tablero compartido",
+    "pt": "Quadro partilhado",
+    "sw": "Ubao ulioshirikiwa"
+  },
+  "Shared list:": {
+    "fr": "Liste partagée :",
+    "es": "Lista compartida:",
+    "pt": "Lista partilhada:",
+    "sw": "Orodha iliyoshirikiwa:"
+  },
+  "Shared with {0}": {
+    "fr": "Partagé avec {0}",
+    "es": "Compartido con {0}",
+    "pt": "Partilhado com {0}",
+    "sw": "Imeshirikiwa na {0}"
+  },
+  "Shared with me": {
+    "fr": "Partagé avec moi",
+    "es": "Compartido conmigo",
+    "pt": "Partilhado comigo",
+    "sw": "Zilizoshirikiwa nami"
+  },
+  "Short description (optional)": {
+    "fr": "Brève description (facultatif)",
+    "es": "Descripción breve (opcional)",
+    "pt": "Breve descrição (opcional)",
+    "sw": "Maelezo mafupi (si lazima)"
+  },
+  "Show {0} cards": {
+    "fr": "Afficher {0} cartes",
+    "es": "Mostrar {0} tarjetas",
+    "pt": "Mostrar {0} cartões",
+    "sw": "Onyesha kadi {0}"
+  },
+  "Signing in…": {
+    "fr": "Connexion…",
+    "es": "Iniciando sesión…",
+    "pt": "A entrar…",
+    "sw": "Inaingia…"
+  },
+  "Single-list access": {
+    "fr": "Accès à une seule liste",
+    "es": "Acceso a una sola lista",
+    "pt": "Acesso a uma única lista",
+    "sw": "Ufikiaji wa orodha moja"
+  },
+  "Some saved data could not be removed from this browser.": {
+    "fr": "Certaines données enregistrées n'ont pas pu être supprimées de ce navigateur.",
+    "es": "Algunos datos guardados no se pudieron eliminar de este navegador.",
+    "pt": "Alguns dados guardados não puderam ser removidos deste navegador.",
+    "sw": "Baadhi ya data iliyohifadhiwa haikuweza kufutwa kwenye kivinjari hiki."
+  },
+  "Sort by {0}": {
+    "fr": "Trier par {0}",
+    "es": "Ordenar por {0}",
+    "pt": "Ordenar por {0}",
+    "sw": "Panga kwa {0}"
+  },
+  "Sort:": {
+    "fr": "Tri :",
+    "es": "Ordenar:",
+    "pt": "Ordenar:",
+    "sw": "Panga:"
+  },
+  "Sort: {0}": {
+    "fr": "Tri : {0}",
+    "es": "Ordenar: {0}",
+    "pt": "Ordenar: {0}",
+    "sw": "Panga: {0}"
+  },
+  "Sort: Manual": {
+    "fr": "Tri : Manuel",
+    "es": "Ordenar: Manual",
+    "pt": "Ordenar: Manual",
+    "sw": "Panga: Mwongozo"
+  },
+  "Start from a reusable set of lists, labels and cards, or save this board for later.": {
+    "fr": "Partez d'un ensemble réutilisable de listes, d'étiquettes et de cartes, ou enregistrez ce tableau pour plus tard.",
+    "es": "Empieza desde un conjunto reutilizable de listas, etiquetas y tarjetas, o guarda este tablero para después.",
+    "pt": "Comece a partir de um conjunto reutilizável de listas, etiquetas e cartões, ou guarde este quadro para mais tarde.",
+    "sw": "Anza na seti inayoweza kutumika tena ya orodha, lebo na kadi, au hifadhi ubao huu kwa baadaye."
+  },
+  "Subtasks": {
+    "fr": "Sous-tâches",
+    "es": "Subtareas",
+    "pt": "Subtarefas",
+    "sw": "Kazi ndogo"
+  },
+  "Syncing {0} saved {1}…": {
+    "fr": "Synchronisation de {0} {1} enregistrées…",
+    "es": "Sincronizando {0} {1} guardadas…",
+    "pt": "A sincronizar {0} {1} guardadas…",
+    "sw": "Inasawazisha {0} {1} zilizohifadhiwa…"
+  },
+  "Task title": {
+    "fr": "Titre de la tâche",
+    "es": "Título de la tarea",
+    "pt": "Título da tarefa",
+    "sw": "Kichwa cha kazi"
+  },
+  "Tasks by list": {
+    "fr": "Tâches par liste",
+    "es": "Tareas por lista",
+    "pt": "Tarefas por lista",
+    "sw": "Kazi kwa orodha"
+  },
+  "Team board": {
+    "fr": "Tableau d'équipe",
+    "es": "Tablero de equipo",
+    "pt": "Quadro de equipa",
+    "sw": "Ubao wa timu"
+  },
+  "Template name": {
+    "fr": "Nom du modèle",
+    "es": "Nombre de la plantilla",
+    "pt": "Nome do modelo",
+    "sw": "Jina la kiolezo"
+  },
+  "Templates": {
+    "fr": "Modèles",
+    "es": "Plantillas",
+    "pt": "Modelos",
+    "sw": "Violezo"
+  },
+  "The audit log records key changes across this {0}.": {
+    "fr": "Le journal d'audit enregistre les modifications clés de ce {0}.",
+    "es": "El registro de auditoría registra los cambios clave en este {0}.",
+    "pt": "O registo de auditoria registra as alterações principais neste {0}.",
+    "sw": "Kumbukumbu ya ukaguzi huandika mabadiliko muhimu kwenye {0} hii."
+  },
+  "The latest {0} {1}, newest first.": {
+    "fr": "Les derniers {0} {1}, du plus récent au plus ancien.",
+    "es": "Los últimos {0} {1}, del más reciente al más antiguo.",
+    "pt": "Os últimos {0} {1}, do mais recente para o mais antigo.",
+    "sw": "{0} {1} za hivi karibuni, mpya kwanza."
+  },
+  "The new owner must already have an Astute account. This cannot be undone from this screen.": {
+    "fr": "Le nouveau propriétaire doit déjà avoir un compte Astute. Cette action ne peut pas être annulée depuis cet écran.",
+    "es": "El nuevo propietario ya debe tener una cuenta de Astute. Esto no se puede deshacer desde esta pantalla.",
+    "pt": "O novo proprietário já tem de ter uma conta Astute. Isto não pode ser anulado neste ecrã.",
+    "sw": "Mmiliki mpya lazima awe tayari na akaunti ya Astute. Hili haliwezi kutenduliwa kwenye skrini hii."
+  },
+  "This adds {0} {1}{2} to your workspace. Existing boards stay untouched.": {
+    "fr": "Cela ajoute {0} {1}{2} à votre espace de travail. Les tableaux existants restent intacts.",
+    "es": "Esto añade {0} {1}{2} a tu espacio de trabajo. Los tableros existentes no se modifican.",
+    "pt": "Isto adiciona {0} {1}{2} ao seu espaço de trabalho. Os quadros existentes ficam intactos.",
+    "sw": "Hii inaongeza {0} {1}{2} kwenye nafasi yako ya kazi. Mbao zilizopo hazibadiliki."
+  },
+  "This email address cannot be confirmed.": {
+    "fr": "Cette adresse e-mail ne peut pas être confirmée.",
+    "es": "No se puede confirmar esta dirección de correo.",
+    "pt": "Este endereço de e-mail não pode ser confirmado.",
+    "sw": "Anwani hii ya barua pepe haiwezi kuthibitishwa."
+  },
+  "This is where you sign in and receive notifications. Change your primary address or add another one below.": {
+    "fr": "C'est avec cette adresse que vous vous connectez et recevez les notifications. Modifiez votre adresse principale ou ajoutez-en une autre ci-dessous.",
+    "es": "Con esta dirección inicias sesión y recibes notificaciones. Cambia tu dirección principal o añade otra abajo.",
+    "pt": "É com este endereço que inicia sessão e recebe notificações. Altere o seu endereço principal ou adicione outro abaixo.",
+    "sw": "Hii ndiyo unayotumia kuingia na kupokea arifa. Badilisha anwani yako kuu au ongeza nyingine hapa chini."
+  },
+  "This unsubscribe link is invalid or has expired.": {
+    "fr": "Ce lien de désinscription est invalide ou a expiré.",
+    "es": "Este enlace de baja no es válido o ha caducado.",
+    "pt": "Esta ligação de cancelamento de subscrição é inválida ou expirou.",
+    "sw": "Kiungo hiki cha kujiondoa si sahihi au kimeisha muda."
+  },
+  "This verification request expired or is invalid. Please request a new verification code.": {
+    "fr": "Cette demande de vérification a expiré ou est invalide. Veuillez demander un nouveau code de vérification.",
+    "es": "Esta solicitud de verificación ha caducado o no es válida. Solicita un nuevo código de verificación.",
+    "pt": "Este pedido de verificação expirou ou é inválido. Peça um novo código de verificação.",
+    "sw": "Ombi hili la uthibitishaji limeisha muda au si sahihi. Tafadhali omba msimbo mpya wa uthibitishaji."
+  },
+  "This verification request is no longer valid.": {
+    "fr": "Cette demande de vérification n'est plus valide.",
+    "es": "Esta solicitud de verificación ya no es válida.",
+    "pt": "Este pedido de verificação já não é válido.",
+    "sw": "Ombi hili la uthibitishaji halina uhalali tena."
+  },
+  "To": {
+    "fr": "À",
+    "es": "Para",
+    "pt": "Para",
+    "sw": "Kwa"
+  },
+  "Todo-List": {
+    "fr": "Astute",
+    "es": "Astute",
+    "pt": "Astute",
+    "sw": "Astute"
+  },
+  "Total tasks": {
+    "fr": "Total des tâches",
+    "es": "Total de tareas",
+    "pt": "Total de tarefas",
+    "sw": "Jumla ya kazi"
+  },
+  "Transfer “{0}”?": {
+    "fr": "Transférer « {0} » ?",
+    "es": "¿Transferir “{0}”?",
+    "pt": "Transferir “{0}”?",
+    "sw": "Kuhamisha “{0}”?"
+  },
+  "Transfer ownership": {
+    "fr": "Transférer la propriété",
+    "es": "Transferir propiedad",
+    "pt": "Transferir propriedade",
+    "sw": "Hamisha umiliki"
+  },
+  "Transferred “{0}” to {1}": {
+    "fr": "« {0} » transféré à {1}",
+    "es": "“{0}” transferido a {1}",
+    "pt": "“{0}” transferido para {1}",
+    "sw": "“{0}” imehamishiwa kwa {1}"
+  },
+  "Try again": {
+    "fr": "Réessayer",
+    "es": "Intentar de nuevo",
+    "pt": "Tentar novamente",
+    "sw": "Jaribu tena"
+  },
+  "Tune Astute for slower connections, smaller devices or shared computers.": {
+    "fr": "Adaptez Astute aux connexions lentes, aux petits appareils ou aux ordinateurs partagés.",
+    "es": "Ajusta Astute para conexiones lentas, dispositivos pequeños u ordenadores compartidos.",
+    "pt": "Ajuste o Astute para ligações lentas, dispositivos pequenos ou computadores partilhados.",
+    "sw": "Rekebisha Astute kwa mtandao wa polepole, vifaa vidogo au kompyuta za pamoja."
+  },
+  "Turn off": {
+    "fr": "Désactiver",
+    "es": "Desactivar",
+    "pt": "Desativar",
+    "sw": "Zima"
+  },
+  "Turn off emails": {
+    "fr": "Désactiver les e-mails",
+    "es": "Desactivar correos",
+    "pt": "Desativar e-mails",
+    "sw": "Zima barua pepe"
+  },
+  "Turn review on": {
+    "fr": "Activer la revue",
+    "es": "Activar revisión",
+    "pt": "Ativar revisão",
+    "sw": "Washa ukaguzi"
+  },
+  "Type a command…": {
+    "fr": "Saisissez une commande…",
+    "es": "Escribe un comando…",
+    "pt": "Escreva um comando…",
+    "sw": "Andika amri…"
+  },
+  "Unable to confirm": {
+    "fr": "Impossible de confirmer",
+    "es": "No se puede confirmar",
+    "pt": "Não é possível confirmar",
+    "sw": "Imeshindwa kuthibitisha"
+  },
+  "Unassigned": {
+    "fr": "Non assigné",
+    "es": "Sin asignar",
+    "pt": "Sem atribuição",
+    "sw": "Haijapewa"
+  },
+  "Undo": {
+    "fr": "Annuler",
+    "es": "Deshacer",
+    "pt": "Anular",
+    "sw": "Tendua"
+  },
+  "Unlock more power with premium features.": {
+    "fr": "Débloquez plus de puissance avec les fonctionnalités premium.",
+    "es": "Desbloquea más potencia con funciones premium.",
+    "pt": "Desbloqueie mais potencial com funcionalidades premium.",
+    "sw": "Fungua nguvu zaidi kwa vipengele vya premium."
+  },
+  "Unsubscribe": {
+    "fr": "Se désinscrire",
+    "es": "Darse de baja",
+    "pt": "Cancelar subscrição",
+    "sw": "Jiondoe"
+  },
+  "Unsubscribe · Astute": {
+    "fr": "Se désinscrire · Astute",
+    "es": "Darse de baja · Astute",
+    "pt": "Cancelar subscrição · Astute",
+    "sw": "Jiondoe · Astute"
+  },
+  "Unsubscribe from these emails": {
+    "fr": "Se désinscrire de ces e-mails",
+    "es": "Darse de baja de estos correos",
+    "pt": "Cancelar subscrição destes e-mails",
+    "sw": "Jiondoe kwenye barua pepe hizi"
+  },
+  "Update": {
+    "fr": "Mettre à jour",
+    "es": "Actualizar",
+    "pt": "Atualizar",
+    "sw": "Sasisha"
+  },
+  "updated a card you follow.": {
+    "fr": "a mis à jour une carte que vous suivez.",
+    "es": "actualizó una tarjeta que sigues.",
+    "pt": "atualizou um cartão que segue.",
+    "sw": "imesasisha kadi unayoifuatilia."
+  },
+  "Upgrade to Pro": {
+    "fr": "Passer à Pro",
+    "es": "Mejorar a Pro",
+    "pt": "Atualizar para Pro",
+    "sw": "Boresha hadi Pro"
+  },
+  "Use": {
+    "fr": "Utiliser",
+    "es": "Usar",
+    "pt": "Usar",
+    "sw": "Tumia"
+  },
+  "Use another way to confirm it's you.": {
+    "fr": "Utilisez une autre méthode pour confirmer votre identité.",
+    "es": "Usa otra forma de confirmar que eres tú.",
+    "pt": "Use outra forma de confirmar que é você.",
+    "sw": "Tumia njia nyingine kuthibitisha ni wewe."
+  },
+  "Used for sign in and notifications": {
+    "fr": "Utilisée pour la connexion et les notifications",
+    "es": "Usada para iniciar sesión y recibir notificaciones",
+    "pt": "Usada para início de sessão e notificações",
+    "sw": "Inatumika kuingia na kwa arifa"
+  },
+  "Verified address": {
+    "fr": "Adresse vérifiée",
+    "es": "Dirección verificada",
+    "pt": "Endereço verificado",
+    "sw": "Anwani iliyothibitishwa"
+  },
+  "View audit log": {
+    "fr": "Voir le journal d'audit",
+    "es": "Ver registro de auditoría",
+    "pt": "Ver registo de auditoria",
+    "sw": "Tazama kumbukumbu ya ukaguzi"
+  },
+  "View only": {
+    "fr": "Lecture seule",
+    "es": "Solo lectura",
+    "pt": "Apenas leitura",
+    "sw": "Kusoma tu"
+  },
+  "View plans": {
+    "fr": "Voir les offres",
+    "es": "Ver planes",
+    "pt": "Ver planos",
+    "sw": "Tazama mipango"
+  },
+  "View plans & support": {
+    "fr": "Voir les offres et l'assistance",
+    "es": "Ver planes y soporte",
+    "pt": "Ver planos e suporte",
+    "sw": "Tazama mipango na usaidizi"
+  },
+  "Viewer": {
+    "fr": "Lecteur",
+    "es": "Lector",
+    "pt": "Leitor",
+    "sw": "Msomaji"
+  },
+  "Viewer · read only": {
+    "fr": "Lecteur · lecture seule",
+    "es": "Lector · solo lectura",
+    "pt": "Leitor · apenas leitura",
+    "sw": "Msomaji · kusoma tu"
+  },
+  "Visibility": {
+    "fr": "Visibilité",
+    "es": "Visibilidad",
+    "pt": "Visibilidade",
+    "sw": "Uonekanaji"
+  },
+  "We'll email a 6-digit verification code to the new address.": {
+    "fr": "Nous enverrons un code de vérification à 6 chiffres à la nouvelle adresse.",
+    "es": "Enviaremos un código de verificación de 6 dígitos a la nueva dirección.",
+    "pt": "Enviaremos um código de verificação de 6 dígitos para o novo endereço.",
+    "sw": "Tutatuma msimbo wa uthibitishaji wa tarakimu 6 kwa anwani mpya."
+  },
+  "What needs doing?": {
+    "fr": "Qu'y a-t-il à faire ?",
+    "es": "¿Qué hay que hacer?",
+    "pt": "O que é preciso fazer?",
+    "sw": "Nini kinahitajika kufanywa?"
+  },
+  "Workspace": {
+    "fr": "Espace de travail",
+    "es": "Espacio de trabajo",
+    "pt": "Espaço de trabalho",
+    "sw": "Nafasi ya kazi"
+  },
+  "Workspace name": {
+    "fr": "Nom de l'espace de travail",
+    "es": "Nombre del espacio de trabajo",
+    "pt": "Nome do espaço de trabalho",
+    "sw": "Jina la nafasi ya kazi"
+  },
+  "Workspace role": {
+    "fr": "Rôle dans l'espace de travail",
+    "es": "Rol en el espacio de trabajo",
+    "pt": "Função no espaço de trabalho",
+    "sw": "Wajibu katika nafasi ya kazi"
+  },
+  "Workspace templates": {
+    "fr": "Modèles de l'espace de travail",
+    "es": "Plantillas del espacio de trabajo",
+    "pt": "Modelos do espaço de trabalho",
+    "sw": "Violezo vya nafasi ya kazi"
+  },
+  "Workspaces": {
+    "fr": "Espaces de travail",
+    "es": "Espacios de trabajo",
+    "pt": "Espaços de trabalho",
+    "sw": "Nafasi za kazi"
+  },
+  "Workspaces and boards": {
+    "fr": "Espaces de travail et tableaux",
+    "es": "Espacios de trabajo y tableros",
+    "pt": "Espaços de trabalho e quadros",
+    "sw": "Nafasi za kazi na mbao"
+  },
+  "Write a comment… Use @name or @email to mention someone": {
+    "fr": "Écrivez un commentaire… Utilisez @nom ou @email pour mentionner quelqu'un",
+    "es": "Escribe un comentario… Usa @nombre o @email para mencionar a alguien",
+    "pt": "Escreva um comentário… Use @nome ou @email para mencionar alguém",
+    "sw": "Andika maoni… Tumia @jina au @barua pepe kumtaja mtu"
+  },
+  "You are unsubscribed from": {
+    "fr": "Vous êtes désinscrit de",
+    "es": "Te has dado de baja de",
+    "pt": "Foi removido da subscrição de",
+    "sw": "Umejiondoa kwenye"
+  },
+  "You can fine-tune every email from your notification settings.": {
+    "fr": "Vous pouvez régler chaque e-mail depuis vos paramètres de notification.",
+    "es": "Puedes ajustar cada correo desde tus ajustes de notificaciones.",
+    "pt": "Pode ajustar cada e-mail nas definições de notificações.",
+    "sw": "Unaweza kurekebisha kila barua pepe kwenye mipangilio yako ya arifa."
+  },
+  "You have view-only access to comments on this card.": {
+    "fr": "Vous avez un accès en lecture seule aux commentaires de cette carte.",
+    "es": "Tienes acceso de solo lectura a los comentarios de esta tarjeta.",
+    "pt": "Tem acesso apenas de leitura aos comentários deste cartão.",
+    "sw": "Una ufikiaji wa kusoma tu kwenye maoni ya kadi hii."
+  },
+  "You need to sign in to change other notification settings.": {
+    "fr": "Vous devez vous connecter pour modifier les autres paramètres de notification.",
+    "es": "Debes iniciar sesión para cambiar otros ajustes de notificaciones.",
+    "pt": "Tem de iniciar sessão para alterar outras definições de notificações.",
+    "sw": "Unahitaji kuingia ili kubadilisha mipangilio mingine ya arifa."
+  },
+  "You'll stay signed in on this device after changing it.": {
+    "fr": "Vous resterez connecté sur cet appareil après ce changement.",
+    "es": "Seguirás con la sesión iniciada en este dispositivo después de cambiarla.",
+    "pt": "Continuará com a sessão iniciada neste dispositivo depois de a alterar.",
+    "sw": "Utabaki umeingia kwenye kifaa hiki baada ya kuibadilisha."
+  },
+  "You're all caught up.": {
+    "fr": "Vous êtes à jour.",
+    "es": "Estás al día.",
+    "pt": "Está em dia.",
+    "sw": "Umeshafikia mwisho."
+  },
+  "You're offline. {0} {1} saved on this device and will sync when you reconnect.": {
+    "fr": "Vous êtes hors ligne. {0} {1} enregistrées sur cet appareil et seront synchronisées à la reconnexion.",
+    "es": "Estás sin conexión. {0} {1} guardadas en este dispositivo y se sincronizarán al reconectar.",
+    "pt": "Está offline. {0} {1} guardadas neste dispositivo e serão sincronizadas quando voltar a ligar-se.",
+    "sw": "Uko nje ya mtandao. {0} {1} zimehifadhiwa kwenye kifaa hiki na zitasawazishwa utakapounganika tena."
+  },
+  "You're signed in as": {
+    "fr": "Vous êtes connecté en tant que",
+    "es": "Has iniciado sesión como",
+    "pt": "Tem sessão iniciada como",
+    "sw": "Umeingia kama"
+  },
+  "you@example.com": {
+    "fr": "vous@exemple.com",
+    "es": "tu@ejemplo.com",
+    "pt": "voce@exemplo.com",
+    "sw": "wewe@mfano.com"
+  },
+  ", but this invitation was sent to": {
+    "fr": ", mais cette invitation a été envoyée à",
+    "es": ", pero esta invitación se envió a",
+    "pt": ", mas este convite foi enviado para",
+    "sw": ", lakini mwaliko huu ulitumwa kwa"
+  },
+  ", or share an idea on the": {
+    "fr": ", ou partagez une idée sur la",
+    "es": ", o comparte una idea en la",
+    "pt": ", ou partilhe uma ideia na",
+    "sw": ", au shiriki wazo kwenye"
+  },
+  "? Sign out": {
+    "fr": "? Se déconnecter",
+    "es": "? Cerrar sesión",
+    "pt": "? Sair",
+    "sw": "? Toka"
+  },
+  ". Found something broken instead? Use the": {
+    "fr": ". Vous avez plutôt trouvé un dysfonctionnement ? Utilisez le",
+    "es": ". ¿Encontraste algo roto? Usa el",
+    "pt": ". Encontrou algo avariado? Use o",
+    "sw": ". Umegundua kitu kimeharibika? Tumia"
+  },
+  ". Looking for the help pages? Open the": {
+    "fr": ". Vous cherchez les pages d'aide ? Ouvrez la",
+    "es": ". ¿Buscas las páginas de ayuda? Abre la",
+    "pt": ". Procura as páginas de ajuda? Abra a",
+    "sw": ". Unatafuta kurasa za usaidizi? Fungua"
+  },
+  "· Astute": {
+    "fr": "· Astute",
+    "es": "· Astute",
+    "pt": "· Astute",
+    "sw": "· Astute"
+  },
+  "“{0}” and its cards will be permanently deleted. This cannot be undone.": {
+    "fr": "« {0} » et ses cartes seront définitivement supprimés. Cette action est irréversible.",
+    "es": "“{0}” y sus tarjetas se eliminarán permanentemente. Esto no se puede deshacer.",
+    "pt": "“{0}” e os seus cartões serão eliminados permanentemente. Isto não pode ser anulado.",
+    "sw": "“{0}” na kadi zake zitafutwa kabisa. Hili haliwezi kutenduliwa."
+  },
+  "“{0}” archived": {
+    "fr": "« {0} » archivé",
+    "es": "“{0}” archivado",
+    "pt": "“{0}” arquivado",
+    "sw": "“{0}” imewekwa kwenye kumbukumbu"
+  },
+  "“{0}” moved to trash": {
+    "fr": "« {0} » déplacé dans la corbeille",
+    "es": "“{0}” movido a la papelera",
+    "pt": "“{0}” movido para a reciclagem",
+    "sw": "“{0}” imehamishwa kwenye takataka"
+  },
+  "“{0}” will be permanently deleted. This cannot be undone.": {
+    "fr": "« {0} » sera définitivement supprimé. Cette action est irréversible.",
+    "es": "“{0}” se eliminará permanentemente. Esto no se puede deshacer.",
+    "pt": "“{0}” será eliminado permanentemente. Isto não pode ser anulado.",
+    "sw": "“{0}” itafutwa kabisa. Hili haliwezi kutenduliwa."
+  },
+  "{0} · Astute": {
+    "fr": "{0} · Astute",
+    "es": "{0} · Astute",
+    "pt": "{0} · Astute",
+    "sw": "{0} · Astute"
+  },
+  "{0} {1} for “{2}”": {
+    "fr": "{0} {1} pour « {2} »",
+    "es": "{0} {1} para “{2}”",
+    "pt": "{0} {1} para “{2}”",
+    "sw": "{0} {1} kwa “{2}”"
+  },
+  "{0} {1} synced": {
+    "fr": "{0} {1} synchronisées",
+    "es": "{0} {1} sincronizadas",
+    "pt": "{0} {1} sincronizadas",
+    "sw": "{0} {1} zimesawazishwa"
+  },
+  "{0} {1}, {2} {3} added": {
+    "fr": "{0} {1}, {2} {3} ajoutées",
+    "es": "{0} {1}, {2} {3} añadidas",
+    "pt": "{0} {1}, {2} {3} adicionadas",
+    "sw": "{0} {1}, {2} {3} zimeongezwa"
+  },
+  "{0} board": {
+    "fr": "{0} tableau",
+    "es": "{0} tablero",
+    "pt": "{0} quadro",
+    "sw": "ubao {0}"
+  },
+  "{0} board color": {
+    "fr": "Couleur du tableau {0}",
+    "es": "Color del tablero {0}",
+    "pt": "Cor do quadro {0}",
+    "sw": "Rangi ya ubao {0}"
+  },
+  "{0} board, board type menu": {
+    "fr": "{0} tableau, menu du type de tableau",
+    "es": "{0} tablero, menú del tipo de tablero",
+    "pt": "{0} quadro, menu do tipo de quadro",
+    "sw": "ubao {0}, menyu ya aina ya ubao"
+  },
+  "{0} column color": {
+    "fr": "Couleur de la colonne {0}",
+    "es": "Color de la columna {0}",
+    "pt": "Cor da coluna {0}",
+    "sw": "Rangi ya safu {0}"
+  },
+  "{0} list": {
+    "fr": "{0} liste",
+    "es": "{0} lista",
+    "pt": "{0} lista",
+    "sw": "orodha {0}"
+  },
+  "{0} more": {
+    "fr": "{0} de plus",
+    "es": "{0} más",
+    "pt": "mais {0}",
+    "sw": "zaidi {0}"
+  },
+  "{0} of {1} done": {
+    "fr": "{0} sur {1} terminées",
+    "es": "{0} de {1} hechas",
+    "pt": "{0} de {1} concluídas",
+    "sw": "{0} kati ya {1} zimekamilika"
+  },
+  "{0} of {1} subtasks done.": {
+    "fr": "{0} sur {1} sous-tâches terminées.",
+    "es": "{0} de {1} subtareas hechas.",
+    "pt": "{0} de {1} subtarefas concluídas.",
+    "sw": "{0} kati ya {1} kazi ndogo zimekamilika."
+  },
+  "{0} Only the board owner can change who has access.": {
+    "fr": "{0} Seul le propriétaire du tableau peut modifier les accès.",
+    "es": "{0} Solo el propietario del tablero puede cambiar quién tiene acceso.",
+    "pt": "{0} Apenas o proprietário do quadro pode alterar quem tem acesso.",
+    "sw": "{0} Ni mmiliki wa ubao pekee anayeweza kubadilisha nani ana ufikiaji."
+  },
+  "{0} open of {1}": {
+    "fr": "{0} ouvertes sur {1}",
+    "es": "{0} abiertas de {1}",
+    "pt": "{0} abertas de {1}",
+    "sw": "{0} zilizo wazi kati ya {1}"
+  },
+  "{0} overdue": {
+    "fr": "{0} en retard",
+    "es": "{0} atrasadas",
+    "pt": "{0} atrasadas",
+    "sw": "{0} zimechelewa"
+  },
+  "{0} pending": {
+    "fr": "{0} en attente",
+    "es": "{0} pendientes",
+    "pt": "{0} pendentes",
+    "sw": "{0} zinasubiri"
+  },
+  "{0} priority": {
+    "fr": "Priorité {0}",
+    "es": "Prioridad {0}",
+    "pt": "Prioridade {0}",
+    "sw": "Kipaumbele {0}"
+  },
+  "{0} priority.": {
+    "fr": "Priorité {0}.",
+    "es": "Prioridad {0}.",
+    "pt": "Prioridade {0}.",
+    "sw": "Kipaumbele {0}."
+  },
+  "{0} registered members. {1} active in the last few minutes. Names are never shown.": {
+    "fr": "{0} membres inscrits. {1} actifs ces dernières minutes. Les noms ne sont jamais affichés.",
+    "es": "{0} miembros registrados. {1} activos en los últimos minutos. Nunca se muestran nombres.",
+    "pt": "{0} membros registados. {1} ativos nos últimos minutos. Os nomes nunca são mostrados.",
+    "sw": "Wanachama {0} waliosajiliwa. {1} wamefanya kazi dakika chache zilizopita. Majina hayaonyeshwi kamwe."
+  },
+  "{0} saved {1} attention before syncing.": {
+    "fr": "{0} enregistré {1} attention avant la synchronisation.",
+    "es": "{0} guardado {1} atención antes de sincronizar.",
+    "pt": "{0} guardado {1} atenção antes de sincronizar.",
+    "sw": "{0} imehifadhiwa {1} umakini kabla ya kusawazisha."
+  },
+  "{0} viewing: {1}": {
+    "fr": "{0} consultent : {1}",
+    "es": "{0} viendo: {1}",
+    "pt": "{0} a ver: {1}",
+    "sw": "{0} wanaona: {1}"
+  },
+  "{0} will become the owner and can manage members, sharing and deletion. You will remain as a board admin.": {
+    "fr": "{0} deviendra propriétaire et pourra gérer les membres, le partage et la suppression. Vous resterez administrateur du tableau.",
+    "es": "{0} pasará a ser propietario y podrá gestionar miembros, uso compartido y eliminación. Tú seguirás como administrador del tablero.",
+    "pt": "{0} passará a ser proprietário e poderá gerir membros, partilha e eliminação. A sua conta continuará como administradora do quadro.",
+    "sw": "{0} atakuwa mmiliki na ataweza kusimamia wanachama, kushiriki na kufuta. Wewe utabaki kama msimamizi wa ubao."
+  },
+  "{0} workspace": {
+    "fr": "{0} espace de travail",
+    "es": "{0} espacio de trabajo",
+    "pt": "{0} espaço de trabalho",
+    "sw": "nafasi ya kazi {0}"
+  },
+  "{0}, assigned to me": {
+    "fr": "{0}, assignées à moi",
+    "es": "{0}, asignadas a mí",
+    "pt": "{0}, atribuídas a mim",
+    "sw": "{0}, zilizopewa mimi"
+  },
+  "{0}, selected": {
+    "fr": "{0}, sélectionné",
+    "es": "{0}, seleccionado",
+    "pt": "{0}, selecionado",
+    "sw": "{0}, imechaguliwa"
+  },
+  "{1} active now": {
+    "fr": "{1} actifs maintenant",
+    "es": "{1} activos ahora",
+    "pt": "{1} ativos agora",
+    "sw": "{1} wapo mtandaoni sasa"
+  },
+  "{1} of {2} subtasks done": {
+    "fr": "{1} sur {2} sous-tâches terminées",
+    "es": "{1} de {2} subtareas hechas",
+    "pt": "{1} de {2} subtarefas concluídas",
+    "sw": "{1} kati ya {2} kazi ndogo zimekamilika"
+  },
+  "{1}Add a task": {
+    "fr": "{1}Ajouter une tâche",
+    "es": "{1}Añadir una tarea",
+    "pt": "{1}Adicionar uma tarefa",
+    "sw": "{1}Ongeza kazi"
+  },
+  "{1}View all": {
+    "fr": "{1}Tout voir",
+    "es": "{1}Ver todo",
+    "pt": "{1}Ver tudo",
+    "sw": "{1}Ona zote"
+  },
+  "{16} priority": {
+    "fr": "Priorité {16}",
+    "es": "Prioridad {16}",
+    "pt": "Prioridade {16}",
+    "sw": "Kipaumbele {16}"
+  },
+  "{3} card: {4}": {
+    "fr": "{3} carte : {4}",
+    "es": "{3} tarjeta: {4}",
+    "pt": "{3} cartão: {4}",
+    "sw": "{3} kadi: {4}"
+  },
+  "{5} (only you see this)": {
+    "fr": "{5} (vous seul le voyez)",
+    "es": "{5} (solo tú lo ves)",
+    "pt": "{5} (só você vê isto)",
+    "sw": "{5} (wewe pekee unaona hili)"
+  },
+  "{7} subtasks across this board.": {
+    "fr": "{7} sous-tâches dans ce tableau.",
+    "es": "{7} subtareas en este tablero.",
+    "pt": "{7} subtarefas neste quadro.",
+    "sw": "{7} kazi ndogo kwenye ubao huu."
+  },
+  "are already turned off for": {
+    "fr": "sont déjà désactivées pour",
+    "es": "ya están desactivados para",
+    "pt": "já estão desativados para",
+    "sw": "tayari zimezimwa kwa"
+  },
+  "are already turned off.": {
+    "fr": "sont déjà désactivées.",
+    "es": "ya están desactivados.",
+    "pt": "já estão desativados.",
+    "sw": "tayari zimezimwa."
+  },
+  "as": {
+    "fr": "comme",
+    "es": "como",
+    "pt": "como",
+    "sw": "kama"
+  },
+  "because it is already confirmed by a different account.": {
+    "fr": "car elle est déjà confirmée par un autre compte.",
+    "es": "porque ya está confirmada por otra cuenta.",
+    "pt": "porque já foi confirmado por outra conta.",
+    "sw": "kwa sababu tayari imethibitishwa na akaunti nyingine."
+  },
+  "for": {
+    "fr": "pour",
+    "es": "para",
+    "pt": "para",
+    "sw": "kwa"
+  },
+  "for commands": {
+    "fr": "pour les commandes",
+    "es": "para comandos",
+    "pt": "para comandos",
+    "sw": "kwa amri"
+  },
+  "for commands.": {
+    "fr": "pour les commandes.",
+    "es": "para comandos.",
+    "pt": "para comandos.",
+    "sw": "kwa amri."
+  },
+  "page, or browse the": {
+    "fr": "page, ou parcourez la",
+    "es": "página, o explora la",
+    "pt": "página, ou explore a",
+    "sw": "ukurasa, au vivinjari"
+  },
+  "page.": {
+    "fr": "page.",
+    "es": "página.",
+    "pt": "página.",
+    "sw": "ukurasa."
+  },
+  "role: {0}": {
+    "fr": "rôle : {0}",
+    "es": "rol: {0}",
+    "pt": "função: {0}",
+    "sw": "wajibu: {0}"
+  },
+  "to send a new invitation.": {
+    "fr": "pour envoyer une nouvelle invitation.",
+    "es": "para enviar una nueva invitación.",
+    "pt": "para enviar um novo convite.",
+    "sw": "ili kutuma mwaliko mpya."
+  },
+  "when you create an account or sign in, and you'll join automatically.": {
+    "fr": "lorsque vous créez un compte ou vous vous connectez, et vous rejoindrez automatiquement.",
+    "es": "cuando crees una cuenta o inicies sesión, y te unirás automáticamente.",
+    "pt": "quando criar uma conta ou iniciar sessão, e vai aderir automaticamente.",
+    "sw": "unapofungua akaunti au kuingia, na utajiunga kiotomatiki."
+  },
+  "Authentication": {
+    "fr": "Authentification",
+    "es": "Autenticación",
+    "pt": "Autenticação",
+    "sw": "Uthibitishaji"
+  },
+  "Applies to your account and updates the interface right away.": {
+    "fr": "S'applique à votre compte et met à jour l'interface immédiatement.",
+    "es": "Se aplica a tu cuenta y actualiza la interfaz de inmediato.",
+    "pt": "Aplica-se à sua conta e atualiza a interface de imediato.",
+    "sw": "Inatumika kwa akaunti yako na kusasisha kiolesura mara moja."
+  },
+  "{count} change is waiting to sync.": {
+    "fr": "{count} modification attend la synchronisation.",
+    "es": "{count} cambio está esperando para sincronizarse.",
+    "pt": "{count} alteração está à espera de sincronização.",
+    "sw": "Mabadiliko {count} yanasubiri kusawazishwa."
+  },
+  "{count} changes are waiting to sync.": {
+    "fr": "{count} modifications attendent la synchronisation.",
+    "es": "{count} cambios están esperando para sincronizarse.",
+    "pt": "{count} alterações estão à espera de sincronização.",
+    "sw": "Mabadiliko {count} yanasubiri kusawazishwa."
+  },
+  "No changes are waiting to sync.": {
+    "fr": "Aucune modification n'attend la synchronisation.",
+    "es": "No hay cambios esperando para sincronizarse.",
+    "pt": "Não há alterações à espera de sincronização.",
+    "sw": "Hakuna mabadiliko yanayosubiri kusawazishwa."
+  },
+  "Trash retention": {
+    "fr": "Durée de conservation de la corbeille",
+    "es": "Retención de la papelera",
+    "pt": "Retenção da reciclagem",
+    "sw": "Muda wa kuhifadhi kwenye takataka"
+  },
+  "Choose how long deleted cards and lists stay recoverable.": {
+    "fr": "Choisissez combien de temps les cartes et listes supprimées restent récupérables.",
+    "es": "Elige cuánto tiempo se pueden recuperar las tarjetas y listas eliminadas.",
+    "pt": "Escolha durante quanto tempo os cartões e listas eliminados podem ser recuperados.",
+    "sw": "Chagua muda ambao kadi na orodha zilizofutwa zinaweza kurejeshwa."
+  },
+  "Standard keeps deleted cards and lists for 14 days.": {
+    "fr": "Standard conserve les cartes et listes supprimées pendant 14 jours.",
+    "es": "Standard conserva las tarjetas y listas eliminadas durante 14 días.",
+    "pt": "O Standard mantém os cartões e listas eliminados durante 14 dias.",
+    "sw": "Standard huhifadhi kadi na orodha zilizofutwa kwa siku 14."
+  },
+  "View plans": {
+    "fr": "Voir les offres",
+    "es": "Ver planes",
+    "pt": "Ver planos",
+    "sw": "Tazama mipango"
+  },
+  "{count} days": {
+    "fr": "{count} jours",
+    "es": "{count} días",
+    "pt": "{count} dias",
+    "sw": "Siku {count}"
+  },
+  "Expires today": {
+    "fr": "Expire aujourd'hui",
+    "es": "Caduca hoy",
+    "pt": "Expira hoje",
+    "sw": "Inaisha leo"
+  },
+  "Expires in {count} day": {
+    "fr": "Expire dans {count} jour",
+    "es": "Caduca en {count} día",
+    "pt": "Expira em {count} dia",
+    "sw": "Inaisha baada ya siku {count}"
+  },
+  "Expires in {count} days": {
+    "fr": "Expire dans {count} jours",
+    "es": "Caduca en {count} días",
+    "pt": "Expira em {count} dias",
+    "sw": "Inaisha baada ya siku {count}"
+  },
+  "e.g. 7": {
+    "fr": "ex. 7",
+    "es": "p. ej. 7",
+    "pt": "ex.: 7",
+    "sw": "mf. 7"
+  },
+  "new-owner@example.com": {
+    "fr": "nouveau-proprietaire@exemple.com",
+    "es": "nuevo-propietario@ejemplo.com",
+    "pt": "novo-proprietario@exemplo.com",
+    "sw": "mmiliki-mpya@mfano.com"
+  },
+  "teammate@example.com": {
+    "fr": "coequipier@exemple.com",
+    "es": "companero@ejemplo.com",
+    "pt": "colega@exemplo.com",
+    "sw": "mteja@mfano.com"
+  }
+}

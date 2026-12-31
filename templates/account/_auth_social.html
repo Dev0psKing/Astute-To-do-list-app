@@ -1,7 +1,8 @@
+{% load i18n %}
 {% load socialaccount %}
 {% get_providers as socialaccount_providers %}
 {% if socialaccount_providers %}
-  <div class="auth-divider"><span>or continue with</span></div>
+  <div class="auth-divider"><span>{% trans "or continue with" %}</span></div>
   {% for provider in socialaccount_providers %}
     <form method="post" action="{% provider_login_url provider.id %}" data-auth-form>
       {% csrf_token %}
@@ -11,7 +12,7 @@
         {% elif provider.id == "microsoft" %}
           <svg class="auth-social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9.5" height="9.5" fill="#f25022"/><rect x="12.5" y="2" width="9.5" height="9.5" fill="#7fba00"/><rect x="2" y="12.5" width="9.5" height="9.5" fill="#00a4ef"/><rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#ffb900"/></svg>
         {% endif %}
-        <span class="auth-btn-label" data-loading-text="Redirecting to {{ provider.name }}&hellip;">Continue with {{ provider.name }}</span>
+        <span class="auth-btn-label" data-loading-text="Redirecting to {{ provider.name }}&hellip;">{% trans "Continue with" %} {{ provider.name }}</span>
       </button>
     </form>
   {% endfor %}

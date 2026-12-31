@@ -1,29 +1,30 @@
 {% extends "settings_base.html" %}
+{% load i18n %}
 
-{% block title %}Delete account · Astute{% endblock %}
+{% block title %}{% trans "Delete account · Astute" %}{% endblock %}
 {% block nav_delete_account %} aria-current="page"{% endblock %}
 
 {% block settings_content %}
 <div class="settings-head">
-  <h1>Delete account</h1>
-  <p class="settings-lede">You can permanently delete your Astute account from here.</p>
+  <h1>{% trans "Delete account" %}</h1>
+  <p class="settings-lede">{% trans "You can permanently delete your Astute account from here." %}</p>
 </div>
 
 <section class="panel" aria-labelledby="account-delete-title">
   <div class="panel-body">
-    <h2 id="account-delete-title">Before you delete your account</h2>
+    <h2 id="account-delete-title">{% trans "Before you delete your account" %}</h2>
     <div class="notice notice-error" role="note">
-      <strong>This cannot be undone.</strong> Your account and all boards and workspaces you own will be permanently deleted. Shared collaborators will lose access to those boards and workspaces.
+      <strong>{% trans "This cannot be undone." %}</strong> {% trans "Your account and all boards and workspaces you own will be permanently deleted. Shared collaborators will lose access to those boards and workspaces." %}
     </div>
-    <p>Boards and workspaces owned by other people are not deleted, but you will lose access to them.</p>
-    <p>Previously submitted bug reports and feedback stay in Astute's support records, including the email address captured with each report.</p>
-    <p><a href="{% url 'api_export' %}">Download your data before deleting your account.</a></p>
+    <p>{% trans "Boards and workspaces owned by other people are not deleted, but you will lose access to them." %}</p>
+    <p>{% trans "Previously submitted bug reports and feedback stay in Astute's support records, including the email address captured with each report." %}</p>
+    <p><a href="{% url 'api_export' %}">{% trans "Download your data before deleting your account." %}</a></p>
 
     <form method="post" action="{% url 'account_delete' %}">
       {% csrf_token %}
       <div class="field-group">
-        <label class="field-label" for="{{ form.email_confirmation.id_for_label }}">Type your email address to confirm</label>
-        <p class="field-hint" id="account-delete-email-hint">Enter {{ request.user.email }} exactly as shown on your account.</p>
+        <label class="field-label" for="{{ form.email_confirmation.id_for_label }}">{% trans "Type your email address to confirm" %}</label>
+        <p class="field-hint" id="account-delete-email-hint">{% trans "Enter" %} {{ request.user.email }} {% trans "exactly as shown on your account." %}</p>
         <input
           class="field-control"
           id="{{ form.email_confirmation.id_for_label }}"
@@ -40,8 +41,8 @@
         {% endif %}
       </div>
       <div class="form-actions">
-        <button class="btn btn-danger" type="submit">Permanently delete my account</button>
-        <a class="btn btn-text" href="{% url 'profile_settings' %}">Cancel</a>
+        <button class="btn btn-danger" type="submit">{% trans "Permanently delete my account" %}</button>
+        <a class="btn btn-text" href="{% url 'profile_settings' %}">{% trans "Cancel" %}</a>
       </div>
     </form>
   </div>

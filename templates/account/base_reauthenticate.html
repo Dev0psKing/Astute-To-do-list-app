@@ -1,13 +1,14 @@
 {% extends "settings_base.html" %}
+{% load i18n %}
 
-{% block title %}Confirm access · Astute{% endblock %}
+{% block title %}{% trans "Confirm access · Astute" %}{% endblock %}
 {% block nav_security %} aria-current="page"{% endblock %}
 
 {% block settings_content %}
 <header class="settings-head">
-  <span class="board-kicker">Security</span>
-  <h1>Confirm access</h1>
-  <p class="settings-lede">Please reauthenticate to safeguard your account.</p>
+  <span class="board-kicker">{% trans "Security" %}</span>
+  <h1>{% trans "Confirm access" %}</h1>
+  <p class="settings-lede">{% trans "Please reauthenticate to safeguard your account." %}</p>
 </header>
 
 <section class="panel">
@@ -20,8 +21,8 @@
 <section class="panel" aria-labelledby="reauth-alt-title">
   <div class="panel-head">
     <div>
-      <h2 id="reauth-alt-title">Alternative options</h2>
-      <p>Use another way to confirm it's you.</p>
+      <h2 id="reauth-alt-title">{% trans "Alternative options" %}</h2>
+      <p>{% trans "Use another way to confirm it's you." %}</p>
     </div>
   </div>
   <div class="panel-body">

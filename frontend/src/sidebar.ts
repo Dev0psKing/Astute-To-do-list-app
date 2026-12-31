@@ -29,7 +29,7 @@ function boardItemHTML(board: BoardSummary): string {
   const presetLabel = board.preset_type === "personal" ? "Personal board" : "Team board";
   const presetTag = board.preset_type === "personal" ? "Personal" : "Team";
   return `
-    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}" aria-label="${esc(board.name)}, ${presetLabel}" title="${esc(board.name)}, ${presetLabel}"${color ? ` style="--board-color:${esc(color)}"` : ""}>
+    <button class="board-item${color ? " has-board-color" : ""}" type="button" data-board-id="${esc(board.id)}" aria-current="${active}" aria-label="${esc(board.name)}, ${presetLabel}" title="${esc(board.name)}, ${presetLabel}"${color ? tHTML` style="--board-color:${esc(color)}"` : ""}>
       <span class="board-glyph ${glyphClass}" aria-hidden="true">${esc(
         board.name.slice(0, 1).toUpperCase()
       )}</span>
@@ -52,7 +52,7 @@ function buildWorkspaceGroups(): WorkspaceGroup[] {
   const workspaces = state.workspaces;
   const knownIds = new Set(workspaces.map((workspace) => workspace.id));
   const groups: WorkspaceGroup[] = workspaces.map((workspace) => ({
-    key: `workspace:${workspace.id}`,
+    key: tHTML`workspace:${workspace.id}`,
     workspace,
     name: workspace.name,
     boards: state.boards.filter((board) => board.workspace?.id === workspace.id),
@@ -84,7 +84,7 @@ function buildWorkspaceGroups(): WorkspaceGroup[] {
   }
   for (const [id, entry] of unknown) {
     groups.push({
-      key: `unknown:${id}`,
+      key: tHTML`unknown:${id}`,
       workspace: null,
       name: entry.name,
       boards: entry.boards,
@@ -97,16 +97,16 @@ function groupHTML(group: WorkspaceGroup): string {
   const workspace = group.workspace;
   const canManage = workspace ? canManageWorkspace(workspace) : false;
   const count = group.boards.length;
-  const countLabel = `${count} ${count === 1 ? "board" : "boards"}`;
+  const countLabel = tHTML`${count} ${count === 1 ? "board" : "boards"}`;
   const manageButton =
     workspace && canManage
-      ? `<button class="btn-text workspace-manage" type="button" data-workspace-manage="${esc(
+      ? tHTML`<button class="btn-text workspace-manage" type="button" data-workspace-manage="${esc(
           workspace.id
         )}" aria-label="Manage ${esc(workspace.name)} workspace">Manage</button>`
       : "";
   const boardList = group.boards.length
     ? group.boards.map(boardItemHTML).join("")
-    : `<p class="workspace-empty">${
+    : tHTML`<p class="workspace-empty">${
         workspace ? "No boards in this workspace." : "No boards yet."
       }</p>`;
 
@@ -133,7 +133,7 @@ function renderWorkspaceSelect(): void {
   if (!select) return;
   const workspaces = state.workspaces;
   const signature = workspaces.length
-    ? workspaces.map((workspace) => `${workspace.id}\u0001${workspace.name}`).join("\u0002")
+    ? workspaces.map((workspace) => tHTML`${workspace.id}\u0001${workspace.name}`).join("\u0002")
     : "empty";
   const previous = select.value;
   if (signature !== lastWorkspaceOptionsSignature) {
@@ -141,10 +141,10 @@ function renderWorkspaceSelect(): void {
       ? workspaces
           .map(
             (workspace) =>
-              `<option value="${esc(workspace.id)}">${esc(workspace.name)}</option>`
+              tHTML`<option value="${esc(workspace.id)}">${esc(workspace.name)}</option>`
           )
           .join("")
-      : `<option value="">My workspace</option>`;
+      : tHTML`<option value="">My workspace</option>`;
     lastWorkspaceOptionsSignature = signature;
     if (previous && workspaces.some((workspace) => workspace.id === previous)) {
       select.value = previous;
@@ -182,7 +182,7 @@ export function renderSidebar(): void {
   const groups = buildWorkspaceGroups();
   const html = groups.length
     ? groups.map(groupHTML).join("")
-    : `<p class="side-empty">No boards yet. Use New board to add one.</p>`;
+    : tHTML`<p class="side-empty">No boards yet. Use New board to add one.</p>`;
 
   // Primary-nav badges: total open tasks, and boards shared with this user.
   const openTotal = state.boards.reduce((sum, board) => sum + (board.open_count || 0), 0);
@@ -208,12 +208,12 @@ export function renderSidebar(): void {
 
   if (focusBoardId) {
     nav
-      .querySelector<HTMLElement>(`[data-board-id="${CSS.escape(focusBoardId)}"]`)
+      .querySelector<HTMLElement>(tHTML`[data-board-id="${CSS.escape(focusBoardId)}"]`)
       ?.focus();
   } else if (focusManageId) {
     nav
       .querySelector<HTMLElement>(
-        `[data-workspace-manage="${CSS.escape(focusManageId)}"]`
+        tHTML`[data-workspace-manage="${CSS.escape(focusManageId)}"]`
       )
       ?.focus();
   }
@@ -228,9 +228,9 @@ async function refreshStats(): Promise<void> {
   }
   try {
     const stats = await api.getStats();
-    const members = `${stats.members} ${stats.members === 1 ? "member" : "members"}`;
-    statsEl.innerHTML = `<span>${esc(members)}</span><span>${esc(String(stats.active_now))} active now</span>`;
-    statsEl.title = `${stats.members} registered members. ${stats.active_now} active in the last few minutes. Names are never shown.`;
+    const members = tHTML`${stats.members} ${stats.members === 1 ? "member" : "members"}`;
+    statsEl.innerHTML = tHTML`<span>${esc(members)}</span><span>${esc(String(stats.active_now))} active now</span>`;
+    statsEl.title = tHTML`${stats.members} registered members. ${stats.active_now} active in the last few minutes. Names are never shown.`;
     statsEl.removeAttribute("hidden");
   } catch {
     // Keep the footer quiet if the counter cannot load.

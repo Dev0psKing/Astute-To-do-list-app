@@ -45,7 +45,7 @@ export function cardSignature(item: TodoItem, editable: boolean): string {
 
 export function updateCardElement(item: TodoItem, editable: boolean): void {
   const card = document.querySelector<HTMLElement>(
-    `.card[data-card-id="${item.id}"]`
+    tHTML`.card[data-card-id="${item.id}"]`
   );
   if (!card) return;
   // Replacing the card node would drop keyboard focus to <body> when the
@@ -68,7 +68,7 @@ export function updateCardElement(item: TodoItem, editable: boolean): void {
   card.outerHTML = cardHTML(item, editable).trim();
   if (!restoreKind) return;
   const next = document.querySelector<HTMLElement>(
-    `.card[data-card-id="${item.id}"]`
+    tHTML`.card[data-card-id="${item.id}"]`
   );
   const target =
     restoreKind === "card"
@@ -91,40 +91,40 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
 
   const tags: string[] = [];
   tags.push(
-    `<span class="card-tag prio-label p${item.priority}">${PRIORITY_LABEL[item.priority]}</span>`
+    tHTML`<span class="card-tag prio-label p${item.priority}">${PRIORITY_LABEL[item.priority]}</span>`
   );
   if (due) {
     tags.push(
-      `<span class="card-tag ${due.cls}" title="Due ${esc(item.due_date || "")}">${ICONS.calendar}${esc(
+      tHTML`<span class="card-tag ${due.cls}" title="Due ${esc(item.due_date || "")}">${ICONS.calendar}${esc(
         due.label
       )}</span>`
     );
   }
   if (item.recurrence !== "none") {
     tags.push(
-      `<span class="card-tag" title="Repeats ${esc(RECURRENCE_LABEL[item.recurrence] || "")}">${ICONS.repeat}${esc(
+      tHTML`<span class="card-tag" title="Repeats ${esc(RECURRENCE_LABEL[item.recurrence] || "")}">${ICONS.repeat}${esc(
         recurrenceShort(item.recurrence)
       )}</span>`
     );
   }
   if (total > 0) {
     tags.push(
-      `<span class="card-tag subtasks ${doneSubtasks === total ? "is-complete" : ""}" title="${doneSubtasks} of ${total} subtasks done">${ICONS.subtasks}${doneSubtasks}/${total}</span>`
+      tHTML`<span class="card-tag subtasks ${doneSubtasks === total ? "is-complete" : ""}" title="${doneSubtasks} of ${total} subtasks done">${ICONS.subtasks}${doneSubtasks}/${total}</span>`
     );
   }
   if (item.approval_status === "pending") {
-    tags.push(`<span class="card-tag approval-pending">Awaiting approval</span>`);
+    tags.push(tHTML`<span class="card-tag approval-pending">Awaiting approval</span>`);
   } else if (item.approval_status === "approved") {
-    tags.push(`<span class="card-tag approval-approved">Approved</span>`);
+    tags.push(tHTML`<span class="card-tag approval-approved">Approved</span>`);
   }
 
   const label = [
     item.text,
     item.is_done ? "Done." : "",
-    `${PRIORITY_LABEL[item.priority]} priority.`,
-    due ? `Due ${due.label}.` : "",
-    item.recurrence !== "none" ? `Repeats ${RECURRENCE_LABEL[item.recurrence]}.` : "",
-    total ? `${doneSubtasks} of ${total} subtasks done.` : "",
+    tHTML`${PRIORITY_LABEL[item.priority]} priority.`,
+    due ? tHTML`Due ${due.label}.` : "",
+    item.recurrence !== "none" ? tHTML`Repeats ${RECURRENCE_LABEL[item.recurrence]}.` : "",
+    total ? tHTML`${doneSubtasks} of ${total} subtasks done.` : "",
     hasNotes ? "Has notes." : "",
     item.approval_status === "pending"
       ? "Awaiting approval."
@@ -137,22 +137,22 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
     .join(" ");
 
   const notesPreview = hasNotes
-    ? `<p class="card-notes">${esc(item.notes.trim())}</p>`
+    ? tHTML`<p class="card-notes">${esc(item.notes.trim())}</p>`
     : "";
   const isPinned = state.pinnedIds.includes(item.id);
-  const hoverActions = `<span class="card-actions">
+  const hoverActions = tHTML`<span class="card-actions">
         <button class="pin-btn" type="button" data-pin-card="${esc(item.id)}" data-card-id="${esc(item.id)}" aria-pressed="${isPinned}"
           aria-label="${isPinned ? "Unpin" : "Pin"} card: ${esc(item.text)}" title="${isPinned ? "Unpin" : "Pin"} (only you see this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v7M8 9h8l-1 5H9L8 9zM11 14h2v8h-2z"/></svg></button>
         ${
           editable
-            ? `<button class="card-action-btn" type="button" data-card-action="edit" data-card-id="${esc(item.id)}" data-card-open="${esc(item.id)}"
+            ? tHTML`<button class="card-action-btn" type="button" data-card-action="edit" data-card-id="${esc(item.id)}" data-card-open="${esc(item.id)}"
           aria-label="Edit card: ${esc(item.text)}" title="Edit card">${ICONS.edit}</button>`
             : ""
         }
       </span>`;
 
   const cover = item.cover_url
-    ? `<div class="card-cover"><img src="${esc(item.cover_url)}" alt="" loading="lazy" onerror="this.remove()"></div>`
+    ? tHTML`<div class="card-cover"><img src="${esc(item.cover_url)}" alt="" loading="lazy" onerror="this.remove()"></div>`
     : "";
 
   return `

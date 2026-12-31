@@ -1,24 +1,25 @@
 {% extends "settings_gate.html" %}
+{% load i18n %}
 
-{% block title %}Invitation · Astute{% endblock %}
+{% block title %}{% trans "Invitation · Astute" %}{% endblock %}
 
 {% block gate_head %}
-<h1>{% if is_pending %}You're invited{% elif is_accepted %}Invitation accepted{% elif is_expired %}Invitation expired{% else %}Invitation unavailable{% endif %}</h1>
+<h1>{% if is_pending %}{% trans "You're invited" %}{% elif is_accepted %}{% trans "Invitation accepted" %}{% elif is_expired %}{% trans "Invitation expired" %}{% else %}{% trans "Invitation unavailable" %}{% endif %}</h1>
 <p class="settings-lede">
   {% if is_pending %}
     {% if is_board_invite %}
-      <strong>{{ inviter_name }}</strong> invited you to join the board <strong>{{ invitation.board.name }}</strong> as {{ invitation.role }}.
+      <strong>{{ inviter_name }}</strong> {% trans "invited you to join the board" %} <strong>{{ invitation.board.name }}</strong> {% trans "as" %} {{ invitation.role }}.
     {% elif is_workspace_invite %}
-      <strong>{{ inviter_name }}</strong> invited you to join the workspace <strong>{{ invitation.workspace.name }}</strong>.
+      <strong>{{ inviter_name }}</strong> {% trans "invited you to join the workspace" %} <strong>{{ invitation.workspace.name }}</strong>.
     {% else %}
-      <strong>{{ inviter_name }}</strong> invited you to edit the list <strong>{{ invitation.todo_list.title }}</strong> on the board <strong>{{ invitation.board.name }}</strong>.
+      <strong>{{ inviter_name }}</strong> {% trans "invited you to edit the list" %} <strong>{{ invitation.todo_list.title }}</strong> {% trans "on the board" %} <strong>{{ invitation.board.name }}</strong>.
     {% endif %}
   {% elif is_accepted %}
-    This invitation has already been accepted.
+    {% trans "This invitation has already been accepted." %}
   {% elif is_expired %}
-    This invitation link has expired.
+    {% trans "This invitation link has expired." %}
   {% else %}
-    This board or list is no longer available.
+    {% trans "This board or list is no longer available." %}
   {% endif %}
 </p>
 {% endblock %}
@@ -29,51 +30,51 @@
 {% endfor %}
 
 {% if is_pending %}
-  <p class="field-hint">This invitation is for <strong>{{ invitation.email }}</strong> and expires on {{ expires_on }}.</p>
+  <p class="field-hint">{% trans "This invitation is for" %} <strong>{{ invitation.email }}</strong> {% trans "and expires on" %} {{ expires_on }}.</p>
   {% if email_matches %}
     <form class="form-stack" method="post">
       {% csrf_token %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Accept invitation</button>
+        <button class="btn btn-primary" type="submit">{% trans "Accept invitation" %}</button>
       </div>
     </form>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
-      <button class="btn btn-text" type="submit">Not {{ invitation.email }}? Sign out</button>
+      <button class="btn btn-text" type="submit">{% trans "Not" %} {{ invitation.email }}{% trans "? Sign out" %}</button>
     </form>
   {% elif user.is_authenticated %}
     <div class="notice notice-error" role="alert">
-      You're signed in as {{ user.email }}, but this invitation was sent to {{ invitation.email }}.
+      {% trans "You're signed in as" %} {{ user.email }}{% trans ", but this invitation was sent to" %} {{ invitation.email }}.
     </div>
-    <p class="field-hint">Sign out, then open the link from your email again to accept it with the right account.</p>
+    <p class="field-hint">{% trans "Sign out, then open the link from your email again to accept it with the right account." %}</p>
     <form class="form-stack" method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit">Sign out</button>
+        <button class="btn btn-primary" type="submit">{% trans "Sign out" %}</button>
       </div>
     </form>
   {% else %}
     <div class="form-actions">
-      <a class="btn btn-primary" href="{{ signup_url }}">Create an account</a>
-      <a class="btn btn-line" href="{{ login_url }}">Sign in</a>
+      <a class="btn btn-primary" href="{{ signup_url }}">{% trans "Create an account" %}</a>
+      <a class="btn btn-line" href="{{ login_url }}">{% trans "Sign in" %}</a>
     </div>
-    <p class="field-hint">Use {{ invitation.email }} when you create an account or sign in, and you'll join automatically.</p>
+    <p class="field-hint">{% trans "Use" %} {{ invitation.email }} {% trans "when you create an account or sign in, and you'll join automatically." %}</p>
   {% endif %}
 {% elif is_accepted %}
   {% if email_matches %}
     <div class="form-actions">
-      <a class="btn btn-primary" href="{{ board_url }}">{% if is_workspace_invite %}Open workspace{% else %}Open board{% endif %}</a>
+      <a class="btn btn-primary" href="{{ board_url }}">{% if is_workspace_invite %}{% trans "Open workspace" %}{% else %}{% trans "Open board" %}{% endif %}</a>
     </div>
   {% else %}
     <div class="form-actions">
-      <a class="btn btn-primary" href="{{ login_url }}">Sign in</a>
+      <a class="btn btn-primary" href="{{ login_url }}">{% trans "Sign in" %}</a>
     </div>
   {% endif %}
 {% elif is_expired %}
-  <p class="field-hint">Ask {{ inviter_name }} to send a new invitation.</p>
+  <p class="field-hint">{% trans "Ask" %} {{ inviter_name }} {% trans "to send a new invitation." %}</p>
 {% else %}
   <div class="form-actions">
-    <a class="btn btn-primary" href="{% url 'dashboard' %}">Go to Astute</a>
+    <a class="btn btn-primary" href="{% url 'dashboard' %}">{% trans "Go to Astute" %}</a>
   </div>
 {% endif %}
 {% endblock %}

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 
-{% block title %}Boards · Astute{% endblock %}
+{% block title %}{% trans "Boards · Astute" %}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6d" />
@@ -34,149 +35,149 @@
   <div class="shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <aside class="sidebar" id="sidebar" aria-label="{% trans "Primary" %}">
       <div class="side-brand-row">
-        <a class="brand" href="/" aria-label="Astute home">
+        <a class="brand" href="/" aria-label="{% trans "Astute home" %}">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" /></svg>
           </span>
-          <span>Astute</span>
+          <span>{% trans "Astute" %}</span>
         </a>
-        <button class="icon-btn sidebar-toggle" id="sidebar-toggle-btn" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="sidebar">
+        <button class="icon-btn sidebar-toggle" id="sidebar-toggle-btn" type="button" aria-label="{% trans "Collapse sidebar" %}" aria-expanded="true" aria-controls="sidebar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M9.5 5v14" /></svg>
         </button>
-        <span class="sidebar-collapse-tooltip" role="tooltip">Collapse sidebar</span>
-        <button class="icon-btn sidebar-close" id="sidebar-close-btn" type="button" aria-label="Close boards">
+        <span class="sidebar-collapse-tooltip" role="tooltip">{% trans "Collapse sidebar" %}</span>
+        <button class="icon-btn sidebar-close" id="sidebar-close-btn" type="button" aria-label="{% trans "Close boards" %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
 
-      <nav class="side-primary-nav" aria-label="Primary">
+      <nav class="side-primary-nav" aria-label="{% trans "Primary" %}">
         <a class="side-nav-item is-active" href="/" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M9.5 19.5v-5h5v5" /></svg>
-          <span>Home</span>
+          <span>{% trans "Home" %}</span>
         </a>
-        <button class="side-nav-item" id="nav-my-tasks" type="button" aria-pressed="false" aria-label="My Tasks: show tasks assigned to you">
+        <button class="side-nav-item" id="nav-my-tasks" type="button" aria-pressed="false" aria-label="{% trans "My Tasks: show tasks assigned to you" %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.3 2.3 4.7-4.9" /></svg>
-          <span>My Tasks</span>
+          <span>{% trans "My Tasks" %}</span>
           <span class="side-nav-badge is-zero" id="nav-open-count">0</span>
         </button>
         <span class="sr-only" id="my-tasks-status" role="status" aria-live="polite"></span>
         <button class="side-nav-item" id="nav-shared-btn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5" /><path d="M16 5a3 3 0 0 1 0 6M17 15c2.3.4 4 2.1 4 5" /></svg>
-          <span>Shared with me</span>
+          <span>{% trans "Shared with me" %}</span>
           <span class="side-nav-badge is-zero" id="nav-shared-count">0</span>
         </button>
         <button class="side-nav-item" id="nav-analytics-btn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
-          <span>Analytics</span>
+          <span>{% trans "Analytics" %}</span>
         </button>
         <a class="side-nav-item" href="{% url 'profile_settings' %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
-          <span>Settings</span>
+          <span>{% trans "Settings" %}</span>
         </a>
       </nav>
 
       <section class="side-section">
         <div class="side-head workspace-heading">
-          <h2>Workspaces</h2>
-          <button class="icon-btn small" id="new-workspace-btn" type="button" aria-label="Create workspace" aria-expanded="false" aria-controls="new-workspace-wrap">
+          <h2>{% trans "Workspaces" %}</h2>
+          <button class="icon-btn small" id="new-workspace-btn" type="button" aria-label="{% trans "Create workspace" %}" aria-expanded="false" aria-controls="new-workspace-wrap">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           </button>
         </div>
 
         <div class="inline-form hidden" id="new-workspace-wrap">
           <form id="new-workspace-form">
-            <label class="side-field-label" for="new-workspace-input">Workspace name</label>
-            <input id="new-workspace-input" maxlength="150" placeholder="Workspace name" required />
+            <label class="side-field-label" for="new-workspace-input">{% trans "Workspace name" %}</label>
+            <input id="new-workspace-input" maxlength="150" placeholder="{% trans "Workspace name" %}" required />
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-sm">Create</button>
-              <button type="button" class="btn-text" id="cancel-workspace">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">{% trans "Create" %}</button>
+              <button type="button" class="btn-text" id="cancel-workspace">{% trans "Cancel" %}</button>
             </div>
           </form>
         </div>
 
-        <nav id="workspace-nav" class="workspace-nav" aria-label="Workspaces and boards"></nav>
+        <nav id="workspace-nav" class="workspace-nav" aria-label="{% trans "Workspaces and boards" %}"></nav>
 
         <button class="side-new-board" id="new-board-btn" type="button" aria-expanded="false" aria-controls="new-board-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          <span>New board</span>
+          <span>{% trans "New board" %}</span>
         </button>
 
         <div class="inline-form hidden" id="new-board-wrap">
           <form id="new-board-form">
-            <label class="side-field-label" for="new-board-input">Board name</label>
-            <input id="new-board-input" maxlength="150" placeholder="Board name" required />
-            <label class="side-field-label" for="new-board-workspace">Workspace</label>
+            <label class="side-field-label" for="new-board-input">{% trans "Board name" %}</label>
+            <input id="new-board-input" maxlength="150" placeholder="{% trans "Board name" %}" required />
+            <label class="side-field-label" for="new-board-workspace">{% trans "Workspace" %}</label>
             <select id="new-board-workspace" class="inline-select"></select>
-            <label class="side-field-label" for="new-board-visibility">Visibility</label>
+            <label class="side-field-label" for="new-board-visibility">{% trans "Visibility" %}</label>
             <select id="new-board-visibility" class="inline-select">
-              <option value="private" selected>Private board</option>
-              <option value="workspace">Share with workspace</option>
+              <option value="private" selected>{% trans "Private board" %}</option>
+              <option value="workspace">{% trans "Share with workspace" %}</option>
             </select>
-            <label class="side-field-label" for="new-board-preset">Board type</label>
+            <label class="side-field-label" for="new-board-preset">{% trans "Board type" %}</label>
             <select id="new-board-preset" class="inline-select">
-              <option value="team" selected>Team board</option>
-              <option value="personal">Personal board</option>
+              <option value="team" selected>{% trans "Team board" %}</option>
+              <option value="personal">{% trans "Personal board" %}</option>
             </select>
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary btn-sm">Create</button>
-              <button type="button" class="btn-text" id="cancel-board">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">{% trans "Create" %}</button>
+              <button type="button" class="btn-text" id="cancel-board">{% trans "Cancel" %}</button>
             </div>
           </form>
         </div>
       </section>
 
-      <section class="side-promo" aria-label="Plans and support">
+      <section class="side-promo" aria-label="{% trans "Plans and support" %}">
         <span class="side-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg></span>
-        <h3>Plans &amp; support Astute</h3>
-        <p>Explore the Pro preview or find out how to support the app.</p>
-        <a class="side-upgrade-btn" id="upgrade-pro-btn" href="{% url 'plans' %}">View plans</a>
+        <h3>{% trans "Plans & support Astute" %}</h3>
+        <p>{% trans "Explore the Pro preview or find out how to support the app." %}</p>
+        <a class="side-upgrade-btn" id="upgrade-pro-btn" href="{% url 'plans' %}">{% trans "View plans" %}</a>
       </section>
 
     </aside>
 
     <main class="main">
       <header class="topbar content-top">
-        <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="Open boards" aria-expanded="false" aria-controls="sidebar">
+        <button class="icon-btn mobile-menu" id="mobile-menu-btn" type="button" aria-label="{% trans "Open boards" %}" aria-expanded="false" aria-controls="sidebar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
-        <a class="topbar-brand" href="/" aria-label="Astute home">
+        <a class="topbar-brand" href="/" aria-label="{% trans "Astute home" %}">
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" /></svg></span>
-          <span>Astute</span>
+          <span>{% trans "Astute" %}</span>
         </a>
-        <span class="topbar-slogan" aria-hidden="true">Plan. Organise. Get more done.</span>
+        <span class="topbar-slogan" aria-hidden="true">{% trans "Plan. Organise. Get more done." %}</span>
 
         <div class="search-box" id="search-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
-          <label class="sr-only" for="search-input">Search tasks, boards, or teammates</label>
-          <input id="search-input" type="search" placeholder="Search tasks, boards, or teammates…" autocomplete="off" />
-          <button id="palette-hint-btn" class="kbd-btn" type="button" title="Open the command palette (Ctrl+K)">Ctrl + K</button>
-          <button id="search-cancel-btn" type="button">Cancel</button>
-          <div id="search-results" class="search-results hidden" role="listbox" aria-label="Search results"></div>
+          <label class="sr-only" for="search-input">{% trans "Search tasks, boards, or teammates" %}</label>
+          <input id="search-input" type="search" placeholder="{% trans "Search tasks, boards, or teammates…" %}" autocomplete="off" />
+          <button id="palette-hint-btn" class="kbd-btn" type="button" title="{% trans "Open the command palette (Ctrl+K)" %}">{% trans "Ctrl + K" %}</button>
+          <button id="search-cancel-btn" type="button">{% trans "Cancel" %}</button>
+          <div id="search-results" class="search-results hidden" role="listbox" aria-label="{% trans "Search results" %}"></div>
         </div>
 
         <div class="topbar-right">
-          <button class="icon-btn mobile-search" id="mobile-search-btn" type="button" aria-label="Search tasks" aria-controls="search-wrap" aria-expanded="false">
+          <button class="icon-btn mobile-search" id="mobile-search-btn" type="button" aria-label="{% trans "Search tasks" %}" aria-controls="search-wrap" aria-expanded="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
           </button>
           {% if features.notifications %}
           <div class="notifications-wrap">
-            <button class="icon-btn bell-btn" id="notifications-btn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifications-panel">
+            <button class="icon-btn bell-btn" id="notifications-btn" type="button" aria-label="{% trans "Notifications" %}" aria-haspopup="true" aria-expanded="false" aria-controls="notifications-panel">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
               <span class="notification-badge hidden" id="notifications-badge">0</span>
             </button>
-            <div class="notifications-panel hidden" id="notifications-panel" role="dialog" aria-label="Notifications" aria-hidden="true">
+            <div class="notifications-panel hidden" id="notifications-panel" role="dialog" aria-label="{% trans "Notifications" %}" aria-hidden="true">
               <div class="notifications-head">
-                <h2>Notifications</h2>
-                <button type="button" class="btn-text" id="notifications-mark-all">Mark all read</button>
+                <h2>{% trans "Notifications" %}</h2>
+                <button type="button" class="btn-text" id="notifications-mark-all">{% trans "Mark all read" %}</button>
               </div>
               <div class="notifications-list" id="notifications-list" role="list"></div>
             </div>
           </div>
           {% endif %}
           <details class="menu user-menu top-user-menu" id="top-user-menu">
-            <summary class="top-account-btn" id="top-account-btn" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false" title="{{ request.user.email }}">
+            <summary class="top-account-btn" id="top-account-btn" aria-label="{% trans "Account menu" %}" aria-haspopup="menu" aria-expanded="false" title="{{ request.user.email }}">
               <span class="avatar avatar-top" aria-hidden="true">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</span>
               <svg class="top-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
@@ -186,26 +187,26 @@
                 <span>{{ request.user.email }}</span>
               </div>
               <div class="side-foot">
-                <button id="trash-btn" type="button" aria-label="Trash" title="Trash"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>Trash</button>
-                <button id="export-btn" type="button" aria-label="Export" title="Export"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>Export</button>
-                <button id="import-btn" type="button" aria-label="Import" title="Import"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>Import</button>
+                <button id="trash-btn" type="button" aria-label="{% trans "Trash" %}" title="{% trans "Trash" %}"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>{% trans "Trash" %}</button>
+                <button id="export-btn" type="button" aria-label="{% trans "Export" %}" title="{% trans "Export" %}"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" /></svg>{% trans "Export" %}</button>
+                <button id="import-btn" type="button" aria-label="{% trans "Import" %}" title="{% trans "Import" %}"><svg class="side-foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M4 4h16" /></svg>{% trans "Import" %}</button>
                 <input id="import-file" type="file" accept="application/json,.json" class="hidden" />
               </div>
-              {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">Owner analytics</a>{% endif %}
-              {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">Preferences</button>{% endif %}
-              <a href="{% url 'profile_settings' %}">Profile</a>
-              <a href="{% url 'plans' %}">Plans &amp; support</a>
-              <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
-              <a href="{% url 'report_bug' %}">Report a bug</a>
-              <a href="{% url 'send_feedback' %}">Send feedback</a>
-              <a href="/accounts/2fa/">Security &amp; two-factor</a>
-              <a href="{% url 'notification_settings' %}">Notifications</a>
+              {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">{% trans "Owner analytics" %}</a>{% endif %}
+              {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">{% trans "Preferences" %}</button>{% endif %}
+              <a href="{% url 'profile_settings' %}">{% trans "Profile" %}</a>
+              <a href="{% url 'plans' %}">{% trans "Plans & support" %}</a>
+              <a href="{% url 'docs_hub' %}">{% trans "Help & FAQ" %}</a>
+              <a href="{% url 'report_bug' %}">{% trans "Report a bug" %}</a>
+              <a href="{% url 'send_feedback' %}">{% trans "Send feedback" %}</a>
+              <a href="/accounts/2fa/">{% trans "Security & two-factor" %}</a>
+              <a href="{% url 'notification_settings' %}">{% trans "Notifications" %}</a>
               <form method="POST" action="{% url 'account_logout' %}">
                 {% csrf_token %}
-                <button type="submit">Log out</button>
+                <button type="submit">{% trans "Log out" %}</button>
               </form>
               <div class="side-account-foot">
-                <p class="side-stats" id="side-stats" aria-label="Community activity" hidden></p>
+                <p class="side-stats" id="side-stats" aria-label="{% trans "Community activity" %}" hidden></p>
               </div>
             </div>
           </details>
@@ -222,81 +223,81 @@
       <header class="board-header">
         <div class="board-head-main">
           <div class="board-tally" aria-hidden="true">
-            <strong id="board-open-count">0</strong><span>open</span>
+            <strong id="board-open-count">0</strong><span>{% trans "open" %}</span>
           </div>
 
           <div class="board-title-block">
             <div class="board-kicker">
               <details class="menu preset-menu hidden" id="preset-menu">
-                <summary class="preset-pill" id="board-preset-pill" aria-haspopup="menu" aria-label="Board type menu">
-                  <span class="preset-glyph" id="board-preset-glyph" aria-hidden="true">P</span>
-                  <span class="preset-label" id="board-preset-label">Personal</span>
+                <summary class="preset-pill" id="board-preset-pill" aria-haspopup="menu" aria-label="{% trans "Board type menu" %}">
+                  <span class="preset-glyph" id="board-preset-glyph" aria-hidden="true">{% trans "P" %}</span>
+                  <span class="preset-label" id="board-preset-label">{% trans "Personal" %}</span>
                   <svg class="preset-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </summary>
                 <div class="menu-panel preset-panel" role="menu">
                   <p class="preset-panel-workspace" id="board-preset-workspace"></p>
-                  <button type="button" class="preset-panel-action hidden" id="board-preset-toggle" role="menuitem">Make team board</button>
+                  <button type="button" class="preset-panel-action hidden" id="board-preset-toggle" role="menuitem">{% trans "Make team board" %}</button>
                   <p class="preset-panel-note" id="board-preset-note"></p>
                 </div>
               </details>
               <span id="board-workspace-name" hidden></span>
               <span class="visibility-pill hidden" id="board-visibility-pill"></span>
-              <span class="guest-pill hidden" id="guest-pill">Guest</span>
+              <span class="guest-pill hidden" id="guest-pill">{% trans "Guest" %}</span>
             </div>
-            <h1 id="board-title" tabindex="0">Boards</h1>
+            <h1 id="board-title" tabindex="0">{% trans "Boards" %}</h1>
             <div class="board-context">
-              <p id="board-meta">Loading…</p>
+              <p id="board-meta">{% trans "Loading…" %}</p>
               <div class="board-presence" id="board-presence" role="status" aria-live="polite" aria-atomic="true" hidden></div>
             </div>
           </div>
 
           <div class="board-actions">
-            <div class="avatar-stack" id="board-people" role="group" aria-label="People with access"></div>
-            <div class="view-toggle" id="board-view-toggle" role="group" aria-label="Board view">
-              <button type="button" class="kanban-btn active" data-board-view="kanban" aria-pressed="true"><svg class="kanban-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="4" height="12" rx="1" /><rect x="6" y="2" width="4" height="12" rx="1" /><rect x="11" y="2" width="4" height="12" rx="1" /></svg>Kanban</button>
-              <button type="button" class="list-btn" data-board-view="list" aria-pressed="false"><svg class="list-icon" viewBox="0 0 16 16" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4" /><line x1="2" y1="8" x2="14" y2="8" /><line x1="2" y1="12" x2="14" y2="12" /></svg>List</button>
+            <div class="avatar-stack" id="board-people" role="group" aria-label="{% trans "People with access" %}"></div>
+            <div class="view-toggle" id="board-view-toggle" role="group" aria-label="{% trans "Board view" %}">
+              <button type="button" class="kanban-btn active" data-board-view="kanban" aria-pressed="true"><svg class="kanban-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="4" height="12" rx="1" /><rect x="6" y="2" width="4" height="12" rx="1" /><rect x="11" y="2" width="4" height="12" rx="1" /></svg>{% trans "Kanban" %}</button>
+              <button type="button" class="list-btn" data-board-view="list" aria-pressed="false"><svg class="list-icon" viewBox="0 0 16 16" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4" /><line x1="2" y1="8" x2="14" y2="8" /><line x1="2" y1="12" x2="14" y2="12" /></svg>{% trans "List" %}</button>
             </div>
-            <button class="btn-share" id="share-board-btn" type="button"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" /><path d="M1.5 13a4.5 4.5 0 0 1 9 0" /><circle cx="11" cy="6" r="2" /><path d="M10 13a3.5 3.5 0 0 1 5 0" /></svg><span class="btn-label">Share</span></button>
-            <button class="btn-new-task hidden" id="new-card-btn" type="button"><svg class="plus-icon" viewBox="0 0 14 14" aria-hidden="true"><line x1="7" y1="2" x2="7" y2="12" /><line x1="2" y1="7" x2="12" y2="7" /></svg><span class="btn-label">New Task</span></button>
+            <button class="btn-share" id="share-board-btn" type="button"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" /><path d="M1.5 13a4.5 4.5 0 0 1 9 0" /><circle cx="11" cy="6" r="2" /><path d="M10 13a3.5 3.5 0 0 1 5 0" /></svg><span class="btn-label">{% trans "Share" %}</span></button>
+            <button class="btn-new-task hidden" id="new-card-btn" type="button"><svg class="plus-icon" viewBox="0 0 14 14" aria-hidden="true"><line x1="7" y1="2" x2="7" y2="12" /><line x1="2" y1="7" x2="12" y2="7" /></svg><span class="btn-label">{% trans "New Task" %}</span></button>
             <details class="menu board-menu hidden" id="board-menu">
-              <summary class="icon-btn btn-board-menu" aria-label="Board actions">
+              <summary class="icon-btn btn-board-menu" aria-label="{% trans "Board actions" %}">
                 <div class="dots-icon" aria-hidden="true"><span></span><span></span><span></span></div>
               </summary>
               <div class="menu-panel">
-                <p class="menu-section-label">Show</p>
+                <p class="menu-section-label">{% trans "Show" %}</p>
                 <div class="board-toolbar">
-                  <div class="filter-tabs" id="filter-tabs" role="group" aria-label="Filter cards">
-                    <button type="button" data-filter="all" aria-pressed="true">All <span id="filter-count-all">0</span></button>
-                    <button type="button" data-filter="open" aria-pressed="false">Open <span id="filter-count-open">0</span></button>
-                    <button type="button" data-filter="done" aria-pressed="false">Done <span id="filter-count-done">0</span></button>
+                  <div class="filter-tabs" id="filter-tabs" role="group" aria-label="{% trans "Filter cards" %}">
+                    <button type="button" data-filter="all" aria-pressed="true">{% trans "All" %} <span id="filter-count-all">0</span></button>
+                    <button type="button" data-filter="open" aria-pressed="false">{% trans "Open" %} <span id="filter-count-open">0</span></button>
+                    <button type="button" data-filter="done" aria-pressed="false">{% trans "Done" %} <span id="filter-count-done">0</span></button>
                   </div>
-                  <div class="feature-filters hidden" id="board-feature-filters" role="group" aria-label="Label and assignee filters"></div>
-                  <div class="menu-view-toggle" role="group" aria-label="Board view">
-                    <button type="button" class="menu-row-btn" data-board-view-menu="kanban">Kanban view</button>
-                    <button type="button" class="menu-row-btn" data-board-view-menu="list">List view</button>
+                  <div class="feature-filters hidden" id="board-feature-filters" role="group" aria-label="{% trans "Label and assignee filters" %}"></div>
+                  <div class="menu-view-toggle" role="group" aria-label="{% trans "Board view" %}">
+                    <button type="button" class="menu-row-btn" data-board-view-menu="kanban">{% trans "Kanban view" %}</button>
+                    <button type="button" class="menu-row-btn" data-board-view-menu="list">{% trans "List view" %}</button>
                   </div>
-                  <button class="menu-row-btn" id="sort-priority-btn" type="button">Sort: Manual</button>
-                  {% if features.calendar %}<button class="menu-row-btn" id="calendar-btn" type="button">Calendar</button>{% endif %}
-                  <button class="menu-row-btn" id="activity-btn" type="button">Activity</button>
+                  <button class="menu-row-btn" id="sort-priority-btn" type="button">{% trans "Sort: Manual" %}</button>
+                  {% if features.calendar %}<button class="menu-row-btn" id="calendar-btn" type="button">{% trans "Calendar" %}</button>{% endif %}
+                  <button class="menu-row-btn" id="activity-btn" type="button">{% trans "Activity" %}</button>
                 </div>
                 <div class="sep"></div>
-                <p class="menu-section-label">Board</p>
-                <button type="button" class="menu-row-btn hidden" id="add-list-btn">+ Add list</button>
-                <button type="button" data-board-action="rename" id="board-rename-action">Rename board</button>
-                <button type="button" data-board-action="visibility" id="board-visibility-action">Share with workspace</button>
-                <button type="button" data-board-action="preset" id="board-preset-action" class="hidden">Make personal board</button>
-                <button type="button" data-board-action="review" id="board-review-action" class="hidden">Turn review on</button>
-                <button type="button" data-board-action="labels" id="board-labels-action">Manage labels</button>
-                <button type="button" data-board-action="people">People</button>
-                <button type="button" data-board-action="activity">Activity</button>
-                <button type="button" data-board-action="export">Export board</button>
+                <p class="menu-section-label">{% trans "Board" %}</p>
+                <button type="button" class="menu-row-btn hidden" id="add-list-btn">{% trans "+ Add list" %}</button>
+                <button type="button" data-board-action="rename" id="board-rename-action">{% trans "Rename board" %}</button>
+                <button type="button" data-board-action="visibility" id="board-visibility-action">{% trans "Share with workspace" %}</button>
+                <button type="button" data-board-action="preset" id="board-preset-action" class="hidden">{% trans "Make personal board" %}</button>
+                <button type="button" data-board-action="review" id="board-review-action" class="hidden">{% trans "Turn review on" %}</button>
+                <button type="button" data-board-action="labels" id="board-labels-action">{% trans "Manage labels" %}</button>
+                <button type="button" data-board-action="people">{% trans "People" %}</button>
+                <button type="button" data-board-action="activity">{% trans "Activity" %}</button>
+                <button type="button" data-board-action="export">{% trans "Export board" %}</button>
                 <div id="board-color-picker-slot"></div>
-                {% if features.templates %}<button type="button" data-board-action="templates" id="board-templates-action">Templates</button>{% endif %}
-                {% if features.guest_links %}<button type="button" data-board-action="guest-links" id="board-guest-links-action">Guest links</button>{% endif %}
-                {% if features.audit %}<button type="button" data-board-action="audit" id="board-audit-action">Audit log</button>{% endif %}
-                {% if features.transfer %}<button type="button" data-board-action="transfer" id="board-transfer-action">Transfer ownership</button>{% endif %}
+                {% if features.templates %}<button type="button" data-board-action="templates" id="board-templates-action">{% trans "Templates" %}</button>{% endif %}
+                {% if features.guest_links %}<button type="button" data-board-action="guest-links" id="board-guest-links-action">{% trans "Guest links" %}</button>{% endif %}
+                {% if features.audit %}<button type="button" data-board-action="audit" id="board-audit-action">{% trans "Audit log" %}</button>{% endif %}
+                {% if features.transfer %}<button type="button" data-board-action="transfer" id="board-transfer-action">{% trans "Transfer ownership" %}</button>{% endif %}
                 <div class="sep"></div>
-                <button type="button" data-board-action="archive" id="board-archive-action" class="danger">Archive board</button>
+                <button type="button" data-board-action="archive" id="board-archive-action" class="danger">{% trans "Archive board" %}</button>
               </div>
             </details>
           </div>
@@ -304,8 +305,8 @@
       </header>
 
       <div class="column-switcher hidden" id="column-switcher">
-        <div class="column-chips" id="column-chips" role="group" aria-label="Lists on this board"></div>
-        <button class="column-add-task" id="column-add-task" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>Add task</span></button>
+        <div class="column-chips" id="column-chips" role="group" aria-label="{% trans "Lists on this board" %}"></div>
+        <button class="column-add-task" id="column-add-task" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>{% trans "Add task" %}</span></button>
       </div>
 
       <div class="touch-move-hint" id="touch-move-hint" role="note" hidden>
@@ -313,24 +314,24 @@
           <svg viewBox="0 0 24 24"><path d="M9 11V6.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1.4a5 5 0 0 1-3.7-1.7L5 15.5a1.6 1.6 0 0 1 2.3-2.2L9 15" /></svg>
         </span>
         <p class="touch-move-hint-text" id="touch-move-hint-text"></p>
-        <button class="touch-move-hint-dismiss" id="touch-move-hint-dismiss" type="button">Got it</button>
+        <button class="touch-move-hint-dismiss" id="touch-move-hint-dismiss" type="button">{% trans "Got it" %}</button>
       </div>
 
       <div class="board-scroll" id="board-scroll">
         <div class="board" id="board"></div>
-        <div class="board-hint" id="board-hint">Drag cards between lists. <kbd>Ctrl K</kbd> for commands.</div>
+        <div class="board-hint" id="board-hint">{% trans "Drag cards between lists." %} <kbd>{% trans "Ctrl K" %}</kbd> {% trans "for commands." %}</div>
       </div>
 
       <div class="tablet-promo" id="tablet-promo">
         <span class="tablet-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8L12 3z" /></svg></span>
         <div class="tablet-promo-text">
-          <strong>Plans &amp; support Astute</strong>
-          <span>See what’s planned for Pro and how to support the app.</span>
+          <strong>{% trans "Plans & support Astute" %}</strong>
+          <span>{% trans "See what’s planned for Pro and how to support the app." %}</span>
         </div>
-        <a class="tablet-promo-btn" id="tablet-promo-btn" href="{% url 'plans' %}">Explore plans</a>
-        <button type="button" class="tablet-promo-close" id="tablet-promo-close" aria-label="Dismiss upgrade banner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+        <a class="tablet-promo-btn" id="tablet-promo-btn" href="{% url 'plans' %}">{% trans "Explore plans" %}</a>
+        <button type="button" class="tablet-promo-close" id="tablet-promo-close" aria-label="{% trans "Dismiss upgrade banner" %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
       </div>
-      <button type="button" class="tablet-fab" id="tablet-fab" aria-label="New task">
+      <button type="button" class="tablet-fab" id="tablet-fab" aria-label="{% trans "New task" %}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       </button>
 
@@ -338,25 +339,25 @@
         <span class="sr-only" id="board-dots-label" aria-live="polite"></span>
       </div>
 
-      <nav class="bottom-nav" id="bottom-nav" aria-label="Primary">
+      <nav class="bottom-nav" id="bottom-nav" aria-label="{% trans "Primary" %}">
         <button type="button" class="bottom-nav-btn is-active" id="bottomnav-home" aria-current="page">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M9.5 19.5v-5h5v5" /></svg>
-          <span>Home</span>
+          <span>{% trans "Home" %}</span>
         </button>
         <button type="button" class="bottom-nav-btn" id="bottomnav-boards" aria-expanded="false" aria-controls="sidebar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="16" rx="1.5" /><rect x="17" y="4" width="5" height="16" rx="1.5" /></svg>
-          <span>Boards</span>
+          <span>{% trans "Boards" %}</span>
         </button>
-        <button type="button" class="bottom-nav-add" id="bottomnav-add" aria-label="New task">
+        <button type="button" class="bottom-nav-add" id="bottomnav-add" aria-label="{% trans "New task" %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
         <button type="button" class="bottom-nav-btn" id="bottomnav-search" aria-expanded="false" aria-controls="search-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
-          <span>Search</span>
+          <span>{% trans "Search" %}</span>
         </button>
         <button type="button" class="bottom-nav-btn" id="bottomnav-more" aria-expanded="false" aria-controls="sidebar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          <span>More</span>
+          <span>{% trans "More" %}</span>
         </button>
       </nav>
     </main>
@@ -373,8 +374,8 @@
 
 <div id="card-modal" class="modal modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
   <div class="modal-head">
-    <h2 id="card-modal-title">New Task</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="card-modal-title">{% trans "New Task" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -382,38 +383,38 @@
     <form id="new-card-form" class="modal-form">
       <div class="field-grid">
         <div class="field-group full">
-          <label class="field-label" for="new-item-input">Task title</label>
-          <input id="new-item-input" class="field-control" type="text" maxlength="500" placeholder="What needs doing?" required />
+          <label class="field-label" for="new-item-input">{% trans "Task title" %}</label>
+          <input id="new-item-input" class="field-control" type="text" maxlength="500" placeholder="{% trans "What needs doing?" %}" required />
         </div>
         <div class="field-group">
-          <label class="field-label" for="card-list-select">List</label>
+          <label class="field-label" for="card-list-select">{% trans "List" %}</label>
           <select id="card-list-select" class="field-control"></select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="new-item-due">Due date</label>
+          <label class="field-label" for="new-item-due">{% trans "Due date" %}</label>
           <input id="new-item-due" class="field-control" type="date" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="new-item-priority">Priority</label>
+          <label class="field-label" for="new-item-priority">{% trans "Priority" %}</label>
           <select id="new-item-priority" class="field-control">
-            <option value="1">P1 · High</option>
-            <option value="2" selected>P2 · Medium</option>
-            <option value="3">P3 · Low</option>
+            <option value="1">{% trans "P1 · High" %}</option>
+            <option value="2" selected>{% trans "P2 · Medium" %}</option>
+            <option value="3">{% trans "P3 · Low" %}</option>
           </select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="new-item-recurrence">Repeat</label>
+          <label class="field-label" for="new-item-recurrence">{% trans "Repeat" %}</label>
           <select id="new-item-recurrence" class="field-control">
-            <option value="none">Does not repeat</option>
-            <option value="daily">Every day</option>
-            <option value="weekly">Every week</option>
-            <option value="monthly">Every month</option>
+            <option value="none">{% trans "Does not repeat" %}</option>
+            <option value="daily">{% trans "Every day" %}</option>
+            <option value="weekly">{% trans "Every week" %}</option>
+            <option value="monthly">{% trans "Every month" %}</option>
           </select>
         </div>
       </div>
       <div class="dialog-actions">
-        <button type="button" class="btn btn-line" data-close-modal>Cancel</button>
-        <button type="submit" class="btn btn-primary">Add Task</button>
+        <button type="button" class="btn btn-line" data-close-modal>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn btn-primary">{% trans "Add Task" %}</button>
       </div>
     </form>
   </div>
@@ -421,8 +422,8 @@
 
 <div id="share-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
   <div class="modal-head">
-    <h2 id="share-modal-title">Share</h2>
-    <button class="icon-btn" type="button" id="close-share-btn" aria-label="Close dialog">
+    <h2 id="share-modal-title">{% trans "Share" %}</h2>
+    <button class="icon-btn" type="button" id="close-share-btn" aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -431,8 +432,8 @@
 
 <div id="labels-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="labels-modal-title">
   <div class="modal-head">
-    <h2 id="labels-modal-title">Manage labels</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="labels-modal-title">{% trans "Manage labels" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -441,8 +442,8 @@
 
 <div id="workspace-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="workspace-modal-title">
   <div class="modal-head">
-    <h2 id="workspace-modal-title">Manage workspace</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="workspace-modal-title">{% trans "Manage workspace" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -451,8 +452,8 @@
 
 <div id="activity-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="activity-modal-title">
   <div class="modal-head">
-    <h2 id="activity-modal-title">Activity</h2>
-    <button class="icon-btn" type="button" id="close-activity-btn" aria-label="Close dialog">
+    <h2 id="activity-modal-title">{% trans "Activity" %}</h2>
+    <button class="icon-btn" type="button" id="close-activity-btn" aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -463,57 +464,57 @@
 
 <div id="trash-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="trash-modal-title">
   <div class="modal-head">
-    <h2 id="trash-modal-title">Trash</h2>
-    <button class="icon-btn" type="button" id="close-trash-btn" aria-label="Close dialog">
+    <h2 id="trash-modal-title">{% trans "Trash" %}</h2>
+    <button class="icon-btn" type="button" id="close-trash-btn" aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
   <div class="modal-body">
-    <p class="modal-lead">Restore or permanently delete cards and lists. Archived boards can be restored here, but Empty trash will not delete them.</p>
+    <p class="modal-lead">{% trans "Restore or permanently delete cards and lists. Archived boards can be restored here, but Empty trash will not delete them." %}</p>
     <div class="trash-actions">
-      <button class="btn btn-danger" type="button" id="empty-trash-btn" hidden>Empty trash</button>
+      <button class="btn btn-danger" type="button" id="empty-trash-btn" hidden>{% trans "Empty trash" %}</button>
     </div>
-    <h3 class="modal-subhead">Archived boards</h3>
+    <h3 class="modal-subhead">{% trans "Archived boards" %}</h3>
     <div id="trash-boards" class="trash-group"></div>
-    <h3 class="modal-subhead">Lists</h3>
+    <h3 class="modal-subhead">{% trans "Lists" %}</h3>
     <div id="trash-lists" class="trash-group"></div>
-    <h3 class="modal-subhead">Cards</h3>
+    <h3 class="modal-subhead">{% trans "Cards" %}</h3>
     <div id="trash-items" class="trash-group"></div>
   </div>
 </div>
 
 <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
   <div class="modal-head">
-    <h2 id="confirm-title">Are you sure?</h2>
-    <button class="icon-btn" type="button" id="confirm-cancel" aria-label="Close dialog">
+    <h2 id="confirm-title">{% trans "Are you sure?" %}</h2>
+    <button class="icon-btn" type="button" id="confirm-cancel" aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
   <div class="modal-body">
     <p class="modal-lead" id="confirm-desc"></p>
     <div class="dialog-actions">
-      <button type="button" class="btn btn-line" id="confirm-cancel-btn">Cancel</button>
-      <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      <button type="button" class="btn btn-line" id="confirm-cancel-btn">{% trans "Cancel" %}</button>
+      <button type="button" class="btn btn-danger" id="confirm-ok">{% trans "Delete" %}</button>
     </div>
   </div>
 </div>
 
-<div id="palette-modal" class="palette hidden" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true">
-  <label class="sr-only" for="palette-input">Search commands</label>
-  <input id="palette-input" placeholder="Type a command…" autocomplete="off" />
-  <div id="palette-results" class="palette-results" role="listbox" aria-label="Commands"></div>
+<div id="palette-modal" class="palette hidden" role="dialog" aria-modal="true" aria-label="{% trans "Command palette" %}" aria-hidden="true">
+  <label class="sr-only" for="palette-input">{% trans "Search commands" %}</label>
+  <input id="palette-input" placeholder="{% trans "Type a command…" %}" autocomplete="off" />
+  <div id="palette-results" class="palette-results" role="listbox" aria-label="{% trans "Commands" %}"></div>
   <div class="palette-foot">
-    <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
-    <span><kbd>Enter</kbd> Run</span>
-    <span><kbd>Esc</kbd> Close</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd> {% trans "Navigate" %}</span>
+    <span><kbd>{% trans "Enter" %}</kbd> {% trans "Run" %}</span>
+    <span><kbd>{% trans "Esc" %}</kbd> {% trans "Close" %}</span>
   </div>
 </div>
 
 {% if features.templates %}
 <div id="templates-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="templates-modal-title">
   <div class="modal-head">
-    <h2 id="templates-modal-title">Templates</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="templates-modal-title">{% trans "Templates" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -524,8 +525,8 @@
 {% if features.calendar %}
 <div id="calendar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="calendar-modal-title">
   <div class="modal-head">
-    <h2 id="calendar-modal-title">Calendar</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="calendar-modal-title">{% trans "Calendar" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -536,8 +537,8 @@
 {% if features.guest_links %}
 <div id="guest-links-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="guest-links-modal-title">
   <div class="modal-head">
-    <h2 id="guest-links-modal-title">Guest links</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="guest-links-modal-title">{% trans "Guest links" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -548,8 +549,8 @@
 {% if features.transfer %}
 <div id="transfer-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="transfer-modal-title">
   <div class="modal-head">
-    <h2 id="transfer-modal-title">Transfer ownership</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="transfer-modal-title">{% trans "Transfer ownership" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -560,8 +561,8 @@
 {% if features.audit %}
 <div id="audit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="audit-modal-title">
   <div class="modal-head">
-    <h2 id="audit-modal-title">Audit log</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="audit-modal-title">{% trans "Audit log" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -572,8 +573,8 @@
 {% if features.low_data or features.i18n or features.offline %}
 <div id="preferences-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="preferences-modal-title">
   <div class="modal-head">
-    <h2 id="preferences-modal-title">Preferences</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="preferences-modal-title">{% trans "Preferences" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -583,8 +584,8 @@
 
 <div id="analytics-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="analytics-modal-title">
   <div class="modal-head">
-    <h2 id="analytics-modal-title">Analytics</h2>
-    <button class="icon-btn" type="button" data-close-modal aria-label="Close dialog">
+    <h2 id="analytics-modal-title">{% trans "Analytics" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
     </button>
   </div>
@@ -593,7 +594,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite">
   <span id="toast-message"></span>
-  <button id="toast-action" class="toast-action hidden" type="button">Undo</button>
+  <button id="toast-action" class="toast-action hidden" type="button">{% trans "Undo" %}</button>
 </div>
 {% endblock %}
 

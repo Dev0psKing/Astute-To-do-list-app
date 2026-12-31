@@ -82,7 +82,7 @@ function buildCommands(): void {
   if (board) {
     (["all", "open", "done"] as const).forEach((filter) => {
       list.push({
-        label: `Show ${filter} cards`,
+        label: tHTML`Show ${filter} cards`,
         hint: "Filter",
         icon: ICONS.list,
         run: () => {
@@ -95,7 +95,7 @@ function buildCommands(): void {
 
     (["manual", "priority", "due"] as const).forEach((sort) => {
       list.push({
-        label: `Sort by ${sort === "due" ? "due date" : sort}`,
+        label: tHTML`Sort by ${sort === "due" ? "due date" : sort}`,
         hint: "Sort",
         icon: ICONS.activity,
         run: () => {
@@ -138,7 +138,7 @@ function buildCommands(): void {
 
     board.lists.forEach((entry) => {
       list.push({
-        label: `Jump to ${entry.title}`,
+        label: tHTML`Jump to ${entry.title}`,
         hint: "List",
         icon: ICONS.list,
         run: () => {
@@ -152,7 +152,7 @@ function buildCommands(): void {
   state.boards.forEach((entry) => {
     if (entry.id === state.activeBoardId) return;
     list.push({
-      label: `Go to ${entry.name}`,
+      label: tHTML`Go to ${entry.name}`,
       hint: "Board",
       icon: ICONS.board,
       run: async () => {
@@ -211,7 +211,7 @@ function renderCommands(query = ""): void {
 
   const term = query.trim().toLowerCase();
   filteredCommands = commands.filter((command) =>
-    `${command.label} ${command.hint}`.toLowerCase().includes(term)
+    tHTML`${command.label} ${command.hint}`.toLowerCase().includes(term)
   );
 
   if (!term) {
@@ -228,7 +228,7 @@ function renderCommands(query = ""): void {
   } else {
     container.innerHTML = filteredCommands
       .map(
-        (command, index) => `<button class="palette-item ${
+        (command, index) => tHTML`<button class="palette-item ${
           index === activeIndex ? "is-active" : ""
         }" type="button" data-command-index="${index}" id="palette-command-${index}">
           <span class="palette-item-icon">${command.icon}</span>
@@ -239,7 +239,7 @@ function renderCommands(query = ""): void {
       .join("");
   }
 
-  inputEl?.setAttribute("aria-activedescendant", `palette-command-${activeIndex}`);
+  inputEl?.setAttribute("aria-activedescendant", tHTML`palette-command-${activeIndex}`);
   container
     .querySelector<HTMLElement>(".palette-item.is-active")
     ?.scrollIntoView({ block: "nearest" });

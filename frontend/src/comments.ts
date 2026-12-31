@@ -62,20 +62,20 @@ function highlightMentions(raw: string): string {
 function commentRowHTML(comment: CommentEntry, editing: boolean): string {
   const draft = editing ? editDrafts.get(comment.id) ?? comment.body : "";
   const edited = comment.edited_at
-    ? ` · <span class="comment-edited">edited ${esc(timeAgo(comment.edited_at))}</span>`
+    ? tHTML` · <span class="comment-edited">edited ${esc(timeAgo(comment.edited_at))}</span>`
     : "";
   const actions: string[] = [];
   if (!editing) {
     if (comment.can_edit) {
       actions.push(
-        `<button type="button" class="comment-action" data-comment-edit="${esc(
+        tHTML`<button type="button" class="comment-action" data-comment-edit="${esc(
           comment.id
         )}" aria-label="Edit comment by ${esc(comment.author_name)}">Edit</button>`
       );
     }
     if (comment.can_delete) {
       actions.push(
-        `<button type="button" class="comment-action danger-text" data-comment-delete="${esc(
+        tHTML`<button type="button" class="comment-action danger-text" data-comment-delete="${esc(
           comment.id
         )}" aria-label="Delete comment by ${esc(comment.author_name)}">Delete</button>`
       );
@@ -83,7 +83,7 @@ function commentRowHTML(comment: CommentEntry, editing: boolean): string {
   }
 
   const body = editing
-    ? `<form class="comment-edit-form" data-comment-edit-form="${esc(comment.id)}">
+    ? tHTML`<form class="comment-edit-form" data-comment-edit-form="${esc(comment.id)}">
          <label class="sr-only" for="comment-edit-${esc(comment.id)}">Edit comment</label>
          <textarea class="field-control comment-edit-input" id="comment-edit-${esc(
            comment.id
@@ -98,8 +98,8 @@ function commentRowHTML(comment: CommentEntry, editing: boolean): string {
            <button type="submit" class="btn btn-primary btn-sm">Save</button>
          </div>
        </form>`
-    : `<p class="comment-body">${highlightMentions(comment.body)}</p>
-       ${actions.length ? `<div class="comment-actions">${actions.join("")}</div>` : ""}`;
+    : tHTML`<p class="comment-body">${highlightMentions(comment.body)}</p>
+       ${actions.length ? tHTML`<div class="comment-actions">${actions.join("")}</div>` : ""}`;
 
   return `
     <li class="comment-row" data-comment-id="${esc(comment.id)}">
@@ -135,13 +135,13 @@ function renderCommentsSection(itemId: string): void {
 
   const editingId = editingByItem.get(itemId) ?? null;
   if (!entry.data && entry.loading) {
-    listEl.innerHTML = `<li class="comment-empty">Loading comments…</li>`;
+    listEl.innerHTML = tHTML`<li class="comment-empty">Loading comments…</li>`;
   } else if (entry.error && !entry.data) {
-    listEl.innerHTML = `<li class="comment-empty comment-error" role="alert">${esc(
+    listEl.innerHTML = tHTML`<li class="comment-empty comment-error" role="alert">${esc(
       entry.error
     )}</li>`;
   } else if (!comments.length) {
-    listEl.innerHTML = `<li class="comment-empty">No comments yet. Start the conversation.</li>`;
+    listEl.innerHTML = tHTML`<li class="comment-empty">No comments yet. Start the conversation.</li>`;
   } else {
     listEl.innerHTML = comments
       .map((comment) => commentRowHTML(comment, comment.id === editingId))
@@ -149,10 +149,10 @@ function renderCommentsSection(itemId: string): void {
   }
 
   if (entry.data && !canComment) {
-    composerSlot.innerHTML = `<p class="comment-readonly-note">You have view-only access to comments on this card.</p>`;
+    composerSlot.innerHTML = tHTML`<p class="comment-readonly-note">You have view-only access to comments on this card.</p>`;
   } else if (!composerSlot.querySelector("#comments-form")) {
     const draft = composerDrafts.get(itemId) ?? "";
-    composerSlot.innerHTML = `
+    composerSlot.innerHTML = tHTML`
       <form class="comments-form" id="comments-form">
         <label class="sr-only" for="comment-input">Add a comment</label>
         <textarea class="field-control comment-input" id="comment-input" rows="2" maxlength="${MAX_COMMENT_LENGTH}" placeholder="Write a comment… Use @name or @email to mention someone" aria-describedby="comment-hint">${esc(
@@ -185,7 +185,7 @@ function bindComposer(itemId: string): void {
 
   const updateCounter = (): void => {
     if (counter) {
-      counter.textContent = `${input.value.length.toLocaleString()}/${MAX_COMMENT_LENGTH.toLocaleString()}`;
+      counter.textContent = tHTML`${input.value.length.toLocaleString()}/${MAX_COMMENT_LENGTH.toLocaleString()}`;
     }
   };
 
@@ -210,7 +210,7 @@ function bindComposer(itemId: string): void {
       return;
     }
     if (body.length > MAX_COMMENT_LENGTH) {
-      setCommentError(`Comment can be at most ${MAX_COMMENT_LENGTH} characters.`);
+      setCommentError(tHTML`Comment can be at most ${MAX_COMMENT_LENGTH} characters.`);
       input.focus();
       return;
     }
@@ -259,7 +259,7 @@ function bindCommentList(itemId: string): void {
       if (!editDrafts.has(commentId)) editDrafts.set(commentId, comment.body);
       renderCommentsSection(itemId);
       const editInput = document.querySelector<HTMLTextAreaElement>(
-        `[data-comment-edit-input]`
+        tHTML`[data-comment-edit-input]`
       );
       editInput?.focus();
       if (editInput) editInput.setSelectionRange(editInput.value.length, editInput.value.length);
@@ -318,7 +318,7 @@ function bindCommentList(itemId: string): void {
       if (!input) return;
       editDrafts.set(commentId, input.value);
       if (hint) {
-        hint.textContent = `${input.value.length.toLocaleString()}/${MAX_COMMENT_LENGTH.toLocaleString()}`;
+        hint.textContent = tHTML`${input.value.length.toLocaleString()}/${MAX_COMMENT_LENGTH.toLocaleString()}`;
       }
     });
 
@@ -340,7 +340,7 @@ function bindCommentList(itemId: string): void {
       if (body.length > MAX_COMMENT_LENGTH) {
         toastInlineError(
           form,
-          `Comment can be at most ${MAX_COMMENT_LENGTH} characters.`
+          tHTML`Comment can be at most ${MAX_COMMENT_LENGTH} characters.`
         );
         input.focus();
         return;

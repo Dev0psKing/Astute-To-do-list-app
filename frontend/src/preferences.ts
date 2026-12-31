@@ -15,7 +15,7 @@ import {
   pendingOfflineUpdates,
   setSharedDevicePreference,
 } from "./offline";
-import { UserPreferences } from "./types";
+import { UpdatePreferencesPayload, UserPreferences } from "./types";
 
 let currentPreferences: UserPreferences | null = null;
 let preferencesBound = false;
@@ -53,13 +53,13 @@ function renderPreferencesModal(preferences: UserPreferences): void {
     : [{ code: "en", name: "English" }];
   const pending = pendingOfflineUpdates();
 
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">Tune Astute for slower connections, smaller devices or shared computers.</p>
     <p class="form-error hidden" id="preferences-error" role="alert" aria-live="assertive"></p>
     <form id="preferences-form" class="preferences-form">
       ${
         featureOn("low_data")
-          ? `<label class="preference-row" for="pref-data-saver">
+          ? tHTML`<label class="preference-row" for="pref-data-saver">
                <span class="preference-copy">
                  <strong>Low-data mode</strong>
                  <span>Slows background sync and pauses live stats and notification polling.</span>
@@ -72,7 +72,7 @@ function renderPreferencesModal(preferences: UserPreferences): void {
       }
       ${
         featureOn("offline")
-          ? `<label class="preference-row" for="pref-shared-device">
+          ? tHTML`<label class="preference-row" for="pref-shared-device">
                <span class="preference-copy">
                  <strong>Shared device</strong>
                  <span>Do not keep boards or pending changes on this device after you leave.</span>
@@ -85,16 +85,16 @@ function renderPreferencesModal(preferences: UserPreferences): void {
       }
       ${
         featureOn("i18n")
-          ? `<div class="preference-row preference-select-row">
+          ? tHTML`<div class="preference-row preference-select-row">
                <label class="preference-copy" for="pref-language">
                  <strong>Language</strong>
-                 <span>Applies to your account on your next page load.</span>
+                 <span>Applies to your account and updates the interface right away.</span>
                </label>
                <select id="pref-language" name="language" class="field-control">
                  ${languages
                    .map(
                      (language) =>
-                       `<option value="${language.code}" ${
+                       tHTML`<option value="${language.code}" ${
                          language.code === preferences.language ? "selected" : ""
                        }>${language.name}</option>`
                    )
@@ -104,14 +104,42 @@ function renderPreferencesModal(preferences: UserPreferences): void {
           : ""
       }
       ${
+        preferences.plan.code === "pro"
+          ? tHTML`<div class="preference-row preference-select-row">
+               <label class="preference-copy" for="pref-trash-retention">
+                 <strong>Trash retention</strong>
+                 <span>Choose how long deleted cards and lists stay recoverable.</span>
+               </label>
+               <select id="pref-trash-retention" name="trash_retention_days" class="field-control">
+                 ${preferences.plan.pro_trash_retention_options
+                   .map(
+                     (days) =>
+                       tHTML`<option value="${days}" ${
+                         days === preferences.plan.trash_retention_days ? "selected" : ""
+                       }>${t("{count} days", { count: days })}</option>`
+                   )
+                   .join("")}
+               </select>
+             </div>`
+          : tHTML`<div class="preference-row">
+               <span class="preference-copy">
+                 <strong>Trash retention</strong>
+                 <span>Standard keeps deleted cards and lists for 14 days.</span>
+               </span>
+               <a class="btn-text" href="/plans/">View plans</a>
+             </div>`
+      }
+      ${
         featureOn("offline")
-          ? `<div class="preference-row preference-offline-row">
+          ? tHTML`<div class="preference-row preference-offline-row">
                <span class="preference-copy">
                  <strong>Offline data on this device</strong>
                  <span id="offline-pending-note">${
-                   pending
-                     ? `${pending} ${pending === 1 ? "change is" : "changes are"} waiting to sync.`
-                     : "No changes are waiting to sync."
+                   pending === 1
+                     ? t("{count} change is waiting to sync.", { count: pending })
+                     : pending > 1
+                       ? t("{count} changes are waiting to sync.", { count: pending })
+                       : t("No changes are waiting to sync.")
                  }</span>
                </span>
                <button type="button" class="btn btn-line btn-sm" id="clear-offline-data-btn">Clear offline data</button>
@@ -127,36 +155,41 @@ function renderPreferencesModal(preferences: UserPreferences): void {
   const form = body.querySelector<HTMLFormElement>("#preferences-form");
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const payload: {
-      data_saver?: boolean;
-      shared_device?: boolean;
-      language?: string;
-    } = {};
+    const payload: UpdatePreferencesPayload = {};
     const dataSaver = form.querySelector<HTMLInputElement>("#pref-data-saver");
     if (dataSaver) payload.data_saver = dataSaver.checked;
     const shared = form.querySelector<HTMLInputElement>("#pref-shared-device");
     if (shared) payload.shared_device = shared.checked;
     const language = form.querySelector<HTMLSelectElement>("#pref-language");
     if (language) payload.language = language.value;
+    const trashRetention = form.querySelector<HTMLSelectElement>(
+      "#pref-trash-retention"
+    );
+    if (trashRetention) payload.trash_retention_days = Number(trashRetention.value);
     if (!Object.keys(payload).length) {
-      setPreferencesError("Nothing to update.");
+      setPreferencesError(t("Nothing to update."));
       return;
     }
     setPreferencesError("");
+    const previousLanguage = currentPreferences?.language ?? document.documentElement.lang;
     const submit = form.querySelector<HTMLButtonElement>("#preferences-save-btn");
     if (submit) submit.disabled = true;
     api
       .updatePreferences(payload)
       .then(({ preferences: updated }) => {
         applyPreferences(updated);
+        if (updated.language && updated.language !== previousLanguage) {
+          window.location.reload();
+          return;
+        }
         renderPreferencesModal(updated);
-        toast("Preferences saved");
+        toast(t("Preferences saved"));
       })
       .catch((error: unknown) => {
         const message =
           error instanceof Error && error.message
             ? error.message
-            : "Could not save preferences.";
+            : t("Could not save preferences.");
         const region = $("#preferences-error");
         const submitButton = $("#preferences-save-btn") as HTMLButtonElement | null;
         if (submitButton) submitButton.disabled = false;
@@ -176,9 +209,9 @@ function renderPreferencesModal(preferences: UserPreferences): void {
       setPreferencesError("");
       renderPreferencesModal(currentPreferences ?? preferences);
       if (cleared) {
-        toast("Offline data cleared");
+        toast(t("Offline data cleared"));
       } else {
-        setPreferencesError("Some saved data could not be removed from this browser.");
+        setPreferencesError(t("Some saved data could not be removed from this browser."));
       }
     });
 }
@@ -193,7 +226,7 @@ export function openPreferencesModal(): void {
   if (!modal) return;
   const alreadyOpen = modal.classList.contains("open");
   if (!alreadyOpen) {
-    body.innerHTML = `<p class="modal-lead">Loading preferences…</p>`;
+    body.innerHTML = tHTML`<p class="modal-lead">Loading preferences…</p>`;
     openModal("preferences-modal");
   }
   if (currentPreferences && !alreadyOpen) {
@@ -207,7 +240,7 @@ export function openPreferencesModal(): void {
     })
     .catch((error: unknown) => {
       if (!modal.classList.contains("open")) return;
-      body.innerHTML = `<div class="empty-state"><strong>Could not load preferences</strong>${error instanceof Error ? error.message : "Please try again."}</div>`;
+      body.innerHTML = tHTML`<div class="empty-state"><strong>Could not load preferences</strong>${error instanceof Error ? error.message : t("Please try again.")}</div>`;
     });
 }
 

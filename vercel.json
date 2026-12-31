@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput",
+  "buildCommand": "npm ci && npm run build && python scripts/build_locales.py && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput",
   "functions": {
     "config/wsgi.py": {
       "maxDuration": 60,

@@ -1,3 +1,4 @@
+import "./i18n";
 import { api } from "./api";
 import { initBoardView, renderBoard, renderPresence } from "./boardView";
 import { bootstrap, onRender, refresh, requestRender, selectBoard, startSync, type RenderScope } from "./controller";
@@ -119,7 +120,7 @@ function openAnalytics(): void {
   if (!body) return;
   const board = state.board;
   if (!board) {
-    body.innerHTML = `<p class="modal-lead">Create a board from the sidebar, then your analytics will show up here.</p>`;
+    body.innerHTML = tHTML`<p class="modal-lead">Create a board from the sidebar, then your analytics will show up here.</p>`;
     openModal("analytics-modal");
     return;
   }
@@ -131,8 +132,8 @@ function openAnalytics(): void {
   const subtasks = cards.reduce((sum, item) => sum + item.subtasks.length, 0);
   const maxList = Math.max(1, ...lists.map((list) => list.items.length));
   const bar = (label: string, value: number, max: number): string =>
-    `<div class="analytics-row"><span class="analytics-label">${esc(label)}</span><span class="analytics-bar"><i style="width:${max ? Math.round((value / max) * 100) : 0}%"></i></span><span class="analytics-value">${value}</span></div>`;
-  body.innerHTML = `
+    tHTML`<div class="analytics-row"><span class="analytics-label">${esc(label)}</span><span class="analytics-bar"><i style="width:${max ? Math.round((value / max) * 100) : 0}%"></i></span><span class="analytics-value">${value}</span></div>`;
+  body.innerHTML = tHTML`
     <div class="analytics-stats">
       <div class="analytics-stat"><strong>${cards.length}</strong><span>Total tasks</span></div>
       <div class="analytics-stat"><strong>${open}</strong><span>Open</span></div>
@@ -350,7 +351,7 @@ function initBoardsSidebar(): void {
         closeSidebar();
         await refresh();
         await selectBoard(board.id);
-        toast(`Created “${board.name}”`);
+        toast(tHTML`Created “${board.name}”`);
       })
       .catch((error: unknown) => {
         toast(error instanceof Error ? error.message : "Could not create the board.", undefined, true);
@@ -441,7 +442,7 @@ async function init(): Promise<void> {
     const count = (event as CustomEvent<{ count?: number }>).detail?.count ?? 0;
     updateOfflineBanner();
     if (count > 0) {
-      toast(`${count} ${count === 1 ? "change" : "changes"} synced`);
+      toast(tHTML`${count} ${count === 1 ? "change" : "changes"} synced`);
     }
     void refresh();
   });

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 
 {% block extra_head %}
@@ -10,17 +11,17 @@
   <div class="auth-mesh" aria-hidden="true"></div>
   <main class="auth-layout">
     <section class="auth-intro">
-      <a class="auth-brand" href="{% url 'dashboard' %}" aria-label="Astute home">
+      <a class="auth-brand" href="{% url 'dashboard' %}" aria-label="{% trans "Astute home" %}">
         <span class="auth-brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></svg>
         </span>
-        <span class="auth-word">Astute</span>
+        <span class="auth-word">{% trans "Astute" %}</span>
       </a>
       <h1 class="auth-headline">{% block auth_headline %}{% endblock %}</h1>
       <p class="auth-support">{% block auth_support %}{% endblock %}</p>
     </section>
 
-    <section class="auth-panel-wrap" aria-label="{% block auth_panel_label %}Authentication{% endblock %}">
+    <section class="auth-panel-wrap" aria-label="{% block auth_panel_label %}{% trans "Authentication" %}{% endblock %}">
       <div class="auth-card">
         {% block auth_messages %}
         {% if messages %}
@@ -38,7 +39,7 @@
     {% include "account/_auth_preview.html" %}
 
     <footer class="auth-page-foot">
-      <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
+      <a href="{% url 'docs_hub' %}">{% trans "Help & FAQ" %}</a>
     </footer>
   </main>
 </div>
@@ -58,9 +59,9 @@
         var showing = input.type === "text";
         input.type = showing ? "password" : "text";
         button.setAttribute("aria-pressed", String(!showing));
-        button.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+        button.setAttribute("aria-label", window.t(showing ? "Show password" : "Hide password"));
         var text = button.querySelector(".auth-pw-toggle-text");
-        if (text) text.textContent = showing ? "Show" : "Hide";
+        if (text) text.textContent = window.t(showing ? "Show" : "Hide");
         var eye = button.querySelector(".auth-eye");
         var eyeOff = button.querySelector(".auth-eye-off");
         if (eye) eye.hidden = !showing;

@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="csrf-token" content="{{ csrf_token }}" />
-  <title>{% block title %}Todo-List{% endblock %}</title>
+  <title>{% block title %}{% trans "Todo-List" %}{% endblock %}</title>
   <meta name="theme-color" content="#091727" />
   <link rel="preload" href="{% static 'fonts/instrument-sans-var.woff2' %}" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="{% static 'fonts/bricolage-grotesque-var.woff2' %}" as="font" type="font/woff2" crossorigin />
@@ -14,6 +14,15 @@
   <link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}" />
   <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=quiet1" />
+  <script src="{% url 'javascript_catalog' %}"></script>
+  <script>
+    window.t = function (message) {
+      if (window.django && typeof window.django.gettext === "function") {
+        return window.django.gettext(message);
+      }
+      return message;
+    };
+  </script>
   {% block extra_head %}{% endblock %}
   <script>
     // Navy is the default. Apply the light choice before paint and keep the

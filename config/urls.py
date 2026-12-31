@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.shortcuts import render
 from django.urls import path, include
+from django.views.decorators.cache import cache_control
+from django.views.i18n import JavaScriptCatalog
 
 from tasks import views as task_views
 
@@ -30,6 +32,12 @@ def handler429(request):
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Compiled django-domain catalog for frontend and inline script translations.
+    path(
+        "jsi18n/",
+        cache_control(no_store=True)(JavaScriptCatalog.as_view(domain="django")),
+        name="javascript_catalog",
+    ),
     # Email addresses: allauth view subclass adding real MFA state (see tasks.views).
     path("accounts/email/", task_views.AccountEmailView.as_view(), name="account_email"),
     # Email verification code page: project subclass adds no-store caching,

@@ -1,3 +1,4 @@
+import "./i18n";
 import { esc } from "./dom";
 import {
   clearOfflineData,

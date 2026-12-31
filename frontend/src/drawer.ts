@@ -96,7 +96,7 @@ function paintNotesCount(itemId: string): void {
   const count = $("#notes-count");
   if (!item || !count) return;
   const length = item.notes.length;
-  count.textContent = `${length.toLocaleString()}/${MAX_NOTES_LENGTH.toLocaleString()}`;
+  count.textContent = tHTML`${length.toLocaleString()}/${MAX_NOTES_LENGTH.toLocaleString()}`;
   count.classList.toggle("is-near", length >= MAX_NOTES_LENGTH - 500);
 }
 
@@ -213,7 +213,7 @@ function paintPriority(itemId: string, priority: Priority): void {
   const metaPill = content.querySelector<HTMLElement>("#drawer-meta-priority");
   const metaText = content.querySelector<HTMLElement>("#drawer-meta-priority-text");
   if (metaPill) metaPill.dataset.priority = String(priority);
-  if (metaText) metaText.textContent = `${PRIORITY_LABEL[priority]} priority`;
+  if (metaText) metaText.textContent = tHTML`${PRIORITY_LABEL[priority]} priority`;
 }
 
 function paintApproval(itemId: string, status: string): void {
@@ -261,7 +261,7 @@ function paintDueState(input: HTMLInputElement | null, value: string, isDone: bo
 
   const metaPill = document.getElementById("drawer-meta-due");
   const metaText = document.getElementById("drawer-meta-due-text");
-  if (metaText) metaText.textContent = value ? `Due ${fmtDay(value)}` : "No due date";
+  if (metaText) metaText.textContent = value ? tHTML`Due ${fmtDay(value)}` : "No due date";
   if (metaPill) {
     metaPill.classList.toggle("is-overdue", overdue);
     metaPill.classList.toggle("is-today", isToday);
@@ -278,13 +278,13 @@ function paintDueState(input: HTMLInputElement | null, value: string, isDone: bo
   }
   if (overdue) {
     helper.dataset.state = "overdue";
-    helper.textContent = `Overdue. Was due ${fmtDay(value)}.`;
+    helper.textContent = tHTML`Overdue. Was due ${fmtDay(value)}.`;
   } else if (isToday) {
     helper.dataset.state = "today";
     helper.textContent = "Due today.";
   } else {
     helper.dataset.state = "upcoming";
-    helper.textContent = `Due ${fmtDay(value)}.`;
+    helper.textContent = tHTML`Due ${fmtDay(value)}.`;
   }
 }
 
@@ -335,7 +335,7 @@ async function flushPriority(itemId: string, sync: PrioritySync): Promise<void> 
 
 function growTextarea(el: HTMLTextAreaElement, min = 42): void {
   el.style.height = "auto";
-  el.style.height = `${Math.max(el.scrollHeight, min)}px`;
+  el.style.height = tHTML`${Math.max(el.scrollHeight, min)}px`;
 }
 
 /** Shrinks oversized photos client-side; the server re-validates regardless. */
@@ -379,7 +379,7 @@ export function closeDrawer(restoreFocus = true): void {
     // (e.g. a priority change), disconnecting the stored element. Fall
     // back to the current card node for this card.
     document
-      .querySelector<HTMLElement>(`.card[data-card-id="${closingCardId}"]`)
+      .querySelector<HTMLElement>(tHTML`.card[data-card-id="${closingCardId}"]`)
       ?.focus({ preventScroll: true });
   }
   lastFocused = null;
@@ -465,7 +465,7 @@ export function renderDrawer(): void {
   const repeatOptions = (["none", "daily", "weekly", "monthly"] as Recurrence[])
     .map(
       (value) =>
-        `<option value="${value}" ${
+        tHTML`<option value="${value}" ${
           item.recurrence === value ? "selected" : ""
         }>${RECURRENCE_LABEL[value]}</option>`
     )
@@ -474,7 +474,7 @@ export function renderDrawer(): void {
   const subtasks = item.subtasks.length
     ? item.subtasks
         .map(
-          (subtask) => `<li class="subtask-row ${subtask.is_done ? "is-done" : ""}">
+          (subtask) => tHTML`<li class="subtask-row ${subtask.is_done ? "is-done" : ""}">
             <label class="check-toggle">
               <input type="checkbox" data-subtask-toggle="${esc(subtask.id)}" ${
                 subtask.is_done ? "checked" : ""
@@ -483,7 +483,7 @@ export function renderDrawer(): void {
             </label>
             ${
               editable
-                ? `<button class="subtask-del" type="button" data-subtask-delete="${esc(
+                ? tHTML`<button class="subtask-del" type="button" data-subtask-delete="${esc(
                     subtask.id
                   )}" aria-label="Delete subtask ${esc(subtask.text)}">${ICONS.close}</button>`
                 : ""
@@ -491,7 +491,7 @@ export function renderDrawer(): void {
           </li>`
         )
         .join("")
-    : `<li class="subtask-empty">${
+    : tHTML`<li class="subtask-empty">${
         editable ? "Break this card into small, checkable pieces." : "No subtasks."
       }</li>`;
 
@@ -521,15 +521,15 @@ export function renderDrawer(): void {
         .map((assignee) =>
           avatarHTML(assignee, {
             className: "avatar drawer-meta-avatar",
-            ariaLabel: `Assigned to ${assignee.name || assignee.email}`,
+            ariaLabel: tHTML`Assigned to ${assignee.name || assignee.email}`,
           })
         )
         .join("") +
       (metaAssignees.length > 3
-        ? `<span class="avatar drawer-meta-avatar avatar-more" aria-hidden="true">+${metaAssignees.length - 3}</span>`
+        ? tHTML`<span class="avatar drawer-meta-avatar avatar-more" aria-hidden="true">+${metaAssignees.length - 3}</span>`
         : "")
-    : `<span class="drawer-meta-empty">Unassigned</span>`;
-  const metaDueText = item.due_date ? `Due ${fmtDay(item.due_date.slice(0, 10))}` : "No due date";
+    : tHTML`<span class="drawer-meta-empty">Unassigned</span>`;
+  const metaDueText = item.due_date ? tHTML`Due ${fmtDay(item.due_date.slice(0, 10))}` : "No due date";
   const metaRepeatText =
     item.recurrence && item.recurrence !== "none"
       ? RECURRENCE_LABEL[item.recurrence]
@@ -551,14 +551,14 @@ export function renderDrawer(): void {
   if (drawerOpen() && activeBefore && content.contains(activeBefore)) {
     let selector: string | null = null;
     if (activeBefore.id) {
-      selector = `[id="${activeBefore.id}"]`;
+      selector = tHTML`[id="${activeBefore.id}"]`;
     } else {
       // Match on every data attribute so similarly-shaped controls (e.g.
       // per-comment action buttons) restore to the same element, not the
       // first one in the drawer.
       const parts = Object.entries(activeBefore.dataset).map(([key, value]) => {
-        const attr = `data-${key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`)}`;
-        return value ? `[${attr}="${value}"]` : `[${attr}]`;
+        const attr = tHTML`data-${key.replace(/[A-Z]/g, (ch) => tHTML`-${ch.toLowerCase()}`)}`;
+        return value ? tHTML`[${attr}="${value}"]` : tHTML`[${attr}]`;
       });
       if (parts.length) selector = parts.join("");
     }
@@ -577,12 +577,12 @@ export function renderDrawer(): void {
     }
   }
 
-  content.innerHTML = `
+  content.innerHTML = tHTML`
     <div class="drawer-head">
         <span class="drawer-head-icon" aria-hidden="true">${ICONS.check}</span>
         <div class="drawer-head-text">
           <span class="drawer-head-title" id="drawer-title-label" data-last-value="${esc(item.text)}">${esc(item.text)}</span>
-          <span class="drawer-head-sub">Card in <strong class="drawer-list-pill${list.color ? " has-color" : ""}"${!list.color && stage ? ` data-stage="${stage}"` : ""}${list.color ? ` style="--column-color:${esc(list.color)}"` : ""}>${esc(list.title)}</strong>${item.creator ? `<span class="drawer-head-creator">Created by ${esc(item.creator.name || item.creator.email)}</span>` : ""}</span>
+          <span class="drawer-head-sub">Card in <strong class="drawer-list-pill${list.color ? " has-color" : ""}"${!list.color && stage ? tHTML` data-stage="${stage}"` : ""}${list.color ? tHTML` style="--column-color:${esc(list.color)}"` : ""}>${esc(list.title)}</strong>${item.creator ? tHTML`<span class="drawer-head-creator">Created by ${esc(item.creator.name || item.creator.email)}</span>` : ""}</span>
         </div>
         <button class="icon-btn drawer-close-btn" type="button" data-close-drawer aria-label="Close card">${ICONS.close}</button>
       </div>
@@ -614,7 +614,7 @@ export function renderDrawer(): void {
 
       ${
         showNotesSection
-          ? `<div class="drawer-section notes-section">
+          ? tHTML`<div class="drawer-section notes-section">
                <div class="drawer-section-head notes-head">
                  <h3 id="notes-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.note}</span>Description</h3>
                  <div class="notes-head-actions">
@@ -654,26 +654,26 @@ export function renderDrawer(): void {
 
       ${
         editable || item.cover_url
-          ? `<div class="drawer-section">
+          ? tHTML`<div class="drawer-section">
           <div class="drawer-section-head">
             <h3 id="drawer-cover-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.image}</span>Cover image</h3>
           </div>
           ${
             item.cover_url
-              ? `<img class="drawer-cover-preview" src="${esc(
+              ? tHTML`<img class="drawer-cover-preview" src="${esc(
                   item.cover_url
                 )}" alt="Card cover image" loading="lazy" onerror="this.remove()">`
               : ""
           }
           ${
             editable
-              ? `<div class="drawer-cover-actions">
+              ? tHTML`<div class="drawer-cover-actions">
           <label class="btn btn-line btn-sm drawer-cover-upload">${
             item.cover_url ? "Replace image" : "Add image"
           }<input type="file" id="drawer-cover-input" class="sr-only" accept="image/jpeg,image/png,image/webp" aria-labelledby="drawer-cover-label" /></label>
           ${
             item.cover_url
-              ? `<button type="button" class="btn-text" data-cover-remove>Remove</button>`
+              ? tHTML`<button type="button" class="btn-text" data-cover-remove>Remove</button>`
               : ""
           }
         </div>
@@ -693,7 +693,7 @@ export function renderDrawer(): void {
         <ul class="subtask-list" aria-labelledby="subtask-label">${subtasks}</ul>
         ${
           editable
-            ? `<form class="subtask-form" id="subtask-form">
+            ? tHTML`<form class="subtask-form" id="subtask-form">
                  <label class="sr-only" for="new-subtask">New subtask</label>
                  <input class="field-control" id="new-subtask" maxlength="120" placeholder="Add a subtask" required />
                  <button class="btn btn-line btn-sm" type="submit">Add</button>
@@ -704,7 +704,7 @@ export function renderDrawer(): void {
 
       ${
         featureOn("comments")
-          ? `<section class="drawer-section comments-section" id="comments-section" aria-labelledby="comments-label">
+          ? tHTML`<section class="drawer-section comments-section" id="comments-section" aria-labelledby="comments-label">
                <div class="drawer-section-head">
                  <h2 id="comments-label"><span class="drawer-section-icon" aria-hidden="true">${ICONS.comment}</span>Comments</h2>
                  <span class="comments-count" id="comments-count"></span>
@@ -719,13 +719,13 @@ export function renderDrawer(): void {
       <aside class="drawer-props">
         ${
           board?.preset_type === "team" && board?.review_enabled && !item.parent_id
-            ? `<section class="drawer-prop field-group" aria-labelledby="drawer-approval-label">
+            ? tHTML`<section class="drawer-prop field-group" aria-labelledby="drawer-approval-label">
           <span class="drawer-prop-label field-label" id="drawer-approval-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.check}</span>Approval</span>
           <span class="field-hint" data-approval-current>${
             item.approval_status === "approved"
-              ? `Approved${
+              ? tHTML`Approved${
                   item.approval_by
-                    ? ` by ${esc(item.approval_by.name || item.approval_by.email)}`
+                    ? tHTML` by ${esc(item.approval_by.name || item.approval_by.email)}`
                     : ""
                 }`
               : item.approval_status === "pending"
@@ -765,7 +765,7 @@ export function renderDrawer(): void {
             ${[1, 2, 3]
               .map(
                 (value) =>
-                  `<button type="button" data-card-priority="${value}" aria-pressed="${
+                  tHTML`<button type="button" data-card-priority="${value}" aria-pressed="${
                     item.priority === value
                   }" ${editable ? "" : "disabled"}>${PRIORITY_LABEL[value]}</button>`
               )
@@ -781,7 +781,7 @@ export function renderDrawer(): void {
           <p class="due-state" id="drawer-due-state" aria-live="polite"></p>
           ${
             editable
-              ? `<div class="due-quick">
+              ? tHTML`<div class="due-quick">
                    <button type="button" data-due-quick="0">Today</button>
                    <button type="button" data-due-quick="1">Tomorrow</button>
                    <button type="button" data-due-quick="clear">Clear date</button>
@@ -805,7 +805,7 @@ export function renderDrawer(): void {
             ${targetLists
               .map(
                 (entry) =>
-                  `<option value="${esc(entry.id)}" ${
+                  tHTML`<option value="${esc(entry.id)}" ${
                     entry.id === list.id ? "selected" : ""
                   }>${esc(entry.title)}</option>`
               )
@@ -814,7 +814,7 @@ export function renderDrawer(): void {
           ${
             !editable
               ? ""
-              : `<p class="drawer-move-hint">${
+              : tHTML`<p class="drawer-move-hint">${
                   targetLists.length >= 2
                     ? "Pick a list to move this card, or press and hold it on the board to drag."
                     : "This is the only list you can edit on this board."
@@ -831,12 +831,12 @@ export function renderDrawer(): void {
 
         ${
           item.creator
-            ? `<section class="drawer-prop" aria-labelledby="drawer-creator-label">
+            ? tHTML`<section class="drawer-prop" aria-labelledby="drawer-creator-label">
           <span class="drawer-prop-label field-label" id="drawer-creator-label"><span class="drawer-prop-icon" aria-hidden="true">${ICONS.user}</span>Created by</span>
           <span class="drawer-creator">${avatarHTML(item.creator, {
-            ariaLabel: `Created by ${item.creator.name || item.creator.email}`,
+            ariaLabel: tHTML`Created by ${item.creator.name || item.creator.email}`,
           })}<span>${esc(item.creator.name || item.creator.email)}${
-                item.created_at ? `, ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
+                item.created_at ? tHTML`, ${esc(fmtDay(item.created_at.slice(0, 10)))}` : ""
               }</span></span>
         </section>`
             : ""
@@ -847,9 +847,9 @@ export function renderDrawer(): void {
       <div class="drawer-foot">
         ${
           editable
-            ? `<button class="btn-text danger-text" type="button" data-delete-card>${ICONS.trash} Move to trash</button>
+            ? tHTML`<button class="btn-text danger-text" type="button" data-delete-card>${ICONS.trash} Move to trash</button>
                <span class="btn-text drawer-save-note">Changes save automatically</span>`
-            : `<span class="btn-text">${ICONS.lock} View only: ask the board owner for edit access</span>`
+            : tHTML`<span class="btn-text">${ICONS.lock} View only: ask the board owner for edit access</span>`
         }
       </div>
       </div>
@@ -919,12 +919,12 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
     const doneCount = item.subtasks.filter((subtask) => subtask.is_done).length;
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
     const count = content.querySelector<HTMLElement>("#subtask-count");
-    if (count) count.textContent = `${doneCount}/${total}`;
+    if (count) count.textContent = tHTML`${doneCount}/${total}`;
     const meter = content.querySelector<HTMLElement>("#subtask-meter");
-    if (meter) meter.style.width = `${pct}%`;
+    if (meter) meter.style.width = tHTML`${pct}%`;
     item.subtasks.forEach((subtask) => {
       const checkbox = content.querySelector<HTMLInputElement>(
-        `[data-subtask-toggle="${subtask.id}"]`
+        tHTML`[data-subtask-toggle="${subtask.id}"]`
       );
       if (!checkbox) return;
       checkbox.checked = subtask.is_done;
@@ -1115,7 +1115,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         if (boardChanged) requestRender("sidebar");
 
         if (result.next_item?.due_date) {
-          toast(`Completed - next occurrence ${fmtDay(result.next_item.due_date)}`);
+          toast(tHTML`Completed - next occurrence ${fmtDay(result.next_item.due_date)}`);
         } else if (next) {
           toast("Card completed", {
             label: "Undo",
@@ -1177,7 +1177,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         if (due) due.value = nextDue ?? "";
         paintDueState(due, nextDue ?? "", result.item.is_done);
         requestRender("board");
-        toast(nextDue ? `Due ${fmtDay(nextDue)}` : "Due date cleared");
+        toast(nextDue ? tHTML`Due ${fmtDay(nextDue)}` : "Due date cleared");
       })
       .catch((error: unknown) => {
         showError(error);
@@ -1370,7 +1370,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
         closeDrawer(false);
         requestRender("sidebar");
         requestRender("board");
-        toast(`“${name}” moved to trash`, {
+        toast(tHTML`“${name}” moved to trash`, {
           label: "Undo",
           run: async () => {
             const restored = await api.restoreItem(itemId);

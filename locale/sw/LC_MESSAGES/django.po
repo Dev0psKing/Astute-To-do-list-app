@@ -1,0 +1,2075 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Astute\n"
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Sign in | Astute"
+msgstr "Ingia | Astute"
+
+msgid "Sign in"
+msgstr "Ingia"
+
+msgid "Sign in to continue with your plans."
+msgstr "Ingia ili kuendelea na mipango yako."
+
+msgid "Create account | Astute"
+msgstr "Fungua akaunti | Astute"
+
+msgid "Create account"
+msgstr "Fungua akaunti"
+
+msgid "Create an account"
+msgstr "Fungua akaunti"
+
+msgid "Create your account"
+msgstr "Fungua akaunti yako"
+
+msgid "Creating account…"
+msgstr "Inafungua akaunti…"
+
+msgid "Welcome back"
+msgstr "Karibu tena"
+
+msgid "Welcome back to your workspace. Your next move starts here."
+msgstr "Karibu tena kwenye nafasi yako ya kazi. Hatua yako inayofuata inaanza hapa."
+
+msgid "Pick up where"
+msgstr "Endelea pale"
+
+msgid "you left off."
+msgstr "ulipoishia."
+
+msgid "Plan with clarity."
+msgstr "Panga kwa uwazi."
+
+msgid "Get things done."
+msgstr "Kamilisha mambo."
+
+msgid "Start organising your work with Astute."
+msgstr "Anza kupanga kazi zako na Astute."
+
+msgid "Your tasks, projects and plans. All in one place, ready for what comes next."
+msgstr "Kazi zako, miradi na mipango. Vyote mahali pamoja, tayari kwa kile kinachofuata."
+
+msgid "Email address"
+msgstr "Barua pepe"
+
+msgid "Email addresses"
+msgstr "Anwani za barua pepe"
+
+msgid "Email addresses · Astute"
+msgstr "Anwani za barua pepe · Astute"
+
+msgid "Email addresses on this account"
+msgstr "Anwani za barua pepe za akaunti hii"
+
+msgid "Your email addresses"
+msgstr "Anwani zako za barua pepe"
+
+msgid "Password"
+msgstr "Nenosiri"
+
+msgid "Forgot password?"
+msgstr "Umesahau nenosiri?"
+
+msgid "Full name"
+msgstr "Jina kamili"
+
+msgid "Name shown on invitations"
+msgstr "Jina linaloonekana kwenye mialiko"
+
+msgid "Shown on invitations you send."
+msgstr "Linaonekana kwenye mialiko unayotuma."
+
+msgid "At least 8 characters"
+msgstr "Angalau herufi 8"
+
+msgid "At least 8 characters. A longer passphrase or password manager works best."
+msgstr "Angalau herufi 8. Maneno marefu ya siri au kidhibiti cha nenosiri hufanya kazi vizuri zaidi."
+
+msgid "Confirm password"
+msgstr "Thibitisha nenosiri"
+
+msgid "Confirm new password"
+msgstr "Thibitisha nenosiri jipya"
+
+msgid "Confirm your new password"
+msgstr "Thibitisha nenosiri lako jipya"
+
+msgid "New password"
+msgstr "Nenosiri jipya"
+
+msgid "New password | Astute"
+msgstr "Nenosiri jipya | Astute"
+
+msgid "Current password"
+msgstr "Nenosiri la sasa"
+
+msgid "Change password"
+msgstr "Badilisha nenosiri"
+
+msgid "Change password · Astute"
+msgstr "Badilisha nenosiri · Astute"
+
+msgid "Enter current password"
+msgstr "Weka nenosiri la sasa"
+
+msgid "Enter your current password"
+msgstr "Weka nenosiri lako la sasa"
+
+msgid "Enter your new password"
+msgstr "Weka nenosiri lako jipya"
+
+msgid "Choose a strong password and avoid using the same password across sites."
+msgstr "Chagua nenosiri imara na epuka kutumia nenosiri moja kwenye tovuti nyingi."
+
+msgid "Password changed"
+msgstr "Nenosiri limebadilishwa"
+
+msgid "Password changed | Astute"
+msgstr "Nenosiri limebadilishwa | Astute"
+
+msgid "Your password has been changed."
+msgstr "Nenosiri lako limebadilishwa."
+
+msgid "Your password has been changed. You can sign in with your new password now."
+msgstr "Nenosiri lako limebadilishwa. Sasa unaweza kuingia kwa nenosiri lako jipya."
+
+msgid "All sorted."
+msgstr "Yote yamekamilika."
+
+msgid "Set password"
+msgstr "Weka nenosiri"
+
+msgid "Set password · Astute"
+msgstr "Weka nenosiri · Astute"
+
+msgid "Create a password"
+msgstr "Unda nenosiri"
+
+msgid "Use at least 8 characters."
+msgstr "Tumia angalau herufi 8."
+
+msgid "Use at least 8 characters. A unique passphrase or a password manager works best."
+msgstr "Tumia angalau herufi 8. Maneno ya siri ya kipekee au kidhibiti cha nenosiri hufanya kazi vizuri zaidi."
+
+msgid "Your account doesn't have a password yet. Add one so you can sign in with your email as well as your connected account."
+msgstr "Akaunti yako haina nenosiri bado. Ongeza moja ili uweze kuingia kwa barua pepe yako pamoja na akaunti yako iliyounganishwa."
+
+msgid "Save password"
+msgstr "Hifadhi nenosiri"
+
+msgid "Saving password…"
+msgstr "Inahifadhi nenosiri…"
+
+msgid "Reset password | Astute"
+msgstr "Weka upya nenosiri | Astute"
+
+msgid "Reset your password"
+msgstr "Weka upya nenosiri lako"
+
+msgid "Enter your email address and we’ll help you get back into your account."
+msgstr "Weka anwani yako ya barua pepe na tutakusaidia kurejesha akaunti yako."
+
+msgid "Forgot your password? It happens. Let’s get you back into your account."
+msgstr "Umesahau nenosiri? Inatokea. Hebu tukurudishe kwenye akaunti yako."
+
+msgid "Let’s get you"
+msgstr "Hebu tukurudishe"
+
+msgid "back on track."
+msgstr "kwenye njia."
+
+msgid "One last step, then you’re back into your workspace."
+msgstr "Hatua moja tu ya mwisho, kisha unarudi kwenye nafasi yako ya kazi."
+
+msgid "Choose a new password"
+msgstr "Chagua nenosiri jipya"
+
+msgid "Send reset link"
+msgstr "Tuma kiungo cha kuweka upya"
+
+msgid "Sending reset link…"
+msgstr "Inatuma kiungo cha kuweka upya…"
+
+msgid "Reset link sent"
+msgstr "Kiungo cha kuweka upya kimetumwa"
+
+msgid "Check your inbox"
+msgstr "Angalia kikasha chako"
+
+msgid "Check your inbox."
+msgstr "Angalia kikasha chako."
+
+msgid "Check your inbox | Astute"
+msgstr "Angalia kikasha chako | Astute"
+
+msgid "If an account exists for that email, a reset link is on its way."
+msgstr "Ikiwa akaunti ipo kwa barua pepe hiyo, kiungo cha kuweka upya kinakuja."
+
+msgid "If an account exists for that email, we have sent password reset instructions."
+msgstr "Ikiwa akaunti ipo kwa barua pepe hiyo, tumetuma maelekezo ya kuweka upya nenosiri."
+
+msgid "Back to sign in"
+msgstr "Rudi kwenye kuingia"
+
+msgid "Back to Astute"
+msgstr "Rudi kwa Astute"
+
+msgid "Link expired"
+msgstr "Kiungo kimeisha muda"
+
+msgid "This reset link has expired or was already used."
+msgstr "Kiungo hiki cha kuweka upya kimeisha muda au tayari kimetumika."
+
+msgid "Send a new one"
+msgstr "Tuma kipya"
+
+msgid "Already have an account?"
+msgstr "Tayari una akaunti?"
+
+msgid "New to Astute?"
+msgstr "Mgeni kwa Astute?"
+
+msgid "Verify your email"
+msgstr "Thibitisha barua pepe yako"
+
+msgid "Verify your email | Astute"
+msgstr "Thibitisha barua pepe yako | Astute"
+
+msgid "Verify your email address"
+msgstr "Thibitisha anwani yako ya barua pepe"
+
+msgid "Enter your code."
+msgstr "Weka msimbo wako."
+
+msgid "A short code keeps your account secure and works in the installed app, too."
+msgstr "Msimbo mfupi unalinda akaunti yako na pia hufanya kazi kwenye programu iliyosakinishwa."
+
+msgid "Enter the 6-digit code we sent to"
+msgstr "Weka msimbo wa tarakimu 6 tuliotuma kwa"
+
+msgid ". The code expires in 15 minutes."
+msgstr ". Msimbo unaisha muda baada ya dakika 15."
+
+msgid "Verification code"
+msgstr "Msimbo wa uthibitishaji"
+
+msgid "Verify email"
+msgstr "Thibitisha barua pepe"
+
+msgid "Verifying..."
+msgstr "Inathibitisha..."
+
+msgid "Send a new code"
+msgstr "Tuma msimbo mpya"
+
+msgid "Use a different email address"
+msgstr "Tumia anwani nyingine ya barua pepe"
+
+msgid "New email address"
+msgstr "Anwani mpya ya barua pepe"
+
+msgid "We will send a new 6-digit code to this address."
+msgstr "Tutatuma msimbo mpya wa tarakimu 6 kwa anwani hii."
+
+msgid "Send code to new address"
+msgstr "Tuma msimbo kwenye anwani mpya"
+
+msgid "Changed your mind?"
+msgstr "Umebadili mawazo?"
+
+msgid "Back to email settings"
+msgstr "Rudi kwenye mipangilio ya barua pepe"
+
+msgid "Need to start over?"
+msgstr "Unahitaji kuanza upya?"
+
+msgid "Cancel and sign in"
+msgstr "Ghairi na uingie"
+
+msgid "Cancel"
+msgstr "Ghairi"
+
+msgid "Pause for"
+msgstr "Pumzika kwa"
+
+msgid "a moment."
+msgstr "muda kidogo."
+
+msgid "A short wait keeps sign-in and email verification secure."
+msgstr "Kusubiri kidogo kunalinda kuingia na uthibitishaji wa barua pepe."
+
+msgid "Too many requests"
+msgstr "Maombi mengi mno"
+
+msgid "Too many requests | Astute"
+msgstr "Maombi mengi mno | Astute"
+
+msgid "Too many attempts | Todo-List"
+msgstr "Majaribio mengi mno | Astute"
+
+msgid "Repeated attempts are paused for a short time to protect your account and inbox. Wait a little while, then try again."
+msgstr "Majaribio ya mara kwa mara yamesimamishwa kwa muda mfupi kulinda akaunti yako na kikasha chako. Subiri kidogo, kisha ujaribu tena."
+
+msgid "Show"
+msgstr "Onyesha"
+
+msgid "Show password"
+msgstr "Onyesha nenosiri"
+
+msgid "Hide password"
+msgstr "Ficha nenosiri"
+
+msgid "Hide"
+msgstr "Ficha"
+
+msgid "Sign out"
+msgstr "Toka"
+
+msgid "Sign out · Astute"
+msgstr "Toka · Astute"
+
+msgid "Are you sure you want to sign out of Todo-List on this device?"
+msgstr "Una uhakika unataka kutoka kwenye Astute kwenye kifaa hiki?"
+
+msgid "Signing out ends this session. You'll need to enter your credentials again to get back to your boards."
+msgstr "Kutoka kunamaliza kipindi hiki. Utahitaji kuweka tena taarifa zako za kuingia ili kurudi kwenye mbao zako."
+
+msgid "Stay signed in"
+msgstr "Baki umeingia"
+
+msgid "Account settings"
+msgstr "Mipangilio ya akaunti"
+
+msgid "Account settings · Astute"
+msgstr "Mipangilio ya akaunti · Astute"
+
+msgid "Account"
+msgstr "Akaunti"
+
+msgid "Account menu"
+msgstr "Menyu ya akaunti"
+
+msgid "Astute boards"
+msgstr "Mbao za Astute"
+
+msgid "Open boards"
+msgstr "Fungua mbao"
+
+msgid "Open board"
+msgstr "Fungua ubao"
+
+msgid "Back to boards"
+msgstr "Rudi kwenye mbao"
+
+msgid "Settings"
+msgstr "Mipangilio"
+
+msgid "Profile"
+msgstr "Wasifu"
+
+msgid "Profile | Astute"
+msgstr "Wasifu | Astute"
+
+msgid "Profile picture"
+msgstr "Picha ya wasifu"
+
+msgid "Your current profile picture"
+msgstr "Picha yako ya sasa ya wasifu"
+
+msgid "Plans & support"
+msgstr "Mipango na usaidizi"
+
+msgid "Plans and support"
+msgstr "Mipango na usaidizi"
+
+msgid "Plans & support Astute"
+msgstr "Mipango na usaidizi Astute"
+
+msgid "Plans & support Astute "
+msgstr "Mipango na usaidizi Astute "
+
+msgid "Help & FAQ"
+msgstr "Usaidizi na Maswali"
+
+msgid "Help"
+msgstr "Usaidizi"
+
+msgid "Delete account"
+msgstr "Futa akaunti"
+
+msgid "Delete account · Astute"
+msgstr "Futa akaunti · Astute"
+
+msgid "Report a bug"
+msgstr "Ripoti hitilafu"
+
+msgid "Send feedback"
+msgstr "Tuma maoni"
+
+msgid "Security & two-factor"
+msgstr "Usalama na uthibitishaji mara mbili"
+
+msgid "Security & 2FA"
+msgstr "Usalama na 2FA"
+
+msgid "Security"
+msgstr "Usalama"
+
+msgid "Connections"
+msgstr "Miunganisho"
+
+msgid "Notifications"
+msgstr "Arifa"
+
+msgid "Log out"
+msgstr "Toka"
+
+msgid "Preferences"
+msgstr "Mapendeleo"
+
+msgid "Owner analytics"
+msgstr "Uchambuzi wa mmiliki"
+
+msgid "Trash"
+msgstr "Takataka"
+
+msgid "Export"
+msgstr "Hamisha"
+
+msgid "Import"
+msgstr "Leta"
+
+msgid "Your name"
+msgstr "Jina lako"
+
+msgid "Your account is secure"
+msgstr "Akaunti yako ni salama"
+
+msgid "Your account security"
+msgstr "Usalama wa akaunti yako"
+
+msgid "Two-factor authentication is on. Signing in asks for a code from your authenticator app."
+msgstr "Uthibitishaji wa hatua mbili umewashwa. Kuingia kunahitaji msimbo kutoka kwenye programu yako ya uthibitishaji."
+
+msgid "Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step."
+msgstr "Uthibitishaji wa hatua mbili umezimwa. Washa programu ya uthibitishaji ili kuongeza hatua ya pili ya kuingia."
+
+msgid "Two-factor on"
+msgstr "Hatua mbili imewashwa"
+
+msgid "Two-factor off"
+msgstr "Hatua mbili imezimwa"
+
+msgid "Secure account"
+msgstr "Akaunti salama"
+
+msgid "Set up 2FA"
+msgstr "Weka 2FA"
+
+msgid "Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead."
+msgstr "Jina lako linaonekana kwenye mialiko unayotuma na kwa watu unaoshirikiana nao mbao au orodha. Ukiliacha wazi, Astute hutumia anwani yako ya barua pepe."
+
+msgid "Shown next to your name on boards, cards and comments. Square crops are automatic."
+msgstr "Inaonekana kando ya jina lako kwenye mbao, kadi na maoni. Ukataji wa mraba hufanyika kiotomatiki."
+
+msgid "Shown instead of your email on collaboration invitations."
+msgstr "Linaonekana badala ya barua pepe yako kwenye mialiko ya kushirikiana."
+
+msgid "Upload a picture"
+msgstr "Pakia picha"
+
+msgid "Upload picture"
+msgstr "Pakia picha"
+
+msgid "Remove picture"
+msgstr "Ondoa picha"
+
+msgid "Change picture"
+msgstr "Badilisha picha"
+
+msgid "No file chosen"
+msgstr "Hakuna faili lililochaguliwa"
+
+msgid "Choose File"
+msgstr "Chagua faili"
+
+msgid "JPEG, PNG or WebP. Large phone photos are shrunk automatically."
+msgstr "JPEG, PNG au WebP. Picha kubwa za simu hupunguzwa kiotomatiki."
+
+msgid "Preparing picture…"
+msgstr "Inaandaa picha…"
+
+msgid "Save name"
+msgstr "Hifadhi jina"
+
+msgid "Signed in as"
+msgstr "Umeingia kama"
+
+msgid "Your preference has been updated."
+msgstr "Mapendeleo yako yamesasishwa."
+
+msgid "Notification settings"
+msgstr "Mipangilio ya arifa"
+
+msgid "Notifications · Astute"
+msgstr "Arifa · Astute"
+
+msgid "Notification preferences"
+msgstr "Mapendeleo ya arifa"
+
+msgid "Choose what Astute sends you and where you want to receive updates."
+msgstr "Chagua kile Astute inakutumia na mahali unapotaka kupokea taarifa."
+
+msgid "Email notifications"
+msgstr "Arifa za barua pepe"
+
+msgid "Get notified by email about important activity on your boards."
+msgstr "Pata arifa kwa barua pepe kuhusu shughuli muhimu kwenye mbao zako."
+
+msgid "Deadline reminders"
+msgstr "Vikumbusho vya muda"
+
+msgid "Get notified when a task is due or overdue, in a daily digest grouped by board."
+msgstr "Pata arifa kazi inapohitajika au kuchelewa, katika muhtasari wa kila siku uliopangwa kwa ubao."
+
+msgid "Card comments"
+msgstr "Maoni ya kadi"
+
+msgid "An email when someone comments on a card assigned to you."
+msgstr "Barua pepe mtu anapotoa maoni kwenye kadi uliyopewa."
+
+msgid "Mentions"
+msgstr "Vidokezo"
+
+msgid "An email when someone @mentions you in a comment."
+msgstr "Barua pepe mtu anapokutaja kwenye maoni."
+
+msgid "Assignments"
+msgstr "Kazi ulizopewa"
+
+msgid "An email when someone assigns you to a card."
+msgstr "Barua pepe mtu anapokupa kadi."
+
+msgid "New-device login alerts"
+msgstr "Tahadhari za kuingia kwenye kifaa kipya"
+
+msgid "An email when your account is used from a browser we have not seen before."
+msgstr "Barua pepe akaunti yako inapotumika kwenye kivinjari tusichokijua."
+
+msgid "Password-reset emails are service messages and are always sent. The welcome email is a one-time message after sign-up."
+msgstr "Barua pepe za kuweka upya nenosiri ni ujumbe wa huduma na hutumwa kila mara. Barua pepe ya kukaribisha hutumwa mara moja baada ya kujisajili."
+
+msgid "Reminder timing"
+msgstr "Muda wa vikumbusho"
+
+msgid "Control when a card starts appearing in your deadline digest."
+msgstr "Dhibiti kadi inapoanza kuonekana kwenye muhtasari wako wa muda."
+
+msgid "Days ahead to include"
+msgstr "Siku za mapema za kujumuisha"
+
+msgid "0 sends only cards due today or overdue. Choose up to 14 days ahead."
+msgstr "0 hutuma kadi zinazohitajika leo au zilizochelewa tu. Chagua hadi siku 14 mapema."
+
+msgid "Your timezone"
+msgstr "Saa za eneo lako"
+
+msgid "Decides what “today” means for your reminders."
+msgstr "Huamua maana ya “leo” kwa vikumbusho vyako."
+
+msgid "Your choices apply after you save."
+msgstr "Chaguo zako hutumika baada ya kuhifadhi."
+
+msgid "Reset to defaults"
+msgstr "Rejesha chaguomsingi"
+
+msgid "Save preferences"
+msgstr "Hifadhi mapendeleo"
+
+msgid "Last deadline digest sent"
+msgstr "Muhtasari wa mwisho wa muda uliotumwa"
+
+msgid "You can permanently delete your Astute account from here."
+msgstr "Unaweza kufuta akaunti yako ya Astute kabisa hapa."
+
+msgid "Before you delete your account"
+msgstr "Kabla ya kufuta akaunti yako"
+
+msgid "This cannot be undone."
+msgstr "Hili haliwezi kutenduliwa."
+
+msgid "Your account and all boards and workspaces you own will be permanently deleted. Shared collaborators will lose access to those boards and workspaces."
+msgstr "Akaunti yako na mbao na nafasi zote za kazi unazomiliki zitafutwa kabisa. Washiriki wataondolewa uwezo wa kuzifikia."
+
+msgid "Boards and workspaces owned by other people are not deleted, but you will lose access to them."
+msgstr "Mbao na nafasi za kazi za watu wengine hazitafutwa, lakini utapoteza uwezo wa kuzifikia."
+
+msgid "Previously submitted bug reports and feedback stay in Astute's support records, including the email address captured with each report."
+msgstr "Ripoti za hitilafu na maoni yaliyotumwa awali yanabaki kwenye kumbukumbu za usaidizi za Astute, ikiwemo barua pepe iliyorekodiwa na kila ripoti."
+
+msgid "Download your data before deleting your account."
+msgstr "Pakua data yako kabla ya kufuta akaunti yako."
+
+msgid "Type your email address to confirm"
+msgstr "Andika anwani yako ya barua pepe ili kuthibitisha"
+
+msgid "exactly as shown on your account."
+msgstr "kama inavyoonekana kwenye akaunti yako."
+
+msgid "Permanently delete my account"
+msgstr "Futa akaunti yangu kabisa"
+
+msgid "Report a bug · Astute"
+msgstr "Ripoti hitilafu · Astute"
+
+msgid "Tell us what went wrong. Your report is emailed straight to the Astute team with your account email as the reply address, so we can follow up if needed."
+msgstr "Tuambie nini kilienda kombo. Ripoti yako inatumwa moja kwa moja kwa timu ya Astute ukiwa na barua pepe ya akaunti yako kama anwani ya kujibu, ili tuweze kufuatilia ikihitajika."
+
+msgid "What went wrong?"
+msgstr "Nini kilienda kombo?"
+
+msgid "What happened?"
+msgstr "Nini kilitokea?"
+
+msgid "Topic"
+msgstr "Mada"
+
+msgid "Optional, but it helps us understand the context."
+msgstr "Si lazima, lakini hutusaidia kuelewa muktadha."
+
+msgid "Helps us find the right board or screen. Leave blank if you are not sure."
+msgstr "Hutusaidia kupata ubao au skrini sahihi. Acha wazi usipokuwa na uhakika."
+
+msgid "A clear summary and the steps you took help us reproduce the problem faster."
+msgstr "Muhtasari wazi na hatua ulizochukua hutusaidia kuzalisha tatizo haraka zaidi."
+
+msgid "Send bug report"
+msgstr "Tuma ripoti ya hitilafu"
+
+msgid "Send feedback · Astute"
+msgstr "Tuma maoni · Astute"
+
+msgid "Ideas, compliments and rough edges are all welcome. Every note is read."
+msgstr "Mawazo, pongezi na mambo yanayohitaji kuboreshwa yote yanakaribishwa. Kila ujumbe unasomwa."
+
+msgid "Share what works well, what feels rough or what you would like to see next. Your note is emailed to the Astute team with your account email as the reply address."
+msgstr "Shiriki kinachofanya kazi vizuri, kinachokera au unachotaka kiona baadaye. Ujumbe wako unatumwa kwa timu ya Astute ukiwa na barua pepe ya akaunti yako kama anwani ya kujibu."
+
+msgid "Your feedback"
+msgstr "Maoni yako"
+
+msgid "Your thoughts"
+msgstr "Mawazo yako"
+
+msgid "You're invited"
+msgstr "Umealikwa"
+
+msgid "Invitation · Astute"
+msgstr "Mwaliko · Astute"
+
+msgid "Accept invitation"
+msgstr "Kubali mwaliko"
+
+msgid "Invitation accepted"
+msgstr "Mwaliko umekubaliwa"
+
+msgid "Invitation expired"
+msgstr "Mwaliko umeisha muda"
+
+msgid "Invitation unavailable"
+msgstr "Mwaliko haupatikani"
+
+msgid "This invitation has already been accepted."
+msgstr "Mwaliko huu tayari umekubaliwa."
+
+msgid "This invitation link has expired."
+msgstr "Kiungo hiki cha mwaliko kimeisha muda."
+
+msgid "This invitation is for"
+msgstr "Mwaliko huu ni wa"
+
+msgid "invited you to join the board"
+msgstr "amekualika kujiunga na ubao"
+
+msgid "invited you to join the workspace"
+msgstr "amekualika kujiunga na nafasi ya kazi"
+
+msgid "invited you to edit the list"
+msgstr "amekualika kuhariri orodha"
+
+msgid "Sign out, then open the link from your email again to accept it with the right account."
+msgstr "Toka, kisha ufungue tena kiungo kutoka kwenye barua pepe yako ili ukubali kwa akaunti sahihi."
+
+msgid "Guest access"
+msgstr "Ufikiaji wa mgeni"
+
+msgid "Guest links"
+msgstr "Viungo vya wageni"
+
+msgid "Enter the password to open"
+msgstr "Weka nenosiri ili kufungua"
+
+msgid "Enter the password to open this shared board."
+msgstr "Weka nenosiri ili kufungua ubao huu ulioshirikiwa."
+
+msgid "Open shared board"
+msgstr "Fungua ubao ulioshirikiwa"
+
+msgid "Loading shared board…"
+msgstr "Inapakia ubao ulioshirikiwa…"
+
+msgid "This board or list is no longer available."
+msgstr "Ubao huu au orodha hii haipatikani tena."
+
+msgid "Password required"
+msgstr "Nenosiri linahitajika"
+
+msgid "Open the app"
+msgstr "Fungua programu"
+
+msgid "Too many sign-in attempts"
+msgstr "Majaribio mengi mno ya kuingia"
+
+msgid "Slow down a moment."
+msgstr "Punguza kasi kidogo."
+
+msgid "Try again shortly"
+msgstr "Jaribu tena baada ya muda mfupi"
+
+msgid "You have sent several messages recently. Please wait a few minutes before sending another."
+msgstr "Umetuma ujumbe kadhaa hivi karibuni. Tafadhali subiri dakika chache kabla ya kutuma mwingine."
+
+msgid "If this keeps happening, reset your password from the sign-in page."
+msgstr "Ikiwa hali hii inaendelea, weka upya nenosiri lako kwenye ukurasa wa kuingia."
+
+msgid "+ Add list"
+msgstr "+ Ongeza orodha"
+
+msgid "A list share lets someone edit that one list without seeing the rest of the board."
+msgstr "Kushiriki orodha humruhusu mtu kuhariri orodha hiyo bila kuona ubao mzima."
+
+msgid "Access"
+msgstr "Ufikiaji"
+
+msgid "across {0}, {1} done"
+msgstr "kati ya {0}, {1} zimekamilika"
+
+msgid "Actions for {0}"
+msgstr "Vitendo vya {0}"
+
+msgid "Activity"
+msgstr "Shughuli"
+
+msgid "Add a comment"
+msgstr "Ongeza maoni"
+
+msgid "Add an email address"
+msgstr "Ongeza anwani ya barua pepe"
+
+msgid "Add an email address below to secure your account."
+msgstr "Ongeza anwani ya barua pepe hapa chini ili kulinda akaunti yako."
+
+msgid "Add email"
+msgstr "Ongeza barua pepe"
+
+msgid "Add label"
+msgstr "Ongeza lebo"
+
+msgid "Add member"
+msgstr "Ongeza mwanachama"
+
+msgid "Add task"
+msgstr "Ongeza kazi"
+
+msgid "Add Task"
+msgstr "Ongeza kazi"
+
+msgid "Added “{0}”"
+msgstr "“{0}” imeongezwa"
+
+msgid "Added {0} to workspace"
+msgstr "{0} ameongezwa kwenye nafasi ya kazi"
+
+msgid "Added label “{0}”"
+msgstr "Lebo “{0}” imeongezwa"
+
+msgid "Admin"
+msgstr "Msimamizi"
+
+msgid "Admins manage this workspace, its members and boards. Members can view boards shared with the workspace. The email must belong to an existing Astute account."
+msgstr "Wasimamizi husimamia nafasi hii ya kazi, wanachama wake na mbao. Wanachama wanaweza kuona mbao zilizoshirikiwa na nafasi ya kazi. Barua pepe lazima iwe ya akaunti iliyopo ya Astute."
+
+msgid "All"
+msgstr "Zote"
+
+msgid "All labels"
+msgstr "Lebo zote"
+
+msgid "All lists"
+msgstr "Orodha zote"
+
+msgid "Alternative options"
+msgstr "Chaguo mbadala"
+
+msgid "Analytics"
+msgstr "Uchambuzi"
+
+msgid "and expires on"
+msgstr "na inaisha muda tarehe"
+
+msgid "Applied “{0}” · {1} lists and {2} cards added"
+msgstr "“{0}” imetumika · orodha {1} na kadi {2} zimeongezwa"
+
+msgid "Apply “{0}” to “{1}”?"
+msgstr "Tumia “{0}” kwa “{1}”?"
+
+msgid "Apply to this board"
+msgstr "Tumia kwenye ubao huu"
+
+msgid "Approved"
+msgstr "Imeidhinishwa"
+
+msgid "Archive “{0}”?"
+msgstr "Kuweka kwenye kumbukumbu “{0}”?"
+
+msgid "Archive board"
+msgstr "Weka ubao kwenye kumbukumbu"
+
+msgid "Archived {3}"
+msgstr "{3} imewekwa kwenye kumbukumbu"
+
+msgid "Archived boards"
+msgstr "Mbao zilizowekwa kwenye kumbukumbu"
+
+msgid "Archived workspace “{0}”"
+msgstr "Nafasi ya kazi “{0}” imewekwa kwenye kumbukumbu"
+
+msgid "Are you sure?"
+msgstr "Una uhakika?"
+
+msgid "Ask"
+msgstr "Uliza"
+
+msgid "Assigned to {0}"
+msgstr "Imepewa {0}"
+
+msgid "Assigned to me"
+msgstr "Imenipewa mimi"
+
+msgid "Assigned to: {0}."
+msgstr "Imepewa: {0}."
+
+msgid "Assignee(s)"
+msgstr "Wajibu"
+
+msgid "Astute home"
+msgstr "Nyumbani kwa Astute"
+
+msgid "Astute Pro is not on sale yet. Everything in this workspace is already unlocked."
+msgstr "Astute Pro bado haijauzwa. Kila kitu katika nafasi hii ya kazi tayari kimefunguliwa."
+
+msgid "Audit · {0}"
+msgstr "Ukaguzi · {0}"
+
+msgid "Audit log"
+msgstr "Kumbukumbu ya ukaguzi"
+
+msgid "Awaiting approval"
+msgstr "Inasubiri idhini"
+
+msgid "Board"
+msgstr "Ubao"
+
+msgid "Board actions"
+msgstr "Vitendo vya ubao"
+
+msgid "Board name"
+msgstr "Jina la ubao"
+
+msgid "Board type"
+msgstr "Aina ya ubao"
+
+msgid "Board type menu"
+msgstr "Menyu ya aina ya ubao"
+
+msgid "Board view"
+msgstr "Mwonekano wa ubao"
+
+msgid "Board: {1}"
+msgstr "Ubao: {1}"
+
+msgid "Boards"
+msgstr "Mbao"
+
+msgid "Boards · Astute"
+msgstr "Mbao · Astute"
+
+msgid "Built-in"
+msgstr "Imejengwa ndani"
+
+msgid "By priority"
+msgstr "Kwa kipaumbele"
+
+msgid "Calendar"
+msgstr "Kalenda"
+
+msgid "Can edit"
+msgstr "Anaweza kuhariri"
+
+msgid "Can edit cards in this list"
+msgstr "Anaweza kuhariri kadi kwenye orodha hii"
+
+msgid "Card in"
+msgstr "Kadi katika"
+
+msgid "Card title"
+msgstr "Kichwa cha kadi"
+
+msgid "Cards"
+msgstr "Kadi"
+
+msgid "Changed your mind? You can turn emails back on any time in your notification settings."
+msgstr "Umebadili mawazo? Unaweza kuwasha tena barua pepe wakati wowote kwenye mipangilio yako ya arifa."
+
+msgid "Changes will appear here as your team works."
+msgstr "Mabadiliko yataonekana hapa timu yako inapofanya kazi."
+
+msgid "Clear done cards"
+msgstr "Futa kadi zilizokamilika"
+
+msgid "Cleared {0} done {1}"
+msgstr "{0} {1} zilizokamilika zimefutwa"
+
+msgid "Close"
+msgstr "Funga"
+
+msgid "Close boards"
+msgstr "Funga mbao"
+
+msgid "Close card"
+msgstr "Funga kadi"
+
+msgid "Close dialog"
+msgstr "Funga kidirisha"
+
+msgid "Collapse sidebar"
+msgstr "Kunja utepe wa kando"
+
+msgid "Column {0} of {1}{2}"
+msgstr "Safu {0} kati ya {1}{2}"
+
+msgid "Command palette"
+msgstr "Patala ya amri"
+
+msgid "Commands"
+msgstr "Amri"
+
+msgid "Comment can be at most {0} characters."
+msgstr "Maoni yanaweza kuwa na herufi {0} kwa kiwango cha juu."
+
+msgid "Community activity"
+msgstr "Shughuli za jamii"
+
+msgid "Completed - next occurrence {0}"
+msgstr "Imekamilika - tukio lijalo {0}"
+
+msgid "Confirm"
+msgstr "Thibitisha"
+
+msgid "Confirm access"
+msgstr "Thibitisha ufikiaji"
+
+msgid "Confirm access · Astute"
+msgstr "Thibitisha ufikiaji · Astute"
+
+msgid "Confirm email"
+msgstr "Thibitisha barua pepe"
+
+msgid "Confirm email address"
+msgstr "Thibitisha anwani ya barua pepe"
+
+msgid "Confirm email address · Astute"
+msgstr "Thibitisha anwani ya barua pepe · Astute"
+
+msgid "Continue with"
+msgstr "Endelea na"
+
+msgid "Could not load preferences"
+msgstr "Imeshindwa kupakia mapendeleo"
+
+msgid "Could not load the audit log"
+msgstr "Imeshindwa kupakia kumbukumbu ya ukaguzi"
+
+msgid "Could not load this workspace"
+msgstr "Imeshindwa kupakia nafasi hii ya kazi"
+
+msgid "Could not save preferences."
+msgstr "Imeshindwa kuhifadhi mapendeleo."
+
+msgid "Create"
+msgstr "Unda"
+
+msgid "Create a board from the sidebar to start."
+msgstr "Unda ubao kwenye utepe wa kando ili uanze."
+
+msgid "Create a board from the sidebar, then your analytics will show up here."
+msgstr "Unda ubao kwenye utepe wa kando, kisha takwimu zako zitaonekana hapa."
+
+msgid "Create guest link"
+msgstr "Unda kiungo cha mgeni"
+
+msgid "Create workspace"
+msgstr "Unda nafasi ya kazi"
+
+msgid "Created “{0}”"
+msgstr "“{0}” imeundwa"
+
+msgid "Created “{0}” from “{1}”"
+msgstr "“{0}” imeundwa kutoka “{1}”"
+
+msgid "Created by: {0}."
+msgstr "Imeundwa na: {0}."
+
+msgid "Created workspace “{0}”"
+msgstr "Nafasi ya kazi “{0}” imeundwa"
+
+msgid "Custom {0} color"
+msgstr "Rangi maalum ya {0}"
+
+msgid "Custom {0} color {1}, selected"
+msgstr "Rangi maalum ya {0} {1}, imechaguliwa"
+
+msgid "Custom board color {0}, selected"
+msgstr "Rangi maalum ya ubao {0}, imechaguliwa"
+
+msgid "Custom color: {0}"
+msgstr "Rangi maalum: {0}"
+
+msgid "Custom column color {0}, selected"
+msgstr "Rangi maalum ya safu {0}, imechaguliwa"
+
+msgid "Delete"
+msgstr "Futa"
+
+msgid "Delete “{0}”?"
+msgstr "Futa “{0}”?"
+
+msgid "Delete comment by {1}"
+msgstr "Futa maoni ya {1}"
+
+msgid "Delete forever"
+msgstr "Futa milele"
+
+msgid "Delete list"
+msgstr "Futa orodha"
+
+msgid "Delete template “{0}”?"
+msgstr "Futa kiolezo “{0}”?"
+
+msgid "Deleted {2}"
+msgstr "{2} imefutwa"
+
+msgid "Deleted {3}"
+msgstr "{3} imefutwa"
+
+msgid "Deleted label “{0}”"
+msgstr "Lebo “{0}” imefutwa"
+
+msgid "Deleted template “{0}”"
+msgstr "Kiolezo “{0}” kimefutwa"
+
+msgid "Description"
+msgstr "Maelezo"
+
+msgid "Dismiss upgrade banner"
+msgstr "Funga bango la kuboresha"
+
+msgid "Does not repeat"
+msgstr "Hairudii"
+
+msgid "Done"
+msgstr "Imekamilika"
+
+msgid "Drag cards between lists."
+msgstr "Buruta kadi kati ya orodha."
+
+msgid "Due {0}"
+msgstr "Mwisho {0}"
+
+msgid "Due {0}."
+msgstr "Mwisho {0}."
+
+msgid "Due {1}"
+msgstr "Mwisho {1}"
+
+msgid "Due date"
+msgstr "Tarehe ya mwisho"
+
+msgid "Edit"
+msgstr "Hariri"
+
+msgid "Edit comment"
+msgstr "Hariri maoni"
+
+msgid "Edit comment by {1}"
+msgstr "Hariri maoni ya {1}"
+
+msgid "edited {0}"
+msgstr "imehaririwa {0}"
+
+msgid "Editor"
+msgstr "Mhariri"
+
+msgid "Editor · add and edit cards"
+msgstr "Mhariri · ongeza na uhariri kadi"
+
+msgid "Editor links must target one list. Leave expiry blank to keep the link until you revoke it."
+msgstr "Viungo vya mhariri lazima vielekee orodha moja. Acha muda muda wa kuisha ili kiungo kidumu hadi ukibatilishe."
+
+msgid "Editors add and edit cards. Viewers can read everything but cannot change it. People without an account get an email invitation they can accept after signing up."
+msgstr "Wahariri huongeza na kuhariri kadi. Watazamaji wanaweza kusoma kila kitu lakini hawawezi kubadilisha. Watu wasio na akaunti hupata mwaliko wa barua pepe wanaoweza kukubali baada ya kujisajili."
+
+msgid "Email notification types"
+msgstr "Aina za arifa za barua pepe"
+
+msgid "Empty trash"
+msgstr "Ondoa yote kwenye takataka"
+
+msgid "Enter"
+msgstr "Ingia"
+
+msgid "Enter your password to continue."
+msgstr "Weka nenosiri lako ili kuendelea."
+
+msgid "Every day"
+msgstr "Kila siku"
+
+msgid "Every month"
+msgstr "Kila mwezi"
+
+msgid "Every week"
+msgstr "Kila wiki"
+
+msgid "Existing links"
+msgstr "Viungo vilivyopo"
+
+msgid "Expires after (days)"
+msgstr "Inaisha baada ya (siku)"
+
+msgid "Explore plans"
+msgstr "Gundua mipango"
+
+msgid "Explore the Pro preview or find out how to support the app."
+msgstr "Gundua onyesho la Pro au jinsi ya kusaidia programu."
+
+msgid "Export board"
+msgstr "Hamisha ubao"
+
+msgid "Exported \"{0}\""
+msgstr "\"{0}\" limehamishwa"
+
+msgid "Filter by label"
+msgstr "Chuja kwa lebo"
+
+msgid "Filter cards"
+msgstr "Chuja kadi"
+
+msgid "For your security this address is temporarily blocked after repeated failed\n      passwords. Wait a few minutes, then try again."
+msgstr "Kwa usalama wako, anwani hii imezuiwa kwa muda baada ya nenosiri kukosewa mara kadhaa. Subiri dakika chache, kisha ujaribu tena."
+
+msgid "From"
+msgstr "Kutoka"
+
+msgid "Go to {0}"
+msgstr "Nenda kwa {0}"
+
+msgid "Go to Astute"
+msgstr "Nenda kwa Astute"
+
+msgid "Go to email settings"
+msgstr "Nenda kwenye mipangilio ya barua pepe"
+
+msgid "Got it"
+msgstr "Nimeelewa"
+
+msgid "Guest"
+msgstr "Mgeni"
+
+msgid "Guest access to {0}"
+msgstr "Ufikiaji wa mgeni kwa {0}"
+
+msgid "Hand over “{0}” to another Astute account. They become the board owner; you stay on the board as an admin."
+msgstr "Kabidhi “{0}” kwa akaunti nyingine ya Astute. Huyo anakuwa mmiliki wa ubao; wewe unabaki kama msimamizi wa ubao."
+
+msgid "Home"
+msgstr "Nyumbani"
+
+msgid "Imported {0} {1}, {2} {3}{4}"
+msgstr "{0} {1} zimeingizwa, {2} {3}{4}"
+
+msgid "in {0}"
+msgstr "katika {0}"
+
+msgid "Invitation created for {0}, but the email could not be sent."
+msgstr "Mwaliko umeundwa kwa {0}, lakini barua pepe haikuweza kutumwa."
+
+msgid "Invitation sent to {0}"
+msgstr "Mwaliko umetumwa kwa {0}"
+
+msgid "Invite"
+msgstr "Alika"
+
+msgid "Invited {0} as {1}"
+msgstr "{0} amealikwa kama {1}"
+
+msgid "Invited as {0}"
+msgstr "Umealikwa kama {0}"
+
+msgid "Invited to edit {0}"
+msgstr "Umealikwa kuhariri {0}"
+
+msgid "is an email address for"
+msgstr "ni anwani ya barua pepe ya"
+
+msgid "Jump to {0}"
+msgstr "Rukia {0}"
+
+msgid "Kanban view"
+msgstr "Mwonekano wa Kanban"
+
+msgid "Keep them on"
+msgstr "Ziache zikiwa zimewashwa"
+
+msgid "Keep your account secure"
+msgstr "Linda akaunti yako"
+
+msgid "Label and assignee filters"
+msgstr "Vichujio vya lebo na wahusika"
+
+msgid "Label name"
+msgstr "Jina la lebo"
+
+msgid "Labels"
+msgstr "Lebo"
+
+msgid "Labels are managed by the board owner or an admin."
+msgstr "Lebo husimamiwa na mmiliki au msimamizi wa ubao."
+
+msgid "Labels are shared across every card on this board. Pick any color and add as many as you need."
+msgstr "Lebo hushirikiwa kwenye kila kadi ya ubao huu. Chagua rangi yoyote na uongeze nyingi unavyohitaji."
+
+msgid "Labels on this board"
+msgstr "Lebo za ubao huu"
+
+msgid "Labels: {0}."
+msgstr "Lebo: {0}."
+
+msgid "Leave blank for no password"
+msgstr "Acha wazi kwa kutokuwa na nenosiri"
+
+msgid "Leave this field empty"
+msgstr "Acha sehemu hii wazi"
+
+msgid "Link unavailable"
+msgstr "Kiungo hakipatikani"
+
+msgid "List"
+msgstr "Orodha"
+
+msgid "list {0}"
+msgstr "orodha {0}"
+
+msgid "List view"
+msgstr "Mwonekano wa orodha"
+
+msgid "List: {2}"
+msgstr "Orodha: {2}"
+
+msgid "Lists"
+msgstr "Orodha"
+
+msgid "Lists on this board"
+msgstr "Orodha za ubao huu"
+
+msgid "Loading audit log…"
+msgstr "Inapakia kumbukumbu ya ukaguzi…"
+
+msgid "Loading calendar…"
+msgstr "Inapakia kalenda…"
+
+msgid "Loading comments…"
+msgstr "Inapakia maoni…"
+
+msgid "Loading guest links…"
+msgstr "Inapakia viungo vya wageni…"
+
+msgid "Loading notifications…"
+msgstr "Inapakia arifa…"
+
+msgid "Loading preferences…"
+msgstr "Inapakia mapendeleo…"
+
+msgid "Loading templates…"
+msgstr "Inapakia violezo…"
+
+msgid "Loading transfer options…"
+msgstr "Inapakia chaguo za uhamishaji…"
+
+msgid "Loading workspace…"
+msgstr "Inapakia nafasi ya kazi…"
+
+msgid "Loading…"
+msgstr "Inapakia…"
+
+msgid "Make personal board"
+msgstr "Fanya ubao wa kibinafsi"
+
+msgid "Make primary"
+msgstr "Fanya kuwa kuu"
+
+msgid "Make team board"
+msgstr "Fanya ubao wa timu"
+
+msgid "Manage"
+msgstr "Simamia"
+
+msgid "Manage “{0}” and who can collaborate inside it."
+msgstr "Simamia “{0}” na nani anaweza kushirikiana humo."
+
+msgid "Manage {1} workspace"
+msgstr "Simamia nafasi ya kazi {1}"
+
+msgid "Manage email addresses"
+msgstr "Simamia anwani za barua pepe"
+
+msgid "Manage labels"
+msgstr "Simamia lebo"
+
+msgid "Manage workspace"
+msgstr "Simamia nafasi ya kazi"
+
+msgid "Mark all read"
+msgstr "Weka zote kama zilizosomwa"
+
+msgid "Mark complete"
+msgstr "Weka kama imekamilika"
+
+msgid "Member"
+msgstr "Mwanachama"
+
+msgid "Members"
+msgstr "Wanachama"
+
+msgid "More"
+msgstr "Zaidi"
+
+msgid "Move quickly"
+msgstr "Tembea haraka"
+
+msgid "Move to list"
+msgstr "Hamisha hadi orodha"
+
+msgid "Moved to {0}"
+msgstr "Imehamishwa hadi {0}"
+
+msgid "My Tasks"
+msgstr "Kazi zangu"
+
+msgid "My Tasks: show tasks assigned to you"
+msgstr "Kazi zangu: onyesha kazi ulizopewa"
+
+msgid "My workspace"
+msgstr "Nafasi yangu ya kazi"
+
+msgid "Navigate"
+msgstr "Sogeza"
+
+msgid "New board"
+msgstr "Ubao mpya"
+
+msgid "New label"
+msgstr "Lebo mpya"
+
+msgid "New label color"
+msgstr "Rangi ya lebo mpya"
+
+msgid "New owner's email"
+msgstr "Barua pepe ya mmiliki mpya"
+
+msgid "New task"
+msgstr "Kazi mpya"
+
+msgid "New Task"
+msgstr "Kazi mpya"
+
+msgid "No {0} yet."
+msgstr "Bado hakuna {0}."
+
+msgid "No {0}."
+msgstr "Hakuna {0}."
+
+msgid "No audit events yet"
+msgstr "Bado hakuna matukio ya ukaguzi"
+
+msgid "No board selected"
+msgstr "Hakuna ubao uliochaguliwa"
+
+msgid "No boards yet"
+msgstr "Bado hakuna mbao"
+
+msgid "No boards yet. Use New board to add one."
+msgstr "Bado hakuna mbao. Tumia Ubao mpya kuongeza moja."
+
+msgid "No comments yet. Start the conversation."
+msgstr "Bado hakuna maoni. Anza mazungumzo."
+
+msgid "No email addresses"
+msgstr "Hakuna anwani za barua pepe"
+
+msgid "Not"
+msgstr "Siyo"
+
+msgid "Not verified yet"
+msgstr "Bado haijathibitishwa"
+
+msgid "Nothing to update."
+msgstr "Hakuna cha kusasisha."
+
+msgid "Notifications, {0} unread"
+msgstr "Arifa, {0} hazijasomwa"
+
+msgid "Offline data cleared"
+msgstr "Data ya nje ya mtandao imefutwa"
+
+msgid "on the board"
+msgstr "kwenye ubao"
+
+msgid "Only the workspace owner or an admin can manage members and settings."
+msgstr "Ni mmiliki wa nafasi ya kazi au msimamizi pekee anayeweza kusimamia wanachama na mipangilio."
+
+msgid "open"
+msgstr "zilizo wazi"
+
+msgid "Open"
+msgstr "Wazi"
+
+msgid "Open a board first to manage guest links."
+msgstr "Fungua ubao kwanza ili kusimamia viungo vya wageni."
+
+msgid "Open a board first to transfer it."
+msgstr "Fungua ubao kwanza ili kuuhamisha."
+
+msgid "Open the card"
+msgstr "Fungua kadi"
+
+msgid "Open the command palette (Ctrl+K)"
+msgstr "Fungua patala ya amri (Ctrl+K)"
+
+msgid "Open workspace"
+msgstr "Fungua nafasi ya kazi"
+
+msgid "or continue with"
+msgstr "au endelea na"
+
+msgid "Overdue. Was due {0}."
+msgstr "Imechelewa. Ilitakiwa kukamilika {0}."
+
+msgid "P1 · High"
+msgstr "P1 · Juu"
+
+msgid "P2 · Medium"
+msgstr "P2 · Wastani"
+
+msgid "P3 · Low"
+msgstr "P3 · Chini"
+
+msgid "Password (optional)"
+msgstr "Nenosiri (si lazima)"
+
+msgid "People"
+msgstr "Watu"
+
+msgid "People with access"
+msgstr "Watu wenye ufikiaji"
+
+msgid "Permanently delete list: {5}"
+msgstr "Futa kabisa orodha: {5}"
+
+msgid "Personal"
+msgstr "Kibinafsi"
+
+msgid "Personal board"
+msgstr "Ubao wa kibinafsi"
+
+msgid "Plan. Organise. Get more done."
+msgstr "Panga. Panga vyema. Kamilisha zaidi."
+
+msgid "Please confirm that"
+msgstr "Tafadhali thibitisha kwamba"
+
+msgid "Please reauthenticate to safeguard your account."
+msgstr "Tafadhali thibitisha tena ili kulinda akaunti yako."
+
+msgid "Please try again."
+msgstr "Tafadhali jaribu tena."
+
+msgid "Post comment"
+msgstr "Chapisha maoni"
+
+msgid "Preferences saved"
+msgstr "Mapendeleo yamehifadhiwa"
+
+msgid "Primary"
+msgstr "Kuu"
+
+msgid "Priority"
+msgstr "Kipaumbele"
+
+msgid "Private board"
+msgstr "Ubao wa faragha"
+
+msgid "Pro and donation options are previews and are not available to purchase yet."
+msgstr "Chaguo za Pro na mchango ni onyesho na bado hazipatikani kwa ununuzi."
+
+msgid "Remove"
+msgstr "Ondoa"
+
+msgid "Remove {0}?"
+msgstr "Ondoa {0}?"
+
+msgid "Remove {5}"
+msgstr "Ondoa {5}"
+
+msgid "Remove access for {3}"
+msgstr "Ondoa ufikiaji wa {3}"
+
+msgid "Remove member"
+msgstr "Ondoa mwanachama"
+
+msgid "Rename board"
+msgstr "Badilisha jina la ubao"
+
+msgid "Rename list"
+msgstr "Badilisha jina la orodha"
+
+msgid "Repeat"
+msgstr "Rudia"
+
+msgid "Repeats {0}"
+msgstr "Hujirudia {0}"
+
+msgid "Repeats {0}."
+msgstr "Hujirudia {0}."
+
+msgid "Restore"
+msgstr "Rejesha"
+
+msgid "Restore or permanently delete cards and lists. Archived boards can be restored here, but Empty trash will not delete them."
+msgstr "Rejesha au futa kabisa kadi na orodha. Mbao zilizowekwa kwenye kumbukumbu zinaweza kurejeshwa hapa, lakini Ondoa yote kwenye takataka hazitazifuta."
+
+msgid "Revoke"
+msgstr "Batilisha"
+
+msgid "Role"
+msgstr "Wajibu"
+
+msgid "Role for {1}"
+msgstr "Wajibu wa {1}"
+
+msgid "Run"
+msgstr "Endesha"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "Save “{0}” as a template"
+msgstr "Hifadhi “{0}” kama kiolezo"
+
+msgid "Save template"
+msgstr "Hifadhi kiolezo"
+
+msgid "Saved “{0}” as a template"
+msgstr "“{0}” imehifadhiwa kama kiolezo"
+
+msgid "Saved label “{0}”"
+msgstr "Lebo “{0}” imehifadhiwa"
+
+msgid "Search"
+msgstr "Tafuta"
+
+msgid "Search commands"
+msgstr "Tafuta amri"
+
+msgid "Search results"
+msgstr "Matokeo ya utafutaji"
+
+msgid "Search tasks"
+msgstr "Tafuta kazi"
+
+msgid "Search tasks, boards, or teammates"
+msgstr "Tafuta kazi, mbao au wenzako"
+
+msgid "Search tasks, boards, or teammates…"
+msgstr "Tafuta kazi, mbao au wenzako…"
+
+msgid "See every card with a due date across your boards and lists."
+msgstr "Ona kila kadi yenye tarehe ya mwisho kwenye mbao na orodha zako."
+
+msgid "See what’s planned for Pro and how to support Astute."
+msgstr "Gundua kinachopangwa kwa Pro na jinsi ya kusaidia Astute."
+
+msgid "See what’s planned for Pro and how to support the app."
+msgstr "Gundua kinachopangwa kwa Pro na jinsi ya kusaidia programu."
+
+msgid "Select an address, then choose what to do with it."
+msgstr "Chagua anwani, kisha uchague la kufanya nayo."
+
+msgid "Send verification code"
+msgstr "Tuma msimbo wa uthibitishaji"
+
+msgid "Sending from"
+msgstr "Inatuma kutoka"
+
+msgid "Share"
+msgstr "Shiriki"
+
+msgid "Share “{0}” with someone outside the workspace using a link. Viewer links are read-only; editor links let a guest add and edit cards in one list."
+msgstr "Shiriki “{0}” na mtu nje ya nafasi ya kazi kwa kiungo. Viungo vya msomaji ni vya kusoma tu; viungo vya mhariri humruhusu mgeni kuongeza na kuhariri kadi kwenye orodha moja."
+
+msgid "Share this list"
+msgstr "Shiriki orodha hii"
+
+msgid "Share with workspace"
+msgstr "Shiriki na nafasi ya kazi"
+
+msgid "Shared board"
+msgstr "Ubao ulioshirikiwa"
+
+msgid "Shared list:"
+msgstr "Orodha iliyoshirikiwa:"
+
+msgid "Shared with {0}"
+msgstr "Imeshirikiwa na {0}"
+
+msgid "Shared with me"
+msgstr "Zilizoshirikiwa nami"
+
+msgid "Short description (optional)"
+msgstr "Maelezo mafupi (si lazima)"
+
+msgid "Show {0} cards"
+msgstr "Onyesha kadi {0}"
+
+msgid "Signing in…"
+msgstr "Inaingia…"
+
+msgid "Single-list access"
+msgstr "Ufikiaji wa orodha moja"
+
+msgid "Some saved data could not be removed from this browser."
+msgstr "Baadhi ya data iliyohifadhiwa haikuweza kufutwa kwenye kivinjari hiki."
+
+msgid "Sort by {0}"
+msgstr "Panga kwa {0}"
+
+msgid "Sort:"
+msgstr "Panga:"
+
+msgid "Sort: {0}"
+msgstr "Panga: {0}"
+
+msgid "Sort: Manual"
+msgstr "Panga: Mwongozo"
+
+msgid "Start from a reusable set of lists, labels and cards, or save this board for later."
+msgstr "Anza na seti inayoweza kutumika tena ya orodha, lebo na kadi, au hifadhi ubao huu kwa baadaye."
+
+msgid "Subtasks"
+msgstr "Kazi ndogo"
+
+msgid "Syncing {0} saved {1}…"
+msgstr "Inasawazisha {0} {1} zilizohifadhiwa…"
+
+msgid "Task title"
+msgstr "Kichwa cha kazi"
+
+msgid "Tasks by list"
+msgstr "Kazi kwa orodha"
+
+msgid "Team board"
+msgstr "Ubao wa timu"
+
+msgid "Template name"
+msgstr "Jina la kiolezo"
+
+msgid "Templates"
+msgstr "Violezo"
+
+msgid "The audit log records key changes across this {0}."
+msgstr "Kumbukumbu ya ukaguzi huandika mabadiliko muhimu kwenye {0} hii."
+
+msgid "The latest {0} {1}, newest first."
+msgstr "{0} {1} za hivi karibuni, mpya kwanza."
+
+msgid "The new owner must already have an Astute account. This cannot be undone from this screen."
+msgstr "Mmiliki mpya lazima awe tayari na akaunti ya Astute. Hili haliwezi kutenduliwa kwenye skrini hii."
+
+msgid "This adds {0} {1}{2} to your workspace. Existing boards stay untouched."
+msgstr "Hii inaongeza {0} {1}{2} kwenye nafasi yako ya kazi. Mbao zilizopo hazibadiliki."
+
+msgid "This email address cannot be confirmed."
+msgstr "Anwani hii ya barua pepe haiwezi kuthibitishwa."
+
+msgid "This is where you sign in and receive notifications. Change your primary address or add another one below."
+msgstr "Hii ndiyo unayotumia kuingia na kupokea arifa. Badilisha anwani yako kuu au ongeza nyingine hapa chini."
+
+msgid "This unsubscribe link is invalid or has expired."
+msgstr "Kiungo hiki cha kujiondoa si sahihi au kimeisha muda."
+
+msgid "This verification request expired or is invalid. Please request a new verification code."
+msgstr "Ombi hili la uthibitishaji limeisha muda au si sahihi. Tafadhali omba msimbo mpya wa uthibitishaji."
+
+msgid "This verification request is no longer valid."
+msgstr "Ombi hili la uthibitishaji halina uhalali tena."
+
+msgid "To"
+msgstr "Kwa"
+
+msgid "Todo-List"
+msgstr "Astute"
+
+msgid "Total tasks"
+msgstr "Jumla ya kazi"
+
+msgid "Transfer “{0}”?"
+msgstr "Kuhamisha “{0}”?"
+
+msgid "Transfer ownership"
+msgstr "Hamisha umiliki"
+
+msgid "Transferred “{0}” to {1}"
+msgstr "“{0}” imehamishiwa kwa {1}"
+
+msgid "Try again"
+msgstr "Jaribu tena"
+
+msgid "Tune Astute for slower connections, smaller devices or shared computers."
+msgstr "Rekebisha Astute kwa mtandao wa polepole, vifaa vidogo au kompyuta za pamoja."
+
+msgid "Turn off"
+msgstr "Zima"
+
+msgid "Turn off emails"
+msgstr "Zima barua pepe"
+
+msgid "Turn review on"
+msgstr "Washa ukaguzi"
+
+msgid "Type a command…"
+msgstr "Andika amri…"
+
+msgid "Unable to confirm"
+msgstr "Imeshindwa kuthibitisha"
+
+msgid "Unassigned"
+msgstr "Haijapewa"
+
+msgid "Undo"
+msgstr "Tendua"
+
+msgid "Unlock more power with premium features."
+msgstr "Fungua nguvu zaidi kwa vipengele vya premium."
+
+msgid "Unsubscribe"
+msgstr "Jiondoe"
+
+msgid "Unsubscribe · Astute"
+msgstr "Jiondoe · Astute"
+
+msgid "Unsubscribe from these emails"
+msgstr "Jiondoe kwenye barua pepe hizi"
+
+msgid "Update"
+msgstr "Sasisha"
+
+msgid "updated a card you follow."
+msgstr "imesasisha kadi unayoifuatilia."
+
+msgid "Upgrade to Pro"
+msgstr "Boresha hadi Pro"
+
+msgid "Use"
+msgstr "Tumia"
+
+msgid "Use another way to confirm it's you."
+msgstr "Tumia njia nyingine kuthibitisha ni wewe."
+
+msgid "Used for sign in and notifications"
+msgstr "Inatumika kuingia na kwa arifa"
+
+msgid "Verified address"
+msgstr "Anwani iliyothibitishwa"
+
+msgid "View audit log"
+msgstr "Tazama kumbukumbu ya ukaguzi"
+
+msgid "View only"
+msgstr "Kusoma tu"
+
+msgid "View plans"
+msgstr "Tazama mipango"
+
+msgid "View plans & support"
+msgstr "Tazama mipango na usaidizi"
+
+msgid "Viewer"
+msgstr "Msomaji"
+
+msgid "Viewer · read only"
+msgstr "Msomaji · kusoma tu"
+
+msgid "Visibility"
+msgstr "Uonekanaji"
+
+msgid "We'll email a 6-digit verification code to the new address."
+msgstr "Tutatuma msimbo wa uthibitishaji wa tarakimu 6 kwa anwani mpya."
+
+msgid "What needs doing?"
+msgstr "Nini kinahitajika kufanywa?"
+
+msgid "Workspace"
+msgstr "Nafasi ya kazi"
+
+msgid "Workspace name"
+msgstr "Jina la nafasi ya kazi"
+
+msgid "Workspace role"
+msgstr "Wajibu katika nafasi ya kazi"
+
+msgid "Workspace templates"
+msgstr "Violezo vya nafasi ya kazi"
+
+msgid "Workspaces"
+msgstr "Nafasi za kazi"
+
+msgid "Workspaces and boards"
+msgstr "Nafasi za kazi na mbao"
+
+msgid "Write a comment… Use @name or @email to mention someone"
+msgstr "Andika maoni… Tumia @jina au @barua pepe kumtaja mtu"
+
+msgid "You are unsubscribed from"
+msgstr "Umejiondoa kwenye"
+
+msgid "You can fine-tune every email from your notification settings."
+msgstr "Unaweza kurekebisha kila barua pepe kwenye mipangilio yako ya arifa."
+
+msgid "You have view-only access to comments on this card."
+msgstr "Una ufikiaji wa kusoma tu kwenye maoni ya kadi hii."
+
+msgid "You need to sign in to change other notification settings."
+msgstr "Unahitaji kuingia ili kubadilisha mipangilio mingine ya arifa."
+
+msgid "You'll stay signed in on this device after changing it."
+msgstr "Utabaki umeingia kwenye kifaa hiki baada ya kuibadilisha."
+
+msgid "You're all caught up."
+msgstr "Umeshafikia mwisho."
+
+msgid "You're offline. {0} {1} saved on this device and will sync when you reconnect."
+msgstr "Uko nje ya mtandao. {0} {1} zimehifadhiwa kwenye kifaa hiki na zitasawazishwa utakapounganika tena."
+
+msgid "You're signed in as"
+msgstr "Umeingia kama"
+
+msgid "you@example.com"
+msgstr "wewe@mfano.com"
+
+msgid ", but this invitation was sent to"
+msgstr ", lakini mwaliko huu ulitumwa kwa"
+
+msgid ", or share an idea on the"
+msgstr ", au shiriki wazo kwenye"
+
+msgid "? Sign out"
+msgstr "? Toka"
+
+msgid ". Found something broken instead? Use the"
+msgstr ". Umegundua kitu kimeharibika? Tumia"
+
+msgid ". Looking for the help pages? Open the"
+msgstr ". Unatafuta kurasa za usaidizi? Fungua"
+
+msgid "“{0}” and its cards will be permanently deleted. This cannot be undone."
+msgstr "“{0}” na kadi zake zitafutwa kabisa. Hili haliwezi kutenduliwa."
+
+msgid "“{0}” archived"
+msgstr "“{0}” imewekwa kwenye kumbukumbu"
+
+msgid "“{0}” moved to trash"
+msgstr "“{0}” imehamishwa kwenye takataka"
+
+msgid "“{0}” will be permanently deleted. This cannot be undone."
+msgstr "“{0}” itafutwa kabisa. Hili haliwezi kutenduliwa."
+
+msgid "{0} {1} for “{2}”"
+msgstr "{0} {1} kwa “{2}”"
+
+msgid "{0} {1} synced"
+msgstr "{0} {1} zimesawazishwa"
+
+msgid "{0} {1}, {2} {3} added"
+msgstr "{0} {1}, {2} {3} zimeongezwa"
+
+msgid "{0} board"
+msgstr "ubao {0}"
+
+msgid "{0} board color"
+msgstr "Rangi ya ubao {0}"
+
+msgid "{0} board, board type menu"
+msgstr "ubao {0}, menyu ya aina ya ubao"
+
+msgid "{0} column color"
+msgstr "Rangi ya safu {0}"
+
+msgid "{0} list"
+msgstr "orodha {0}"
+
+msgid "{0} more"
+msgstr "zaidi {0}"
+
+msgid "{0} of {1} done"
+msgstr "{0} kati ya {1} zimekamilika"
+
+msgid "{0} of {1} subtasks done."
+msgstr "{0} kati ya {1} kazi ndogo zimekamilika."
+
+msgid "{0} Only the board owner can change who has access."
+msgstr "{0} Ni mmiliki wa ubao pekee anayeweza kubadilisha nani ana ufikiaji."
+
+msgid "{0} open of {1}"
+msgstr "{0} zilizo wazi kati ya {1}"
+
+msgid "{0} overdue"
+msgstr "{0} zimechelewa"
+
+msgid "{0} pending"
+msgstr "{0} zinasubiri"
+
+msgid "{0} priority"
+msgstr "Kipaumbele {0}"
+
+msgid "{0} priority."
+msgstr "Kipaumbele {0}."
+
+msgid "{0} registered members. {1} active in the last few minutes. Names are never shown."
+msgstr "Wanachama {0} waliosajiliwa. {1} wamefanya kazi dakika chache zilizopita. Majina hayaonyeshwi kamwe."
+
+msgid "{0} saved {1} attention before syncing."
+msgstr "{0} imehifadhiwa {1} umakini kabla ya kusawazisha."
+
+msgid "{0} viewing: {1}"
+msgstr "{0} wanaona: {1}"
+
+msgid "{0} will become the owner and can manage members, sharing and deletion. You will remain as a board admin."
+msgstr "{0} atakuwa mmiliki na ataweza kusimamia wanachama, kushiriki na kufuta. Wewe utabaki kama msimamizi wa ubao."
+
+msgid "{0} workspace"
+msgstr "nafasi ya kazi {0}"
+
+msgid "{0}, assigned to me"
+msgstr "{0}, zilizopewa mimi"
+
+msgid "{0}, selected"
+msgstr "{0}, imechaguliwa"
+
+msgid "{1} active now"
+msgstr "{1} wapo mtandaoni sasa"
+
+msgid "{1} of {2} subtasks done"
+msgstr "{1} kati ya {2} kazi ndogo zimekamilika"
+
+msgid "{1}Add a task"
+msgstr "{1}Ongeza kazi"
+
+msgid "{1}View all"
+msgstr "{1}Ona zote"
+
+msgid "{16} priority"
+msgstr "Kipaumbele {16}"
+
+msgid "{3} card: {4}"
+msgstr "{3} kadi: {4}"
+
+msgid "{5} (only you see this)"
+msgstr "{5} (wewe pekee unaona hili)"
+
+msgid "{7} subtasks across this board."
+msgstr "{7} kazi ndogo kwenye ubao huu."
+
+msgid "are already turned off for"
+msgstr "tayari zimezimwa kwa"
+
+msgid "are already turned off."
+msgstr "tayari zimezimwa."
+
+msgid "as"
+msgstr "kama"
+
+msgid "because it is already confirmed by a different account."
+msgstr "kwa sababu tayari imethibitishwa na akaunti nyingine."
+
+msgid "for"
+msgstr "kwa"
+
+msgid "for commands"
+msgstr "kwa amri"
+
+msgid "for commands."
+msgstr "kwa amri."
+
+msgid "page, or browse the"
+msgstr "ukurasa, au vivinjari"
+
+msgid "page."
+msgstr "ukurasa."
+
+msgid "role: {0}"
+msgstr "wajibu: {0}"
+
+msgid "to send a new invitation."
+msgstr "ili kutuma mwaliko mpya."
+
+msgid "when you create an account or sign in, and you'll join automatically."
+msgstr "unapofungua akaunti au kuingia, na utajiunga kiotomatiki."
+
+msgid "Authentication"
+msgstr "Uthibitishaji"
+
+msgid "Applies to your account and updates the interface right away."
+msgstr "Inatumika kwa akaunti yako na kusasisha kiolesura mara moja."
+
+msgid "{count} change is waiting to sync."
+msgstr "Mabadiliko {count} yanasubiri kusawazishwa."
+
+msgid "{count} changes are waiting to sync."
+msgstr "Mabadiliko {count} yanasubiri kusawazishwa."
+
+msgid "No changes are waiting to sync."
+msgstr "Hakuna mabadiliko yanayosubiri kusawazishwa."
+
+msgid "e.g. 7"
+msgstr "mf. 7"
+
+msgid "new-owner@example.com"
+msgstr "mmiliki-mpya@mfano.com"
+
+msgid "teammate@example.com"
+msgstr "mteja@mfano.com"

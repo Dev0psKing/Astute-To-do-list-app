@@ -58,7 +58,7 @@ function showResults(results: SearchResult[]): void {
   } else {
     resultsEl.innerHTML = results
       .map(
-        (result, index) => `<button class="search-result" type="button" data-result-index="${index}">
+        (result, index) => tHTML`<button class="search-result" type="button" data-result-index="${index}">
           <span class="search-result-text ${result.item.is_done ? "is-done" : ""}">${esc(
             result.item.text
           )}</span>

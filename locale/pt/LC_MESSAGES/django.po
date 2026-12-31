@@ -1,0 +1,2069 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Astute\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Sign in | Astute"
+msgstr "Entrar | Astute"
+
+msgid "Sign in"
+msgstr "Entrar"
+
+msgid "Sign in to continue with your plans."
+msgstr "Entre para continuar com os seus planos."
+
+msgid "Create account | Astute"
+msgstr "Criar conta | Astute"
+
+msgid "Create account"
+msgstr "Criar conta"
+
+msgid "Create an account"
+msgstr "Criar uma conta"
+
+msgid "Create your account"
+msgstr "Crie a sua conta"
+
+msgid "Creating account…"
+msgstr "A criar conta…"
+
+msgid "Welcome back"
+msgstr "Bem-vindo de volta"
+
+msgid "Welcome back to your workspace. Your next move starts here."
+msgstr "Bem-vindo de volta ao seu espaço de trabalho. O seu próximo passo começa aqui."
+
+msgid "Pick up where"
+msgstr "Continue de onde"
+
+msgid "you left off."
+msgstr "parou."
+
+msgid "Plan with clarity."
+msgstr "Planeie com clareza."
+
+msgid "Get things done."
+msgstr "Faça as coisas acontecerem."
+
+msgid "Start organising your work with Astute."
+msgstr "Comece a organizar o seu trabalho com o Astute."
+
+msgid "Your tasks, projects and plans. All in one place, ready for what comes next."
+msgstr "As suas tarefas, projetos e planos. Tudo num só lugar, pronto para o que vem a seguir."
+
+msgid "Email address"
+msgstr "Endereço de e-mail"
+
+msgid "Email addresses"
+msgstr "Endereços de e-mail"
+
+msgid "Email addresses · Astute"
+msgstr "Endereços de e-mail · Astute"
+
+msgid "Email addresses on this account"
+msgstr "Endereços de e-mail desta conta"
+
+msgid "Your email addresses"
+msgstr "Os seus endereços de e-mail"
+
+msgid "Password"
+msgstr "Palavra-passe"
+
+msgid "Forgot password?"
+msgstr "Esqueceu a palavra-passe?"
+
+msgid "Full name"
+msgstr "Nome completo"
+
+msgid "Name shown on invitations"
+msgstr "Nome apresentado nos convites"
+
+msgid "Shown on invitations you send."
+msgstr "Apresentado nos convites que envia."
+
+msgid "At least 8 characters"
+msgstr "Pelo menos 8 caracteres"
+
+msgid "At least 8 characters. A longer passphrase or password manager works best."
+msgstr "Pelo menos 8 caracteres. Uma frase-passe mais longa ou um gestor de palavras-passe funciona melhor."
+
+msgid "Confirm password"
+msgstr "Confirmar palavra-passe"
+
+msgid "Confirm new password"
+msgstr "Confirmar nova palavra-passe"
+
+msgid "Confirm your new password"
+msgstr "Confirme a nova palavra-passe"
+
+msgid "New password"
+msgstr "Nova palavra-passe"
+
+msgid "New password | Astute"
+msgstr "Nova palavra-passe | Astute"
+
+msgid "Current password"
+msgstr "Palavra-passe atual"
+
+msgid "Change password"
+msgstr "Alterar palavra-passe"
+
+msgid "Change password · Astute"
+msgstr "Alterar palavra-passe · Astute"
+
+msgid "Enter current password"
+msgstr "Introduza a palavra-passe atual"
+
+msgid "Enter your current password"
+msgstr "Introduza a sua palavra-passe atual"
+
+msgid "Enter your new password"
+msgstr "Introduza a nova palavra-passe"
+
+msgid "Choose a strong password and avoid using the same password across sites."
+msgstr "Escolha uma palavra-passe forte e evite usar a mesma em vários sites."
+
+msgid "Password changed"
+msgstr "Palavra-passe alterada"
+
+msgid "Password changed | Astute"
+msgstr "Palavra-passe alterada | Astute"
+
+msgid "Your password has been changed."
+msgstr "A sua palavra-passe foi alterada."
+
+msgid "Your password has been changed. You can sign in with your new password now."
+msgstr "A sua palavra-passe foi alterada. Já pode entrar com a nova palavra-passe."
+
+msgid "All sorted."
+msgstr "Tudo pronto."
+
+msgid "Set password"
+msgstr "Definir palavra-passe"
+
+msgid "Set password · Astute"
+msgstr "Definir palavra-passe · Astute"
+
+msgid "Create a password"
+msgstr "Criar uma palavra-passe"
+
+msgid "Use at least 8 characters."
+msgstr "Use pelo menos 8 caracteres."
+
+msgid "Use at least 8 characters. A unique passphrase or a password manager works best."
+msgstr "Use pelo menos 8 caracteres. Uma frase-passe única ou um gestor de palavras-passe funciona melhor."
+
+msgid "Your account doesn't have a password yet. Add one so you can sign in with your email as well as your connected account."
+msgstr "A sua conta ainda não tem palavra-passe. Adicione uma para entrar com o seu e-mail além da sua conta ligada."
+
+msgid "Save password"
+msgstr "Guardar palavra-passe"
+
+msgid "Saving password…"
+msgstr "A guardar palavra-passe…"
+
+msgid "Reset password | Astute"
+msgstr "Redefinir palavra-passe | Astute"
+
+msgid "Reset your password"
+msgstr "Redefina a sua palavra-passe"
+
+msgid "Enter your email address and we’ll help you get back into your account."
+msgstr "Introduza o seu endereço de e-mail e ajudá-lo-emos a recuperar o acesso à sua conta."
+
+msgid "Forgot your password? It happens. Let’s get you back into your account."
+msgstr "Esqueceu a palavra-passe? Acontece. Vamos recuperar o acesso à sua conta."
+
+msgid "Let’s get you"
+msgstr "Vamos recuperar"
+
+msgid "back on track."
+msgstr "o acesso."
+
+msgid "One last step, then you’re back into your workspace."
+msgstr "Só mais um passo e está de volta ao seu espaço de trabalho."
+
+msgid "Choose a new password"
+msgstr "Escolha uma nova palavra-passe"
+
+msgid "Send reset link"
+msgstr "Enviar ligação de redefinição"
+
+msgid "Sending reset link…"
+msgstr "A enviar ligação de redefinição…"
+
+msgid "Reset link sent"
+msgstr "Ligação de redefinição enviada"
+
+msgid "Check your inbox"
+msgstr "Verifique a sua caixa de entrada"
+
+msgid "Check your inbox."
+msgstr "Verifique a sua caixa de entrada."
+
+msgid "Check your inbox | Astute"
+msgstr "Verifique a sua caixa de entrada | Astute"
+
+msgid "If an account exists for that email, a reset link is on its way."
+msgstr "Se existir uma conta para esse e-mail, a ligação de redefinição está a caminho."
+
+msgid "If an account exists for that email, we have sent password reset instructions."
+msgstr "Se existir uma conta para esse e-mail, enviámos as instruções para redefinir a palavra-passe."
+
+msgid "Back to sign in"
+msgstr "Voltar a entrar"
+
+msgid "Back to Astute"
+msgstr "Voltar ao Astute"
+
+msgid "Link expired"
+msgstr "Ligação expirada"
+
+msgid "This reset link has expired or was already used."
+msgstr "Esta ligação de redefinição expirou ou já foi utilizada."
+
+msgid "Send a new one"
+msgstr "Enviar uma nova"
+
+msgid "Already have an account?"
+msgstr "Já tem uma conta?"
+
+msgid "New to Astute?"
+msgstr "Novo no Astute?"
+
+msgid "Verify your email"
+msgstr "Verifique o seu e-mail"
+
+msgid "Verify your email | Astute"
+msgstr "Verifique o seu e-mail | Astute"
+
+msgid "Verify your email address"
+msgstr "Verifique o seu endereço de e-mail"
+
+msgid "Enter your code."
+msgstr "Introduza o seu código."
+
+msgid "A short code keeps your account secure and works in the installed app, too."
+msgstr "Um código curto mantém a sua conta segura e também funciona na aplicação instalada."
+
+msgid "Enter the 6-digit code we sent to"
+msgstr "Introduza o código de 6 dígitos que enviámos para"
+
+msgid ". The code expires in 15 minutes."
+msgstr ". O código expira em 15 minutos."
+
+msgid "Verification code"
+msgstr "Código de verificação"
+
+msgid "Verify email"
+msgstr "Verificar e-mail"
+
+msgid "Verifying..."
+msgstr "A verificar..."
+
+msgid "Send a new code"
+msgstr "Enviar um novo código"
+
+msgid "Use a different email address"
+msgstr "Usar outro endereço de e-mail"
+
+msgid "New email address"
+msgstr "Novo endereço de e-mail"
+
+msgid "We will send a new 6-digit code to this address."
+msgstr "Enviaremos um novo código de 6 dígitos para este endereço."
+
+msgid "Send code to new address"
+msgstr "Enviar código para o novo endereço"
+
+msgid "Changed your mind?"
+msgstr "Mudou de ideias?"
+
+msgid "Back to email settings"
+msgstr "Voltar às definições de e-mail"
+
+msgid "Need to start over?"
+msgstr "Precisa de começar de novo?"
+
+msgid "Cancel and sign in"
+msgstr "Cancelar e entrar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Pause for"
+msgstr "Pausa por"
+
+msgid "a moment."
+msgstr "um momento."
+
+msgid "A short wait keeps sign-in and email verification secure."
+msgstr "Uma breve espera mantém seguros o início de sessão e a verificação de e-mail."
+
+msgid "Too many requests"
+msgstr "Demasiados pedidos"
+
+msgid "Too many requests | Astute"
+msgstr "Demasiados pedidos | Astute"
+
+msgid "Too many attempts | Todo-List"
+msgstr "Demasiadas tentativas | Astute"
+
+msgid "Repeated attempts are paused for a short time to protect your account and inbox. Wait a little while, then try again."
+msgstr "As tentativas repetidas são pausadas durante um curto período para proteger a sua conta e a sua caixa de entrada. Aguarde um pouco e tente novamente."
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Show password"
+msgstr "Mostrar palavra-passe"
+
+msgid "Hide password"
+msgstr "Ocultar palavra-passe"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Sign out"
+msgstr "Sair"
+
+msgid "Sign out · Astute"
+msgstr "Sair · Astute"
+
+msgid "Are you sure you want to sign out of Todo-List on this device?"
+msgstr "Tem a certeza de que quer sair do Astute neste dispositivo?"
+
+msgid "Signing out ends this session. You'll need to enter your credentials again to get back to your boards."
+msgstr "Sair termina esta sessão. Terá de introduzir novamente as suas credenciais para voltar aos seus quadros."
+
+msgid "Stay signed in"
+msgstr "Manter sessão iniciada"
+
+msgid "Account settings"
+msgstr "Definições da conta"
+
+msgid "Account settings · Astute"
+msgstr "Definições da conta · Astute"
+
+msgid "Account"
+msgstr "Conta"
+
+msgid "Account menu"
+msgstr "Menu da conta"
+
+msgid "Astute boards"
+msgstr "Quadros do Astute"
+
+msgid "Open boards"
+msgstr "Abrir quadros"
+
+msgid "Open board"
+msgstr "Abrir quadro"
+
+msgid "Back to boards"
+msgstr "Voltar aos quadros"
+
+msgid "Settings"
+msgstr "Definições"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Profile | Astute"
+msgstr "Perfil | Astute"
+
+msgid "Profile picture"
+msgstr "Fotografia de perfil"
+
+msgid "Your current profile picture"
+msgstr "A sua fotografia de perfil atual"
+
+msgid "Plans & support"
+msgstr "Planos e suporte"
+
+msgid "Plans and support"
+msgstr "Planos e suporte"
+
+msgid "Plans & support Astute"
+msgstr "Planos e suporte Astute"
+
+msgid "Plans & support Astute "
+msgstr "Planos e suporte Astute "
+
+msgid "Help & FAQ"
+msgstr "Ajuda e FAQ"
+
+msgid "Help"
+msgstr "Ajuda"
+
+msgid "Delete account"
+msgstr "Eliminar conta"
+
+msgid "Delete account · Astute"
+msgstr "Eliminar conta · Astute"
+
+msgid "Report a bug"
+msgstr "Comunicar um erro"
+
+msgid "Send feedback"
+msgstr "Enviar feedback"
+
+msgid "Security & two-factor"
+msgstr "Segurança e dois fatores"
+
+msgid "Security & 2FA"
+msgstr "Segurança e 2FA"
+
+msgid "Security"
+msgstr "Segurança"
+
+msgid "Connections"
+msgstr "Ligações"
+
+msgid "Notifications"
+msgstr "Notificações"
+
+msgid "Log out"
+msgstr "Sair"
+
+msgid "Preferences"
+msgstr "Preferências"
+
+msgid "Owner analytics"
+msgstr "Análise do proprietário"
+
+msgid "Trash"
+msgstr "Reciclagem"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Your name"
+msgstr "O seu nome"
+
+msgid "Your account is secure"
+msgstr "A sua conta está segura"
+
+msgid "Your account security"
+msgstr "Segurança da sua conta"
+
+msgid "Two-factor authentication is on. Signing in asks for a code from your authenticator app."
+msgstr "A autenticação de dois fatores está ativada. Ao entrar, é pedido um código da sua aplicação de autenticação."
+
+msgid "Two-factor authentication is off. Turn on an authenticator app to add a second sign-in step."
+msgstr "A autenticação de dois fatores está desativada. Ative uma aplicação de autenticação para adicionar um segundo passo ao entrar."
+
+msgid "Two-factor on"
+msgstr "Dois fatores ativados"
+
+msgid "Two-factor off"
+msgstr "Dois fatores desativados"
+
+msgid "Secure account"
+msgstr "Conta segura"
+
+msgid "Set up 2FA"
+msgstr "Configurar 2FA"
+
+msgid "Your name appears on invitations you send and to people you share boards or lists with. If you leave it blank, Astute uses your email address instead."
+msgstr "O seu nome aparece nos convites que envia e para as pessoas com quem partilha quadros ou listas. Se o deixar em branco, o Astute usa o seu endereço de e-mail."
+
+msgid "Shown next to your name on boards, cards and comments. Square crops are automatic."
+msgstr "Apresentada ao lado do seu nome em quadros, cartões e comentários. O recorte quadrado é automático."
+
+msgid "Shown instead of your email on collaboration invitations."
+msgstr "Apresentado em vez do seu e-mail nos convites de colaboração."
+
+msgid "Upload a picture"
+msgstr "Carregar uma imagem"
+
+msgid "Upload picture"
+msgstr "Carregar imagem"
+
+msgid "Remove picture"
+msgstr "Remover imagem"
+
+msgid "Change picture"
+msgstr "Alterar imagem"
+
+msgid "No file chosen"
+msgstr "Nenhum ficheiro selecionado"
+
+msgid "Choose File"
+msgstr "Escolher ficheiro"
+
+msgid "JPEG, PNG or WebP. Large phone photos are shrunk automatically."
+msgstr "JPEG, PNG ou WebP. As fotografias grandes do telemóvel são reduzidas automaticamente."
+
+msgid "Preparing picture…"
+msgstr "A preparar imagem…"
+
+msgid "Save name"
+msgstr "Guardar nome"
+
+msgid "Signed in as"
+msgstr "Sessão iniciada como"
+
+msgid "Your preference has been updated."
+msgstr "A sua preferência foi atualizada."
+
+msgid "Notification settings"
+msgstr "Definições de notificações"
+
+msgid "Notifications · Astute"
+msgstr "Notificações · Astute"
+
+msgid "Notification preferences"
+msgstr "Preferências de notificação"
+
+msgid "Choose what Astute sends you and where you want to receive updates."
+msgstr "Escolha o que o Astute lhe envia e onde quer receber atualizações."
+
+msgid "Email notifications"
+msgstr "Notificações por e-mail"
+
+msgid "Get notified by email about important activity on your boards."
+msgstr "Receba um e-mail sobre a atividade importante nos seus quadros."
+
+msgid "Deadline reminders"
+msgstr "Lembretes de prazo"
+
+msgid "Get notified when a task is due or overdue, in a daily digest grouped by board."
+msgstr "Receba uma notificação quando uma tarefa vence ou está atrasada, num resumo diário agrupado por quadro."
+
+msgid "Card comments"
+msgstr "Comentários dos cartões"
+
+msgid "An email when someone comments on a card assigned to you."
+msgstr "Um e-mail quando alguém comenta num cartão atribuído a si."
+
+msgid "Mentions"
+msgstr "Menções"
+
+msgid "An email when someone @mentions you in a comment."
+msgstr "Um e-mail quando alguém o menciona num comentário."
+
+msgid "Assignments"
+msgstr "Atribuições"
+
+msgid "An email when someone assigns you to a card."
+msgstr "Um e-mail quando alguém o atribui a um cartão."
+
+msgid "New-device login alerts"
+msgstr "Alertas de início de sessão num novo dispositivo"
+
+msgid "An email when your account is used from a browser we have not seen before."
+msgstr "Um e-mail quando a sua conta é usada a partir de um navegador que nunca vimos."
+
+msgid "Password-reset emails are service messages and are always sent. The welcome email is a one-time message after sign-up."
+msgstr "Os e-mails de redefinição de palavra-passe são mensagens de serviço e são sempre enviados. O e-mail de boas-vindas é enviado uma única vez após o registo."
+
+msgid "Reminder timing"
+msgstr "Momento dos lembretes"
+
+msgid "Control when a card starts appearing in your deadline digest."
+msgstr "Controle quando um cartão começa a aparecer no seu resumo de prazos."
+
+msgid "Days ahead to include"
+msgstr "Dias de antecedência a incluir"
+
+msgid "0 sends only cards due today or overdue. Choose up to 14 days ahead."
+msgstr "0 envia apenas cartões que vencem hoje ou estão atrasados. Escolha até 14 dias de antecedência."
+
+msgid "Your timezone"
+msgstr "O seu fuso horário"
+
+msgid "Decides what “today” means for your reminders."
+msgstr "Decide o que “hoje” significa para os seus lembretes."
+
+msgid "Your choices apply after you save."
+msgstr "As suas escolhas aplicam-se depois de guardar."
+
+msgid "Reset to defaults"
+msgstr "Repor predefinições"
+
+msgid "Save preferences"
+msgstr "Guardar preferências"
+
+msgid "Last deadline digest sent"
+msgstr "Último resumo de prazos enviado"
+
+msgid "You can permanently delete your Astute account from here."
+msgstr "Pode eliminar permanentemente a sua conta Astute aqui."
+
+msgid "Before you delete your account"
+msgstr "Antes de eliminar a sua conta"
+
+msgid "This cannot be undone."
+msgstr "Isto não pode ser anulado."
+
+msgid "Your account and all boards and workspaces you own will be permanently deleted. Shared collaborators will lose access to those boards and workspaces."
+msgstr "A sua conta e todos os quadros e espaços de trabalho que possui serão eliminados permanentemente. Os colaboradores perderão o acesso a esses quadros e espaços."
+
+msgid "Boards and workspaces owned by other people are not deleted, but you will lose access to them."
+msgstr "Os quadros e espaços de trabalho de outras pessoas não são eliminados, mas irá perder o acesso."
+
+msgid "Previously submitted bug reports and feedback stay in Astute's support records, including the email address captured with each report."
+msgstr "Os relatórios de erros e comentários enviados anteriormente permanecem nos registos de apoio do Astute, incluindo o endereço de e-mail associado a cada envio."
+
+msgid "Download your data before deleting your account."
+msgstr "Transfira os seus dados antes de eliminar a sua conta."
+
+msgid "Type your email address to confirm"
+msgstr "Introduza o seu endereço de e-mail para confirmar"
+
+msgid "exactly as shown on your account."
+msgstr "exatamente como aparece na sua conta."
+
+msgid "Permanently delete my account"
+msgstr "Eliminar a minha conta permanentemente"
+
+msgid "Report a bug · Astute"
+msgstr "Comunicar um erro · Astute"
+
+msgid "Tell us what went wrong. Your report is emailed straight to the Astute team with your account email as the reply address, so we can follow up if needed."
+msgstr "Diga-nos o que correu mal. O seu relatório é enviado diretamente para a equipa Astute com o e-mail da sua conta como endereço de resposta, para podermos responder se necessário."
+
+msgid "What went wrong?"
+msgstr "O que correu mal?"
+
+msgid "What happened?"
+msgstr "O que aconteceu?"
+
+msgid "Topic"
+msgstr "Tópico"
+
+msgid "Optional, but it helps us understand the context."
+msgstr "Opcional, mas ajuda-nos a compreender o contexto."
+
+msgid "Helps us find the right board or screen. Leave blank if you are not sure."
+msgstr "Ajuda-nos a encontrar o quadro ou ecrã certo. Deixe em branco se não tiver a certeza."
+
+msgid "A clear summary and the steps you took help us reproduce the problem faster."
+msgstr "Um resumo claro e os passos que seguiu ajudam-nos a reproduzir o problema mais depressa."
+
+msgid "Send bug report"
+msgstr "Enviar relatório de erro"
+
+msgid "Send feedback · Astute"
+msgstr "Enviar feedback · Astute"
+
+msgid "Ideas, compliments and rough edges are all welcome. Every note is read."
+msgstr "Ideias, elogios e pontos a melhorar são todos bem-vindos. Todas as mensagens são lidas."
+
+msgid "Share what works well, what feels rough or what you would like to see next. Your note is emailed to the Astute team with your account email as the reply address."
+msgstr "Partilhe o que funciona bem, o que parece difícil ou o que gostaria de ver a seguir. A sua mensagem é enviada para a equipa Astute com o e-mail da sua conta como endereço de resposta."
+
+msgid "Your feedback"
+msgstr "O seu feedback"
+
+msgid "Your thoughts"
+msgstr "As suas ideias"
+
+msgid "You're invited"
+msgstr "Foi convidado"
+
+msgid "Invitation · Astute"
+msgstr "Convite · Astute"
+
+msgid "Accept invitation"
+msgstr "Aceitar convite"
+
+msgid "Invitation accepted"
+msgstr "Convite aceite"
+
+msgid "Invitation expired"
+msgstr "Convite expirado"
+
+msgid "Invitation unavailable"
+msgstr "Convite indisponível"
+
+msgid "This invitation has already been accepted."
+msgstr "Este convite já foi aceite."
+
+msgid "This invitation link has expired."
+msgstr "Esta ligação de convite expirou."
+
+msgid "This invitation is for"
+msgstr "Este convite é para"
+
+msgid "invited you to join the board"
+msgstr "convidou-o para se juntar ao quadro"
+
+msgid "invited you to join the workspace"
+msgstr "convidou-o para se juntar ao espaço de trabalho"
+
+msgid "invited you to edit the list"
+msgstr "convidou-o para editar a lista"
+
+msgid "Sign out, then open the link from your email again to accept it with the right account."
+msgstr "Saia e abra novamente a ligação do seu e-mail para aceitar com a conta certa."
+
+msgid "Guest access"
+msgstr "Acesso de convidado"
+
+msgid "Guest links"
+msgstr "Ligações de convidado"
+
+msgid "Enter the password to open"
+msgstr "Introduza a palavra-passe para abrir"
+
+msgid "Enter the password to open this shared board."
+msgstr "Introduza a palavra-passe para abrir este quadro partilhado."
+
+msgid "Open shared board"
+msgstr "Abrir quadro partilhado"
+
+msgid "Loading shared board…"
+msgstr "A carregar quadro partilhado…"
+
+msgid "This board or list is no longer available."
+msgstr "Este quadro ou lista já não está disponível."
+
+msgid "Password required"
+msgstr "Palavra-passe necessária"
+
+msgid "Open the app"
+msgstr "Abrir a aplicação"
+
+msgid "Too many sign-in attempts"
+msgstr "Demasiadas tentativas de início de sessão"
+
+msgid "Slow down a moment."
+msgstr "Abrande um momento."
+
+msgid "Try again shortly"
+msgstr "Tente novamente em breve"
+
+msgid "You have sent several messages recently. Please wait a few minutes before sending another."
+msgstr "Enviou várias mensagens recentemente. Aguarde alguns minutos antes de enviar outra."
+
+msgid "If this keeps happening, reset your password from the sign-in page."
+msgstr "Se isto continuar a acontecer, redefina a sua palavra-passe na página de entrada."
+
+msgid "+ Add list"
+msgstr "+ Adicionar lista"
+
+msgid "A list share lets someone edit that one list without seeing the rest of the board."
+msgstr "Partilhar uma lista permite que alguém edite apenas essa lista sem ver o resto do quadro."
+
+msgid "Access"
+msgstr "Acesso"
+
+msgid "across {0}, {1} done"
+msgstr "em {0}, {1} concluídas"
+
+msgid "Actions for {0}"
+msgstr "Ações para {0}"
+
+msgid "Activity"
+msgstr "Atividade"
+
+msgid "Add a comment"
+msgstr "Adicionar um comentário"
+
+msgid "Add an email address"
+msgstr "Adicionar um endereço de e-mail"
+
+msgid "Add an email address below to secure your account."
+msgstr "Adicione um endereço de e-mail abaixo para proteger a sua conta."
+
+msgid "Add email"
+msgstr "Adicionar e-mail"
+
+msgid "Add label"
+msgstr "Adicionar etiqueta"
+
+msgid "Add member"
+msgstr "Adicionar membro"
+
+msgid "Add task"
+msgstr "Adicionar tarefa"
+
+msgid "Add Task"
+msgstr "Adicionar tarefa"
+
+msgid "Added “{0}”"
+msgstr "“{0}” adicionado"
+
+msgid "Added {0} to workspace"
+msgstr "{0} adicionado ao espaço de trabalho"
+
+msgid "Added label “{0}”"
+msgstr "Etiqueta “{0}” adicionada"
+
+msgid "Admin"
+msgstr "Administrador"
+
+msgid "Admins manage this workspace, its members and boards. Members can view boards shared with the workspace. The email must belong to an existing Astute account."
+msgstr "Os administradores gerem este espaço de trabalho, os seus membros e quadros. Os membros podem ver os quadros partilhados com o espaço. O e-mail tem de pertencer a uma conta Astute existente."
+
+msgid "All"
+msgstr "Tudo"
+
+msgid "All labels"
+msgstr "Todas as etiquetas"
+
+msgid "All lists"
+msgstr "Todas as listas"
+
+msgid "Alternative options"
+msgstr "Outras opções"
+
+msgid "Analytics"
+msgstr "Análise"
+
+msgid "and expires on"
+msgstr "e expira em"
+
+msgid "Applied “{0}” · {1} lists and {2} cards added"
+msgstr "“{0}” aplicado · {1} listas e {2} cartões adicionados"
+
+msgid "Apply “{0}” to “{1}”?"
+msgstr "Aplicar “{0}” a “{1}”?"
+
+msgid "Apply to this board"
+msgstr "Aplicar a este quadro"
+
+msgid "Approved"
+msgstr "Aprovado"
+
+msgid "Archive “{0}”?"
+msgstr "Arquivar “{0}”?"
+
+msgid "Archive board"
+msgstr "Arquivar quadro"
+
+msgid "Archived {3}"
+msgstr "{3} arquivado"
+
+msgid "Archived boards"
+msgstr "Quadros arquivados"
+
+msgid "Archived workspace “{0}”"
+msgstr "Espaço de trabalho “{0}” arquivado"
+
+msgid "Are you sure?"
+msgstr "Tem a certeza?"
+
+msgid "Ask"
+msgstr "Perguntar"
+
+msgid "Assigned to {0}"
+msgstr "Atribuído a {0}"
+
+msgid "Assigned to me"
+msgstr "Atribuído a mim"
+
+msgid "Assigned to: {0}."
+msgstr "Atribuído a: {0}."
+
+msgid "Assignee(s)"
+msgstr "Responsável(is)"
+
+msgid "Astute home"
+msgstr "Início do Astute"
+
+msgid "Astute Pro is not on sale yet. Everything in this workspace is already unlocked."
+msgstr "O Astute Pro ainda não está à venda. Tudo neste espaço de trabalho já está desbloqueado."
+
+msgid "Audit · {0}"
+msgstr "Auditoria · {0}"
+
+msgid "Audit log"
+msgstr "Registo de auditoria"
+
+msgid "Awaiting approval"
+msgstr "A aguardar aprovação"
+
+msgid "Board"
+msgstr "Quadro"
+
+msgid "Board actions"
+msgstr "Ações do quadro"
+
+msgid "Board name"
+msgstr "Nome do quadro"
+
+msgid "Board type"
+msgstr "Tipo de quadro"
+
+msgid "Board type menu"
+msgstr "Menu do tipo de quadro"
+
+msgid "Board view"
+msgstr "Vista do quadro"
+
+msgid "Board: {1}"
+msgstr "Quadro: {1}"
+
+msgid "Boards"
+msgstr "Quadros"
+
+msgid "Boards · Astute"
+msgstr "Quadros · Astute"
+
+msgid "Built-in"
+msgstr "Integrado"
+
+msgid "By priority"
+msgstr "Por prioridade"
+
+msgid "Calendar"
+msgstr "Calendário"
+
+msgid "Can edit"
+msgstr "Pode editar"
+
+msgid "Can edit cards in this list"
+msgstr "Pode editar cartões nesta lista"
+
+msgid "Card in"
+msgstr "Cartão em"
+
+msgid "Card title"
+msgstr "Título do cartão"
+
+msgid "Cards"
+msgstr "Cartões"
+
+msgid "Changed your mind? You can turn emails back on any time in your notification settings."
+msgstr "Mudou de ideias? Pode voltar a ativar os e-mails a qualquer momento nas definições de notificações."
+
+msgid "Changes will appear here as your team works."
+msgstr "As alterações aparecerão aqui à medida que a sua equipa trabalha."
+
+msgid "Clear done cards"
+msgstr "Limpar cartões concluídos"
+
+msgid "Cleared {0} done {1}"
+msgstr "{0} {1} concluídos limpos"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Close boards"
+msgstr "Fechar quadros"
+
+msgid "Close card"
+msgstr "Fechar cartão"
+
+msgid "Close dialog"
+msgstr "Fechar caixa de diálogo"
+
+msgid "Collapse sidebar"
+msgstr "Recolher barra lateral"
+
+msgid "Column {0} of {1}{2}"
+msgstr "Coluna {0} de {1}{2}"
+
+msgid "Command palette"
+msgstr "Paleta de comandos"
+
+msgid "Commands"
+msgstr "Comandos"
+
+msgid "Comment can be at most {0} characters."
+msgstr "Um comentário pode ter no máximo {0} caracteres."
+
+msgid "Community activity"
+msgstr "Atividade da comunidade"
+
+msgid "Completed - next occurrence {0}"
+msgstr "Concluído - próxima ocorrência {0}"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Confirm access"
+msgstr "Confirmar acesso"
+
+msgid "Confirm access · Astute"
+msgstr "Confirmar acesso · Astute"
+
+msgid "Confirm email"
+msgstr "Confirmar e-mail"
+
+msgid "Confirm email address"
+msgstr "Confirmar endereço de e-mail"
+
+msgid "Confirm email address · Astute"
+msgstr "Confirmar endereço de e-mail · Astute"
+
+msgid "Continue with"
+msgstr "Continuar com"
+
+msgid "Could not load preferences"
+msgstr "Não foi possível carregar as preferências"
+
+msgid "Could not load the audit log"
+msgstr "Não foi possível carregar o registo de auditoria"
+
+msgid "Could not load this workspace"
+msgstr "Não foi possível carregar este espaço de trabalho"
+
+msgid "Could not save preferences."
+msgstr "Não foi possível guardar as preferências."
+
+msgid "Create"
+msgstr "Criar"
+
+msgid "Create a board from the sidebar to start."
+msgstr "Crie um quadro a partir da barra lateral para começar."
+
+msgid "Create a board from the sidebar, then your analytics will show up here."
+msgstr "Crie um quadro a partir da barra lateral e as suas estatísticas aparecerão aqui."
+
+msgid "Create guest link"
+msgstr "Criar ligação de convidado"
+
+msgid "Create workspace"
+msgstr "Criar espaço de trabalho"
+
+msgid "Created “{0}”"
+msgstr "“{0}” criado"
+
+msgid "Created “{0}” from “{1}”"
+msgstr "“{0}” criado a partir de “{1}”"
+
+msgid "Created by: {0}."
+msgstr "Criado por: {0}."
+
+msgid "Created workspace “{0}”"
+msgstr "Espaço de trabalho “{0}” criado"
+
+msgid "Custom {0} color"
+msgstr "Cor {0} personalizada"
+
+msgid "Custom {0} color {1}, selected"
+msgstr "Cor {0} personalizada {1}, selecionada"
+
+msgid "Custom board color {0}, selected"
+msgstr "Cor de quadro personalizada {0}, selecionada"
+
+msgid "Custom color: {0}"
+msgstr "Cor personalizada: {0}"
+
+msgid "Custom column color {0}, selected"
+msgstr "Cor de coluna personalizada {0}, selecionada"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Delete “{0}”?"
+msgstr "Eliminar “{0}”?"
+
+msgid "Delete comment by {1}"
+msgstr "Eliminar comentário de {1}"
+
+msgid "Delete forever"
+msgstr "Eliminar para sempre"
+
+msgid "Delete list"
+msgstr "Eliminar lista"
+
+msgid "Delete template “{0}”?"
+msgstr "Eliminar modelo “{0}”?"
+
+msgid "Deleted {2}"
+msgstr "{2} eliminado"
+
+msgid "Deleted {3}"
+msgstr "{3} eliminado"
+
+msgid "Deleted label “{0}”"
+msgstr "Etiqueta “{0}” eliminada"
+
+msgid "Deleted template “{0}”"
+msgstr "Modelo “{0}” eliminado"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Dismiss upgrade banner"
+msgstr "Fechar o banner de atualização"
+
+msgid "Does not repeat"
+msgstr "Não se repete"
+
+msgid "Done"
+msgstr "Concluído"
+
+msgid "Drag cards between lists."
+msgstr "Arraste cartões entre listas."
+
+msgid "Due {0}"
+msgstr "Vence {0}"
+
+msgid "Due {0}."
+msgstr "Vence {0}."
+
+msgid "Due {1}"
+msgstr "Vence {1}"
+
+msgid "Due date"
+msgstr "Data de vencimento"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit comment"
+msgstr "Editar comentário"
+
+msgid "Edit comment by {1}"
+msgstr "Editar comentário de {1}"
+
+msgid "edited {0}"
+msgstr "editado {0}"
+
+msgid "Editor · add and edit cards"
+msgstr "Editor · adicionar e editar cartões"
+
+msgid "Editor links must target one list. Leave expiry blank to keep the link until you revoke it."
+msgstr "As ligações de editor têm de apontar para uma única lista. Deixe a expiração em branco para manter a ligação até a revogar."
+
+msgid "Editors add and edit cards. Viewers can read everything but cannot change it. People without an account get an email invitation they can accept after signing up."
+msgstr "Os editores adicionam e editam cartões. Os leitores podem ver tudo mas não alterar. Quem não tem conta recebe um convite por e-mail que pode aceitar após o registo."
+
+msgid "Email notification types"
+msgstr "Tipos de notificação por e-mail"
+
+msgid "Empty trash"
+msgstr "Esvaziar reciclagem"
+
+msgid "Enter your password to continue."
+msgstr "Introduza a sua palavra-passe para continuar."
+
+msgid "Every day"
+msgstr "Todos os dias"
+
+msgid "Every month"
+msgstr "Todos os meses"
+
+msgid "Every week"
+msgstr "Todas as semanas"
+
+msgid "Existing links"
+msgstr "Ligações existentes"
+
+msgid "Expires after (days)"
+msgstr "Expira após (dias)"
+
+msgid "Explore plans"
+msgstr "Explorar planos"
+
+msgid "Explore the Pro preview or find out how to support the app."
+msgstr "Explore a pré-visualização do Pro ou saiba como apoiar a aplicação."
+
+msgid "Export board"
+msgstr "Exportar quadro"
+
+msgid "Exported \"{0}\""
+msgstr "\"{0}\" exportado"
+
+msgid "Filter by label"
+msgstr "Filtrar por etiqueta"
+
+msgid "Filter cards"
+msgstr "Filtrar cartões"
+
+msgid "For your security this address is temporarily blocked after repeated failed\n      passwords. Wait a few minutes, then try again."
+msgstr "Para sua segurança, este endereço é bloqueado temporariamente após várias palavras-passe falhadas. Aguarde alguns minutos e tente novamente."
+
+msgid "From"
+msgstr "De"
+
+msgid "Go to {0}"
+msgstr "Ir para {0}"
+
+msgid "Go to Astute"
+msgstr "Ir para Astute"
+
+msgid "Go to email settings"
+msgstr "Ir para as definições de e-mail"
+
+msgid "Got it"
+msgstr "Entendido"
+
+msgid "Guest"
+msgstr "Convidado"
+
+msgid "Guest access to {0}"
+msgstr "Acesso de convidado a {0}"
+
+msgid "Hand over “{0}” to another Astute account. They become the board owner; you stay on the board as an admin."
+msgstr "Transfira “{0}” para outra conta Astute. Essa conta passa a ser proprietária do quadro; a sua conta fica como administradora."
+
+msgid "Home"
+msgstr "Início"
+
+msgid "Imported {0} {1}, {2} {3}{4}"
+msgstr "{0} {1} importados, {2} {3}{4}"
+
+msgid "in {0}"
+msgstr "em {0}"
+
+msgid "Invitation created for {0}, but the email could not be sent."
+msgstr "Convite criado para {0}, mas não foi possível enviar o e-mail."
+
+msgid "Invitation sent to {0}"
+msgstr "Convite enviado para {0}"
+
+msgid "Invite"
+msgstr "Convidar"
+
+msgid "Invited {0} as {1}"
+msgstr "{0} convidado como {1}"
+
+msgid "Invited as {0}"
+msgstr "Convidado como {0}"
+
+msgid "Invited to edit {0}"
+msgstr "Convidado para editar {0}"
+
+msgid "is an email address for"
+msgstr "é um endereço de e-mail de"
+
+msgid "Jump to {0}"
+msgstr "Ir para {0}"
+
+msgid "Kanban view"
+msgstr "Vista Kanban"
+
+msgid "Keep them on"
+msgstr "Manter ativados"
+
+msgid "Keep your account secure"
+msgstr "Proteja a sua conta"
+
+msgid "Label and assignee filters"
+msgstr "Filtros de etiquetas e responsáveis"
+
+msgid "Label name"
+msgstr "Nome da etiqueta"
+
+msgid "Labels"
+msgstr "Etiquetas"
+
+msgid "Labels are managed by the board owner or an admin."
+msgstr "As etiquetas são geridas pelo proprietário ou por um administrador do quadro."
+
+msgid "Labels are shared across every card on this board. Pick any color and add as many as you need."
+msgstr "As etiquetas são partilhadas em todos os cartões deste quadro. Escolha qualquer cor e adicione quantas precisar."
+
+msgid "Labels on this board"
+msgstr "Etiquetas deste quadro"
+
+msgid "Labels: {0}."
+msgstr "Etiquetas: {0}."
+
+msgid "Leave blank for no password"
+msgstr "Deixe em branco para não usar palavra-passe"
+
+msgid "Leave this field empty"
+msgstr "Deixe este campo vazio"
+
+msgid "Link unavailable"
+msgstr "Ligação indisponível"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "list {0}"
+msgstr "lista {0}"
+
+msgid "List view"
+msgstr "Vista de lista"
+
+msgid "List: {2}"
+msgstr "Lista: {2}"
+
+msgid "Lists"
+msgstr "Listas"
+
+msgid "Lists on this board"
+msgstr "Listas deste quadro"
+
+msgid "Loading audit log…"
+msgstr "A carregar registo de auditoria…"
+
+msgid "Loading calendar…"
+msgstr "A carregar calendário…"
+
+msgid "Loading comments…"
+msgstr "A carregar comentários…"
+
+msgid "Loading guest links…"
+msgstr "A carregar ligações de convidado…"
+
+msgid "Loading notifications…"
+msgstr "A carregar notificações…"
+
+msgid "Loading preferences…"
+msgstr "A carregar preferências…"
+
+msgid "Loading templates…"
+msgstr "A carregar modelos…"
+
+msgid "Loading transfer options…"
+msgstr "A carregar opções de transferência…"
+
+msgid "Loading workspace…"
+msgstr "A carregar espaço de trabalho…"
+
+msgid "Loading…"
+msgstr "A carregar…"
+
+msgid "Make personal board"
+msgstr "Tornar quadro pessoal"
+
+msgid "Make primary"
+msgstr "Definir como principal"
+
+msgid "Make team board"
+msgstr "Tornar quadro de equipa"
+
+msgid "Manage"
+msgstr "Gerir"
+
+msgid "Manage “{0}” and who can collaborate inside it."
+msgstr "Gira “{0}” e quem pode colaborar nele."
+
+msgid "Manage {1} workspace"
+msgstr "Gerir o espaço de trabalho {1}"
+
+msgid "Manage email addresses"
+msgstr "Gerir endereços de e-mail"
+
+msgid "Manage labels"
+msgstr "Gerir etiquetas"
+
+msgid "Manage workspace"
+msgstr "Gerir espaço de trabalho"
+
+msgid "Mark all read"
+msgstr "Marcar tudo como lido"
+
+msgid "Mark complete"
+msgstr "Marcar como concluído"
+
+msgid "Member"
+msgstr "Membro"
+
+msgid "Members"
+msgstr "Membros"
+
+msgid "More"
+msgstr "Mais"
+
+msgid "Move quickly"
+msgstr "Mover-se depressa"
+
+msgid "Move to list"
+msgstr "Mover para a lista"
+
+msgid "Moved to {0}"
+msgstr "Movido para {0}"
+
+msgid "My Tasks"
+msgstr "As minhas tarefas"
+
+msgid "My Tasks: show tasks assigned to you"
+msgstr "As minhas tarefas: mostrar tarefas atribuídas a si"
+
+msgid "My workspace"
+msgstr "O meu espaço de trabalho"
+
+msgid "Navigate"
+msgstr "Navegar"
+
+msgid "New board"
+msgstr "Novo quadro"
+
+msgid "New label"
+msgstr "Nova etiqueta"
+
+msgid "New label color"
+msgstr "Cor da nova etiqueta"
+
+msgid "New owner's email"
+msgstr "E-mail do novo proprietário"
+
+msgid "New task"
+msgstr "Nova tarefa"
+
+msgid "New Task"
+msgstr "Nova tarefa"
+
+msgid "No {0} yet."
+msgstr "Ainda não há {0}."
+
+msgid "No {0}."
+msgstr "Sem {0}."
+
+msgid "No audit events yet"
+msgstr "Ainda não há eventos de auditoria"
+
+msgid "No board selected"
+msgstr "Nenhum quadro selecionado"
+
+msgid "No boards yet"
+msgstr "Ainda não há quadros"
+
+msgid "No boards yet. Use New board to add one."
+msgstr "Ainda não há quadros. Use Novo quadro para adicionar um."
+
+msgid "No comments yet. Start the conversation."
+msgstr "Ainda não há comentários. Comece a conversa."
+
+msgid "No email addresses"
+msgstr "Sem endereços de e-mail"
+
+msgid "Not"
+msgstr "Não"
+
+msgid "Not verified yet"
+msgstr "Ainda não verificada"
+
+msgid "Nothing to update."
+msgstr "Nada para atualizar."
+
+msgid "Notifications, {0} unread"
+msgstr "Notificações, {0} não lidas"
+
+msgid "Offline data cleared"
+msgstr "Dados offline limpos"
+
+msgid "on the board"
+msgstr "no quadro"
+
+msgid "Only the workspace owner or an admin can manage members and settings."
+msgstr "Apenas o proprietário do espaço de trabalho ou um administrador pode gerir membros e definições."
+
+msgid "open"
+msgstr "abertos"
+
+msgid "Open"
+msgstr "Aberto"
+
+msgid "Open a board first to manage guest links."
+msgstr "Abra primeiro um quadro para gerir as ligações de convidado."
+
+msgid "Open a board first to transfer it."
+msgstr "Abra primeiro um quadro para o transferir."
+
+msgid "Open the card"
+msgstr "Abrir o cartão"
+
+msgid "Open the command palette (Ctrl+K)"
+msgstr "Abrir a paleta de comandos (Ctrl+K)"
+
+msgid "Open workspace"
+msgstr "Abrir espaço de trabalho"
+
+msgid "or continue with"
+msgstr "ou continuar com"
+
+msgid "Overdue. Was due {0}."
+msgstr "Atrasada. Vencia em {0}."
+
+msgid "P1 · High"
+msgstr "P1 · Alta"
+
+msgid "P2 · Medium"
+msgstr "P2 · Média"
+
+msgid "P3 · Low"
+msgstr "P3 · Baixa"
+
+msgid "Password (optional)"
+msgstr "Palavra-passe (opcional)"
+
+msgid "People"
+msgstr "Pessoas"
+
+msgid "People with access"
+msgstr "Pessoas com acesso"
+
+msgid "Permanently delete list: {5}"
+msgstr "Eliminar permanentemente a lista: {5}"
+
+msgid "Personal"
+msgstr "Pessoal"
+
+msgid "Personal board"
+msgstr "Quadro pessoal"
+
+msgid "Plan. Organise. Get more done."
+msgstr "Planeie. Organize. Faça mais."
+
+msgid "Please confirm that"
+msgstr "Confirme que"
+
+msgid "Please reauthenticate to safeguard your account."
+msgstr "Volte a autenticar-se para proteger a sua conta."
+
+msgid "Please try again."
+msgstr "Tente novamente."
+
+msgid "Post comment"
+msgstr "Publicar comentário"
+
+msgid "Preferences saved"
+msgstr "Preferências guardadas"
+
+msgid "Primary"
+msgstr "Principal"
+
+msgid "Priority"
+msgstr "Prioridade"
+
+msgid "Private board"
+msgstr "Quadro privado"
+
+msgid "Pro and donation options are previews and are not available to purchase yet."
+msgstr "As opções Pro e de donativo são pré-visualizações e ainda não estão disponíveis para compra."
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Remove {0}?"
+msgstr "Remover {0}?"
+
+msgid "Remove {5}"
+msgstr "Remover {5}"
+
+msgid "Remove access for {3}"
+msgstr "Remover acesso a {3}"
+
+msgid "Remove member"
+msgstr "Remover membro"
+
+msgid "Rename board"
+msgstr "Mudar o nome do quadro"
+
+msgid "Rename list"
+msgstr "Mudar o nome da lista"
+
+msgid "Repeat"
+msgstr "Repetir"
+
+msgid "Repeats {0}"
+msgstr "Repete {0}"
+
+msgid "Repeats {0}."
+msgstr "Repete {0}."
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Restore or permanently delete cards and lists. Archived boards can be restored here, but Empty trash will not delete them."
+msgstr "Restaure ou elimine permanentemente cartões e listas. Os quadros arquivados podem ser restaurados aqui, mas Esvaziar reciclagem não os elimina."
+
+msgid "Revoke"
+msgstr "Revogar"
+
+msgid "Role"
+msgstr "Função"
+
+msgid "Role for {1}"
+msgstr "Função de {1}"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save “{0}” as a template"
+msgstr "Guardar “{0}” como modelo"
+
+msgid "Save template"
+msgstr "Guardar modelo"
+
+msgid "Saved “{0}” as a template"
+msgstr "“{0}” guardado como modelo"
+
+msgid "Saved label “{0}”"
+msgstr "Etiqueta “{0}” guardada"
+
+msgid "Search"
+msgstr "Pesquisar"
+
+msgid "Search commands"
+msgstr "Pesquisar comandos"
+
+msgid "Search results"
+msgstr "Resultados da pesquisa"
+
+msgid "Search tasks"
+msgstr "Pesquisar tarefas"
+
+msgid "Search tasks, boards, or teammates"
+msgstr "Pesquisar tarefas, quadros ou colegas"
+
+msgid "Search tasks, boards, or teammates…"
+msgstr "Pesquisar tarefas, quadros ou colegas…"
+
+msgid "See every card with a due date across your boards and lists."
+msgstr "Veja todos os cartões com data de vencimento nos seus quadros e listas."
+
+msgid "See what’s planned for Pro and how to support Astute."
+msgstr "Descubra o que está previsto para o Pro e como apoiar o Astute."
+
+msgid "See what’s planned for Pro and how to support the app."
+msgstr "Descubra o que está previsto para o Pro e como apoiar a aplicação."
+
+msgid "Select an address, then choose what to do with it."
+msgstr "Selecione um endereço e escolha o que fazer com ele."
+
+msgid "Send verification code"
+msgstr "Enviar código de verificação"
+
+msgid "Sending from"
+msgstr "A enviar de"
+
+msgid "Share"
+msgstr "Partilhar"
+
+msgid "Share “{0}” with someone outside the workspace using a link. Viewer links are read-only; editor links let a guest add and edit cards in one list."
+msgstr "Partilhe “{0}” com alguém fora do espaço de trabalho através de uma ligação. As ligações de leitor são apenas de leitura; as de editor permitem a um convidado adicionar e editar cartões numa lista."
+
+msgid "Share this list"
+msgstr "Partilhar esta lista"
+
+msgid "Share with workspace"
+msgstr "Partilhar com o espaço de trabalho"
+
+msgid "Shared board"
+msgstr "Quadro partilhado"
+
+msgid "Shared list:"
+msgstr "Lista partilhada:"
+
+msgid "Shared with {0}"
+msgstr "Partilhado com {0}"
+
+msgid "Shared with me"
+msgstr "Partilhado comigo"
+
+msgid "Short description (optional)"
+msgstr "Breve descrição (opcional)"
+
+msgid "Show {0} cards"
+msgstr "Mostrar {0} cartões"
+
+msgid "Signing in…"
+msgstr "A entrar…"
+
+msgid "Single-list access"
+msgstr "Acesso a uma única lista"
+
+msgid "Some saved data could not be removed from this browser."
+msgstr "Alguns dados guardados não puderam ser removidos deste navegador."
+
+msgid "Sort by {0}"
+msgstr "Ordenar por {0}"
+
+msgid "Sort:"
+msgstr "Ordenar:"
+
+msgid "Sort: {0}"
+msgstr "Ordenar: {0}"
+
+msgid "Sort: Manual"
+msgstr "Ordenar: Manual"
+
+msgid "Start from a reusable set of lists, labels and cards, or save this board for later."
+msgstr "Comece a partir de um conjunto reutilizável de listas, etiquetas e cartões, ou guarde este quadro para mais tarde."
+
+msgid "Subtasks"
+msgstr "Subtarefas"
+
+msgid "Syncing {0} saved {1}…"
+msgstr "A sincronizar {0} {1} guardadas…"
+
+msgid "Task title"
+msgstr "Título da tarefa"
+
+msgid "Tasks by list"
+msgstr "Tarefas por lista"
+
+msgid "Team board"
+msgstr "Quadro de equipa"
+
+msgid "Template name"
+msgstr "Nome do modelo"
+
+msgid "Templates"
+msgstr "Modelos"
+
+msgid "The audit log records key changes across this {0}."
+msgstr "O registo de auditoria registra as alterações principais neste {0}."
+
+msgid "The latest {0} {1}, newest first."
+msgstr "Os últimos {0} {1}, do mais recente para o mais antigo."
+
+msgid "The new owner must already have an Astute account. This cannot be undone from this screen."
+msgstr "O novo proprietário já tem de ter uma conta Astute. Isto não pode ser anulado neste ecrã."
+
+msgid "This adds {0} {1}{2} to your workspace. Existing boards stay untouched."
+msgstr "Isto adiciona {0} {1}{2} ao seu espaço de trabalho. Os quadros existentes ficam intactos."
+
+msgid "This email address cannot be confirmed."
+msgstr "Este endereço de e-mail não pode ser confirmado."
+
+msgid "This is where you sign in and receive notifications. Change your primary address or add another one below."
+msgstr "É com este endereço que inicia sessão e recebe notificações. Altere o seu endereço principal ou adicione outro abaixo."
+
+msgid "This unsubscribe link is invalid or has expired."
+msgstr "Esta ligação de cancelamento de subscrição é inválida ou expirou."
+
+msgid "This verification request expired or is invalid. Please request a new verification code."
+msgstr "Este pedido de verificação expirou ou é inválido. Peça um novo código de verificação."
+
+msgid "This verification request is no longer valid."
+msgstr "Este pedido de verificação já não é válido."
+
+msgid "To"
+msgstr "Para"
+
+msgid "Todo-List"
+msgstr "Astute"
+
+msgid "Total tasks"
+msgstr "Total de tarefas"
+
+msgid "Transfer “{0}”?"
+msgstr "Transferir “{0}”?"
+
+msgid "Transfer ownership"
+msgstr "Transferir propriedade"
+
+msgid "Transferred “{0}” to {1}"
+msgstr "“{0}” transferido para {1}"
+
+msgid "Try again"
+msgstr "Tentar novamente"
+
+msgid "Tune Astute for slower connections, smaller devices or shared computers."
+msgstr "Ajuste o Astute para ligações lentas, dispositivos pequenos ou computadores partilhados."
+
+msgid "Turn off"
+msgstr "Desativar"
+
+msgid "Turn off emails"
+msgstr "Desativar e-mails"
+
+msgid "Turn review on"
+msgstr "Ativar revisão"
+
+msgid "Type a command…"
+msgstr "Escreva um comando…"
+
+msgid "Unable to confirm"
+msgstr "Não é possível confirmar"
+
+msgid "Unassigned"
+msgstr "Sem atribuição"
+
+msgid "Undo"
+msgstr "Anular"
+
+msgid "Unlock more power with premium features."
+msgstr "Desbloqueie mais potencial com funcionalidades premium."
+
+msgid "Unsubscribe"
+msgstr "Cancelar subscrição"
+
+msgid "Unsubscribe · Astute"
+msgstr "Cancelar subscrição · Astute"
+
+msgid "Unsubscribe from these emails"
+msgstr "Cancelar subscrição destes e-mails"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "updated a card you follow."
+msgstr "atualizou um cartão que segue."
+
+msgid "Upgrade to Pro"
+msgstr "Atualizar para Pro"
+
+msgid "Use"
+msgstr "Usar"
+
+msgid "Use another way to confirm it's you."
+msgstr "Use outra forma de confirmar que é você."
+
+msgid "Used for sign in and notifications"
+msgstr "Usada para início de sessão e notificações"
+
+msgid "Verified address"
+msgstr "Endereço verificado"
+
+msgid "View audit log"
+msgstr "Ver registo de auditoria"
+
+msgid "View only"
+msgstr "Apenas leitura"
+
+msgid "View plans"
+msgstr "Ver planos"
+
+msgid "View plans & support"
+msgstr "Ver planos e suporte"
+
+msgid "Viewer"
+msgstr "Leitor"
+
+msgid "Viewer · read only"
+msgstr "Leitor · apenas leitura"
+
+msgid "Visibility"
+msgstr "Visibilidade"
+
+msgid "We'll email a 6-digit verification code to the new address."
+msgstr "Enviaremos um código de verificação de 6 dígitos para o novo endereço."
+
+msgid "What needs doing?"
+msgstr "O que é preciso fazer?"
+
+msgid "Workspace"
+msgstr "Espaço de trabalho"
+
+msgid "Workspace name"
+msgstr "Nome do espaço de trabalho"
+
+msgid "Workspace role"
+msgstr "Função no espaço de trabalho"
+
+msgid "Workspace templates"
+msgstr "Modelos do espaço de trabalho"
+
+msgid "Workspaces"
+msgstr "Espaços de trabalho"
+
+msgid "Workspaces and boards"
+msgstr "Espaços de trabalho e quadros"
+
+msgid "Write a comment… Use @name or @email to mention someone"
+msgstr "Escreva um comentário… Use @nome ou @email para mencionar alguém"
+
+msgid "You are unsubscribed from"
+msgstr "Foi removido da subscrição de"
+
+msgid "You can fine-tune every email from your notification settings."
+msgstr "Pode ajustar cada e-mail nas definições de notificações."
+
+msgid "You have view-only access to comments on this card."
+msgstr "Tem acesso apenas de leitura aos comentários deste cartão."
+
+msgid "You need to sign in to change other notification settings."
+msgstr "Tem de iniciar sessão para alterar outras definições de notificações."
+
+msgid "You'll stay signed in on this device after changing it."
+msgstr "Continuará com a sessão iniciada neste dispositivo depois de a alterar."
+
+msgid "You're all caught up."
+msgstr "Está em dia."
+
+msgid "You're offline. {0} {1} saved on this device and will sync when you reconnect."
+msgstr "Está offline. {0} {1} guardadas neste dispositivo e serão sincronizadas quando voltar a ligar-se."
+
+msgid "You're signed in as"
+msgstr "Tem sessão iniciada como"
+
+msgid "you@example.com"
+msgstr "voce@exemplo.com"
+
+msgid ", but this invitation was sent to"
+msgstr ", mas este convite foi enviado para"
+
+msgid ", or share an idea on the"
+msgstr ", ou partilhe uma ideia na"
+
+msgid "? Sign out"
+msgstr "? Sair"
+
+msgid ". Found something broken instead? Use the"
+msgstr ". Encontrou algo avariado? Use o"
+
+msgid ". Looking for the help pages? Open the"
+msgstr ". Procura as páginas de ajuda? Abra a"
+
+msgid "“{0}” and its cards will be permanently deleted. This cannot be undone."
+msgstr "“{0}” e os seus cartões serão eliminados permanentemente. Isto não pode ser anulado."
+
+msgid "“{0}” archived"
+msgstr "“{0}” arquivado"
+
+msgid "“{0}” moved to trash"
+msgstr "“{0}” movido para a reciclagem"
+
+msgid "“{0}” will be permanently deleted. This cannot be undone."
+msgstr "“{0}” será eliminado permanentemente. Isto não pode ser anulado."
+
+msgid "{0} {1} for “{2}”"
+msgstr "{0} {1} para “{2}”"
+
+msgid "{0} {1} synced"
+msgstr "{0} {1} sincronizadas"
+
+msgid "{0} {1}, {2} {3} added"
+msgstr "{0} {1}, {2} {3} adicionadas"
+
+msgid "{0} board"
+msgstr "{0} quadro"
+
+msgid "{0} board color"
+msgstr "Cor do quadro {0}"
+
+msgid "{0} board, board type menu"
+msgstr "{0} quadro, menu do tipo de quadro"
+
+msgid "{0} column color"
+msgstr "Cor da coluna {0}"
+
+msgid "{0} list"
+msgstr "{0} lista"
+
+msgid "{0} more"
+msgstr "mais {0}"
+
+msgid "{0} of {1} done"
+msgstr "{0} de {1} concluídas"
+
+msgid "{0} of {1} subtasks done."
+msgstr "{0} de {1} subtarefas concluídas."
+
+msgid "{0} Only the board owner can change who has access."
+msgstr "{0} Apenas o proprietário do quadro pode alterar quem tem acesso."
+
+msgid "{0} open of {1}"
+msgstr "{0} abertas de {1}"
+
+msgid "{0} overdue"
+msgstr "{0} atrasadas"
+
+msgid "{0} pending"
+msgstr "{0} pendentes"
+
+msgid "{0} priority"
+msgstr "Prioridade {0}"
+
+msgid "{0} priority."
+msgstr "Prioridade {0}."
+
+msgid "{0} registered members. {1} active in the last few minutes. Names are never shown."
+msgstr "{0} membros registados. {1} ativos nos últimos minutos. Os nomes nunca são mostrados."
+
+msgid "{0} saved {1} attention before syncing."
+msgstr "{0} guardado {1} atenção antes de sincronizar."
+
+msgid "{0} viewing: {1}"
+msgstr "{0} a ver: {1}"
+
+msgid "{0} will become the owner and can manage members, sharing and deletion. You will remain as a board admin."
+msgstr "{0} passará a ser proprietário e poderá gerir membros, partilha e eliminação. A sua conta continuará como administradora do quadro."
+
+msgid "{0} workspace"
+msgstr "{0} espaço de trabalho"
+
+msgid "{0}, assigned to me"
+msgstr "{0}, atribuídas a mim"
+
+msgid "{0}, selected"
+msgstr "{0}, selecionado"
+
+msgid "{1} active now"
+msgstr "{1} ativos agora"
+
+msgid "{1} of {2} subtasks done"
+msgstr "{1} de {2} subtarefas concluídas"
+
+msgid "{1}Add a task"
+msgstr "{1}Adicionar uma tarefa"
+
+msgid "{1}View all"
+msgstr "{1}Ver tudo"
+
+msgid "{16} priority"
+msgstr "Prioridade {16}"
+
+msgid "{3} card: {4}"
+msgstr "{3} cartão: {4}"
+
+msgid "{5} (only you see this)"
+msgstr "{5} (só você vê isto)"
+
+msgid "{7} subtasks across this board."
+msgstr "{7} subtarefas neste quadro."
+
+msgid "are already turned off for"
+msgstr "já estão desativados para"
+
+msgid "are already turned off."
+msgstr "já estão desativados."
+
+msgid "as"
+msgstr "como"
+
+msgid "because it is already confirmed by a different account."
+msgstr "porque já foi confirmado por outra conta."
+
+msgid "for"
+msgstr "para"
+
+msgid "for commands"
+msgstr "para comandos"
+
+msgid "for commands."
+msgstr "para comandos."
+
+msgid "page, or browse the"
+msgstr "página, ou explore a"
+
+msgid "page."
+msgstr "página."
+
+msgid "role: {0}"
+msgstr "função: {0}"
+
+msgid "to send a new invitation."
+msgstr "para enviar um novo convite."
+
+msgid "when you create an account or sign in, and you'll join automatically."
+msgstr "quando criar uma conta ou iniciar sessão, e vai aderir automaticamente."
+
+msgid "Authentication"
+msgstr "Autenticação"
+
+msgid "Applies to your account and updates the interface right away."
+msgstr "Aplica-se à sua conta e atualiza a interface de imediato."
+
+msgid "{count} change is waiting to sync."
+msgstr "{count} alteração está à espera de sincronização."
+
+msgid "{count} changes are waiting to sync."
+msgstr "{count} alterações estão à espera de sincronização."
+
+msgid "No changes are waiting to sync."
+msgstr "Não há alterações à espera de sincronização."
+
+msgid "e.g. 7"
+msgstr "ex.: 7"
+
+msgid "new-owner@example.com"
+msgstr "novo-proprietario@exemplo.com"
+
+msgid "teammate@example.com"
+msgstr "colega@exemplo.com"

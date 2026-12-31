@@ -63,23 +63,23 @@ function formatDetail(detail: Record<string, unknown>): string {
   if (!detail || typeof detail !== "object") return "";
   const parts: string[] = [];
   if (detail.from && detail.to) {
-    parts.push(`${String(detail.from)} → ${String(detail.to)}`);
+    parts.push(tHTML`${String(detail.from)} → ${String(detail.to)}`);
   }
   if (typeof detail.name === "string" && detail.name) parts.push(detail.name);
   if (typeof detail.title === "string" && detail.title) parts.push(detail.title);
   if (typeof detail.text === "string" && detail.text) parts.push(detail.text);
-  if (typeof detail.role === "string" && detail.role) parts.push(`role: ${detail.role}`);
+  if (typeof detail.role === "string" && detail.role) parts.push(tHTML`role: ${detail.role}`);
   if (typeof detail.email === "string" && detail.email) parts.push(detail.email);
   if (typeof detail.lists_created === "number" || typeof detail.items_created === "number") {
     const lists = Number(detail.lists_created ?? 0);
     const items = Number(detail.items_created ?? 0);
-    parts.push(`${lists} ${lists === 1 ? "list" : "lists"}, ${items} ${items === 1 ? "card" : "cards"} added`);
+    parts.push(tHTML`${lists} ${lists === 1 ? "list" : "lists"}, ${items} ${items === 1 ? "card" : "cards"} added`);
   }
   if (typeof detail.created_board === "boolean" && detail.created_board) {
     parts.push("created a new board");
   }
   if (typeof detail.list_id === "string" && detail.list_id) {
-    parts.push(`list ${detail.list_id.slice(0, 8)}`);
+    parts.push(tHTML`list ${detail.list_id.slice(0, 8)}`);
   }
   if (!parts.length) {
     for (const [key, value] of Object.entries(detail)) {
@@ -87,7 +87,7 @@ function formatDetail(detail: Record<string, unknown>): string {
       if (Array.isArray(value) && !value.length) continue;
       const rendered =
         typeof value === "object" ? JSON.stringify(value) : String(value);
-      parts.push(`${key.replace(/_/g, " ")}: ${rendered}`);
+      parts.push(tHTML`${key.replace(/_/g, " ")}: ${rendered}`);
       if (parts.length >= 3) break;
     }
   }
@@ -97,7 +97,7 @@ function formatDetail(detail: Record<string, unknown>): string {
 function auditEventHTML(event: AuditEventEntry): string {
   const actorName = event.actor?.name || event.actor?.email || "System";
   const detail = formatDetail(event.detail);
-  const boardPart = event.board ? ` in ${event.board.name}` : "";
+  const boardPart = event.board ? tHTML` in ${event.board.name}` : "";
   return `
     <li class="audit-row">
       ${avatarHTML(event.actor ?? { name: "System" }, {
@@ -109,7 +109,7 @@ function auditEventHTML(event: AuditEventEntry): string {
           <strong>${esc(actorName)}</strong>
           <span>${esc(actionLabel(event.action))}${esc(boardPart)}</span>
         </p>
-        ${detail ? `<p class="audit-detail">${esc(detail)}</p>` : ""}
+        ${detail ? tHTML`<p class="audit-detail">${esc(detail)}</p>` : ""}
         <p class="audit-meta">
           <span title="${esc(event.created_at)}">${esc(timeAgo(event.created_at))}</span>
           <code class="audit-action-code">${esc(event.action)}</code>
@@ -122,13 +122,13 @@ function renderAudit(): void {
   const body = $("#audit-modal-body");
   const title = $("#audit-modal-title");
   if (!body) return;
-  if (title) title.textContent = scope ? `Audit · ${scope.label}` : "Audit log";
+  if (title) title.textContent = scope ? tHTML`Audit · ${scope.label}` : "Audit log";
   if (loading && !events.length) {
-    body.innerHTML = `<p class="modal-lead">Loading audit log…</p>`;
+    body.innerHTML = tHTML`<p class="modal-lead">Loading audit log…</p>`;
     return;
   }
   if (loadError && !events.length) {
-    body.innerHTML = `
+    body.innerHTML = tHTML`
       <p class="modal-lead">The audit log records key changes across this ${
         scope?.kind === "workspace" ? "workspace" : "board"
       }.</p>
@@ -138,13 +138,13 @@ function renderAudit(): void {
         <button type="button" class="btn btn-line btn-sm" data-audit-retry>Try again</button>
       </div>`;
   } else if (!events.length) {
-    body.innerHTML = `
+    body.innerHTML = tHTML`
       <p class="modal-lead">The audit log records key changes across this ${
         scope?.kind === "workspace" ? "workspace" : "board"
       }.</p>
       <div class="empty-state"><strong>No audit events yet</strong>Changes will appear here as your team works.</div>`;
   } else {
-    body.innerHTML = `
+    body.innerHTML = tHTML`
       <p class="modal-lead">The latest ${events.length} ${
         events.length === 1 ? "event" : "events"
       }, newest first.</p>

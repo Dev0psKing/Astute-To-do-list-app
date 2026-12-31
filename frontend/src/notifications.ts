@@ -32,7 +32,7 @@ function updateBadge(): void {
   if (button) {
     button.setAttribute(
       "aria-label",
-      count > 0 ? `Notifications, ${count} unread` : "Notifications"
+      count > 0 ? tHTML`Notifications, ${count} unread` : "Notifications"
     );
   }
 }
@@ -49,7 +49,7 @@ function notificationRowHTML(entry: NotificationEntry): string {
       })}
       <span class="notification-copy">
         <span class="notification-message">${esc(entry.message)}</span>
-        <span class="notification-meta">${esc(actor ? `${actor} · ` : "")}${esc(
+        <span class="notification-meta">${esc(actor ? tHTML`${actor} · ` : "")}${esc(
           timeAgo(entry.created_at)
         )}</span>
       </span>
@@ -61,18 +61,18 @@ function renderNotificationsPanel(): void {
   const list = $("#notifications-list");
   if (!list) return;
   if (loading && !notifications.length) {
-    list.innerHTML = `<p class="notifications-empty">Loading notifications…</p>`;
+    list.innerHTML = tHTML`<p class="notifications-empty">Loading notifications…</p>`;
     return;
   }
   if (loadError && !notifications.length) {
-    list.innerHTML = `<div class="notifications-empty">
+    list.innerHTML = tHTML`<div class="notifications-empty">
         <p role="alert">${esc(loadError)}</p>
         <button type="button" class="btn btn-line btn-sm" data-notifications-retry>Try again</button>
       </div>`;
     return;
   }
   if (!notifications.length) {
-    list.innerHTML = `<p class="notifications-empty">You're all caught up.</p>`;
+    list.innerHTML = tHTML`<p class="notifications-empty">You're all caught up.</p>`;
     return;
   }
   list.innerHTML = notifications.map(notificationRowHTML).join("");

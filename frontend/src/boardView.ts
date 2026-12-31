@@ -199,7 +199,7 @@ function syncColumnChips(active: number, root: HTMLElement, count: number): void
   if (!switcher || !chipsEl) return;
   const titles = boardMetricTitles;
   const counts = boardMetricCounts;
-  const signature = titles.map((title, i) => `${title}${counts[i]}`).join("");
+  const signature = titles.map((title, i) => tHTML`${title}${counts[i]}`).join("");
   const isListView = root.dataset.view === "list";
   const switcherHidden = count === 0 || isListView;
   if (switcher.classList.contains("hidden") !== switcherHidden) {
@@ -310,7 +310,7 @@ function syncBoardDots(): void {
   syncColumnChips(active, root, count);
 
   const title = boardMetricTitles[active] ?? "";
-  const label = `Column ${active + 1} of ${count}${title ? `: ${title}` : ""}`;
+  const label = tHTML`Column ${active + 1} of ${count}${title ? tHTML`: ${title}` : ""}`;
   if (label !== boardDotsLabel) {
     boardDotsLabel = label;
     const labelEl = $("#board-dots-label");
@@ -349,9 +349,9 @@ function allCards(board: Board): TodoItem[] {
 function matchesQuery(item: TodoItem, query: string): boolean {
   if (!query) return true;
   const subtaskText = item.subtasks
-    .map((subtask) => `${subtask.text} ${subtask.notes ?? ""}`)
+    .map((subtask) => tHTML`${subtask.text} ${subtask.notes ?? ""}`)
     .join(" ");
-  const haystack = `${item.text} ${item.notes ?? ""} ${subtaskText}`;
+  const haystack = tHTML`${item.text} ${item.notes ?? ""} ${subtaskText}`;
   return haystack.toLowerCase().includes(query.toLowerCase());
 }
 
@@ -442,7 +442,7 @@ function renderHeader(board: Board | null): void {
     auditAction?.classList.add("hidden");
     transferAction?.classList.add("hidden");
     ["all", "open", "done"].forEach((filter) => {
-      const el = document.getElementById(`filter-count-${filter}`);
+      const el = document.getElementById(tHTML`filter-count-${filter}`);
       if (el) el.textContent = "0";
     });
     renderBoardFeatureFilters();
@@ -465,7 +465,7 @@ function renderHeader(board: Board | null): void {
     title.textContent = board.name;
     title.setAttribute(
       "aria-label",
-      state.assignedToMe ? `${board.name}, assigned to me` : board.name
+      state.assignedToMe ? tHTML`${board.name}, assigned to me` : board.name
     );
   }
   if (guestPill) guestPill.classList.toggle("hidden", board.role !== "guest");
@@ -476,7 +476,7 @@ function renderHeader(board: Board | null): void {
     if (workspaceName) workspaceName.textContent = displayName;
     if (presetWorkspace) {
       presetWorkspace.textContent = board.workspace?.name
-        ? `${displayName} workspace`
+        ? tHTML`${displayName} workspace`
         : "Unfiled boards";
     }
   }
@@ -487,8 +487,8 @@ function renderHeader(board: Board | null): void {
     if (presetGlyph) presetGlyph.textContent = isPersonal ? "P" : "T";
     if (presetLabelEl) presetLabelEl.textContent = label;
     presetPill.dataset.preset = preset;
-    presetPill.setAttribute("aria-label", `${label} board, board type menu`);
-    presetPill.title = `${label} board`;
+    presetPill.setAttribute("aria-label", tHTML`${label} board, board type menu`);
+    presetPill.title = tHTML`${label} board`;
     presetPill.classList.remove("hidden");
     presetMenu?.classList.remove("hidden");
     if (presetToggle) {
@@ -545,10 +545,10 @@ function renderHeader(board: Board | null): void {
 
   if (meta) {
     const hasFilters = Boolean(state.labelFilter || state.assignedToMe);
-    const listCountLabel = `${board.lists.length} ${board.lists.length === 1 ? "list" : "lists"}`;
+    const listCountLabel = tHTML`${board.lists.length} ${board.lists.length === 1 ? "list" : "lists"}`;
     const matchNote =
       query || hasFilters
-        ? ` <span class="meta-rest">${base.length} ${base.length === 1 ? "matching task" : "matching tasks"}</span>`
+        ? tHTML` <span class="meta-rest">${base.length} ${base.length === 1 ? "matching task" : "matching tasks"}</span>`
         : "";
     const overdue = board.lists.reduce(
       (n, list) => n + list.items.filter((item) => item.is_overdue).length,
@@ -556,20 +556,20 @@ function renderHeader(board: Board | null): void {
     );
     const tasksWord = open === 1 ? "task" : "tasks";
     const overdueHTML = overdue
-      ? ` <span class="meta-overdue-wrap"><span class="meta-dot" aria-hidden="true">•</span> <span class="meta-overdue">${overdue} overdue</span><span class="meta-overdue-badge" aria-hidden="true">!</span></span>`
-      : ` <span class="meta-overdue-wrap hidden"></span>`;
+      ? tHTML` <span class="meta-overdue-wrap"><span class="meta-dot" aria-hidden="true">•</span> <span class="meta-overdue">${overdue} overdue</span><span class="meta-overdue-badge" aria-hidden="true">!</span></span>`
+      : tHTML` <span class="meta-overdue-wrap hidden"></span>`;
     if (board.role === "guest") {
       const names = board.lists.map((list) => list.title).join(", ");
       meta.innerHTML =
-        `<span class="meta-open">${open} ${tasksWord}</span>` +
+        tHTML`<span class="meta-open">${open} ${tasksWord}</span>` +
         overdueHTML +
-        ` <span class="meta-rest meta-guest">Guest access to ${esc(names || "one list")}</span>` +
+        tHTML` <span class="meta-rest meta-guest">Guest access to ${esc(names || "one list")}</span>` +
         matchNote;
     } else {
       meta.innerHTML =
-        `<span class="meta-open">${open} ${tasksWord}</span>` +
+        tHTML`<span class="meta-open">${open} ${tasksWord}</span>` +
         overdueHTML +
-        ` <span class="meta-rest">across ${listCountLabel}, ${done} done</span>` +
+        tHTML` <span class="meta-rest">across ${listCountLabel}, ${done} done</span>` +
         matchNote;
     }
   }
@@ -584,12 +584,12 @@ function renderHeader(board: Board | null): void {
       shown
         .map((member) =>
           avatarHTML(member, {
-            title: `${member.name || member.email}, ${member.role}`,
-            ariaLabel: `${member.name || member.email}, ${member.role}`,
+            title: tHTML`${member.name || member.email}, ${member.role}`,
+            ariaLabel: tHTML`${member.name || member.email}, ${member.role}`,
           })
         )
         .join("") +
-      (rest > 0 ? `<span class="avatar avatar-more" title="${rest} more">+${rest}</span>` : "");
+      (rest > 0 ? tHTML`<span class="avatar avatar-more" title="${rest} more">+${rest}</span>` : "");
   }
 
   if (share) {
@@ -621,7 +621,7 @@ function renderHeader(board: Board | null): void {
     const filter = button.dataset.filter as FilterMode | undefined;
     if (!filter) return;
     button.setAttribute("aria-pressed", String(filter === state.filter));
-    const count = document.getElementById(`filter-count-${filter}`);
+    const count = document.getElementById(tHTML`filter-count-${filter}`);
     if (count) count.textContent = String(counts[filter] ?? 0);
   });
 
@@ -633,9 +633,9 @@ function renderHeader(board: Board | null): void {
     };
     const label = labels[state.sort];
     sortButton.innerHTML =
-      `<svg class="sort-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3" /></svg>` +
-      `<span class="sort-prefix">Sort:</span><span class="sort-value">${label}</span>`;
-    sortButton.setAttribute("aria-label", `Sort: ${label}`);
+      tHTML`<svg class="sort-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M5 8l3-3 3 3M16 19V5M13 16l3 3 3-3" /></svg>` +
+      tHTML`<span class="sort-prefix">Sort:</span><span class="sort-value">${label}</span>`;
+    sortButton.setAttribute("aria-label", tHTML`Sort: ${label}`);
     sortButton.title =
       state.sort === "manual"
         ? "Cards can be dragged"
@@ -644,7 +644,7 @@ function renderHeader(board: Board | null): void {
   }
 
   applyBoardAccent(board);
-  document.title = `${board.name} · Astute`;
+  document.title = tHTML`${board.name} · Astute`;
 }
 
 export function renderPresence(): void {
@@ -680,7 +680,7 @@ export function renderPresence(): void {
     person.is_self ? "You" : person.name || person.email
   );
   const count = ordered.length;
-  const summary = `${count} viewing: ${names.join(", ")}`;
+  const summary = tHTML`${count} viewing: ${names.join(", ")}`;
   const shown = ordered.slice(0, 3);
   const extra = count - shown.length;
   const avatars =
@@ -690,10 +690,10 @@ export function renderPresence(): void {
       )
       .join("") +
     (extra > 0
-      ? `<span class="avatar avatar-more presence-avatar" aria-hidden="true">+${extra}</span>`
+      ? tHTML`<span class="avatar avatar-more presence-avatar" aria-hidden="true">+${extra}</span>`
       : "");
-  const markup = `<span class="presence-stack" aria-hidden="true">${avatars}</span><span class="presence-text" aria-hidden="true">${esc(
-    `${count} viewing`
+  const markup = tHTML`<span class="presence-stack" aria-hidden="true">${avatars}</span><span class="presence-text" aria-hidden="true">${esc(
+    tHTML`${count} viewing`
   )}</span>`;
 
   if (el.dataset.presenceHtml !== markup) {
@@ -805,7 +805,7 @@ function positionFloatingMenu(details: HTMLDetailsElement): void {
 
   let panelWidth = panel.getBoundingClientRect().width;
   if (panelWidth > maxWidth) {
-    panel.style.width = `${Math.floor(maxWidth)}px`;
+    panel.style.width = tHTML`${Math.floor(maxWidth)}px`;
     panelWidth = maxWidth;
   }
 
@@ -835,9 +835,9 @@ function positionFloatingMenu(details: HTMLDetailsElement): void {
     Math.max(minLeft, trigger.right - panelWidth),
     Math.max(minLeft, maxRight - panelWidth)
   );
-  panel.style.setProperty("--menu-left", `${Math.round(left)}px`);
-  panel.style.setProperty("--menu-top", `${Math.round(top)}px`);
-  panel.style.setProperty("--menu-max-height", `${Math.max(0, Math.floor(maxHeight))}px`);
+  panel.style.setProperty("--menu-left", tHTML`${Math.round(left)}px`);
+  panel.style.setProperty("--menu-top", tHTML`${Math.round(top)}px`);
+  panel.style.setProperty("--menu-max-height", tHTML`${Math.max(0, Math.floor(maxHeight))}px`);
 }
 
 function repositionOpenMenus(): void {
@@ -883,9 +883,9 @@ function customSwatchHTML(
   const isCustomSelected = Boolean(selected) && !isPresetColor(selected);
   const value = selected || CUSTOM_SWATCH_DEFAULT;
   const label = isCustomSelected
-    ? `Custom ${kind} color ${selected}, selected`
-    : `Custom ${kind} color`;
-  return `<input type="color" class="column-color-dot is-custom${isCustomSelected ? " is-selected" : ""}" style="--dot-color:${esc(value)}" ${attrs} value="${esc(value.toLowerCase())}" aria-label="${esc(label)}" title="${esc(isCustomSelected ? `Custom color: ${selected}` : "Custom color")}">`;
+    ? tHTML`Custom ${kind} color ${selected}, selected`
+    : tHTML`Custom ${kind} color`;
+  return `<input type="color" class="column-color-dot is-custom${isCustomSelected ? " is-selected" : ""}" style="--dot-color:${esc(value)}" ${attrs} value="${esc(value.toLowerCase())}" aria-label="${esc(label)}" title="${esc(isCustomSelected ? tHTML`Custom color: ${selected}` : "Custom color")}">`;
 }
 
 function columnColorPickerHTML(list: TodoList, selected: string): string {
@@ -894,15 +894,15 @@ function columnColorPickerHTML(list: TodoList, selected: string): string {
     const baseLabel =
       preset.value === ""
         ? "No color"
-        : `${preset.name} column color`;
+        : tHTML`${preset.name} column color`;
     const swatch =
       preset.value === ""
-        ? `<span class="column-color-none" aria-hidden="true"></span>`
+        ? tHTML`<span class="column-color-none" aria-hidden="true"></span>`
         : "";
-    return `<button type="button" class="column-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-list-color="${esc(preset.value)}" data-color-label="${esc(baseLabel)}" data-list-id="${esc(list.id)}" aria-label="${esc(isSelected ? `${baseLabel}, selected` : baseLabel)}" aria-pressed="${isSelected}" title="${esc(preset.value === "" ? "No color" : preset.name)}">${swatch}</button>`;
+    return `<button type="button" class="column-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-list-color="${esc(preset.value)}" data-color-label="${esc(baseLabel)}" data-list-id="${esc(list.id)}" aria-label="${esc(isSelected ? tHTML`${baseLabel}, selected` : baseLabel)}" aria-pressed="${isSelected}" title="${esc(preset.value === "" ? "No color" : preset.name)}">${swatch}</button>`;
   }).join("");
   const custom = customSwatchHTML(
-    `data-custom-list-color data-list-id="${esc(list.id)}"`,
+    tHTML`data-custom-list-color data-list-id="${esc(list.id)}"`,
     selected,
     "column"
   );
@@ -917,12 +917,12 @@ function boardColorPickerHTML(selected: string): string {
   const dots = COLUMN_COLORS.map((preset) => {
     const isSelected = preset.value === selected;
     const baseLabel =
-      preset.value === "" ? "No color" : `${preset.name} board color`;
+      preset.value === "" ? "No color" : tHTML`${preset.name} board color`;
     const swatch =
       preset.value === ""
-        ? `<span class="column-color-none" aria-hidden="true"></span>`
+        ? tHTML`<span class="column-color-none" aria-hidden="true"></span>`
         : "";
-    return `<button type="button" class="column-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-board-color="${esc(preset.value)}" data-color-label="${esc(baseLabel)}" aria-label="${esc(isSelected ? `${baseLabel}, selected` : baseLabel)}" aria-pressed="${isSelected}" title="${esc(preset.value === "" ? "No color" : preset.name)}">${swatch}</button>`;
+    return `<button type="button" class="column-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-board-color="${esc(preset.value)}" data-color-label="${esc(baseLabel)}" aria-label="${esc(isSelected ? tHTML`${baseLabel}, selected` : baseLabel)}" aria-pressed="${isSelected}" title="${esc(preset.value === "" ? "No color" : preset.name)}">${swatch}</button>`;
   }).join("");
   const custom = customSwatchHTML("data-board-custom-color", selected, "board");
   return `
@@ -948,7 +948,7 @@ function applyColumnColor(column: HTMLElement | null, color: string): void {
       dot.classList.toggle("is-selected", isSelected);
       dot.setAttribute("aria-pressed", String(isSelected));
       const base = dot.dataset.colorLabel || dot.getAttribute("aria-label") || "";
-      dot.setAttribute("aria-label", isSelected ? `${base}, selected` : base);
+      dot.setAttribute("aria-label", isSelected ? tHTML`${base}, selected` : base);
     });
   column
     .querySelectorAll<HTMLInputElement>("[data-custom-list-color]")
@@ -958,11 +958,11 @@ function applyColumnColor(column: HTMLElement | null, color: string): void {
       input.value = value.toLowerCase();
       input.style.setProperty("--dot-color", value);
       input.classList.toggle("is-selected", isCustomSelected);
-      input.title = isCustomSelected ? `Custom color: ${safe}` : "Custom color";
+      input.title = isCustomSelected ? tHTML`Custom color: ${safe}` : "Custom color";
       input.setAttribute(
         "aria-label",
         isCustomSelected
-          ? `Custom column color ${safe}, selected`
+          ? tHTML`Custom column color ${safe}, selected`
           : "Custom column color"
       );
     });
@@ -981,7 +981,7 @@ function applyBoardAccent(board: Board, color?: string): void {
     }
   }
   document
-    .querySelectorAll<HTMLElement>(`[data-board-id="${CSS.escape(board.id)}"]`)
+    .querySelectorAll<HTMLElement>(tHTML`[data-board-id="${CSS.escape(board.id)}"]`)
     .forEach((item) => {
       item.classList.toggle("has-board-color", Boolean(safe));
       if (safe) {
@@ -997,7 +997,7 @@ function applyBoardAccent(board: Board, color?: string): void {
       dot.classList.toggle("is-selected", isSelected);
       dot.setAttribute("aria-pressed", String(isSelected));
       const base = dot.dataset.colorLabel || dot.getAttribute("aria-label") || "";
-      dot.setAttribute("aria-label", isSelected ? `${base}, selected` : base);
+      dot.setAttribute("aria-label", isSelected ? tHTML`${base}, selected` : base);
     });
   document
     .querySelectorAll<HTMLInputElement>("[data-board-custom-color]")
@@ -1007,11 +1007,11 @@ function applyBoardAccent(board: Board, color?: string): void {
       input.value = value.toLowerCase();
       input.style.setProperty("--dot-color", value);
       input.classList.toggle("is-selected", isCustomSelected);
-      input.title = isCustomSelected ? `Custom color: ${safe}` : "Custom color";
+      input.title = isCustomSelected ? tHTML`Custom color: ${safe}` : "Custom color";
       input.setAttribute(
         "aria-label",
         isCustomSelected
-          ? `Custom board color ${safe}, selected`
+          ? tHTML`Custom board color ${safe}, selected`
           : "Custom board color"
       );
     });
@@ -1097,7 +1097,7 @@ function columnHTML(
 
   const menu = !canManageBoardLists(state.board)
     ? ""
-    : `<details class="menu column-menu">
+    : tHTML`<details class="menu column-menu">
         <summary aria-label="Actions for ${esc(list.title)}">${ICONS.dots}</summary>
         <div class="menu-panel">
           <button type="button" data-list-action="rename" data-list-id="${esc(list.id)}">Rename list</button>
@@ -1117,15 +1117,15 @@ function columnHTML(
       : state.filter === "done"
         ? ""
         : stage === "done"
-          ? `<button class="quick-add-btn" type="button" data-view-all="${esc(
+          ? tHTML`<button class="quick-add-btn" type="button" data-view-all="${esc(
               list.id
             )}">${ICONS.plus}View all</button>`
-          : `<button class="quick-add-btn" type="button" data-add-card="${esc(
+          : tHTML`<button class="quick-add-btn" type="button" data-add-card="${esc(
               list.id
             )}">${ICONS.plus}Add a task</button>`;
 
   return `
-    <section class="column${color ? " has-color" : ""}"${color ? ` style="--column-color:${esc(color)}"` : ""}${stage ? ` data-stage="${stage}"` : ""} data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
+    <section class="column${color ? " has-color" : ""}"${color ? tHTML` style="--column-color:${esc(color)}"` : ""}${stage ? tHTML` data-stage="${stage}"` : ""} data-list-id="${esc(list.id)}" aria-label="${esc(list.title)} list">
       <header class="column-head">
         <h2 data-column-title="${esc(list.title)}">${esc(list.title)}</h2>
         <span class="column-count" title="${open} open of ${total}">${cards.length}</span>
@@ -1134,7 +1134,7 @@ function columnHTML(
       <div class="column-progress" title="${done} of ${total} done"><i style="width:${pct}%"></i></div>
       <div class="cards" data-cards-for="${esc(list.id)}">
         ${cardMarkup}
-        ${!cards.length ? `<div class="column-empty"><span class="column-empty-icon" aria-hidden="true">${ICONS.plus}</span><span>${emptyMessage()}</span></div>` : ""}
+        ${!cards.length ? tHTML`<div class="column-empty"><span class="column-empty-icon" aria-hidden="true">${ICONS.plus}</span><span>${emptyMessage()}</span></div>` : ""}
       </div>
       ${addArea}
     </section>`;
@@ -1234,7 +1234,7 @@ function updateHint(): void {
         (total, list) => total + displayedCards(list).length,
         0
       );
-      parts.push(`${matches} ${matches === 1 ? "match" : "matches"} for “${query}”`);
+      parts.push(tHTML`${matches} ${matches === 1 ? "match" : "matches"} for “${query}”`);
     } else if (state.labelFilter || state.assignedToMe) {
       parts.push("Clear the label or assignee filters to drag cards");
     } else if (state.sort !== "manual") {
@@ -1246,7 +1246,7 @@ function updateHint(): void {
     }
   }
 
-  hint.innerHTML = `${esc(parts.join(". "))}. <kbd>Ctrl K</kbd> for commands`;
+  hint.innerHTML = tHTML`${esc(parts.join(". "))}. <kbd>Ctrl K</kbd> for commands`;
 }
 
 function clearDragFeedback(): void {
@@ -1304,7 +1304,7 @@ function captureCardFocus(root: HTMLElement): CardFocus | null {
 
 function restoreCardFocus(root: HTMLElement, focus: CardFocus | null): void {
   if (!focus) return;
-  const card = root.querySelector<HTMLElement>(`[data-card-id="${focus.cardId}"]`);
+  const card = root.querySelector<HTMLElement>(tHTML`[data-card-id="${focus.cardId}"]`);
   if (!card) {
     // The card is in a deferred chunk: retry when its batch lands.
     if (pendingRender) pendingFocusRestore = focus;
@@ -1350,7 +1350,7 @@ function columnsStructureMatches(board: Board, root: HTMLElement): boolean {
   return columns.every(
     (column, index) =>
       column.dataset.listId === board.lists[index].id &&
-      !!root.querySelector(`.cards[data-cards-for="${board.lists[index].id}"]`)
+      !!root.querySelector(tHTML`.cards[data-cards-for="${board.lists[index].id}"]`)
   );
 }
 
@@ -1380,7 +1380,7 @@ function runPendingChunk(token: number): void {
   let guardFailed = false;
   for (const listId of [...pending.listIds]) {
     const list = board.lists.find((entry) => entry.id === listId);
-    const container = root.querySelector<HTMLElement>(`.cards[data-cards-for="${listId}"]`);
+    const container = root.querySelector<HTMLElement>(tHTML`.cards[data-cards-for="${listId}"]`);
     if (!list || !container) {
       guardFailed = true;
       break;
@@ -1519,8 +1519,8 @@ function reconcileAddArea(column: HTMLElement, list: TodoList): void {
   const stage = stageForTitle(list.title);
   const addBtnHTML =
     stage === "done"
-      ? `<button class="quick-add-btn" type="button" data-view-all="${esc(list.id)}">${ICONS.plus}View all</button>`
-      : `<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a task</button>`;
+      ? tHTML`<button class="quick-add-btn" type="button" data-view-all="${esc(list.id)}">${ICONS.plus}View all</button>`
+      : tHTML`<button class="quick-add-btn" type="button" data-add-card="${esc(list.id)}">${ICONS.plus}Add a task</button>`;
   const quickForm = column.querySelector<HTMLFormElement>(":scope > .quick-add");
   const addBtn = column.querySelector<HTMLButtonElement>(":scope > .quick-add-btn");
   if (!list.can_edit || state.filter === "done") {
@@ -1570,7 +1570,7 @@ function reconcileColumnHeader(column: HTMLElement, list: TodoList, displayed: T
     if (titleEl.textContent !== list.title) titleEl.textContent = list.title;
     if (titleEl.dataset.columnTitle !== list.title) titleEl.dataset.columnTitle = list.title;
   }
-  const aria = `${list.title} list`;
+  const aria = tHTML`${list.title} list`;
   if (column.getAttribute("aria-label") !== aria) column.setAttribute("aria-label", aria);
   const total = list.items.length;
   const open = total - list.items.filter((item) => item.is_done).length;
@@ -1578,16 +1578,16 @@ function reconcileColumnHeader(column: HTMLElement, list: TodoList, displayed: T
   const countText = String(displayed.length);
   if (countEl && countEl.textContent !== countText) countEl.textContent = countText;
   if (countEl) {
-    const countTitle = `${open} open of ${total}`;
+    const countTitle = tHTML`${open} open of ${total}`;
     if (countEl.title !== countTitle) countEl.title = countTitle;
   }
   const progress = column.querySelector<HTMLElement>(".column-progress");
   const done = total - open;
   if (progress) {
-    const progressTitle = `${done} of ${total} done`;
+    const progressTitle = tHTML`${done} of ${total} done`;
     if (progress.title !== progressTitle) progress.title = progressTitle;
     const bar = progress.querySelector<HTMLElement>("i");
-    const width = `${total ? Math.round((done / total) * 100) : 0}%`;
+    const width = tHTML`${total ? Math.round((done / total) * 100) : 0}%`;
     if (bar && bar.style.width !== width) bar.style.width = width;
   }
   const color = columnColor(list);
@@ -1619,7 +1619,7 @@ function reconcileCards(
     const sig = cardSignature(item, list.can_edit);
     if (el && cardSignatures.get(el) !== sig) {
       updateCardElement(item, list.can_edit);
-      el = container.querySelector<HTMLElement>(`[data-card-id="${item.id}"]`);
+      el = container.querySelector<HTMLElement>(tHTML`[data-card-id="${item.id}"]`);
     } else if (!el) {
       el = createCardElement(item, list.can_edit);
     }
@@ -1637,8 +1637,8 @@ function reconcileCards(
 
 function reconcileColumns(board: Board, root: HTMLElement): void {
   for (const list of board.lists) {
-    const column = root.querySelector<HTMLElement>(`.column[data-list-id="${list.id}"]`);
-    const container = root.querySelector<HTMLElement>(`.cards[data-cards-for="${list.id}"]`);
+    const column = root.querySelector<HTMLElement>(tHTML`.column[data-list-id="${list.id}"]`);
+    const container = root.querySelector<HTMLElement>(tHTML`.cards[data-cards-for="${list.id}"]`);
     if (!column || !container) continue;
     const displayed = displayedCards(list);
     reconcileColumnHeader(column, list, displayed);
@@ -1707,7 +1707,7 @@ export function renderBoard(): void {
     destroyAllSortables();
     renderedBoardId = null;
     renderedShellSignature = "";
-    root.innerHTML = `<div class="no-board"><h2>No boards yet</h2><p>Create a board from the sidebar to start.</p></div>`;
+    root.innerHTML = tHTML`<div class="no-board"><h2>No boards yet</h2><p>Create a board from the sidebar to start.</p></div>`;
     root.dataset.renderState = "complete";
     updateHint();
     scheduleBoardDotsSync();
@@ -1747,12 +1747,12 @@ function schedulePostRenderTasks(root: HTMLElement, boardChanged: boolean): void
     scheduleBoardDotsSync();
     if (state.quickAddListId) {
       const form = root.querySelector<HTMLFormElement>(
-        `[data-quick-list="${state.quickAddListId}"]`
+        tHTML`[data-quick-list="${state.quickAddListId}"]`
       );
       const input = form?.querySelector<HTMLTextAreaElement>(".quick-add-input");
       if (input) {
         input.style.height = "auto";
-        input.style.height = `${Math.max(input.scrollHeight, 64)}px`;
+        input.style.height = tHTML`${Math.max(input.scrollHeight, 64)}px`;
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
       }
@@ -1762,11 +1762,11 @@ function schedulePostRenderTasks(root: HTMLElement, boardChanged: boolean): void
     }
     if (state.flashItemId) {
       const id = state.flashItemId;
-      let card = root.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+      let card = root.querySelector<HTMLElement>(tHTML`[data-card-id="${id}"]`);
       if (!card && pendingRender) {
         // Jump/flash targets must not wait for idle batches.
         flushPendingRender();
-        card = root.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+        card = root.querySelector<HTMLElement>(tHTML`[data-card-id="${id}"]`);
       }
       if (card) {
         card.classList.add("flash");
@@ -1846,7 +1846,7 @@ function setupSortables(): void {
           const ok = await moveCardOptimistic(itemId, toListId, event.newIndex ?? null);
           if (ok) {
             toast(
-              fromListId === toListId ? "Card reordered" : `Moved to ${targetName}`
+              fromListId === toListId ? "Card reordered" : tHTML`Moved to ${targetName}`
             );
           }
         })();
@@ -1904,7 +1904,7 @@ function bumpLocalRevision(): void {
 }
 
 function setCardBusy(itemId: string, busy: boolean): void {
-  const card = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+  const card = document.querySelector<HTMLElement>(tHTML`.card[data-card-id="${itemId}"]`);
   if (!card) return;
   if (busy) card.setAttribute("aria-busy", "true");
   else card.removeAttribute("aria-busy");
@@ -1919,7 +1919,7 @@ function paintCountsAfterLocalChange(): void {
   if (openCount) openCount.textContent = String(board.open_count);
   const metaOpen = document.querySelector<HTMLElement>("#board-meta .meta-open");
   if (metaOpen) {
-    metaOpen.textContent = `${board.open_count} ${board.open_count === 1 ? "task" : "tasks"}`;
+    metaOpen.textContent = tHTML`${board.open_count} ${board.open_count === 1 ? "task" : "tasks"}`;
   }
   const overdueWrap = document.querySelector<HTMLElement>("#board-meta .meta-overdue-wrap");
   if (overdueWrap) {
@@ -1929,7 +1929,7 @@ function paintCountsAfterLocalChange(): void {
     );
     overdueWrap.classList.toggle("hidden", overdue === 0);
     const overdueEl = overdueWrap.querySelector<HTMLElement>(".meta-overdue");
-    if (overdueEl) overdueEl.textContent = `${overdue} overdue`;
+    if (overdueEl) overdueEl.textContent = tHTML`${overdue} overdue`;
   }
   // Fast path (the common case): with no search/feature filters every card
   // passes, so counts come from one pass instead of re-filtering the whole
@@ -1969,11 +1969,11 @@ function paintCountsAfterLocalChange(): void {
     };
   }
   (Object.keys(counts) as FilterMode[]).forEach((mode) => {
-    const el = document.getElementById(`filter-count-${mode}`);
+    const el = document.getElementById(tHTML`filter-count-${mode}`);
     if (el) el.textContent = String(counts[mode]);
   });
   for (const list of board.lists) {
-    const column = document.querySelector<HTMLElement>(`.column[data-list-id="${list.id}"]`);
+    const column = document.querySelector<HTMLElement>(tHTML`.column[data-list-id="${list.id}"]`);
     if (!column) continue;
     const countEl = column.querySelector<HTMLElement>(".column-count");
     const fast = perListCounts.get(list.id);
@@ -1992,7 +1992,7 @@ function paintCountsAfterLocalChange(): void {
     }
     if (countEl) countEl.textContent = String(displayedCount);
     const bar = column.querySelector<HTMLElement>(".column-progress i");
-    if (bar) bar.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+    if (bar) bar.style.width = tHTML`${total ? Math.round((done / total) * 100) : 0}%`;
   }
   invalidateBoardMetrics();
 }
@@ -2006,9 +2006,9 @@ function placeCardInListOrder(itemId: string, knownEl?: HTMLElement | null): voi
   const located = locateItem(itemId);
   if (!located || located.parent) return;
   const container = document.querySelector<HTMLElement>(
-    `.cards[data-cards-for="${located.list.id}"]`,
+    tHTML`.cards[data-cards-for="${located.list.id}"]`,
   );
-  const el = knownEl ?? document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+  const el = knownEl ?? document.querySelector<HTMLElement>(tHTML`.card[data-card-id="${itemId}"]`);
   if (!container || !el) return;
   // Default view: displayed order is exactly the list array order.
   const ordered = isDefaultBoardView() ? located.list.items : displayedCards(located.list);
@@ -2021,7 +2021,7 @@ function placeCardInListOrder(itemId: string, knownEl?: HTMLElement | null): voi
   if (ordered.length) container.querySelector(".column-empty")?.remove();
   const nextItem = ordered[idx + 1];
   const ref = nextItem
-    ? container.querySelector<HTMLElement>(`[data-card-id="${nextItem.id}"]`)
+    ? container.querySelector<HTMLElement>(tHTML`[data-card-id="${nextItem.id}"]`)
     : null;
   if (ref) container.insertBefore(el, ref);
   else container.appendChild(el);
@@ -2030,13 +2030,13 @@ function placeCardInListOrder(itemId: string, knownEl?: HTMLElement | null): voi
 function ensureColumnEmptyState(listId: string): void {
   const list = findList(listId);
   const container = document.querySelector<HTMLElement>(
-    `.cards[data-cards-for="${listId}"]`,
+    tHTML`.cards[data-cards-for="${listId}"]`,
   );
   if (!list || !container) return;
   if (displayedCards(list).length || container.querySelector(".column-empty")) return;
   const empty = document.createElement("div");
   empty.className = "column-empty";
-  empty.innerHTML = `<span class="column-empty-icon" aria-hidden="true">${ICONS.plus}</span><span>${emptyMessage()}</span>`;
+  empty.innerHTML = tHTML`<span class="column-empty-icon" aria-hidden="true">${ICONS.plus}</span><span>${emptyMessage()}</span>`;
   container.appendChild(empty);
 }
 
@@ -2110,12 +2110,12 @@ function applyCheckLocal(itemId: string, done: boolean): void {
 function insertCardElement(itemId: string): HTMLElement | null {
   const located = locateItem(itemId);
   if (!located || located.parent) return null;
-  if (document.querySelector(`[data-card-id="${itemId}"]`)) {
+  if (document.querySelector(tHTML`[data-card-id="${itemId}"]`)) {
     updateCardElement(located.item, located.list.can_edit);
-    return document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+    return document.querySelector<HTMLElement>(tHTML`.card[data-card-id="${itemId}"]`);
   }
   const container = document.querySelector<HTMLElement>(
-    `.cards[data-cards-for="${located.list.id}"]`
+    tHTML`.cards[data-cards-for="${located.list.id}"]`
   );
   if (!container) return null;
   const tpl = document.createElement("template");
@@ -2179,7 +2179,7 @@ async function flushCheck(itemId: string, sync: DesiredSync): Promise<void> {
     paintCountsAfterLocalChange();
   }
   if (lastNextDue) {
-    toast(`Completed - next occurrence ${fmtDay(lastNextDue)}`);
+    toast(tHTML`Completed - next occurrence ${fmtDay(lastNextDue)}`);
   } else if (sync.desired) {
     toast("Card completed", {
       label: "Undo",
@@ -2234,9 +2234,9 @@ async function moveCardOptimistic(
   movingCards.add(itemId);
   setCardBusy(itemId, true);
   if (isDefaultBoardView()) {
-    const el = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+    const el = document.querySelector<HTMLElement>(tHTML`.card[data-card-id="${itemId}"]`);
     const targetContainer = document.querySelector<HTMLElement>(
-      `.cards[data-cards-for="${toListId}"]`,
+      tHTML`.cards[data-cards-for="${toListId}"]`,
     );
     if (el && targetContainer) targetContainer.appendChild(el);
     placeCardInListOrder(itemId);
@@ -2262,9 +2262,9 @@ async function moveCardOptimistic(
   } catch (error) {
     moveItemLocal(itemId, fromListId, fromIndex);
     if (isDefaultBoardView()) {
-      const el = document.querySelector<HTMLElement>(`.card[data-card-id="${itemId}"]`);
+      const el = document.querySelector<HTMLElement>(tHTML`.card[data-card-id="${itemId}"]`);
       const sourceContainer = document.querySelector<HTMLElement>(
-        `.cards[data-cards-for="${fromListId}"]`,
+        tHTML`.cards[data-cards-for="${fromListId}"]`,
       );
       if (el && sourceContainer) sourceContainer.appendChild(el);
       const located = locateItem(itemId);
@@ -2294,7 +2294,7 @@ async function clearDone(list: TodoList): Promise<void> {
       toast("No done cards to clear.");
       return;
     }
-    toast(`Cleared ${result.deleted_ids.length} done ${plural(result.deleted_ids.length, "card")}`, {
+    toast(tHTML`Cleared ${result.deleted_ids.length} done ${plural(result.deleted_ids.length, "card")}`, {
       run: async () => {
         for (const id of result.deleted_ids) {
           await api.restoreItem(id);
@@ -2309,7 +2309,7 @@ async function clearDone(list: TodoList): Promise<void> {
 
 async function deleteList(list: TodoList): Promise<void> {
   const ok = await confirmAction({
-    title: `Delete “${list.title}”?`,
+    title: tHTML`Delete “${list.title}”?`,
     message: "The list and its cards move to trash. You can undo this or restore them later.",
     confirmLabel: "Delete list",
   });
@@ -2318,7 +2318,7 @@ async function deleteList(list: TodoList): Promise<void> {
   try {
     await api.deleteList(list.id);
     await refresh();
-    toast(`“${list.title}” moved to trash`, {
+    toast(tHTML`“${list.title}” moved to trash`, {
       run: async () => {
         await api.restoreList(list.id);
         await refresh();
@@ -2330,7 +2330,7 @@ async function deleteList(list: TodoList): Promise<void> {
 }
 
 function startListRename(listId: string): void {
-  const column = document.querySelector<HTMLElement>(`[data-list-id="${listId}"]`);
+  const column = document.querySelector<HTMLElement>(tHTML`[data-list-id="${listId}"]`);
   const heading = column?.querySelector<HTMLElement>("[data-column-title]");
   if (!column || !heading) return;
 
@@ -2439,7 +2439,7 @@ async function archiveBoard(): Promise<void> {
   if (!board?.can_manage) return;
 
   const ok = await confirmAction({
-    title: `Archive “${board.name}”?`,
+    title: tHTML`Archive “${board.name}”?`,
     message: "The board disappears from your sidebar and its lists move to trash. You can restore it from Trash.",
     confirmLabel: "Archive board",
   });
@@ -2448,7 +2448,7 @@ async function archiveBoard(): Promise<void> {
   try {
     await api.archiveBoard(board.id);
     await refresh();
-    toast(`“${board.name}” archived`, {
+    toast(tHTML`“${board.name}” archived`, {
       run: async () => {
         await api.restoreBoard(board.id);
         await refresh();
@@ -2471,7 +2471,7 @@ interface QuickAddResult {
 
 function validIso(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  return !Number.isNaN(new Date(`${value}T00:00:00`).getTime());
+  return !Number.isNaN(new Date(tHTML`${value}T00:00:00`).getTime());
 }
 
 function parseQuickAdd(raw: string): QuickAddResult {
@@ -2521,7 +2521,7 @@ export async function optimisticCreateCard(
   listId: string,
   payload: OptimisticCreatePayload,
 ): Promise<TodoItem> {
-  const tempId = `temp-${crypto.randomUUID()}`;
+  const tempId = tHTML`temp-${crypto.randomUUID()}`;
   const list = findList(listId);
   const temp: TodoItem = {
     id: tempId,
@@ -2566,7 +2566,7 @@ export async function optimisticCreateCard(
     });
     bumpLocalRevision();
     removeItemLocal(tempId);
-    document.querySelector(`[data-card-id="${tempId}"]`)?.remove();
+    document.querySelector(tHTML`[data-card-id="${tempId}"]`)?.remove();
     insertServerItem(item, listId);
     if (isDefaultBoardView()) {
       const el = insertCardElement(item.id);
@@ -2580,7 +2580,7 @@ export async function optimisticCreateCard(
     return item;
   } catch (error) {
     removeItemLocal(tempId);
-    document.querySelector(`[data-card-id="${tempId}"]`)?.remove();
+    document.querySelector(tHTML`[data-card-id="${tempId}"]`)?.remove();
     if (isDefaultBoardView()) ensureColumnEmptyState(listId);
     else requestRender("board");
     paintCountsAfterLocalChange();
@@ -2630,7 +2630,7 @@ async function createListFromForm(form: HTMLFormElement): Promise<void> {
     await api.createList(title, board.id);
     state.newListOpen = false;
     await refresh();
-    toast(`Added “${title}”`);
+    toast(tHTML`Added “${title}”`);
   } catch (error) {
     showError(error);
     if (submit) submit.disabled = false;
@@ -2657,9 +2657,9 @@ async function moveCardByKeyboard(card: HTMLElement, direction: -1 | 1): Promise
 
   const ok = await moveCardOptimistic(itemId, target.id, null);
   if (ok) {
-    toast(`Moved to ${target.title}`);
+    toast(tHTML`Moved to ${target.title}`);
     window.requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>(`[data-card-id="${itemId}"]`)?.focus({ preventScroll: true });
+      document.querySelector<HTMLElement>(tHTML`[data-card-id="${itemId}"]`)?.focus({ preventScroll: true });
     });
   }
 }
@@ -2830,7 +2830,7 @@ export function initBoardView(): void {
     );
     if (!textarea) return;
     textarea.style.height = "auto";
-    textarea.style.height = `${Math.max(textarea.scrollHeight, 64)}px`;
+    textarea.style.height = tHTML`${Math.max(textarea.scrollHeight, 64)}px`;
   });
 
   boardRoot?.addEventListener("submit", (event) => {
@@ -3058,7 +3058,7 @@ export function initBoardView(): void {
 }
 
 export function focusList(listId: string): void {
-  const column = document.querySelector<HTMLElement>(`[data-list-id="${listId}"]`);
+  const column = document.querySelector<HTMLElement>(tHTML`[data-list-id="${listId}"]`);
   if (column) {
     column.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
     column.classList.add("drop-target");

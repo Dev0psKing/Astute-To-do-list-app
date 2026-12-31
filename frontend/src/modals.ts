@@ -25,7 +25,7 @@ function emptyHTML(title: string, body: string): string {
 }
 
 function memberAvatarHTML(member: BoardMember): string {
-  const label = `${member.name || member.email}${member.role ? ` · ${member.role}` : ""}`;
+  const label = tHTML`${member.name || member.email}${member.role ? tHTML` · ${member.role}` : ""}`;
   return avatarHTML(member, { title: label, ariaLabel: label });
 }
 
@@ -35,11 +35,11 @@ function memberAvatarHTML(member: BoardMember): string {
 
 function memberRowHTML(member: BoardMember, canManage: boolean): string {
   const owner = member.role === "owner";
-  let control = `<span class="role-tag">${esc(member.role)}</span>`;
+  let control = tHTML`<span class="role-tag">${esc(member.role)}</span>`;
   if (owner) {
     control = '<span class="role-tag owner">Owner</span>';
   } else if (canManage) {
-    control = `
+    control = tHTML`
       <select class="role-select" data-member-role="${member.user_id}" aria-label="Role for ${esc(
         member.email
       )}">
@@ -68,7 +68,7 @@ function pendingInviteRowHTML(invite: PendingInvite, detailParts: string[]): str
       ${avatarHTML({ email: invite.email }, { ariaHidden: true })}
       <div class="member-id">
         <strong>${esc(invite.email)}</strong>
-        ${detailParts.map((part) => `<span>${esc(part)}</span>`).join("")}
+        ${detailParts.map((part) => tHTML`<span>${esc(part)}</span>`).join("")}
       </div>
       <span class="role-tag">Pending</span>
       <button class="icon-plain" type="button" data-revoke-invite="${esc(
@@ -96,12 +96,12 @@ function boardPanelHTML(): string {
   const memberRows = [
     ...members.map((member) => memberRowHTML(member, canManage)),
     ...(canManage ? board.pending_invites || [] : []).map((invite) =>
-      pendingInviteRowHTML(invite, [`Invited as ${invite.role}`, "Awaiting acceptance"])
+      pendingInviteRowHTML(invite, [tHTML`Invited as ${invite.role}`, "Awaiting acceptance"])
     ),
   ].join("");
 
   const invite = canManage
-    ? `<form class="invite-form" id="board-invite-form">
+    ? tHTML`<form class="invite-form" id="board-invite-form">
          <label class="sr-only" for="board-invite-email">Email address</label>
          <input class="field-control" id="board-invite-email" type="email" placeholder="teammate@example.com" required />
          <select class="field-control" id="board-invite-role" aria-label="Role">
@@ -112,7 +112,7 @@ function boardPanelHTML(): string {
        </form>
        <p class="form-error hidden" id="board-invite-error"></p>
        <p class="member-list-note">Editors add and edit cards. Viewers can read everything but cannot change it. People without an account get an email invitation they can accept after signing up.</p>`
-    : `<p class="member-list-note">${
+    : tHTML`<p class="member-list-note">${
         board.role === "viewer"
           ? "You have view-only access to this board."
           : "You have editor access to this board."
@@ -124,11 +124,11 @@ function boardPanelHTML(): string {
           const shared = list.shared_users.length;
           const pending = (list.pending_invites || []).length;
           const metaParts = [
-            shared ? `${shared} ${shared === 1 ? "person" : "people"}` : "",
-            pending ? `${pending} pending` : "",
+            shared ? tHTML`${shared} ${shared === 1 ? "person" : "people"}` : "",
+            pending ? tHTML`${pending} pending` : "",
           ].filter(Boolean);
           const meta = (metaParts.length ? metaParts : ["Board only"])
-            .map((part) => `<span>${esc(part)}</span>`)
+            .map((part) => tHTML`<span>${esc(part)}</span>`)
             .join("");
           return `<div class="list-share-row">
             <span class="list-share-name">${esc(list.title)}</span>
@@ -143,20 +143,20 @@ function boardPanelHTML(): string {
     ? board.lists
         .flatMap((list) =>
           (list.pending_invites || []).map((invite) =>
-            pendingInviteRowHTML(invite, [`Invited to edit ${list.title}`, "Awaiting acceptance"])
+            pendingInviteRowHTML(invite, [tHTML`Invited to edit ${list.title}`, "Awaiting acceptance"])
           )
         )
         .join("")
     : "";
 
   const listSection = canManage
-    ? `<div class="share-block">
+    ? tHTML`<div class="share-block">
          <h3>Single-list access</h3>
          <p class="modal-note">A list share lets someone edit that one list without seeing the rest of the board.</p>
          <div class="list-share-grid">${listRows}</div>
          ${
            pendingListRows
-             ? `<h4 class="modal-subhead">Pending list invitations</h4>
+             ? tHTML`<h4 class="modal-subhead">Pending list invitations</h4>
                 <div class="member-list">${pendingListRows}</div>`
              : ""
          }
@@ -182,7 +182,7 @@ function listPanelHTML(listId: string): string {
 
   const sharedRows = list.shared_users
     .map(
-      (user) => `<div class="member-row">
+      (user) => tHTML`<div class="member-row">
         ${avatarHTML(user, { ariaHidden: true })}
         <div class="member-id">
           <strong>${esc(user.email)}</strong>
@@ -199,7 +199,7 @@ function listPanelHTML(listId: string): string {
     .join("");
   const rows =
     sharedRows || pendingRows
-      ? `${sharedRows}${pendingRows}`
+      ? tHTML`${sharedRows}${pendingRows}`
       : '<p class="modal-note">Only board members can see this list right now.</p>';
 
   return `
@@ -260,15 +260,15 @@ function bindSharePanel(listId?: string): void {
         await refresh();
         openShareModal();
         if (result.email_sent) {
-          toast(`Invitation sent to ${email}`);
+          toast(tHTML`Invitation sent to ${email}`);
         } else if (result.pending_invite) {
           toast(
-            `Invitation created for ${email}, but the email could not be sent.`,
+            tHTML`Invitation created for ${email}, but the email could not be sent.`,
             undefined,
             true
           );
         } else {
-          toast(`Invited ${email} as ${role}`);
+          toast(tHTML`Invited ${email} as ${role}`);
         }
       })
       .catch((error: unknown) => {
@@ -293,15 +293,15 @@ function bindSharePanel(listId?: string): void {
         await refresh();
         openShareModal(listId);
         if (result.email_sent) {
-          toast(`Invitation sent to ${email}`);
+          toast(tHTML`Invitation sent to ${email}`);
         } else if (result.pending_invite) {
           toast(
-            `Invitation created for ${email}, but the email could not be sent.`,
+            tHTML`Invitation created for ${email}, but the email could not be sent.`,
             undefined,
             true
           );
         } else {
-          toast(`Shared with ${email}`);
+          toast(tHTML`Shared with ${email}`);
         }
       })
       .catch((error: unknown) => {
@@ -462,12 +462,12 @@ export async function openBoardActivity(): Promise<void> {
     }
     feed.innerHTML = activity
       .map(
-        (entry) => `<div class="activity-row">
+        (entry) => tHTML`<div class="activity-row">
           <span class="activity-dot" aria-hidden="true"></span>
           <div class="activity-body">
             <strong>${esc(entry.actor_email)}</strong> ${esc(entry.detail)}
             <span class="activity-when">${esc(timeAgo(entry.created_at))}</span>${
-              entry.list_title ? `<span class="activity-when">in ${esc(entry.list_title)}</span>` : ""
+              entry.list_title ? tHTML`<span class="activity-when">in ${esc(entry.list_title)}</span>` : ""
             }
           </div>
         </div>`
@@ -483,6 +483,17 @@ export async function openBoardActivity(): Promise<void> {
 // ---------------------------------------------------------------------------
 // Trash
 // ---------------------------------------------------------------------------
+
+function trashExpiryLabel(purgeAfter: string | null): string {
+  if (!purgeAfter) return "";
+  const remaining = Date.parse(purgeAfter) - Date.now();
+  if (!Number.isFinite(remaining)) return "";
+  if (remaining <= 24 * 60 * 60 * 1000) return t("Expires today");
+  const days = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+  return days === 1
+    ? t("Expires in {count} day", { count: days })
+    : t("Expires in {count} days", { count: days });
+}
 
 async function renderTrash(): Promise<void> {
   try {
@@ -519,7 +530,7 @@ async function renderTrash(): Promise<void> {
     boards.innerHTML = trash.boards.length
       ? trash.boards
           .map(
-            (board) => `<div class="trash-row">
+            (board) => tHTML`<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(board.name)}</strong>
                 <span>${board.list_count} ${board.list_count === 1 ? "list" : "lists"}</span>
@@ -534,11 +545,12 @@ async function renderTrash(): Promise<void> {
     lists.innerHTML = trash.lists.length
       ? trash.lists
           .map(
-            (entry) => `<div class="trash-row">
+            (entry) => tHTML`<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(entry.title)}</strong>
                 <span>Board: ${esc(entry.board_name)}</span>
                 <span>Deleted ${esc(timeAgo(entry.deleted_at))}</span>
+                <span>${esc(trashExpiryLabel(entry.purge_after))}</span>
               </div>
               <div class="trash-row-actions">
                 <button class="btn-text" type="button" data-restore-list="${esc(entry.id)}">Restore</button>
@@ -552,18 +564,19 @@ async function renderTrash(): Promise<void> {
     items.innerHTML = trash.items.length
       ? trash.items
           .map(
-            (entry) => `<div class="trash-row">
+            (entry) => tHTML`<div class="trash-row">
               <div class="trash-id">
                 <strong>${esc(entry.text)}</strong>
                 <span class="trash-meta-board">Board: ${esc(entry.board_name)}</span>
                 <span>List: ${esc(entry.list_title)}</span>
                 <span>Deleted ${esc(timeAgo(entry.deleted_at))}</span>
+                <span>${esc(trashExpiryLabel(entry.purge_after))}</span>
               </div>
               <div class="trash-row-actions">
                 <button class="btn-text" type="button" data-restore-item="${esc(entry.id)}">Restore</button>
                 ${
                   entry.can_delete
-                    ? `<button class="btn-text danger-text" type="button" data-delete-forever-item="${esc(entry.id)}" aria-label="Permanently delete card: ${esc(entry.text)}">Delete forever</button>`
+                    ? tHTML`<button class="btn-text danger-text" type="button" data-delete-forever-item="${esc(entry.id)}" aria-label="Permanently delete card: ${esc(entry.text)}">Delete forever</button>`
                     : ""
                 }
               </div>
@@ -597,7 +610,7 @@ async function renderTrash(): Promise<void> {
         if (!entry) return;
         void confirmAction({
           title: "Delete list forever?",
-          message: `“${entry.title}” and its cards will be permanently deleted. This cannot be undone.`,
+          message: tHTML`“${entry.title}” and its cards will be permanently deleted. This cannot be undone.`,
           confirmLabel: "Delete forever",
         }).then(async (ok) => {
           if (!ok) return;
@@ -638,7 +651,7 @@ async function renderTrash(): Promise<void> {
         if (!entry) return;
         void confirmAction({
           title: "Delete card forever?",
-          message: `“${entry.text}” will be permanently deleted. This cannot be undone.`,
+          message: tHTML`“${entry.text}” will be permanently deleted. This cannot be undone.`,
           confirmLabel: "Delete forever",
         }).then(async (ok) => {
           if (!ok) return;
@@ -714,7 +727,7 @@ export function openCardModal(listId?: string): void {
   select.innerHTML = lists
     .map(
       (list) =>
-        `<option value="${esc(list.id)}" ${list.id === chosen.id ? "selected" : ""}>${esc(
+        tHTML`<option value="${esc(list.id)}" ${list.id === chosen.id ? "selected" : ""}>${esc(
           list.title
         )}</option>`
     )
@@ -772,7 +785,7 @@ function initCardComposer(): void {
       recurrence,
     })
       .then(() => {
-        toast(`Added “${text}”`);
+        toast(tHTML`Added “${text}”`);
       })
       .catch((error: unknown) => {
         openCardModal(listId);

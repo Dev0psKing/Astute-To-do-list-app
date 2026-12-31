@@ -1,7 +1,8 @@
 {% extends "settings_gate.html" %}
+{% load i18n %}
 {% load static i18n %}
 
-{% block title %}{% trans "Shared board" %} · Astute{% endblock %}
+{% block title %}{% trans "Shared board" %} {% trans "· Astute" %}{% endblock %}
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6" />
@@ -26,7 +27,7 @@
 {% elif locked %}
   <p class="settings-lede">
     {% if todo_list %}
-      {% blocktrans with title=todo_list.title %}Enter the password to open {{ title }}.{% endblocktrans %}
+      {% blocktrans with title=todo_list.title %}{% trans "Enter the password to open" %} {{ title }}.{% endblocktrans %}
     {% else %}
       {% trans "Enter the password to open this shared board." %}
     {% endif %}
@@ -47,7 +48,7 @@
 {% else %}
   <p class="field-hint guest-summary">
     {% if todo_list %}
-      {% blocktrans with title=todo_list.title %}Shared list: {{ title }}{% endblocktrans %}
+      {% blocktrans with title=todo_list.title %}{% trans "Shared list:" %} {{ title }}{% endblocktrans %}
     {% else %}
       {% trans "Shared board" %}
     {% endif %}

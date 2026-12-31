@@ -118,7 +118,7 @@ export function renderBoardFeatureFilters(): void {
   const showLabels = labels.length > 0;
   const showAssigned = members.length > 0;
   const signature = showLabels
-    ? labels.map((label) => `${label.id}\u0001${label.name}`).join("\u0002")
+    ? labels.map((label) => tHTML`${label.id}\u0001${label.name}`).join("\u0002")
     : "no-labels";
 
   if (filterSignature !== signature) {
@@ -127,10 +127,10 @@ export function renderBoardFeatureFilters(): void {
     const options = labels
       .map(
         (label) =>
-          `<option value="${esc(label.id)}">${esc(label.name)}</option>`
+          tHTML`<option value="${esc(label.id)}">${esc(label.name)}</option>`
       )
       .join("");
-    container.innerHTML = `
+    container.innerHTML = tHTML`
       <label class="sr-only" for="label-filter-select">Filter by label</label>
       <select id="label-filter-select" class="field-control feature-filter-select">
         <option value="">All labels</option>
@@ -307,7 +307,7 @@ function bindLabelManager(boardId: string): void {
           return;
         }
         renderLabelManager("#new-label-name");
-        toast(`Added label “${label.name}”`);
+        toast(tHTML`Added label “${label.name}”`);
       })
       .catch((error: unknown) => {
         setError(errorText(error));
@@ -322,10 +322,10 @@ function bindLabelManager(boardId: string): void {
       event.preventDefault();
       if (state.board?.id !== boardId) return;
       const nameInput = form.querySelector<HTMLInputElement>(
-        `[data-label-name-input="${labelId}"]`
+        tHTML`[data-label-name-input="${labelId}"]`
       );
       const colorInput = form.querySelector<HTMLInputElement>(
-        `[data-label-color="${labelId}"]`
+        tHTML`[data-label-color="${labelId}"]`
       );
       if (!nameInput || !colorInput) return;
       const name = nameInput.value.trim();
@@ -348,8 +348,8 @@ function bindLabelManager(boardId: string): void {
             closeModal("labels-modal");
             return;
           }
-          renderLabelManager(`[data-label-name-input="${labelId}"]`);
-          toast(`Saved label “${label.name}”`);
+          renderLabelManager(tHTML`[data-label-name-input="${labelId}"]`);
+          toast(tHTML`Saved label “${label.name}”`);
         })
         .catch((error: unknown) => {
           setError(errorText(error));
@@ -366,7 +366,7 @@ function bindLabelManager(boardId: string): void {
         state.board.labels?.find((entry) => entry.id === labelId)?.name || "this label";
       void (async () => {
         const ok = await confirmAction({
-          title: `Delete “${labelName}”?`,
+          title: tHTML`Delete “${labelName}”?`,
           message: "Cards keep their other labels. This cannot be undone.",
           confirmLabel: "Delete label",
         });
@@ -381,7 +381,7 @@ function bindLabelManager(boardId: string): void {
             return;
           }
           renderLabelManager("#new-label-name");
-          toast(`Deleted label “${labelName}”`);
+          toast(tHTML`Deleted label “${labelName}”`);
         } catch (error) {
           button.disabled = false;
           setError(errorText(error));
@@ -396,12 +396,12 @@ function renderLabelManager(focusSelector?: string): void {
   if (!body) return;
   const board = state.board;
   if (!board || !canManageBoardLabels(board)) {
-    body.innerHTML = `<div class="empty-state"><strong>Labels are managed by the board owner or an admin.</strong></div>`;
+    body.innerHTML = tHTML`<div class="empty-state"><strong>Labels are managed by the board owner or an admin.</strong></div>`;
     return;
   }
 
   const labels = board.labels ?? [];
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">Labels are shared across every card on this board. Pick any color and add as many as you need.</p>
     <p class="form-error hidden" id="labels-modal-error" role="alert" aria-live="assertive"></p>
     <form class="label-add-form" id="label-add-form">
@@ -417,7 +417,7 @@ function renderLabelManager(focusSelector?: string): void {
       ${
         labels.length
           ? labels.map(labelRowHTML).join("")
-          : `<p class="modal-note">No labels yet. Add one above to start tagging cards.</p>`
+          : tHTML`<p class="modal-note">No labels yet. Add one above to start tagging cards.</p>`
       }
     </div>`;
   bindLabelManager(board.id);
@@ -451,7 +451,7 @@ function memberRowHTML(member: WorkspaceMember, canManage: boolean): string {
   if (isOwnerRow) {
     controls = '<span class="role-tag owner">Owner</span>';
   } else if (canManage) {
-    controls = `
+    controls = tHTML`
       <select class="role-select" data-workspace-member-role="${member.user_id}" aria-label="Role for ${esc(
         member.email
       )}">
@@ -462,7 +462,7 @@ function memberRowHTML(member: WorkspaceMember, canManage: boolean): string {
         member.user_id
       }" aria-label="Remove ${esc(member.email)}" title="Remove member">${ICONS.close}</button>`;
   } else {
-    controls = `<span class="role-tag">${esc(member.role)}</span>`;
+    controls = tHTML`<span class="role-tag">${esc(member.role)}</span>`;
   }
 
   return `
@@ -483,17 +483,17 @@ function renderWorkspaceModal(workspace: Workspace, focusSelector?: string): voi
   const members = workspace.members ?? [];
   const workspaceTools = [
     featureOn("audit") && canManageWorkspace(workspace)
-      ? `<button class="btn btn-line btn-sm" id="workspace-audit-btn" type="button">View audit log</button>`
+      ? tHTML`<button class="btn btn-line btn-sm" id="workspace-audit-btn" type="button">View audit log</button>`
       : "",
     featureOn("templates")
-      ? `<button class="btn btn-line btn-sm" id="workspace-templates-btn" type="button">Workspace templates</button>`
+      ? tHTML`<button class="btn btn-line btn-sm" id="workspace-templates-btn" type="button">Workspace templates</button>`
       : "",
   ]
     .filter(Boolean)
     .join("");
 
   const identity = canManage
-    ? `
+    ? tHTML`
       <form class="workspace-rename-form" id="workspace-rename-form">
         <label class="field-label" for="workspace-name-input">Workspace name</label>
         <div class="workspace-rename-row">
@@ -503,14 +503,14 @@ function renderWorkspaceModal(workspace: Workspace, focusSelector?: string): voi
           <button class="btn btn-line" type="submit">Save name</button>
         </div>
       </form>`
-    : `
+    : tHTML`
       <div class="field-group">
         <span class="field-label">Workspace name</span>
         <p class="workspace-name-readonly">${esc(workspace.name)}</p>
       </div>`;
 
   const addMember = canManage
-    ? `
+    ? tHTML`
       <form class="invite-form workspace-member-form" id="workspace-add-member-form">
         <label class="sr-only" for="workspace-add-email">Email address</label>
         <input class="field-control" id="workspace-add-email" type="email" placeholder="teammate@example.com" autocomplete="off" required />
@@ -521,15 +521,15 @@ function renderWorkspaceModal(workspace: Workspace, focusSelector?: string): voi
         <button class="btn btn-primary" type="submit">Add member</button>
       </form>
       <p class="member-list-note">Admins manage this workspace, its members and boards. Members can view boards shared with the workspace. The email must belong to an existing Astute account.</p>`
-    : `<p class="member-list-note">Only the workspace owner or an admin can manage members and settings.</p>`;
+    : tHTML`<p class="member-list-note">Only the workspace owner or an admin can manage members and settings.</p>`;
 
-  body.innerHTML = `
+  body.innerHTML = tHTML`
     <p class="modal-lead">Manage “${esc(
       workspace.name
     )}” and who can collaborate inside it.</p>
     <p class="form-error hidden" id="workspace-modal-error" role="alert" aria-live="assertive"></p>
     ${identity}
-    ${workspaceTools ? `<div class="workspace-tools">${workspaceTools}</div>` : ""}
+    ${workspaceTools ? tHTML`<div class="workspace-tools">${workspaceTools}</div>` : ""}
     <h3 class="modal-subhead">Members</h3>
     <div class="member-list">
       ${
@@ -541,7 +541,7 @@ function renderWorkspaceModal(workspace: Workspace, focusSelector?: string): voi
     ${addMember}
     ${
       workspace.is_owner
-        ? `<div class="workspace-danger-zone">
+        ? tHTML`<div class="workspace-danger-zone">
              <h3 class="modal-subhead">Archive workspace</h3>
              <p class="modal-note">Archiving hides this workspace from everyone and archives its boards. You can restore archived boards from Trash.</p>
              <button class="btn btn-danger" id="workspace-archive-btn" type="button">Archive workspace</button>
@@ -632,7 +632,7 @@ function bindWorkspaceModal(workspace: Workspace): void {
       api
         .updateWorkspaceMember(workspace.id, userId, role)
         .then(async ({ workspace: updated }) => {
-          await finish(updated, `[data-workspace-member-role="${userId}"]`);
+          await finish(updated, tHTML`[data-workspace-member-role="${userId}"]`);
           if (modalOpen()) toast("Member role updated");
         })
         .catch((error: unknown) => {
@@ -653,7 +653,7 @@ function bindWorkspaceModal(workspace: Workspace): void {
       const label = member?.name || member?.email || "this member";
       void (async () => {
         const ok = await confirmAction({
-          title: `Remove ${label}?`,
+          title: tHTML`Remove ${label}?`,
           message:
             "They will lose access to this workspace and the boards shared through it.",
           confirmLabel: "Remove member",
@@ -697,7 +697,7 @@ function bindWorkspaceModal(workspace: Workspace): void {
       .addWorkspaceMember(workspace.id, email, role)
       .then(async ({ workspace: updated }) => {
         await finish(updated, "#workspace-add-email");
-        if (modalOpen()) toast(`Added ${email} to workspace`);
+        if (modalOpen()) toast(tHTML`Added ${email} to workspace`);
       })
       .catch((error: unknown) => {
         setError(errorText(error));
@@ -709,7 +709,7 @@ function bindWorkspaceModal(workspace: Workspace): void {
   archiveButton?.addEventListener("click", () => {
     void (async () => {
       const ok = await confirmAction({
-        title: `Archive “${workspace.name}”?`,
+        title: tHTML`Archive “${workspace.name}”?`,
         message:
           "The workspace disappears from your sidebar and its boards are archived. You can restore boards from Trash.",
         confirmLabel: "Archive workspace",
@@ -721,7 +721,7 @@ function bindWorkspaceModal(workspace: Workspace): void {
         await api.archiveWorkspace(workspace.id);
         closeModal("workspace-modal");
         await refresh();
-        toast(`Archived workspace “${workspace.name}”`);
+        toast(tHTML`Archived workspace “${workspace.name}”`);
       } catch (error) {
         archiveButton.disabled = false;
         setError(errorText(error));
@@ -734,7 +734,7 @@ export async function openWorkspaceModal(workspaceId: string): Promise<void> {
   const body = $("#workspace-modal-body");
   if (!body) return;
   const request = ++workspaceModalRequest;
-  body.innerHTML = `<p class="modal-lead">Loading workspace…</p>`;
+  body.innerHTML = tHTML`<p class="modal-lead">Loading workspace…</p>`;
   openModal("workspace-modal");
 
   try {
@@ -751,7 +751,7 @@ export async function openWorkspaceModal(workspaceId: string): Promise<void> {
   } catch (error) {
     if (request !== workspaceModalRequest) return;
     if (!$("#workspace-modal")?.classList.contains("open")) return;
-    body.innerHTML = `<div class="empty-state"><strong>Could not load this workspace</strong>${esc(
+    body.innerHTML = tHTML`<div class="empty-state"><strong>Could not load this workspace</strong>${esc(
       errorText(error)
     )}</div>`;
     $("#workspace-modal .modal-head .icon-btn")?.focus();
@@ -831,14 +831,14 @@ function paintDrawerPickerInputs(
           .map((assignee) =>
             avatarHTML(assignee, {
               className: "avatar drawer-meta-avatar",
-              ariaLabel: `Assigned to ${assignee.name || assignee.email}`,
+              ariaLabel: tHTML`Assigned to ${assignee.name || assignee.email}`,
             })
           )
           .join("") +
         (assigned.length > 3
-          ? `<span class="avatar drawer-meta-avatar avatar-more" aria-hidden="true">+${assigned.length - 3}</span>`
+          ? tHTML`<span class="avatar drawer-meta-avatar avatar-more" aria-hidden="true">+${assigned.length - 3}</span>`
           : "")
-      : `<span class="drawer-meta-empty">Unassigned</span>`;
+      : tHTML`<span class="drawer-meta-empty">Unassigned</span>`;
   }
 }
 
@@ -998,7 +998,7 @@ export function initFeatures(): void {
         newWorkspaceForm.reset();
         setWorkspaceFormOpen(false);
         await refresh();
-        toast(`Created workspace “${workspace.name}”`);
+        toast(tHTML`Created workspace “${workspace.name}”`);
       })
       .catch((error: unknown) => {
         showError(error);

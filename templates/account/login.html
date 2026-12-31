@@ -1,13 +1,14 @@
 {% extends "account/auth_base.html" %}
-{% block title %}Sign in | Astute{% endblock %}
-{% block auth_panel_label %}Sign in{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Sign in | Astute" %}{% endblock %}
+{% block auth_panel_label %}{% trans "Sign in" %}{% endblock %}
 
-{% block auth_headline %}Pick up where<br />you left off.{% endblock %}
-{% block auth_support %}Welcome back to your workspace. Your next move starts here.{% endblock %}
+{% block auth_headline %}{% trans "Pick up where" %}<br />{% trans "you left off." %}{% endblock %}
+{% block auth_support %}{% trans "Welcome back to your workspace. Your next move starts here." %}{% endblock %}
 
 {% block auth_card %}
-<h2>Welcome back</h2>
-<p class="auth-card-lede">Sign in to continue with your plans.</p>
+<h2>{% trans "Welcome back" %}</h2>
+<p class="auth-card-lede">{% trans "Sign in to continue with your plans." %}</p>
 
 {% include "account/_auth_errors.html" %}
 <form method="POST" action="{% url 'account_login' %}" data-auth-form novalidate>
@@ -15,15 +16,15 @@
   {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />{% endif %}
 
   <div class="auth-group">
-    <label for="id_login">Email address</label>
-    <input id="id_login" name="login" type="email" autocomplete="email" class="auth-input" required placeholder="you@example.com" value="{{ form.login.value|default:'' }}"{% if form.login.errors %} aria-describedby="login-error" aria-invalid="true"{% endif %} />
+    <label for="id_login">{% trans "Email address" %}</label>
+    <input id="id_login" name="login" type="email" autocomplete="email" class="auth-input" required placeholder="{% trans "you@example.com" %}" value="{{ form.login.value|default:'' }}"{% if form.login.errors %} aria-describedby="login-error" aria-invalid="true"{% endif %} />
     {% if form.login.errors %}<p class="auth-error" id="login-error" role="alert">{{ form.login.errors.0 }}</p>{% endif %}
   </div>
 
   <div class="auth-group">
     <div class="auth-label-row">
-      <label for="id_password">Password</label>
-      <a class="auth-forgot" href="{% url 'account_reset_password' %}">Forgot password?</a>
+      <label for="id_password">{% trans "Password" %}</label>
+      <a class="auth-forgot" href="{% url 'account_reset_password' %}">{% trans "Forgot password?" %}</a>
     </div>
     <div class="auth-field-wrap">
       <input id="id_password" name="password" type="password" autocomplete="current-password" class="auth-input" required{% if form.password.errors %} aria-describedby="password-error" aria-invalid="true"{% endif %} />
@@ -35,11 +36,11 @@
   <input type="hidden" name="remember" value="on" />
   <button type="submit" class="auth-submit">
     <span class="auth-spinner" aria-hidden="true"></span>
-    <span class="auth-btn-label" data-loading-text="Signing in…">Sign in</span>
+    <span class="auth-btn-label" data-loading-text="{% trans "Signing in…" %}">{% trans "Sign in" %}</span>
   </button>
 </form>
 
 {% include "account/_auth_social.html" %}
 
-<p class="auth-switch">New to Astute? <a href="{% url 'account_signup' %}">Create an account</a></p>
+<p class="auth-switch">{% trans "New to Astute?" %} <a href="{% url 'account_signup' %}">{% trans "Create an account" %}</a></p>
 {% endblock %}
