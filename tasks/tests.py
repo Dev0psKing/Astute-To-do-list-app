@@ -3340,7 +3340,7 @@ class DocsAndFeedbackTests(TestCase):
         dashboard = self.client.get(reverse("dashboard"))
         self.assertEqual(dashboard.status_code, 200)
         for marker in (
-            "Help &amp; FAQ",
+            "Help & FAQ",
             "Report a bug",
             "Send feedback",
             'href="%s"' % reverse("docs_hub"),
