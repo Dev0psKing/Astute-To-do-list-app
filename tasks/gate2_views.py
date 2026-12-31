@@ -399,7 +399,8 @@ def workspace_audit(request, workspace_id):
         )
     queryset = (
         AuditEvent.objects.filter(
-            Q(workspace=workspace) | Q(board__workspace=workspace)
+            Q(workspace=workspace) | Q(board__workspace=workspace),
+            purge_after__gt=timezone.now(),
         )
         .select_related("actor", "board")
         .distinct()
@@ -428,7 +429,9 @@ def board_audit(request, board_id):
             status=403,
         )
     events = (
-        AuditEvent.objects.filter(board=board)
+        AuditEvent.objects.filter(
+            board=board, purge_after__gt=timezone.now()
+        )
         .select_related("actor", "board")
         .order_by("-created_at")[:200]
     )

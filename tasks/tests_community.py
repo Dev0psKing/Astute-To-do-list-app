@@ -15,6 +15,7 @@ from .models import (
     CardAssignee,
     CardLabel,
     Label,
+    PlanEntitlement,
     TodoItem,
     Workspace,
     WorkspaceMember,
@@ -56,6 +57,9 @@ class CommunityBaseTests(TestCase):
                 email=user.email,
                 primary=True,
                 verified=True,
+            )
+            PlanEntitlement.objects.create(
+                user=user, plan=PlanEntitlement.PLAN_PRO
             )
 
     def setUp(self):

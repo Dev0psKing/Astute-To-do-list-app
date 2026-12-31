@@ -2059,6 +2059,27 @@ msgstr "{count} alterações estão à espera de sincronização."
 msgid "No changes are waiting to sync."
 msgstr "Não há alterações à espera de sincronização."
 
+msgid "Trash retention"
+msgstr "Retenção da reciclagem"
+
+msgid "Choose how long deleted cards and lists stay recoverable."
+msgstr "Escolha durante quanto tempo os cartões e listas eliminados podem ser recuperados."
+
+msgid "Standard keeps deleted cards and lists for 14 days."
+msgstr "O Standard mantém os cartões e listas eliminados durante 14 dias."
+
+msgid "{count} days"
+msgstr "{count} dias"
+
+msgid "Expires today"
+msgstr "Expira hoje"
+
+msgid "Expires in {count} day"
+msgstr "Expira em {count} dia"
+
+msgid "Expires in {count} days"
+msgstr "Expira em {count} dias"
+
 msgid "e.g. 7"
 msgstr "ex.: 7"
 

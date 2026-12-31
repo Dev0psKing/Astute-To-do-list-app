@@ -2047,6 +2047,27 @@ msgstr "{count} modifications attendent la synchronisation."
 msgid "No changes are waiting to sync."
 msgstr "Aucune modification n'attend la synchronisation."
 
+msgid "Trash retention"
+msgstr "Durée de conservation de la corbeille"
+
+msgid "Choose how long deleted cards and lists stay recoverable."
+msgstr "Choisissez combien de temps les cartes et listes supprimées restent récupérables."
+
+msgid "Standard keeps deleted cards and lists for 14 days."
+msgstr "Standard conserve les cartes et listes supprimées pendant 14 jours."
+
+msgid "{count} days"
+msgstr "{count} jours"
+
+msgid "Expires today"
+msgstr "Expire aujourd'hui"
+
+msgid "Expires in {count} day"
+msgstr "Expire dans {count} jour"
+
+msgid "Expires in {count} days"
+msgstr "Expire dans {count} jours"
+
 msgid "e.g. 7"
 msgstr "ex. 7"
 

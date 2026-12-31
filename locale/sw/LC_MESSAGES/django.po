@@ -2065,6 +2065,27 @@ msgstr "Mabadiliko {count} yanasubiri kusawazishwa."
 msgid "No changes are waiting to sync."
 msgstr "Hakuna mabadiliko yanayosubiri kusawazishwa."
 
+msgid "Trash retention"
+msgstr "Muda wa kuhifadhi kwenye takataka"
+
+msgid "Choose how long deleted cards and lists stay recoverable."
+msgstr "Chagua muda ambao kadi na orodha zilizofutwa zinaweza kurejeshwa."
+
+msgid "Standard keeps deleted cards and lists for 14 days."
+msgstr "Standard huhifadhi kadi na orodha zilizofutwa kwa siku 14."
+
+msgid "{count} days"
+msgstr "Siku {count}"
+
+msgid "Expires today"
+msgstr "Inaisha leo"
+
+msgid "Expires in {count} day"
+msgstr "Inaisha baada ya siku {count}"
+
+msgid "Expires in {count} days"
+msgstr "Inaisha baada ya siku {count}"
+
 msgid "e.g. 7"
 msgstr "mf. 7"
 

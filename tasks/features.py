@@ -1,7 +1,7 @@
 """Environment-driven feature flags for Gates 2-5.
 
-Flags default ON in DEBUG and in the test runner, and OFF in production. Tests
-can override any flag with ``@override_settings(FEATURE_COMMENTS=True)``.
+Defaults are defined in ``config.settings`` and can be overridden per
+deployment with environment variables or in tests with ``override_settings``.
 """
 
 from functools import wraps

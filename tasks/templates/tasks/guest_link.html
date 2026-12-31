@@ -27,7 +27,7 @@
 {% elif locked %}
   <p class="settings-lede">
     {% if todo_list %}
-      {% blocktrans with title=todo_list.title %}{% trans "Enter the password to open" %} {{ title }}.{% endblocktrans %}
+      {% trans "Enter the password to open" %} {{ todo_list.title }}.
     {% else %}
       {% trans "Enter the password to open this shared board." %}
     {% endif %}
@@ -48,7 +48,7 @@
 {% else %}
   <p class="field-hint guest-summary">
     {% if todo_list %}
-      {% blocktrans with title=todo_list.title %}{% trans "Shared list:" %} {{ title }}{% endblocktrans %}
+      {% trans "Shared list:" %} {{ todo_list.title }}
     {% else %}
       {% trans "Shared board" %}
     {% endif %}

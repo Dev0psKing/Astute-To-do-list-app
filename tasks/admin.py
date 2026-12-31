@@ -6,6 +6,7 @@ from .models import (
     FeedbackReport,
     Invitation,
     ListShare,
+    PlanEntitlement,
     TodoItem,
     TodoList,
 )
@@ -58,3 +59,15 @@ class FeedbackReportAdmin(admin.ModelAdmin):
     list_filter = ("kind", "created_at")
     search_fields = ("subject", "email", "message")
     readonly_fields = ("created_at",)
+
+
+@admin.register(PlanEntitlement)
+class PlanEntitlementAdmin(admin.ModelAdmin):
+    list_display = ("user", "plan", "granted_by", "updated_at")
+    list_filter = ("plan",)
+    search_fields = ("user__email", "granted_by__email")
+    readonly_fields = ("created_at", "updated_at")
+
+    def save_model(self, request, obj, form, change):
+        obj.granted_by = request.user
+        super().save_model(request, obj, form, change)

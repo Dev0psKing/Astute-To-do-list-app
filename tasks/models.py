@@ -264,6 +264,7 @@ class TodoList(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     # Soft delete powers the trash + "Undo" flow without ever losing data.
     deleted_at = models.DateTimeField(null=True, blank=True)
+    purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -482,6 +483,7 @@ class TodoItem(models.Model):
     approval_at = models.DateTimeField(null=True, blank=True)
     completed_at = models.DateTimeField(null=True, blank=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
+    purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -673,6 +675,7 @@ class ActivityLog(models.Model):
     action = models.CharField(max_length=40)
     detail = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
+    purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -905,6 +908,7 @@ class AuditEvent(models.Model):
     target_id = models.CharField(max_length=64, blank=True)
     detail = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -962,10 +966,46 @@ class UserPreference(models.Model):
     data_saver = models.BooleanField(default=False)
     shared_device = models.BooleanField(default=False)
     language = models.CharField(max_length=8, default="en")
+    trash_retention_days = models.PositiveSmallIntegerField(default=14)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f"Preferences for {self.user}"
+
+
+class PlanEntitlement(models.Model):
+    """Staff-managed plan access until hosted billing is available."""
+
+    PLAN_STANDARD = "standard"
+    PLAN_PRO = "pro"
+    PLAN_CHOICES = [
+        (PLAN_STANDARD, "Standard"),
+        (PLAN_PRO, "Pro"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="plan_entitlement",
+    )
+    plan = models.CharField(
+        max_length=10, choices=PLAN_CHOICES, default=PLAN_STANDARD, db_index=True
+    )
+    granted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="granted_plan_entitlements",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["user__email"]
+
+    def __str__(self):
+        return f"{self.user.email}: {self.get_plan_display()}"
 
 
 class UserProfile(models.Model):

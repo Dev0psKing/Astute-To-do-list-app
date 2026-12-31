@@ -238,6 +238,7 @@ export interface TrashList {
   board_id: string;
   board_name: string;
   deleted_at: string;
+  purge_after: string | null;
 }
 
 export interface TrashItem {
@@ -248,6 +249,7 @@ export interface TrashItem {
   board_id: string;
   board_name: string;
   deleted_at: string;
+  purge_after: string | null;
   can_delete: boolean;
 }
 
@@ -434,12 +436,23 @@ export interface UserPreferences {
   shared_device: boolean;
   language: string;
   languages: LanguageOption[];
+  plan: PlanSummary;
+}
+
+export interface PlanSummary {
+  code: "standard" | "pro";
+  name: string;
+  limits: Record<string, number | null>;
+  trash_retention_days: number;
+  activity_retention_days: number;
+  pro_trash_retention_options: number[];
 }
 
 export interface UpdatePreferencesPayload {
   data_saver?: boolean;
   shared_device?: boolean;
   language?: string;
+  trash_retention_days?: number;
 }
 
 export interface GuestLinkEntry {

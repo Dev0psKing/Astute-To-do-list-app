@@ -19,6 +19,13 @@ from django.views.decorators.http import require_http_methods
 
 from .audit import record_audit
 from .models import Board, Label, Workspace, WorkspaceMember
+from .plans import (
+    exceeds_limit,
+    limit_reached,
+    lock_plan_owner,
+    plan_for,
+    pro_required,
+)
 from .permissions import (
     ROLE_OWNER,
     board_role,
@@ -205,6 +212,15 @@ def workspace_list_create(request):
     if error:
         return error
     with transaction.atomic():
+        lock_plan_owner(request.user)
+        current_workspaces = Workspace.objects.filter(
+            owner=request.user, archived_at__isnull=True
+        ).count()
+        if exceeds_limit(request.user, "workspaces", current_workspaces):
+            return limit_reached(
+                "workspaces",
+                "Standard includes one active workspace. Upgrade to Pro to create more.",
+            )
         workspace = Workspace.objects.create(name=name, owner=request.user)
         WorkspaceMember.objects.create(
             workspace=workspace,
@@ -324,6 +340,16 @@ def workspace_members(request, workspace_id):
     if target.id == workspace.owner_id:
         return JsonResponse(
             {"error": "The workspace owner cannot be changed."}, status=400
+        )
+    if (
+        target.id != workspace.owner_id
+        and not WorkspaceMember.objects.filter(
+            workspace=workspace, user=target
+        ).exists()
+        and plan_for(workspace.owner) != "pro"
+    ):
+        return pro_required(
+            "Workspace members and roles are available on Pro."
         )
     WorkspaceMember.objects.update_or_create(
         workspace=workspace, user=target, defaults={"role": role}

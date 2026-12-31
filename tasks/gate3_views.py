@@ -34,6 +34,13 @@ from .models import (
     Workspace,
     normalize_accent_color,
 )
+from .plans import (
+    exceeds_limit,
+    is_pro,
+    limit_reached,
+    lock_plan_owner,
+    pro_required,
+)
 from .permissions import (
     BOARD_MANAGER_ROLES,
     ROLE_ADMIN,
@@ -471,14 +478,24 @@ def template_list_create(request):
     elif workspace is not None and not can_manage_workspace(request.user, workspace):
         workspace = None
 
-    template = BoardTemplate.objects.create(
-        workspace=workspace,
-        name=name,
-        description=description,
-        structure=structure,
-        is_system=False,
-        created_by=request.user,
-    )
+    with transaction.atomic():
+        lock_plan_owner(request.user)
+        saved_template_count = BoardTemplate.objects.filter(
+            created_by=request.user, is_system=False
+        ).count()
+        if exceeds_limit(request.user, "saved_templates", saved_template_count):
+            return limit_reached(
+                "saved_templates",
+                "Standard includes three saved board templates. Delete one or upgrade to Pro.",
+            )
+        template = BoardTemplate.objects.create(
+            workspace=workspace,
+            name=name,
+            description=description,
+            structure=structure,
+            is_system=False,
+            created_by=request.user,
+        )
     record_audit(
         "template.create",
         actor=request.user,
@@ -548,6 +565,15 @@ def template_apply(request, template_id):
                 {"error": "Visibility must be private or workspace."}, status=400
             )
         with transaction.atomic():
+            lock_plan_owner(request.user)
+            active_board_count = Board.objects.filter(
+                owner=request.user, archived_at__isnull=True
+            ).count()
+            if exceeds_limit(request.user, "boards", active_board_count):
+                return limit_reached(
+                    "boards",
+                    "Standard includes up to 10 active boards. Upgrade to Pro or archive a board first.",
+                )
             board = Board.objects.create(
                 name=board_name,
                 owner=request.user,
@@ -729,6 +755,8 @@ def board_transfer(request, board_id):
     if not isinstance(email, str) or not email.strip():
         return JsonResponse({"error": "Please enter an email address."}, status=400)
     email = email.strip().lower()
+    if not is_pro(board.owner):
+        return pro_required("Board ownership transfer is available on Pro.")
     target = find_user_by_email(email)
     if target is None:
         return JsonResponse(

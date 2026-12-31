@@ -1,7 +1,9 @@
 # Astute plans: Standard vs Pro
 
-Status: draft product plan for implementation. Pro and AI features are planned
-or in progress unless a row says they are available now. Prices are in USD.
+Status: Standard quotas, Pro entitlements and retention rules are enforced.
+Staff assign Pro in Django admin until hosted checkout is implemented. Other
+Pro and AI features remain planned or in progress unless a row says otherwise.
+Prices are in USD.
 
 ## Pricing snapshot
 
@@ -34,10 +36,9 @@ include user identifiers or email addresses.
   deletion stay free on every plan.
 - Archived boards are not the same as Trash. Auto-purge only applies to
   explicitly trashed cards and lists, not to archived boards.
-- Feature flags: comments, notifications, audit, templates, calendar, transfer,
-  guest links, offline, low-data and i18n are gated by `FEATURE_*` flags for
-  release control. Decide which flags are on for Standard and which are
-  Pro-only before launch.
+- Feature flags control release availability, not plan entitlement. The
+  `FEATURE_*` flags currently default on in every environment and can be
+  disabled per deployment; plan limits and Pro gates still apply when enabled.
 
 ## Feature availability
 
@@ -45,7 +46,7 @@ include user identifiers or email addresses.
 
 | Feature | Standard | Pro | Status |
 | --- | --- | --- | --- |
-| Boards, lists, cards and subtasks | Yes, up to 10 boards | Yes, unlimited | Built, needs limit gate |
+| Boards, lists, cards and subtasks | Yes, up to 10 boards | Yes, unlimited | Built, quota enforced |
 | Quick add, drag and keyboard moves | Yes | Yes | Built |
 | Priorities, due dates, notes and labels | Yes | Yes | Built |
 | Recurring tasks | Yes | Yes | Built |
@@ -57,37 +58,37 @@ include user identifiers or email addresses.
 | Calendar agenda view | Yes | Yes | Built (flag) |
 | Deadline reminders and email digest | Yes | Yes | Built |
 | Custom reminder timing and multiple reminders per card | No | Yes | New |
-| Trash restore | 14 days | 30, 60, 90 or 180 days (user choice) | Restore built, auto-purge and setting new |
+| Trash restore | 14 days | 30, 60, 90 or 180 days (user choice) | Built, expiry shown and scheduled purge |
 | Delete forever and Empty trash | Yes | Yes | Built, always free; archived boards are excluded |
 
 ### 2. Collaboration
 
 | Feature | Standard | Pro | Status |
 | --- | --- | --- | --- |
-| Board sharing (editor or viewer) | Up to 3 collaborators per board | Unlimited | Built, needs limit gate |
-| Email invitations | Within the collaborator limit | Unlimited | Built, needs limit gate |
-| Single-list shares | Up to 3 active | Unlimited | Built, needs limit gate |
+| Board sharing (editor or viewer) | Up to 3 collaborators per board | Unlimited | Built, quota enforced on invite and acceptance |
+| Email invitations | Within the collaborator limit | Unlimited | Built, quota enforced |
+| Single-list shares | Up to 3 active | Unlimited | Built, quota enforced on share and acceptance |
 | Comments and @mentions | Yes | Yes | Built (flag) |
 | In-app and email notifications | Yes | Yes | Built (flag) |
-| Workspaces | 1 personal workspace | Unlimited | Built, needs limit gate |
-| Workspace members and roles (owner, admin, member) | No | Unlimited | Built, needs gate |
-| Guest links (viewer) | Up to 2 active per board | Unlimited | Built (flag), needs gate |
-| Guest links (editor) | No | Yes | Built, needs gate |
-| Guest-link password protection | No | Yes | Built, needs gate |
-| Guest-link custom expiry | No | Yes | Built, needs gate |
-| Ownership transfer | No | Yes | Built (flag), needs gate |
+| Workspaces | 1 personal workspace | Unlimited | Built, quota enforced on create and import |
+| Workspace members and roles (owner, admin, member) | No | Unlimited | Built, Pro-gated by workspace owner's plan |
+| Guest links (viewer) | Up to 2 active per board | Unlimited | Built (flag), quota enforced |
+| Guest links (editor) | No | Yes | Built, Pro-gated |
+| Guest-link password protection | No | Yes | Built, Pro-gated |
+| Guest-link custom expiry | No | Yes | Built, Pro-gated |
+| Ownership transfer | No | Yes | Built (flag), Pro-gated |
 
 ### 3. History, data and insights
 
 | Feature | Standard | Pro | Status |
 | --- | --- | --- | --- |
 | Export and import JSON | Yes | Yes | Built |
-| Activity and audit log | 30 days | 1 year | Built, retention limit new |
+| Activity and audit log | 30 days | 1 year | Built, expiry filtering and scheduled purge |
 | Audit log filtering and export | No | Yes | New |
 | Personal productivity insights (completion trends, overdue stats) | No | Yes | New |
 | Saved filters and views | No | Yes | New |
 | Bulk actions and multi-select | No | Yes | New |
-| Board templates | 3 saved plus system templates | Unlimited saved | Built (flag), needs gate |
+| Board templates | 3 saved plus system templates | Unlimited saved | Built (flag), quota enforced |
 | File attachments and extra storage | No | Yes, for example 5 GB | Planned |
 | Version history and restore older board state | No | Yes | Future |
 
@@ -159,19 +160,16 @@ AI implementation notes:
 
 ## Suggested launch order
 
-1. Trash retention rules, `purge_after`, countdown UI, grace-period backfill
-   and the purge cron.
-2. Plan limits and feature gates for existing flags, with grandfathering.
-3. AI card breakdown and AI writing assist behind a server-side provider key,
+1. Configure hosted checkout and connect successful payments to staff-managed
+   plan entitlements.
+2. AI card breakdown and AI writing assist behind a server-side provider key,
    per-user quotas and an AI consent setting.
-4. AI daily plan and Ask your boards, reusing the permission checks from the
+3. AI daily plan and Ask your boards, reusing the permission checks from the
    normal search and board APIs.
-5. Integrations and Team tier after demand is clear.
+4. Integrations and Team tier after demand is clear.
 
 ## Open decisions
 
-- Final Standard limits for boards, collaborators, single-list shares and
-  guest links.
 - Whether AI runs on a single provider or with a provider fallback, and the
   monthly fair-use allowance.
 - Whether "Support Astute" uses the Pro provider's one-time product or a

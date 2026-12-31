@@ -19,6 +19,7 @@ urlpatterns = [
 
     # Vercel Cron entry point (bearer-secret protected, no login session)
     path("api/cron/reminders", views.cron_reminders, name="api_cron_reminders"),
+    path("api/cron/maintenance", views.cron_maintenance, name="api_cron_maintenance"),
     # Aggregate community counts for the sidebar
     path("api/stats/", views.stats, name="api_stats"),
     # Private owner analytics dashboard (owner email or staff only)

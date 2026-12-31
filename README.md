@@ -630,14 +630,15 @@ python manage.py send_due_reminders
 - `GET /api/cron/reminders` requires no login session. It requires `Authorization: Bearer <CRON_SECRET>` using the value of the `CRON_SECRET` environment variable.
 - If `CRON_SECRET` is unset or the header does not match, the endpoint returns `401` with `{"error":"Not found."}`.
 - On success it calls `send_due_reminders` with no `--days` override, so each user's saved lead days and timezone apply, and returns `{"status":"ok"}`.
-- `vercel.json` schedules the endpoint at `0 8 * * *` (08:00 UTC). Vercel Hobby projects run cron once daily.
+- `GET /api/cron/maintenance` uses the same bearer secret and runs `purge_expired_data`, which permanently deletes expired Trash content and activity history.
+- `vercel.json` schedules reminders at `0 8 * * *` and retention cleanup at `30 8 * * *` (08:00 and 08:30 UTC). Vercel Hobby projects run each cron once daily.
 
 **How to use it**
 
 1. Configure Resend or SMTP email variables in production, set `SITE_URL` to the public site URL (for example `https://www.todo.uwabor.me`), and set a header-safe `CRON_SECRET` in the deployment environment.
 2. Test locally with `python manage.py send_due_reminders --dry-run` to see exactly who would receive which tasks.
 3. Each user can change reminder on/off, lead days, timezone and new-device login alerts at `/accounts/notifications/`, or use an unsubscribe link in any optional email.
-4. Trigger manually with `curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.example/api/cron/reminders`, or let the configured cron call it.
+4. Trigger reminders manually with `curl -H "Authorization: Bearer $CRON_SECRET" https://your-app.example/api/cron/reminders`; retention cleanup can be run with `python manage.py purge_expired_data` or `GET /api/cron/maintenance`.
 
 ---
 
@@ -921,6 +922,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `/admin/` | Django admin for staff accounts |
 | `GET /health` | Public database health probe; `200 {"status":"ok","database":"ok"}` or `503 {"status":"error","database":"unavailable"}` |
 | `GET /api/cron/reminders` | Bearer-protected cron target; returns `{"status":"ok"}` or `401 {"error":"Not found."}` |
+| `GET /api/cron/maintenance` | Bearer-protected daily Trash and activity retention cleanup |
 | `GET`, `POST /insights/` | Private owner analytics dashboard: login required, and only accounts in `OWNER_EMAILS` or staff may open it (everyone else gets `404`). Shows real members vs test/QA/demo accounts, cached vs live public counter, 14-day signups, presence activity, recent real members and workspace totals. `POST` clears the `astute:public-stats:v1` cache and redirects back; responses are `no-store` and marked `noindex` |
 | `GET /manifest.webmanifest` | PWA manifest |
 | `GET /sw.js` | Service worker with root scope header and `no-cache` |
@@ -1263,7 +1265,7 @@ Settings are read from the process environment and from `.env` via `python-doten
 | `LOGIN_RATE_WINDOW` | `300` | Seconds the login throttle counter lives in the cache |
 | `GOOGLE_CLIENT_ID` | empty | Google OAuth 2.0 Web application client ID; with `GOOGLE_CLIENT_SECRET` set, the "Continue with Google" buttons appear on the sign-in and sign-up pages without a database SocialApp record |
 | `GOOGLE_CLIENT_SECRET` | empty | Google OAuth 2.0 client secret paired with `GOOGLE_CLIENT_ID`; register `<origin>/accounts/google/login/callback/` as an authorized redirect URI in Google Cloud Console for every host you use |
-| `CRON_SECRET` | empty | Bearer secret for `GET /api/cron/reminders`; when empty or mismatched the endpoint returns `401 {"error":"Not found."}` |
+| `CRON_SECRET` | empty | Bearer secret for reminder and retention cron endpoints; when empty or mismatched they return `401 {"error":"Not found."}` |
 | `USE_DB_CACHE` | unset; `True` selects database cache | Uses `DatabaseCache` in table `django_cache` outside Vercel; run `python manage.py createcachetable` first |
 | `SITE_NAME` | `Astute` | Brand name used in email subjects, welcome/login/digest templates and the default account email subject prefix |
 | `SITE_URL` | `https://www.todo.uwabor.me` | Absolute base URL for links in emails: welcome, login alerts, invitations, digests (`/?board=<uuid>`) and unsubscribe pages. Trailing slashes are trimmed; set it to the public URL in every deployed environment |
@@ -1456,7 +1458,7 @@ The repository includes `vercel.json`, so importing the repository into Vercel g
    - Feedback: optionally set `FEEDBACK_EMAIL` (defaults to `legendarycolins@yahoo.com`) and the shared `FEEDBACK_RATE_LIMIT` / `FEEDBACK_RATE_WINDOW` throttle values for bug reports and feedback; delivery uses the same Resend or SMTP provider.
 3. **Understand the build command:** `vercel.json` runs `npm ci && npm run build && python manage.py collectstatic --noinput && python manage.py createcachetable && python manage.py migrate --noinput`. It bundles the frontend, collects compressed static files for WhiteNoise, creates the `django_cache` table used by the login throttle and migrates the database.
 4. **Runtime settings:** the WSGI entry point `config/wsgi.py` has `maxDuration: 60` and is pinned to `iad1`. `DEBUG=False` enables HTTPS redirects, secure cookies, proxy SSL handling and HSTS. Vercel sets `VERCEL`, which switches the cache to `DatabaseCache`; PostgreSQL connections use `conn_max_age=600` with `CONN_HEALTH_CHECKS` so warm function instances reuse connections safely. Hashed static assets under `/static/css/`, `/static/js/`, `/static/icons/`, `/static/account/`, `/static/admin/` and `/static/mfa/` are served with immutable caching headers, and the function bundle excludes non-runtime files while keeping `staticfiles/staticfiles.json`.
-5. **Cron:** `vercel.json` schedules `GET /api/cron/reminders` at `0 8 * * *` (08:00 UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run cron once daily.
+5. **Cron:** `vercel.json` schedules reminders at `0 8 * * *` and retention cleanup at `30 8 * * *` (UTC). Vercel sends `Authorization: Bearer $CRON_SECRET` and Hobby projects run each cron once daily.
 6. **Verify:** request `GET /health` and expect `200 {"status":"ok","database":"ok"}`. Then open the app, sign in or seed a demo account, and confirm `https://` redirects and session cookies behave as expected.
 
 ### Generic platforms with `build.sh`
@@ -1475,7 +1477,7 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 - [ ] `SECRET_KEY` is strong and stored only in the platform's environment settings.
 - [ ] `DATABASE_URL` points to a reachable PostgreSQL database and migrations ran during the build or release step.
 - [ ] `ALLOWED_HOSTS` covers your custom domain, and `CSRF_TRUSTED_ORIGINS` covers any non-Vercel proxy origin.
-- [ ] `CRON_SECRET` is set in both the deployment and any external scheduler; the scheduler calls `/api/cron/reminders` with a matching Bearer header.
+- [ ] `CRON_SECRET` is set in the deployment and any external scheduler; reminder and retention calls use the matching Bearer header.
 - [ ] `SITE_URL` is set to the public URL (for example `https://www.todo.uwabor.me`) so welcome, login-alert, invitation, reminder and unsubscribe links open the live site.
 - [ ] Email delivery is configured (`RESEND_API_KEY` + `DEFAULT_FROM_EMAIL`, or SMTP variables) if password resets, invitations, reminders, bug reports or feedback should leave the server; verify with `python manage.py send_test_email you@example.com`, submit one signed-in bug report and feedback message (sent to `FEEDBACK_EMAIL`, default `legendarycolins@yahoo.com`) and preview digests with `send_due_reminders --dry-run` first.
 - [ ] A staff account exists for `/admin/` if you need to configure OAuth providers or inspect data.

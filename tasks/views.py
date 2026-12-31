@@ -106,6 +106,17 @@ from .notifications import (
     user_from_unsubscribe_token,
 )
 from .presence import clear_public_stats_cache, public_stats
+from .plans import (
+    PRO_TRASH_RETENTION_DAYS,
+    activity_purge_after,
+    exceeds_limit,
+    limit_reached,
+    lock_plan_owner,
+    plan_for,
+    plan_summary,
+    pro_required,
+    trash_purge_after,
+)
 
 User = get_user_model()
 
@@ -341,6 +352,7 @@ def _log(todo_list, actor, action, detail):
         actor=actor,
         action=action,
         detail=detail[:255],
+        purge_after=activity_purge_after(todo_list.board.owner),
     )
 
 
@@ -796,6 +808,53 @@ def _create_or_refresh_invitation(
         invitation.token = invitation_token()
     invitation.save()
     return invitation
+
+
+def _invitation_plan_error(invitation, user):
+    if invitation.kind == Invitation.KIND_WORKSPACE:
+        if plan_for(invitation.workspace.owner) != "pro" and not (
+            WorkspaceMember.objects.filter(
+                workspace=invitation.workspace, user=user
+            ).exists()
+        ):
+            return "Workspace members and roles are available on Pro."
+    elif invitation.kind == Invitation.KIND_BOARD:
+        other_pending = Invitation.objects.filter(
+            board=invitation.board,
+            kind=Invitation.KIND_BOARD,
+            accepted_at__isnull=True,
+            expires_at__gt=timezone.now(),
+        ).exclude(pk=invitation.pk).count()
+        if (
+            not BoardMember.objects.filter(
+                board=invitation.board, user=user
+            ).exists()
+            and exceeds_limit(
+                invitation.board.owner,
+                "collaborators_per_board",
+                invitation.board.members.count() + other_pending,
+            )
+        ):
+            return "Standard allows three collaborators per board."
+    else:
+        other_pending = Invitation.objects.filter(
+            todo_list=invitation.todo_list,
+            kind=Invitation.KIND_LIST,
+            accepted_at__isnull=True,
+            expires_at__gt=timezone.now(),
+        ).exclude(pk=invitation.pk).count()
+        if (
+            not ListShare.objects.filter(
+                todo_list=invitation.todo_list, user=user
+            ).exists()
+            and exceeds_limit(
+                invitation.todo_list.board.owner,
+                "single_list_shares",
+                invitation.todo_list.shares.count() + other_pending,
+            )
+        ):
+            return "Standard allows three active shares per list."
+    return None
 
 
 def _accept_invitation(invitation, user):
@@ -1670,6 +1729,15 @@ def board_create_or_get(request):
         workspace = get_accessible_workspace(request.user, workspace_uuid)
 
     with transaction.atomic():
+        User.objects.select_for_update().get(pk=request.user.pk)
+        active_board_count = Board.objects.filter(
+            owner=request.user, archived_at__isnull=True
+        ).count()
+        if exceeds_limit(request.user, "boards", active_board_count):
+            return limit_reached(
+                "boards",
+                "Standard includes up to 10 active boards. Upgrade to Pro or archive a board first.",
+            )
         board = Board.objects.create(
             name=name[:150],
             owner=request.user,
@@ -1900,28 +1968,51 @@ def board_member_create(request, board_id):
     target_user = _find_user_by_email(email)
     invitation = None
     email_sent = False
-    if target_user is None:
-        invitation = _create_or_refresh_invitation(
-            board=board,
-            todo_list=None,
-            email=email,
-            role=member_role,
-            invited_by=request.user,
+    with transaction.atomic():
+        lock_plan_owner(board.owner)
+        existing_member = (
+            target_user is not None
+            and BoardMember.objects.filter(board=board, user=target_user).exists()
         )
-        email_sent = send_invitation_email(invitation)
-    else:
-        Invitation.objects.filter(
-            board=board,
-            email__iexact=email,
+        pending_invite = board.invitations.filter(
             kind=Invitation.KIND_BOARD,
             accepted_at__isnull=True,
-        ).delete()
-        membership, created = BoardMember.objects.get_or_create(
-            board=board, user=target_user, defaults={"role": member_role}
+            expires_at__gt=timezone.now(),
         )
-        if not created and membership.role != member_role:
-            membership.role = member_role
-            membership.save(update_fields=["role"])
+        existing_pending = pending_invite.filter(email__iexact=email).exists()
+        if not existing_member and not existing_pending:
+            collaborator_count = board.members.count() + pending_invite.count()
+            if exceeds_limit(
+                board.owner, "collaborators_per_board", collaborator_count
+            ):
+                return limit_reached(
+                    "collaborators_per_board",
+                    "Standard allows three collaborators per board.",
+                )
+
+        if target_user is None:
+            invitation = _create_or_refresh_invitation(
+                board=board,
+                todo_list=None,
+                email=email,
+                role=member_role,
+                invited_by=request.user,
+            )
+        else:
+            Invitation.objects.filter(
+                board=board,
+                email__iexact=email,
+                kind=Invitation.KIND_BOARD,
+                accepted_at__isnull=True,
+            ).delete()
+            membership, created = BoardMember.objects.get_or_create(
+                board=board, user=target_user, defaults={"role": member_role}
+            )
+            if not created and membership.role != member_role:
+                membership.role = member_role
+                membership.save(update_fields=["role"])
+    if invitation is not None:
+        email_sent = send_invitation_email(invitation)
     _bump_board_revision(board)
     record_audit(
         "board.member.add",
@@ -2006,7 +2097,10 @@ def board_activity(request, board_id):
     role = _board_role(request.user, board)
     visible_lists = _board_visible_lists(board, request.user, role)
     entries = (
-        ActivityLog.objects.filter(todo_list__in=visible_lists.values("id"))
+        ActivityLog.objects.filter(
+            todo_list__in=visible_lists.values("id"),
+            purge_after__gt=timezone.now(),
+        )
         .select_related("todo_list", "actor")
         .order_by("-created_at")[:100]
     )
@@ -2023,17 +2117,18 @@ def board_activity(request, board_id):
         }
         for entry in entries
     ]
-    activity.append(
-        {
-            "id": f"board-{board.id}",
-            "list_id": None,
-            "list_title": None,
-            "actor_email": board.owner.email,
-            "action": "board.create",
-            "detail": f'created the board "{board.name}"',
-            "created_at": board.created_at.isoformat(),
-        }
-    )
+    if activity_purge_after(board.owner, board.created_at) > timezone.now():
+        activity.append(
+            {
+                "id": f"board-{board.id}",
+                "list_id": None,
+                "list_title": None,
+                "actor_email": board.owner.email,
+                "action": "board.create",
+                "detail": f'created the board "{board.name}"',
+                "created_at": board.created_at.isoformat(),
+            }
+        )
     activity.sort(key=lambda entry: entry["created_at"], reverse=True)
     return JsonResponse({"activity": activity[:100]})
 
@@ -2221,7 +2316,10 @@ def list_detail_update_delete(request, list_id):
         # Deleting is a soft delete so it can be undone from the toast or
         # restored from the trash.
         todo_list.deleted_at = timezone.now()
-        todo_list.save(update_fields=["deleted_at"])
+        todo_list.purge_after = trash_purge_after(
+            todo_list.board.owner, todo_list.deleted_at
+        )
+        todo_list.save(update_fields=["deleted_at", "purge_after"])
         _log(todo_list, request.user, "list.delete", f'deleted the list "{todo_list.title}"')
         _bump_board_revision(todo_list.board)
         return JsonResponse({"deleted": True, "type": "list", "id": str(todo_list.id)})
@@ -2302,32 +2400,56 @@ def list_share(request, list_id):
     target_user = _find_user_by_email(email)
     invitation = None
     email_sent = False
-    if target_user is None:
-        invitation = _create_or_refresh_invitation(
-            board=todo_list.board,
-            todo_list=todo_list,
-            email=email,
-            role=BoardMember.ROLE_EDITOR,
-            invited_by=request.user,
+    with transaction.atomic():
+        lock_plan_owner(todo_list.board.owner)
+        existing_share = (
+            target_user is not None
+            and ListShare.objects.filter(
+                todo_list=todo_list, user=target_user
+            ).exists()
         )
-        email_sent = send_invitation_email(invitation)
-    else:
-        Invitation.objects.filter(
-            todo_list=todo_list,
-            email__iexact=email,
+        pending_invite = todo_list.invitations.filter(
             kind=Invitation.KIND_LIST,
             accepted_at__isnull=True,
-        ).delete()
-        _, created = ListShare.objects.get_or_create(
-            todo_list=todo_list, user=target_user
+            expires_at__gt=timezone.now(),
         )
-        if created:
-            _log(
-                todo_list,
-                request.user,
-                "list.share",
-                f"shared the list with {target_user.email}",
+        existing_pending = pending_invite.filter(email__iexact=email).exists()
+        if not existing_share and not existing_pending and exceeds_limit(
+            todo_list.board.owner,
+            "single_list_shares",
+            todo_list.shares.count() + pending_invite.count(),
+        ):
+            return limit_reached(
+                "single_list_shares",
+                "Standard allows three active shares per list.",
             )
+        if target_user is None:
+            invitation = _create_or_refresh_invitation(
+                board=todo_list.board,
+                todo_list=todo_list,
+                email=email,
+                role=BoardMember.ROLE_EDITOR,
+                invited_by=request.user,
+            )
+        else:
+            Invitation.objects.filter(
+                todo_list=todo_list,
+                email__iexact=email,
+                kind=Invitation.KIND_LIST,
+                accepted_at__isnull=True,
+            ).delete()
+            _, created = ListShare.objects.get_or_create(
+                todo_list=todo_list, user=target_user
+            )
+            if created:
+                _log(
+                    todo_list,
+                    request.user,
+                    "list.share",
+                    f"shared the list with {target_user.email}",
+                )
+    if invitation is not None:
+        email_sent = send_invitation_email(invitation)
     _bump_board_revision(todo_list.board)
     return JsonResponse(
         {
@@ -2423,25 +2545,38 @@ def invitation_detail(request, token):
                 "Sign in with that email address to accept it.",
             )
         else:
-            _accept_invitation(invitation, user)
-            if invitation.kind == Invitation.KIND_BOARD:
-                messages.success(
-                    request,
-                    f"Invitation accepted. You joined {invitation.board.name}.",
-                )
-            elif invitation.kind == Invitation.KIND_WORKSPACE:
-                messages.success(
-                    request,
-                    f"Invitation accepted. You joined {invitation.workspace.name}.",
-                )
-            else:
-                messages.success(
-                    request,
-                    f"Invitation accepted. You can now edit {invitation.todo_list.title}.",
-                )
             if invitation.board_id:
-                return redirect(f"{reverse('dashboard')}?board={invitation.board_id}")
-            return redirect(reverse("dashboard"))
+                plan_owner = invitation.board.owner
+            elif invitation.workspace_id:
+                plan_owner = invitation.workspace.owner
+            else:
+                plan_owner = invitation.todo_list.board.owner
+            with transaction.atomic():
+                lock_plan_owner(plan_owner)
+                plan_error = _invitation_plan_error(invitation, user)
+                if not plan_error:
+                    _accept_invitation(invitation, user)
+            if plan_error:
+                messages.error(request, plan_error)
+            else:
+                if invitation.kind == Invitation.KIND_BOARD:
+                    messages.success(
+                        request,
+                        f"Invitation accepted. You joined {invitation.board.name}.",
+                    )
+                elif invitation.kind == Invitation.KIND_WORKSPACE:
+                    messages.success(
+                        request,
+                        f"Invitation accepted. You joined {invitation.workspace.name}.",
+                    )
+                else:
+                    messages.success(
+                        request,
+                        f"Invitation accepted. You can now edit {invitation.todo_list.title}.",
+                    )
+                if invitation.board_id:
+                    return redirect(f"{reverse('dashboard')}?board={invitation.board_id}")
+                return redirect(reverse("dashboard"))
         return redirect(request.path)
 
     next_url = request.get_full_path()
@@ -2483,8 +2618,16 @@ def list_restore(request, list_id):
             "Only the board owner or an admin can restore lists."
         )
     if todo_list.deleted_at is not None:
+        if todo_list.purge_after and todo_list.purge_after <= timezone.now():
+            return JsonResponse(
+                {
+                    "error": "This list has expired from Trash and can no longer be restored."
+                },
+                status=410,
+            )
         todo_list.deleted_at = None
-        todo_list.save(update_fields=["deleted_at"])
+        todo_list.purge_after = None
+        todo_list.save(update_fields=["deleted_at", "purge_after"])
         _log(todo_list, request.user, "list.restore", f'restored the list "{todo_list.title}"')
         _bump_board_revision(todo_list.board)
     return JsonResponse({"list": _serialize_list(todo_list, request.user)})
@@ -2691,10 +2834,14 @@ def item_update_delete(request, item_id):
 
     if request.method == "DELETE":
         now = timezone.now()
+        purge_after = trash_purge_after(todo_list.board.owner, now)
         item.deleted_at = now
-        item.save(update_fields=["deleted_at"])
+        item.purge_after = purge_after
+        item.save(update_fields=["deleted_at", "purge_after"])
         # Deleting a parent hides its subtasks too; restoring the parent restores them.
-        item.subtasks.filter(deleted_at__isnull=True).update(deleted_at=now)
+        item.subtasks.filter(deleted_at__isnull=True).update(
+            deleted_at=now, purge_after=purge_after
+        )
         _log(todo_list, request.user, "item.delete", f'deleted "{item.text}"')
         _bump_board_revision(todo_list.board)
         record_audit(
@@ -3070,9 +3217,19 @@ def item_restore(request, item_id):
     if not _can_edit_list(request.user, item.todo_list):
         return _read_only_response()
     if item.deleted_at is not None:
+        if item.purge_after and item.purge_after <= timezone.now():
+            return JsonResponse(
+                {
+                    "error": "This card has expired from Trash and can no longer be restored."
+                },
+                status=410,
+            )
         item.deleted_at = None
-        item.save(update_fields=["deleted_at"])
-        item.subtasks.filter(deleted_at__isnull=False).update(deleted_at=None)
+        item.purge_after = None
+        item.save(update_fields=["deleted_at", "purge_after"])
+        item.subtasks.filter(deleted_at__isnull=False).update(
+            deleted_at=None, purge_after=None
+        )
         item.has_subtasks = None
         _log(item.todo_list, request.user, "item.restore", f'restored "{item.text}"')
         _bump_board_revision(item.todo_list.board)
@@ -3137,13 +3294,14 @@ def clear_completed(request, list_id):
     if not _can_edit_list(request.user, todo_list):
         return _read_only_response()
     now = timezone.now()
+    purge_after = trash_purge_after(todo_list.board.owner, now)
     completed = todo_list.items.filter(is_done=True, deleted_at__isnull=True)
     deleted_ids = [str(item_id) for item_id in completed.values_list("id", flat=True)]
     # Include completed subtasks whose parent is already completed.
     todo_list.items.filter(
         is_done=True, deleted_at__isnull=True, parent__isnull=False
-    ).update(deleted_at=now)
-    completed.update(deleted_at=now)
+    ).update(deleted_at=now, purge_after=purge_after)
+    completed.update(deleted_at=now, purge_after=purge_after)
     if deleted_ids:
         _log(
             todo_list,
@@ -3201,7 +3359,9 @@ def reorder_items(request, list_id):
 def list_activity(request, list_id):
     """Recent human-readable changes to a list, newest first."""
     todo_list = _get_accessible_list(request.user, list_id)
-    entries = todo_list.activity.select_related("actor")[:100]
+    entries = todo_list.activity.filter(
+        purge_after__gt=timezone.now()
+    ).select_related("actor")[:100]
     return JsonResponse(
         {
             "activity": [
@@ -3229,6 +3389,9 @@ def _trash_deleted_lists(user):
             deleted_at__isnull=False,
             board__archived_at__isnull=True,
         )
+        .filter(
+            Q(purge_after__isnull=True) | Q(purge_after__gt=timezone.now())
+        )
         .select_related("board")
         .distinct()
         .order_by("-deleted_at")
@@ -3251,6 +3414,9 @@ def _trash_visible_items(user):
             | Q(todo_list__board__owner=user)
             | Q(todo_list__shares__user=user)
             | Q(todo_list__board_id__in=editable_board_ids)
+        )
+        .filter(
+            Q(purge_after__isnull=True) | Q(purge_after__gt=timezone.now())
         )
         .select_related("todo_list", "todo_list__board")
         .distinct()
@@ -3369,6 +3535,9 @@ def trash(request):
                     "board_id": str(lst.board_id),
                     "board_name": lst.board.name,
                     "deleted_at": lst.deleted_at.isoformat(),
+                    "purge_after": (
+                        lst.purge_after.isoformat() if lst.purge_after else None
+                    ),
                 }
                 for lst in deleted_lists
             ],
@@ -3381,6 +3550,9 @@ def trash(request):
                     "board_id": str(item.todo_list.board_id),
                     "board_name": item.todo_list.board.name,
                     "deleted_at": item.deleted_at.isoformat(),
+                    "purge_after": (
+                        item.purge_after.isoformat() if item.purge_after else None
+                    ),
                     "can_delete": item.pk in deletable_item_ids,
                 }
                 for item in deleted_items
@@ -3647,11 +3819,80 @@ def import_data(request):
     if total_lists > 200:
         return JsonResponse({"error": "Too many lists (maximum 200)."}, status=400)
 
+    imported_board_count = sum(1 for source in sources if source[0] is not None)
+    active_board_count = Board.objects.filter(
+        owner=request.user, archived_at__isnull=True
+    ).count()
+    if exceeds_limit(
+        request.user, "boards", active_board_count, imported_board_count
+    ):
+        return limit_reached(
+            "boards",
+            "Importing these boards would exceed Standard's 10 active-board limit.",
+        )
+
+    existing_workspace_names = {
+        name.lower()
+        for name in Workspace.objects.filter(
+            owner=request.user, archived_at__isnull=True
+        ).values_list("name", flat=True)
+    }
+    imported_workspace_names = {
+        source[1].lower()
+        for source in sources
+        if source[0] is not None and source[1]
+    } - existing_workspace_names
+    workspace_count = Workspace.objects.filter(
+        owner=request.user, archived_at__isnull=True
+    ).count()
+    if exceeds_limit(
+        request.user, "workspaces", workspace_count, len(imported_workspace_names)
+    ):
+        return limit_reached(
+            "workspaces",
+            "Importing these boards would exceed Standard's one-workspace limit.",
+        )
+
     imported_lists = 0
     imported_items = 0
     imported_labels = 0
 
     with transaction.atomic():
+        User.objects.select_for_update().get(pk=request.user.pk)
+        active_board_count = Board.objects.filter(
+            owner=request.user, archived_at__isnull=True
+        ).count()
+        if exceeds_limit(
+            request.user, "boards", active_board_count, imported_board_count
+        ):
+            return limit_reached(
+                "boards",
+                "Importing these boards would exceed Standard's 10 active-board limit.",
+            )
+        existing_workspace_names = {
+            name.lower()
+            for name in Workspace.objects.filter(
+                owner=request.user, archived_at__isnull=True
+            ).values_list("name", flat=True)
+        }
+        imported_workspace_names = {
+            source[1].lower()
+            for source in sources
+            if source[0] is not None and source[1]
+        } - existing_workspace_names
+        workspace_count = Workspace.objects.filter(
+            owner=request.user, archived_at__isnull=True
+        ).count()
+        if exceeds_limit(
+            request.user,
+            "workspaces",
+            workspace_count,
+            len(imported_workspace_names),
+        ):
+            return limit_reached(
+                "workspaces",
+                "Importing these boards would exceed Standard's one-workspace limit.",
+            )
         for (
             board_name,
             workspace_name,
@@ -3897,6 +4138,12 @@ def health(request):
     return JsonResponse({"status": "ok", "database": "ok"})
 
 
+def _cron_authorized(request):
+    secret = settings.CRON_SECRET
+    authorization = request.headers.get("Authorization", "")
+    return bool(secret and hmac.compare_digest(authorization, f"Bearer {secret}"))
+
+
 @require_http_methods(["GET"])
 def cron_reminders(request):
     """
@@ -3905,12 +4152,19 @@ def cron_reminders(request):
     Vercel attaches `Authorization: Bearer $CRON_SECRET`; a request without the
     matching secret is rejected, and an unset secret disables the endpoint.
     """
-    secret = settings.CRON_SECRET
-    authorization = request.headers.get("Authorization", "")
-    if not secret or not hmac.compare_digest(authorization, f"Bearer {secret}"):
+    if not _cron_authorized(request):
         return JsonResponse({"error": "Not found."}, status=401)
     # No --days override: each user's saved lead days and timezone apply.
     call_command("send_due_reminders")
+    return JsonResponse({"status": "ok"})
+
+
+@require_http_methods(["GET"])
+def cron_maintenance(request):
+    """Vercel Cron target for scheduled retention cleanup."""
+    if not _cron_authorized(request):
+        return JsonResponse({"error": "Not found."}, status=401)
+    call_command("purge_expired_data")
     return JsonResponse({"status": "ok"})
 
 

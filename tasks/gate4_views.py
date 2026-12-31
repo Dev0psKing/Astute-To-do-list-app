@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.cache import cache
 from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -32,6 +33,7 @@ from .models import (
     Comment,
     GuestLink,
     Notification,
+    PlanEntitlement,
     TodoItem,
     TodoList,
     UserPreference,
@@ -42,6 +44,14 @@ from .permissions import (
     can_manage_guest_links,
     get_accessible_board,
     resolve_board_role,
+)
+from .plans import (
+    PRO_TRASH_RETENTION_DAYS,
+    limit_reached,
+    lock_plan_owner,
+    plan_for,
+    plan_summary,
+    pro_required,
 )
 
 User = get_user_model()
@@ -71,6 +81,7 @@ def _serialize_preferences(preference):
         "data_saver": preference.data_saver,
         "shared_device": preference.shared_device,
         "language": preference.language,
+        "plan": plan_summary(preference.user, preference),
         "languages": [
             {"code": code, "name": name} for code, name in settings.LANGUAGES
         ],
@@ -90,7 +101,15 @@ def my_preferences(request):
     data, error = json_body(request)
     if error:
         return error
-    if not any(key in data for key in ("data_saver", "shared_device", "language")):
+    if not any(
+        key in data
+        for key in (
+            "data_saver",
+            "shared_device",
+            "language",
+            "trash_retention_days",
+        )
+    ):
         return JsonResponse({"error": "Nothing to update."}, status=400)
     update_fields = ["updated_at"]
     for field in ("data_saver", "shared_device"):
@@ -110,6 +129,23 @@ def my_preferences(request):
             )
         preference.language = language.strip().lower()
         update_fields.append("language")
+    if "trash_retention_days" in data:
+        if plan_for(request.user) != PlanEntitlement.PLAN_PRO:
+            return pro_required(
+                "Custom Trash retention is available on Pro."
+            )
+        days = data["trash_retention_days"]
+        if (
+            isinstance(days, bool)
+            or not isinstance(days, int)
+            or days not in PRO_TRASH_RETENTION_DAYS
+        ):
+            return JsonResponse(
+                {"error": "Trash retention must be 30, 60, 90 or 180 days."},
+                status=400,
+            )
+        preference.trash_retention_days = days
+        update_fields.append("trash_retention_days")
     preference.save(update_fields=update_fields)
     request.session[LANGUAGE_SESSION_KEY] = preference.language
     return JsonResponse({"preferences": _serialize_preferences(preference)})
@@ -202,7 +238,6 @@ def board_guest_links(request, board_id):
             {"error": "Role must be viewer or editor."}, status=400
         )
     link_role = link_role.strip().lower()
-
     todo_list = None
     list_id = data.get("list_id")
     if list_id not in (None, ""):
@@ -222,6 +257,11 @@ def board_guest_links(request, board_id):
             {"error": "Editor links must target a single list."}, status=400
         )
 
+    has_custom_expiry = (
+        data.get("expires_at") not in (None, "")
+        or data.get("expires_in_days") not in (None, "")
+    )
+
     expires_at, expiry_error = _parse_expiry(data)
     if expiry_error:
         return JsonResponse({"error": expiry_error}, status=400)
@@ -236,14 +276,35 @@ def board_guest_links(request, board_id):
         )
     password_hash = make_password(password) if password else ""
 
-    link = GuestLink.objects.create(
-        board=board,
-        todo_list=todo_list,
-        role=link_role,
-        expires_at=expires_at,
-        password_hash=password_hash,
-        created_by=request.user,
-    )
+    with transaction.atomic():
+        lock_plan_owner(board.owner)
+        pro = plan_for(board.owner) == PlanEntitlement.PLAN_PRO
+        if not pro and link_role == GuestLink.ROLE_EDITOR:
+            return pro_required("Editor guest links are available on Pro.")
+        if not pro and has_custom_expiry:
+            return pro_required("Custom guest-link expiry is available on Pro.")
+        if not pro and password:
+            return pro_required("Password-protected guest links are available on Pro.")
+        if not pro and link_role == GuestLink.ROLE_VIEWER:
+            active_links = board.guest_links.filter(
+                role=GuestLink.ROLE_VIEWER,
+                revoked_at__isnull=True,
+            ).filter(
+                Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())
+            )
+            if active_links.count() >= 2:
+                return limit_reached(
+                    "viewer_guest_links_per_board",
+                    "Standard includes two active viewer guest links per board.",
+                )
+        link = GuestLink.objects.create(
+            board=board,
+            todo_list=todo_list,
+            role=link_role,
+            expires_at=expires_at,
+            password_hash=password_hash,
+            created_by=request.user,
+        )
     record_audit(
         "guest_link.create",
         actor=request.user,
