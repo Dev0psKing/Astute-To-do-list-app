@@ -14,6 +14,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
 from django.contrib.auth import get_user_model
+from allauth.account.models import EmailAddress
 
 from tasks.models import Board, BoardMember, CardAssignee, TodoItem, TodoList
 
@@ -26,6 +27,11 @@ def mk(name):
     )
     user.set_password("E2ePass2026!")
     user.save()
+    EmailAddress.objects.update_or_create(
+        user=user,
+        email=user.email,
+        defaults={"primary": True, "verified": True},
+    )
     return user
 
 

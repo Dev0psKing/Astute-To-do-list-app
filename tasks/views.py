@@ -3937,16 +3937,16 @@ def manifest(request):
     icon_svg = asset("icons/icon.svg")
     maskable = asset("icons/icon-maskable.svg")
     data = {
-        "name": "Todo-List",
-        "short_name": "Todo-List",
-        "description": "A focused, multi-user to-do list with subtasks, priorities and sharing.",
+        "name": "Astute",
+        "short_name": "Astute",
+        "description": "A focused workspace for tasks, boards, and team collaboration.",
         "id": "/",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
         "orientation": "any",
-        "background_color": "#012a40",
-        "theme_color": "#012a40",
+        "background_color": "#091727",
+        "theme_color": "#091727",
         "icons": [
             {"src": icon_192, "sizes": "192x192", "type": "image/png", "purpose": "any"},
             {"src": icon_512, "sizes": "512x512", "type": "image/png", "purpose": "any"},

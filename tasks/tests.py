@@ -1368,6 +1368,10 @@ class TodoAppTests(TestCase):
         self.assertEqual(data["start_url"], "/")
         self.assertEqual(data["scope"], "/")
         self.assertEqual(data["display"], "standalone")
+        self.assertEqual(data["name"], "Astute")
+        self.assertEqual(data["short_name"], "Astute")
+        self.assertEqual(data["theme_color"], "#091727")
+        self.assertEqual(data["background_color"], "#091727")
         self.assertTrue(any(icon["type"] == "image/svg+xml" for icon in data["icons"]))
         self.assertTrue(
             any(icon["sizes"] == "192x192" and icon["type"] == "image/png" for icon in data["icons"])
@@ -1386,8 +1390,8 @@ class TodoAppTests(TestCase):
         self.assertEqual(worker["Content-Type"], "application/javascript")
         self.assertEqual(worker["Service-Worker-Allowed"], "/")
         self.assertIn(b"addEventListener", worker.content)
-        self.assertIn(b"todo-shell-v18", worker.content)
-        self.assertIn(b"/static/js/offline-app.js", worker.content)
+        self.assertIn(b"todo-shell-v20", worker.content)
+        self.assertIn(b"/static/offline-app.js", worker.content)
         self.assertIn(b"Static assets: hashed files are immutable", worker.content)
         self.assertIn(
             b"API responses can contain authenticated user data", worker.content
@@ -1395,6 +1399,21 @@ class TodoAppTests(TestCase):
         self.assertNotIn(
             b"caches.match(request)", worker.content.split(b"API responses")[1]
         )
+
+    def test_offline_app_bundle_is_not_immutable_cached(self):
+        config = json.loads((settings.BASE_DIR / "vercel.json").read_text())
+        offline_rule = next(
+            rule
+            for rule in config["headers"]
+            if rule["source"] == "/static/offline-app.js"
+        )
+        cache_control = next(
+            header["value"]
+            for header in offline_rule["headers"]
+            if header["key"].lower() == "cache-control"
+        )
+        self.assertIn("max-age=0", cache_control)
+        self.assertIn("must-revalidate", cache_control)
 
     def test_mfa_routes_are_mounted(self):
         anon = Client()

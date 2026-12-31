@@ -260,6 +260,10 @@ export function cachedActiveBoardId(): string | null {
   return cache?.activeBoardId ?? null;
 }
 
+export function offlineSavedAt(): string {
+  return sameUserCache(readCache())?.savedAt ?? "";
+}
+
 export function clearOfflineData(): boolean {
   const cacheCleared = storageRemove(CACHE_KEY);
   const queueCleared = storageRemove(QUEUE_KEY);
@@ -815,7 +819,7 @@ export async function flushOfflineQueue(): Promise<number> {
       if (entry.error) {
         queue.shift();
         queue.push(entry);
-        writeQueue(queue);
+        if (!writeQueue(queue)) break;
         if (queue.every((queued) => queued.error)) break;
         continue;
       }
@@ -851,7 +855,7 @@ export async function flushOfflineQueue(): Promise<number> {
             ? { ...queued, error: "Could not sync. Check that the list and your edit access still exist." }
             : queued
         );
-        writeQueue(queueAfterFailure);
+        if (!writeQueue(queueAfterFailure)) break;
         continue;
       }
       if (!response.ok) {

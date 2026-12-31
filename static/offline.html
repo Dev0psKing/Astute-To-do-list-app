@@ -32,6 +32,7 @@
     .task-check { width: 1.15rem; height: 1.15rem; accent-color: #f2b50d; }
     .task-text { width: 100%; }
     .task.done .task-text { color: #9eafb9; text-decoration: line-through; }
+    .task-meta { grid-column: 2; color: #bac9d2; font-size: .85rem; }
     details { grid-column: 2; color: #bac9d2; font-size: .9rem; }
     details textarea { display: block; width: 100%; min-height: 4.5rem; margin: .5rem 0; resize: vertical; }
     .add-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; margin-top: .75rem; }
@@ -58,6 +59,6 @@
       <div id="offline-app"></div>
     </main>
   </div>
-  <script src="/static/js/offline-app.js" defer></script>
+  <script src="/static/offline-app.js" defer></script>
 </body>
 </html>

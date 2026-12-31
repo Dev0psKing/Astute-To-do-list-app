@@ -6,6 +6,7 @@ import {
   enqueueOfflineItemUpdate,
   failedOfflineUpdates,
   offlineWorkspaceSnapshot,
+  offlineSavedAt,
   pendingOfflineUpdates,
   persistOfflineState,
   retryOfflineUpdates,
@@ -102,8 +103,9 @@ function render(): void {
     .filter((entry): entry is Board => Boolean(entry));
   const pending = pendingOfflineUpdates();
   const failed = failedOfflineUpdates();
-  const savedAt = workspace.savedAt
-    ? new Date(workspace.savedAt).toLocaleString()
+  const savedAtIso = offlineSavedAt();
+  const savedAt = savedAtIso
+    ? new Date(savedAtIso).toLocaleString()
     : "Unknown";
   root.innerHTML = `
     <section class="offline-intro">
@@ -116,7 +118,7 @@ function render(): void {
         : pending
         ? `${pending} unsynced ${pending === 1 ? "change" : "changes"} saved locally.`
         : "No changes are waiting to sync."}
-      Last saved: ${esc(savedAt)}.
+      Last saved: <time data-offline-saved-at="${esc(savedAtIso)}">${esc(savedAt)}</time>.
     </div>
     <div class="toolbar">
       ${

@@ -1,7 +1,7 @@
 /* Todo-List service worker: installable PWA + graceful offline reads. */
-const CACHE = "todo-shell-v18";
+const CACHE = "todo-shell-v20";
 const OFFLINE_URL = "/static/offline.html";
-const OFFLINE_APP_URL = "/static/js/offline-app.js";
+const OFFLINE_APP_URL = "/static/offline-app.js";
 // Django's ManifestStaticFilesStorage appends a 12-char content hash to
 // collected assets, so a hashed URL is immutable across builds.
 const HASHED_ASSET = /\.[0-9a-f]{12}\.[^/]+$/i;
@@ -44,7 +44,11 @@ self.addEventListener("fetch", (event) => {
       event.respondWith(caches.match(OFFLINE_URL));
       return;
     }
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
+    event.respondWith(
+      fetch(new Request(request, { cache: "no-store" })).catch(() =>
+        caches.match(OFFLINE_URL)
+      )
+    );
     return;
   }
 

@@ -787,9 +787,10 @@ When `DEBUG=False` (the default when `DEBUG` is not the literal string `True`), 
 
 **Manifest and service worker**
 
-- `GET /manifest.webmanifest` serves the manifest with name and short name `Todo-List`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: any`, theme and background color `#012a40`, and PNG plus SVG icons for standard and maskable use.
+- `GET /manifest.webmanifest` serves the manifest with name and short name `Astute`, `id`, `start_url` and `scope` set to `/`, `display: standalone`, `orientation: any`, theme and background color `#091727`, and PNG plus SVG icons for standard and maskable use.
 - `GET /sw.js` serves the service worker with `Service-Worker-Allowed: /` and `Cache-Control: no-cache`. The page registers `/sw.js` on window load.
-- The cache name is `todo-shell-v18`. Install precaches `/static/offline.html` and `/static/js/offline-app.js`, then calls `skipWaiting`; activate removes old caches (including API responses cached by older workers) and calls `clients.claim`.
+- The cache name is `todo-shell-v20`. Install precaches `/static/offline.html` and `/static/offline-app.js`, then calls `skipWaiting`; activate removes old caches (including API responses cached by older workers) and calls `clients.claim`.
+- `/static/offline-app.js` is outside the immutable `/static/js/*` cache rule and is served with `max-age=0, must-revalidate`, so new offline UI bundles are revalidated.
 - The worker only handles same-origin `GET` requests. It skips everything under `/accounts/` and `/sw.js`; API responses are fetched directly and are never persisted by the worker.
 
 **Caching strategies**
@@ -808,7 +809,7 @@ The offline workspace can reopen cached boards, add tasks to editable lists, mar
 1. Serve the app over HTTPS or from `localhost` (service workers require a secure context), sign in, open a board, and let the worker install before using your browser's install or `Add to home screen` action. Install options vary by OS and browser; iOS uses Safari's Share menu.
 2. Go offline and open or reload Astute. Saved boards remain available; supported edits queue on that device. Use `Reconnect and sync` when back online.
 3. Offline access is local access to a previously saved workspace, not a way to verify a password or sign in on a new device. Shared-device mode disables local workspace storage. Clear saved data before handing the browser profile to another person.
-4. In DevTools inspect the `todo-shell-v18` cache and the service worker under Application, or simulate offline mode in Network. The worker cache holds only the fallback shell and static assets, never authenticated API responses.
+4. In DevTools inspect the `todo-shell-v20` cache and the service worker under Application, or simulate offline mode in Network. The worker cache holds only the fallback shell and static assets, never authenticated API responses.
 
 ---
 
@@ -1387,8 +1388,9 @@ Astute-To-do-list-app/
 │   ├── css/                        # theme.css, board.css, settings.css, docs.css, app.css
 │   ├── icons/                      # icon.svg and icon-maskable.svg
 │   ├── js/
-│   │   ├── sw.js                   # Service worker (todo-shell-v18)
+│   │   ├── sw.js                   # Service worker (todo-shell-v20)
 │   │   └── app.js                  # Generated esbuild bundle, gitignored
+│   ├── offline-app.js              # Generated offline workspace bundle
 │   └── offline.html                # Precached offline fallback page
 ├── templates/                      # base.html, settings shell, auth/MFA/social templates
 ├── build.sh                        # Generic platform build script
