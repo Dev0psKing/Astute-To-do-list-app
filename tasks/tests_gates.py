@@ -1098,6 +1098,22 @@ class PreferenceAndI18nTests(GateTestBase):
         finally:
             translation.activate("en")
 
+    def test_dashboard_uses_static_language_catalog(self):
+        url = reverse("api_my_preferences")
+        try:
+            res = self.patch_json(self.client_a, url, {"language": "fr"})
+            self.assertEqual(res.status_code, 200, res.content)
+            dashboard = self.client_a.get(reverse("dashboard"))
+            self.assertEqual(dashboard.status_code, 200)
+            self.assertIn(b"/static/js/i18n/fr", dashboard.content)
+            self.assertNotIn(b"/jsi18n/", dashboard.content)
+            self.patch_json(self.client_a, url, {"language": "en"})
+            dashboard = self.client_a.get(reverse("dashboard"))
+            self.assertNotIn(b"/static/js/i18n/en", dashboard.content)
+            self.assertNotIn(b"/jsi18n/", dashboard.content)
+        finally:
+            translation.activate("en")
+
 
 class GuestLinkTests(GateTestBase):
     def create_guest_link(self, payload, client=None, board_id=None):

@@ -14,7 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "scripts" / "translations.json"
 LOCALE_DIR = ROOT / "locale"
+JS_CATALOG_DIR = ROOT / "static" / "js" / "i18n"
 LANGUAGES = ("fr", "es", "pt", "sw")
+JS_LANGUAGES = ("fr", "es", "pt", "sw")
 PLURAL_FORMS = {
     "fr": "nplurals=2; plural=(n > 1);",
     "es": "nplurals=2; plural=(n != 1);",
@@ -105,19 +107,56 @@ def write_mo(path: Path, language: str, entries: list[tuple[str, str]]) -> None:
     path.write_bytes(output)
 
 
+def write_js_catalog(path: Path, entries: list[tuple[str, str]]) -> None:
+    """Write a browser catalog that can be served as a cacheable static asset."""
+    catalog = {
+        msgid: msgstr
+        for msgid, msgstr in entries
+        if msgid and msgstr
+    }
+    payload = json.dumps(
+        catalog, ensure_ascii=False, separators=(",", ":")
+    ).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    script = (
+        "window.django = window.django || {};\n"
+        "window.django.catalog = " + payload + ";\n"
+        "window.django.gettext = function (message) {\n"
+        "  var value = window.django.catalog[message];\n"
+        "  if (Array.isArray(value)) value = value[0];\n"
+        "  return typeof value === \"string\" ? value : message;\n"
+        "};\n"
+        "window.django.ngettext = function (singular, plural, count) {\n"
+        "  var value = window.django.catalog[count === 1 ? singular : plural];\n"
+        "  if (Array.isArray(value)) {\n"
+        "    value = value[Math.min(count === 1 ? 0 : 1, value.length - 1)];\n"
+        "  }\n"
+        "  if (typeof value === \"string\") return value;\n"
+        "  return count === 1 ? singular : plural;\n"
+        "};\n"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(script, encoding="utf-8")
+
+
 def main() -> None:
     raw = json.loads(SOURCE.read_text(encoding="utf-8"))
+    catalog_entries: dict[str, list[tuple[str, str]]] = {}
     for language in LANGUAGES:
         entries = []
         for msgid, translations in raw.items():
             value = translations.get(language)
             if isinstance(value, str) and value.strip():
                 entries.append((msgid, value))
+        catalog_entries[language] = entries
         po_path = LOCALE_DIR / language / "LC_MESSAGES" / "django.po"
         mo_path = LOCALE_DIR / language / "LC_MESSAGES" / "django.mo"
         write_po(po_path, language, entries)
         write_mo(mo_path, language, entries)
         print(f"{language}: {len(entries)} messages")
+    for language in JS_LANGUAGES:
+        entries = catalog_entries.get(language, [])
+        write_js_catalog(JS_CATALOG_DIR / f"{language}.js", entries)
+        print(f"{language}: {len(entries)} browser messages")
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@
   "scripts": {
     "build:ts": "esbuild frontend/src/main.ts --bundle --outfile=static/js/app.js --minify && esbuild frontend/src/offlineApp.ts --bundle --outfile=static/offline-app.js --minify",
     "build": "npm run build:ts",
-    "dev": "npm run build && .venv\\Scripts\\python.exe manage.py runserver",
+    "dev": "npm run build && .venv\\Scripts\\python.exe scripts\\build_locales.py && .venv\\Scripts\\python.exe manage.py runserver",
     "test:e2e": "node tests-e2e/run.mjs"
   },
   "keywords": [],

@@ -132,17 +132,13 @@ class UserLanguageMiddleware:
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
             session = getattr(request, "session", None)
-            # JSON endpoints never render translated templates, so their
-            # per-request lookups can reuse the session value written on page
-            # loads and preference saves. HTML pages always read fresh rows so
-            # a language change in one session applies to the next page load
-            # everywhere.
-            use_session_cache = bool(
-                session is not None and request.path.startswith("/api/")
-            )
+            # The preference save endpoint updates the session right away, so
+            # later requests can reuse it instead of paying a remote database
+            # lookup on every page. Older sessions and API clients still get
+            # the stored value on their first request.
             language = (
                 session.get(LANGUAGE_SESSION_KEY)
-                if use_session_cache
+                if session is not None
                 else None
             )
             if language is None:

@@ -14,7 +14,7 @@
   <link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml" />
   <link rel="apple-touch-icon" sizes="180x180" href="{% static 'icons/apple-touch-icon.png' %}" />
   <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=quiet1" />
-  <script src="{% url 'javascript_catalog' %}"></script>
+  {% if ASTUTE_LANG != "en" %}<script src="{% static 'js/i18n/'|add:ASTUTE_LANG|add:'.js' %}"></script>{% endif %}
   <script>
     window.t = function (message) {
       if (window.django && typeof window.django.gettext === "function") {
