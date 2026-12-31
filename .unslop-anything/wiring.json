@@ -1,38 +1,80 @@
 {
   "version": 1,
   "targets": [
-    "templates/socialaccount/connections.html",
-    "static/css/profile.css"
+    "tasks\\templates\\tasks\\plans.html",
+    "static\\css\\plans.css"
   ],
   "items": [
     {
       "kind": "file",
-      "value": "templates/socialaccount/connections.html",
-      "file": "templates/socialaccount/connections.html",
+      "value": "tasks/templates/tasks/plans.html",
+      "file": "tasks/templates/tasks/plans.html",
       "line": 1
     },
     {
-      "kind": "field",
-      "value": "account",
-      "line": 40,
-      "file": "templates/socialaccount/connections.html"
+      "kind": "link",
+      "value": "#plans-main",
+      "line": 13,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "link",
+      "value": "#support-astute",
+      "line": 22,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "link",
+      "value": "#plans-top",
+      "line": 93,
+      "file": "tasks/templates/tasks/plans.html"
     },
     {
       "kind": "id",
-      "value": "connections-title",
-      "line": 17,
-      "file": "templates/socialaccount/connections.html"
+      "value": "plans-top",
+      "line": 12,
+      "file": "tasks/templates/tasks/plans.html"
     },
     {
       "kind": "id",
-      "value": "add-connection-title",
-      "line": 70,
-      "file": "templates/socialaccount/connections.html"
+      "value": "plans-main",
+      "line": 33,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "id",
+      "value": "plans-title",
+      "line": 36,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "id",
+      "value": "standard-title",
+      "line": 44,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "id",
+      "value": "pro-title",
+      "line": 64,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "id",
+      "value": "support-astute",
+      "line": 81,
+      "file": "tasks/templates/tasks/plans.html"
+    },
+    {
+      "kind": "id",
+      "value": "support-title",
+      "line": 84,
+      "file": "tasks/templates/tasks/plans.html"
     },
     {
       "kind": "file",
-      "value": "static/css/profile.css",
-      "file": "static/css/profile.css",
+      "value": "static/css/plans.css",
+      "file": "static/css/plans.css",
       "line": 1
     }
   ]

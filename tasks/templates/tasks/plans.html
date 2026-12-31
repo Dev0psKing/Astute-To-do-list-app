@@ -4,8 +4,8 @@
 {% block title %}Plans &amp; support · Astute{% endblock %}
 
 {% block extra_head %}
-<meta name="description" content="Compare Astute Standard and the planned Pro subscription. See how to support Astute when contributions become available." />
-<link rel="stylesheet" href="{% static 'css/plans.css' %}?v=plans1" />
+<meta name="description" content="Compare Astute Standard with Pro entitlements and planned features. Pro purchases and contributions are not available yet." />
+<link rel="stylesheet" href="{% static 'css/plans.css' %}?v=plans2" />
 {% endblock %}
 
 {% block content %}
@@ -33,9 +33,9 @@
   <main class="plans-main" id="plans-main" tabindex="-1">
     <section class="plans-intro" aria-labelledby="plans-title">
       <p class="plans-kicker">Plans &amp; support</p>
-      <h1 id="plans-title">Keep your work moving as Astute grows.</h1>
-      <p class="plans-lede">Start with the tools you need for everyday work. Pro is being prepared for people who want more room, longer history and deeper insight.</p>
-      <p class="plans-preview" role="status"><strong>Preview only.</strong> Pro and donations are not available to purchase yet. The prices and trial terms below are drafts.</p>
+      <h1 id="plans-title">Plans for your Astute workspace.</h1>
+      <p class="plans-lede">Compare today's Standard limits with Pro entitlements already implemented and features still planned.</p>
+      <p class="plans-preview" role="status"><strong>Preview only.</strong> Pro and donations are not available to purchase yet. Some Pro entitlements are available only to accounts assigned Pro by staff. The prices and trial terms below are drafts.</p>
     </section>
 
     <section class="plans-options" aria-label="Astute plans">
@@ -43,11 +43,12 @@
         <p class="plans-status">Available now</p>
         <h2 id="standard-title">Standard</h2>
         <p class="plans-price">Free</p>
-        <p class="plans-description">A capable home for your tasks, boards and small collaborations.</p>
         <ul class="plans-list">
-          <li>Boards, lists, cards and subtasks</li>
-          <li>Search, reminders and recurring tasks</li>
-          <li>Sharing, themes and accessibility options</li>
+          <li>Up to 10 boards, 1 workspace and 3 saved board templates</li>
+          <li>Up to 3 collaborators per board, 3 active single-list shares and 2 viewer guest links per board</li>
+          <li>Boards, lists, cards, subtasks, search, reminders and recurring tasks</li>
+          <li>Calendar agenda, sharing, themes and accessibility options</li>
+          <li>14-day Trash recovery and 30-day activity history</li>
           <li>Export your data and keep account security features</li>
           <li>Delete trashed cards or lists forever, or empty Trash</li>
           <li>Delete your account and all boards or workspaces you own</li>
@@ -58,20 +59,19 @@
       <article class="plans-pro" aria-labelledby="pro-title">
         <div class="plans-pro-heading">
           <div>
-            <p class="plans-status">Planned, not on sale</p>
+            <p class="plans-status">Not available for purchase</p>
             <h2 id="pro-title">Pro</h2>
           </div>
           <p class="plans-pro-price"><strong>$5</strong><span> / month</span></p>
         </div>
-        <p class="plans-year-price">Draft annual price: $48 / year</p>
-        <p class="plans-description">More flexibility for people whose work has outgrown the basics.</p>
+        <p class="plans-year-price">Draft annual price (not available for purchase): $48 / year</p>
+        <p class="plans-note"><strong>Currently implemented for staff-assigned Pro accounts</strong></p>
         <ul class="plans-list">
-          <li>Longer Trash retention, with a choice of 30, 60, 90 or 180 days</li>
-          <li>More room for boards, workspaces and collaborators</li>
-          <li>Custom reminder timing and multiple reminders per card</li>
-          <li>Longer activity history, insights, saved views and bulk actions</li>
-          <li>AI assistance is planned and will require clear consent</li>
+          <li>No Standard quotas on boards, workspaces, collaborators, single-list shares, viewer guest links or saved templates</li>
+          <li>Workspace members and roles, board ownership transfer, and editor, password-protected or custom-expiry guest links</li>
+          <li>Trash retention choices of 30, 60, 90 or 180 days and one-year activity history</li>
         </ul>
+        <p class="plans-note"><strong>Still planned, not available:</strong> custom reminder schedules, productivity insights, saved views, bulk actions, AI assistance and third-party integrations.</p>
         <p class="plans-note">A 14-day trial is part of the draft proposal; final trial and billing terms are not set.</p>
       </article>
     </section>

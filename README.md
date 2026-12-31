@@ -6,11 +6,12 @@
 
 <br />
 
-<img src="https://readme-typing-svg.demolab.com?font=Instrument+Sans&weight=600&size=20&pause=1200&color=F2B50D&amp;center=true&amp;vCenter=true&amp;width=860&amp;lines=Boards%2C+lists+and+paper+cards;Priorities%2C+subtasks+and+repeat+rules;Undo%2C+trash+and+activity+log;Global+search+and+Ctrl%2BK+palette;PWA+offline%2C+2FA+and+JSON+backup" alt="Animated tagline: boards, lists and paper cards; priorities, subtasks and repeat rules; undo, trash and activity log; global search and Ctrl+K palette; PWA offline, 2FA and JSON backup." />
+<img src="assets/readme-tagline.svg" alt="Animated Astute feature highlights: boards and cards, priorities and recurring tasks, safe recovery, keyboard search, offline PWA and two-factor authentication." width="100%" />
 
 <br /><br />
 
 <a href="https://github.com/Dev0psKing/Astute-To-do-list-app/actions/workflows/ci.yml"><img src="https://github.com/Dev0psKing/Astute-To-do-list-app/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0--only-012A40?style=flat-square&amp;labelColor=F2B50D" alt="License: AGPL-3.0-only" /></a>
 <img src="https://img.shields.io/badge/Django-6.1.4-012A40?style=flat-square&amp;logo=django&amp;logoColor=F6F2E7" alt="Django 6.1.4" />
 <img src="https://img.shields.io/badge/Python-3.12%2B-03314A?style=flat-square&amp;logo=python&amp;logoColor=F2B50D" alt="Python 3.12+" />
 <img src="https://img.shields.io/badge/TypeScript-7.0-012A40?style=flat-square&amp;logo=typescript&amp;logoColor=F6F2E7" alt="TypeScript 7.0" />
@@ -25,7 +26,7 @@
 
 A calm, board-first to-do workspace with real collaboration, keyboard speed, soft-delete safety, JSON backup, two-factor authentication and an offline-aware PWA shell.
 
-[Live demo](https://www.todo.uwabor.me/) · [Product tour](#feature-tour) · [Quick start](#quick-start) · [API reference](#api-and-routes) · [Help & FAQ](https://www.todo.uwabor.me/docs/)
+[Live demo](https://www.todo.uwabor.me/) · [Product tour](#feature-tour) · [Plans & Pro](#plans-and-pro) · [Quick start](#quick-start) · [Contributing](#contributing) · [API reference](#api-and-routes) · [Help & FAQ](https://www.todo.uwabor.me/docs/)
 
 </div>
 
@@ -50,9 +51,11 @@ The project is a deliberately small, production-shaped system rather than a prot
 - **Board-first workspace:** boards, ordered lists and cream paper cards with `All`, `Open` and `Done` filters, search, and manual, priority or due-date sorting.
 - **Fast capture and editing:** column quick-add syntax, a full `New card` composer, and a right-hand card drawer where every change saves automatically, including optional plain-text card notes.
 - **Real task structure:** three priority levels, one level of subtasks, daily, weekly and monthly recurring tasks, and mouse drag, keyboard or touch moves (press and hold a card on touch screens, or use `Move to list` in the drawer).
-- **Collaboration built in:** board owners, editors and viewers, plus single-list guest access with edit rights on that list only. Email invitations let you invite any address, even before that person has an Astute account; they join automatically when they accept the emailed link. Open boards poll for live updates about every 4 seconds while the tab is visible and show active viewers in the board header.
+- **Beyond the original feature tour:** workspaces, board presets and approval review, labels and assignee filters, card covers, comments and @mentions, notifications, templates, a calendar agenda, guest links, audit history, and board ownership transfer.
+- **Collaboration built in:** board owners, editors and viewers, workspace roles, plus single-list guest access with edit rights on that list only. Email invitations let you invite any address, even before that person has an Astute account; they join automatically when they accept the emailed link. Open boards poll for live updates about every 4 seconds while the tab is visible and show active viewers in the board header.
 - **Safety and recovery:** undo toasts, a trash modal for archived boards, deleted lists and deleted cards, and JSON export and import for backup and migration.
 - **Account and operational maturity:** email-based accounts, TOTP two-factor authentication with recovery codes, layered login throttling, a one-time welcome email, new-device login alerts, per-user deadline reminder preferences with saved timezones, an aggregate members/active-now counter, a protected daily reminder cron, a public database health probe, and a service-worker-backed PWA.
+- **Plans and Pro:** a public Standard-versus-Pro preview, with Standard quotas and selected Pro entitlements enforced by the backend. Checkout, donations and draft pricing are not live.
 - **Help and feedback:** a public, searchable Help & FAQ hub at `/docs/` that works without an account, plus separate signed-in `Report a bug` and `Send feedback` forms emailed to the team inbox with your account email as Reply-To.
 
 ---
@@ -72,10 +75,10 @@ Astute looks like a well-kept desk: deep navy surfaces, recessed wells, cream pa
 | Yellow | `#f2b50d` | Rails, active highlights, focus rings and primary accents |
 | Red | `#e14b4f` | Overdue dates, high-priority rails and destructive actions |
 
-- **Typography:** `Bricolage Grotesque` for headings and display labels, `Instrument Sans` for body and UI text, self-hosted as WOFF2 from `static/fonts/` with system fallbacks.
+- **Typography:** `Bricolage Grotesque` for headings and display labels, `Instrument Sans` for body and UI text, self-hosted as WOFF2 from `static/fonts/` with system fallbacks. GitHub controls Markdown typography; the local SVG artwork carries the product font stack and colors.
 - **Motifs:** a subtle dot-grid surface, cream paper cards with priority rails, compact board columns, small keyboard hints and rounded panels.
 - **Themes:** navy is the default. A light theme is available from the top bar, the settings shell, the Help & FAQ hub and the command palette, and the choice is saved in `localStorage` under `theme`. See [19 · Themes and accessibility](#feature-19).
-- **Feature visuals:** each of the 19 feature sections below embeds its own SVG from [`assets/features/`](assets/features/). The SVGs include `role="img"`, a `<title>` and a `<desc>` for assistive technology.
+- **Feature visuals:** the animated hero and tagline are local SVGs; each of the 19 feature sections below embeds its own illustration from [`assets/features/`](assets/features/). The feature SVGs include `role="img"`, a `<title>` and a `<desc>` for assistive technology.
 
 ---
 
@@ -86,6 +89,8 @@ Astute looks like a well-kept desk: deep navy surfaces, recessed wells, cream pa
 - [Overview](#overview)
 - [Design language](#design-language)
 - [Feature tour](#feature-tour) with the [19-feature index](#feature-index)
+- [Additional shipped workspace features](#additional-shipped-features)
+- [Plans and Pro](#plans-and-pro)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Permissions matrix](#permissions-matrix)
 - [API and routes](#api-and-routes)
@@ -94,6 +99,7 @@ Astute looks like a well-kept desk: deep navy surfaces, recessed wells, cream pa
 - [Environment variables](#environment-variables)
 - [Demo account](#demo-account)
 - [Project structure](#project-structure)
+- [Contributing](#contributing)
 - [Testing and CI](#testing-and-ci)
 - [Deployment](#deployment)
 - [Security model](#security-model)
@@ -133,6 +139,66 @@ Every feature area below has its own board-style visual and practical usage note
 | 17 | Login security | Email-only login, throttling, password rules and HTTPS hardening | [Open](#feature-17) |
 | 18 | PWA and offline behavior | Installable app with saved boards and queued task edits when offline | [Open](#feature-18) |
 | 19 | Themes and accessibility | Persistent light and navy themes plus keyboard and ARIA support | [Open](#feature-19) |
+
+---
+
+<a id="additional-shipped-features"></a>
+
+### Additional shipped workspace features
+
+The 19 illustrated areas above describe the original product tour. The current
+app also includes these newer capabilities; they are available when their
+deployment feature flags are enabled (the flags default on):
+
+- **Workspaces and board modes:** organize boards into workspaces, choose
+  personal or team presets, set board visibility, and optionally enable a
+  review flow with pending and approved cards. Workspace member roles are Pro
+  gated.
+- **Labels and card presentation:** manage board labels, filter by label or
+  assignment, customize board and list colors, and add image covers to cards.
+- **Team communication and history:** comment on cards, mention teammates,
+  receive in-app notifications, and inspect board or workspace audit events.
+- **Reusable and date-based planning:** save and apply board templates, browse
+  due tasks in the calendar agenda, create guest links, and transfer board
+  ownership. Pro gates apply to selected guest-link controls and ownership
+  transfer.
+- **Personalization and connectivity:** use the English, French, Spanish,
+  Portuguese or Swahili interface, enable low-data mode, and reopen recently
+  saved boards in the offline workspace. Offline editing is limited to
+  supported task changes on that device.
+
+See the [Plans and Pro preview](#plans-and-pro) for the distinction between
+currently enforced plan entitlements and features that are still planned.
+
+---
+
+<a id="plans-and-pro"></a>
+
+## Plans and Pro
+
+The public [`/plans/` page](https://www.todo.uwabor.me/plans/) compares the free
+Standard plan with the planned Pro offering and the separate Support Astute
+contribution. It is a preview, not a checkout page: Pro and donations cannot
+currently be purchased. The displayed `$5 / month`, `$48 / year` and
+14-day-trial terms are drafts, not active billing terms. The longer plan
+outline is also in the [Help & FAQ hub](https://www.todo.uwabor.me/docs/#section-plans)
+and [`docs/standard-vs-pro.md`](docs/standard-vs-pro.md).
+
+Some plan rules are already live in the backend. Standard currently has limits
+of 10 boards, 3 collaborators per board, 3 active single-list shares, 2 viewer
+guest links per board, 1 workspace and 3 saved templates; its Trash retention
+is 14 days and activity history is retained for 30 days. Pro entitlements
+remove those quotas and enable workspace members, editor guest links,
+password-protected or custom-expiry guest links, board ownership transfer,
+30/60/90/180-day Trash retention and 365-day activity history. Shared-board
+limits and retention follow the board or workspace owner's plan. Until hosted
+checkout is implemented, staff assign Pro entitlements manually.
+
+The page also describes proposals that are **not implemented**, including AI
+assistance, third-party integrations, saved views, bulk actions, productivity
+insights, and custom reminder schedules. Security, privacy, export and account
+deletion remain free. Feature availability can also be disabled per deployment
+with the documented `FEATURE_*` flags.
 
 ---
 
@@ -907,6 +973,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | --- | --- |
 | `GET /` | Main dashboard; requires login and redirects to `/accounts/login/` when signed out |
 | `GET /docs/` | Public Help & FAQ hub; no login required, searchable guides and FAQ answers, light/dark theme, links to sign-in/sign-up when signed out or `Open boards` when signed in |
+| `GET /plans/` | Public Standard, planned Pro and Support Astute preview; no checkout or contribution flow |
 | `GET`, `POST /feedback/bug/` | Signed-in bug report form; on valid POST stores a `FeedbackReport` (`kind="bug"`) and emails `FEEDBACK_EMAIL` with subject `[Astute Bug] <subject>` and the sender as `Reply-To`; redirects to the dashboard with a success notice. Honeypot-filled posts are rejected and the shared per-user throttle returns `429` without storing or emailing |
 | `GET`, `POST /feedback/feedback/` | Signed-in feedback form, separate from bugs; stores `kind="feedback"` and emails `FEEDBACK_EMAIL` with subject `[Astute Feedback] <subject>`; shares the same honeypot and throttle |
 | `/accounts/login/`, `/accounts/signup/` | allauth sign-in and sign-up pages, each linking to the public `/docs/` hub |
@@ -918,6 +985,7 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `/accounts/2fa/` and `/accounts/2fa/totp/activate/`, `/accounts/2fa/recovery-codes/`, `/accounts/2fa/recovery-codes/generate/` | Security and two-factor pages; allauth also provides its authenticate/challenge and recovery code download routes |
 | `/accounts/notifications/` | Notification preferences: deadline reminders, login alerts, reminder lead days and timezone (login required) |
 | `/accounts/notifications/unsubscribe/?token=...` | Signed-token opt-out page for optional emails; works without login, GET confirms and POST applies |
+| `GET`, `POST /accounts/delete/` | Reauthenticated account deletion, including boards and workspaces owned by the account |
 | `/invite/<token>/` | Invitation landing page and acceptance form for emailed board and list invitations; GET shows the invite and signup/login paths, POST accepts it for the matching signed-in email |
 | `/admin/` | Django admin for staff accounts |
 | `GET /health` | Public database health probe; `200 {"status":"ok","database":"ok"}` or `503 {"status":"error","database":"unavailable"}` |
@@ -956,6 +1024,32 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | `GET` | `/api/stats/` | Signed-in aggregate community counts, `{"members": n, "active_now": n}`, cached for 60 seconds; excludes staff, inactive accounts and `@todoapp.demo` addresses, and never returns names |
 | `GET` | `/api/export/` | Download owned active data as version 1 JSON attachment |
 | `POST` | `/api/import/` | Import version 1 JSON as private copies; atomic and capped |
+| `GET`, `POST` | `/api/workspaces/` | List or create workspaces |
+| `GET`, `PATCH`, `DELETE` | `/api/workspaces/<uuid>/` | Read, rename or archive a workspace |
+| `POST` | `/api/workspaces/<uuid>/members/` | Add a workspace member and role (Pro-gated) |
+| `PATCH`, `DELETE` | `/api/workspaces/<uuid>/members/<user_id>/` | Change a workspace member's role or remove them |
+| `GET` | `/api/workspaces/<uuid>/audit/`, `/api/boards/<uuid>/audit/` | Read visible workspace or board audit history |
+| `GET`, `POST` | `/api/items/<uuid>/comments/` | Read or add card comments, including @mentions |
+| `PATCH`, `DELETE` | `/api/comments/<uuid>/` | Edit or delete a comment |
+| `GET` | `/api/notifications/` | List in-app notifications |
+| `POST` | `/api/notifications/read-all/`, `/api/notifications/<id>/read/` | Mark notifications as read |
+| `GET`, `POST` | `/api/boards/<uuid>/labels/` | List or create board labels |
+| `PATCH`, `DELETE` | `/api/labels/<uuid>/` | Update or delete a label |
+| `GET`, `POST` | `/api/templates/` | List or save board templates |
+| `DELETE` | `/api/templates/<uuid>/` | Delete a saved template |
+| `POST` | `/api/templates/<uuid>/apply/` | Create a board from a template |
+| `GET` | `/api/calendar/` | Read the calendar agenda |
+| `POST` | `/api/boards/<uuid>/transfer/` | Transfer board ownership (Pro-gated) |
+| `GET`, `PATCH` | `/api/me/preferences/` | Read or update personal preferences and plan summary |
+| `GET`, `POST` | `/api/boards/<uuid>/guest-links/` | List or create board guest links; Pro gates editor, password and custom-expiry options |
+| `DELETE` | `/api/guest-links/<uuid>/` | Revoke a guest link |
+| `GET` | `/guest/<token>/` | Public guest-link page, scoped to the shared board or list |
+| `GET`, `POST` | `/api/guest/<token>/` | Read a guest-link workspace or unlock a protected link |
+| `POST` | `/api/guest/<token>/items/` | Add a card through an editor guest link |
+| `PATCH` | `/api/guest/<token>/items/<uuid>/` | Update a card through an editor guest link |
+| `GET`, `POST` | `/api/guest/<token>/items/<uuid>/comments/` | Read or add comments through a guest link |
+| `GET`, `POST`, `DELETE` | `/api/items/<uuid>/cover/` | Read, upload or remove a card cover |
+| `GET` | `/api/avatars/<user_id>/` | Read a profile avatar |
 
 ### Request conventions
 
@@ -1408,6 +1502,14 @@ Astute-To-do-list-app/
 
 ---
 
+<a id="contributing"></a>
+
+## Contributing
+
+Astute is a public project, and contributions are welcome. For substantial changes, open an [issue](https://github.com/Dev0psKing/Astute-To-do-list-app/issues) first so the scope can be discussed. Pull requests should explain the user-visible change, include focused tests for behavior changes, and include before/after screenshots for UI changes where practical.
+
+Use the [Quick start](#quick-start) to set up a local environment, then run the checks in [Testing and CI](#testing-and-ci) before opening a pull request against `main`. Never include production credentials, private user data, or secrets in commits or screenshots.
+
 <a id="testing-and-ci"></a>
 
 ## Testing and CI
@@ -1559,13 +1661,11 @@ It runs `npm ci`, `npm run build`, `pip install -r requirements.txt`, `python ma
 
 ## License
 
-The package metadata in `package.json` declares `ISC`. No `LICENSE` file is currently checked into the repository; add one before redistributing.
+This project is licensed under the GNU Affero General Public License v3.0 only. See [`LICENSE`](LICENSE). The npm package metadata uses the matching SPDX identifier, `AGPL-3.0-only`.
 
 ---
 
 <div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=012a40&amp;height=140&amp;section=footer" width="100%" alt="Astute footer wave in navy" />
 
 <sub><strong>Astute</strong> · Boards, lists and paper cards on a calm navy surface.</sub>
 

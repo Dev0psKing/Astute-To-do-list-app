@@ -3305,9 +3305,13 @@ class DocsAndFeedbackTests(TestCase):
             "section-offline",
             "section-backup",
             "section-faq",
+            "section-plans",
             "section-contact",
         ):
             self.assertContains(res, f'id="{section_id}"')
+        self.assertContains(res, "there is no self-service upgrade or checkout.")
+        self.assertContains(res, "activity history is kept for 30 days.")
+        self.assertContains(res, "Staff-assigned Pro")
         self.assertContains(res, 'id="docs-search"')
         self.assertContains(res, 'id="docs-search-status"')
         self.assertContains(res, 'id="theme-toggle"')

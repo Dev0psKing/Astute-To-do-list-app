@@ -11,7 +11,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
     "@types/sortablejs": "^1.15.9",

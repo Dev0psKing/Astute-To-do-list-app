@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="56" viewBox="0 0 900 56" role="img" aria-labelledby="tagTitle tagDesc">
+  <title id="tagTitle">Astute feature highlights</title>
+  <desc id="tagDesc">Feature phrases rotate in Astute's navy, cream and yellow brand colors.</desc>
+  <style>
+    text{font-family:'Instrument Sans','Segoe UI',system-ui,sans-serif}
+    .display{font-family:'Bricolage Grotesque','Trebuchet MS','Segoe UI',sans-serif;font-weight:700}
+    .phrase{opacity:0;animation:show 15s linear infinite}
+    .one{opacity:1;animation-delay:0s}
+    .two{animation-delay:-3s}
+    .three{animation-delay:-6s}
+    .four{animation-delay:-9s}
+    .five{animation-delay:-12s}
+    @keyframes show{0%,2%{opacity:0}4%,17%{opacity:1}20%,100%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){.phrase{animation:none;opacity:0}.one{opacity:1}}
+  </style>
+  <rect x="0" y="0" width="900" height="56" rx="12" fill="#021f31"/>
+  <rect x="0" y="0" width="4" height="56" rx="2" fill="#f2b50d"/>
+  <g fill="#f6f2e7" font-size="19">
+    <text class="phrase one" x="26" y="35"><tspan class="display" fill="#f2b50d">01</tspan><tspan dx="12">Boards, lists and paper cards</tspan></text>
+    <text class="phrase two" x="26" y="35"><tspan class="display" fill="#f2b50d">02</tspan><tspan dx="12">Priorities, subtasks and repeat rules</tspan></text>
+    <text class="phrase three" x="26" y="35"><tspan class="display" fill="#f2b50d">03</tspan><tspan dx="12">Undo, trash and activity history</tspan></text>
+    <text class="phrase four" x="26" y="35"><tspan class="display" fill="#f2b50d">04</tspan><tspan dx="12">Global search and a fast command palette</tspan></text>
+    <text class="phrase five" x="26" y="35"><tspan class="display" fill="#f2b50d">05</tspan><tspan dx="12">Offline-ready PWA, 2FA and JSON backup</tspan></text>
+  </g>
+</svg>

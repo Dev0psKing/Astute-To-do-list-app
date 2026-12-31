@@ -14,6 +14,13 @@ class PlansPageTests(TestCase):
         self.assertContains(response, "$48 / year")
         self.assertContains(response, "Support Astute")
         self.assertContains(response, "Contribution options are not available yet.")
+        self.assertContains(
+            response,
+            "Some Pro entitlements are available only to accounts assigned Pro by staff.",
+        )
+        self.assertContains(response, "No Standard quotas on boards")
+        self.assertContains(response, "Still planned, not available:")
+        self.assertContains(response, "A 14-day trial is part of the draft proposal")
         self.assertNotContains(response, "Checkout")
 
     def test_app_upgrade_and_account_links_open_plans_page(self):
