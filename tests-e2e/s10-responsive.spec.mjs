@@ -187,15 +187,111 @@ try {
     check('bottom-nav Home: becomes active tab',
       await page.evaluate(() => document.querySelector('#bottomnav-home')?.classList.contains('is-active')));
 
-    // Bottom-nav More opens the drawer (account lives in the topbar now)
+    // Topbar avatar opens the account panel itself on phones (not the drawer)
+    await page.locator('#top-account-btn').tap();
+    await page.waitForTimeout(500);
+    const accountState = await page.evaluate(() => {
+      const panel = document.querySelector('#top-user-panel');
+      const rect = panel?.getBoundingClientRect();
+      return {
+        open: document.querySelector('#top-user-menu')?.open === true,
+        sidebarOpen: document.querySelector('#sidebar')?.classList.contains('open') === true,
+        expanded: document.querySelector('#top-account-btn')?.getAttribute('aria-expanded'),
+        panelVisible: rect
+          ? rect.width > 0 && rect.height > 0 && rect.left >= -1 && rect.right <= window.innerWidth + 1
+          : false,
+        rect: rect
+          ? { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.width), h: Math.round(rect.height), right: Math.round(rect.right) }
+          : null,
+      };
+    });
+    check(
+      'topbar account: panel opens without the drawer',
+      accountState.open && !accountState.sidebarOpen && accountState.expanded === 'true',
+      JSON.stringify(accountState),
+    );
+    check('topbar account: panel fits phone viewport', accountState.panelVisible, JSON.stringify(accountState));
+    await shot('s10-375-account.png');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    const accountClosed = await page.evaluate(() => ({
+      open: document.querySelector('#top-user-menu')?.open === true,
+      sidebarOpen: document.querySelector('#sidebar')?.classList.contains('open') === true,
+    }));
+    check(
+      'topbar account: Escape closes panel and keeps drawer closed',
+      !accountClosed.open && !accountClosed.sidebarOpen,
+      JSON.stringify(accountClosed),
+    );
+
+    // Bottom-nav Boards owns the sidebar; More opens the account/actions panel
     await page.locator('#bottomnav-more').tap();
     await page.waitForTimeout(500);
     const moreState = await page.evaluate(() => ({
-      drawer: document.querySelector('#sidebar')?.classList.contains('open'),
+      drawer: document.querySelector('#sidebar')?.classList.contains('open') === true,
+      menuOpen: document.querySelector('#top-user-menu')?.open === true,
+      expanded: document.querySelector('#bottomnav-more')?.getAttribute('aria-expanded'),
     }));
-    check('bottom-nav More: drawer opens', moreState.drawer, JSON.stringify(moreState));
-    await page.locator('#sidebar-close-btn').click().catch(() => {});
+    check(
+      'bottom-nav More: account panel opens, sidebar stays closed',
+      moreState.menuOpen && !moreState.drawer && moreState.expanded === 'true',
+      JSON.stringify(moreState),
+    );
+    await shot('s10-375-more.png');
+    await page.locator('#bottomnav-more').tap();
     await page.waitForTimeout(400);
+    const moreClosed = await page.evaluate(() => ({
+      menuOpen: document.querySelector('#top-user-menu')?.open === true,
+      expanded: document.querySelector('#bottomnav-more')?.getAttribute('aria-expanded'),
+    }));
+    check(
+      'bottom-nav More: second tap closes account panel',
+      !moreClosed.menuOpen && moreClosed.expanded === 'false',
+      JSON.stringify(moreClosed),
+    );
+
+    // Notifications panel is a full-width sheet below the app bar on phones
+    await page.locator('#notifications-btn').tap();
+    await page.waitForTimeout(500);
+    const notifState = await page.evaluate(() => {
+      const panel = document.querySelector('#notifications-panel');
+      const rect = panel?.getBoundingClientRect();
+      const style = panel ? getComputedStyle(panel) : null;
+      return {
+        open: panel?.classList.contains('open') === true,
+        expanded: document.querySelector('#notifications-btn')?.getAttribute('aria-expanded'),
+        position: style?.position,
+        fits: rect
+          ? rect.left >= 8
+            && rect.right <= window.innerWidth - 8
+            && rect.top >= 50
+            && rect.bottom <= window.innerHeight
+          : false,
+        fullWidth: rect
+          ? rect.left >= 8
+            && rect.left <= 12
+            && window.innerWidth - rect.right >= 8
+            && window.innerWidth - rect.right <= 12
+          : false,
+        rect: rect
+          ? { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.width), h: Math.round(rect.height), right: Math.round(rect.right) }
+          : null,
+      };
+    });
+    check(
+      'notifications: panel opens below topbar',
+      notifState.open && notifState.expanded === 'true' && notifState.position === 'fixed',
+      JSON.stringify(notifState),
+    );
+    check('notifications: panel fits phone viewport', notifState.fits, JSON.stringify(notifState));
+    check('notifications: panel spans phone width', notifState.fullWidth, JSON.stringify(notifState));
+    await shot('s10-375-notifications.png');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    check(
+      'notifications: Escape closes panel',
+      await page.evaluate(() => !document.querySelector('#notifications-panel')?.classList.contains('open')),
+    );
 
     // Card tap opens the full-screen detail; Escape returns to the board
     await page.locator('.column[data-stage="todo"] .card').first().tap();

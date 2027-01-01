@@ -762,11 +762,6 @@ label.preference-row{cursor:pointer}
 
 /* ── Phones: bottom-sheet friendly controls + 44px touch targets ─────── */
 @media (max-width:760px){
-  .notifications-panel{
-    position:fixed;top:calc(var(--topbar) + var(--safe-top) + 6px);
-    left:calc(10px + var(--safe-left));right:calc(10px + var(--safe-right));
-    width:auto;max-height:min(70dvh,480px);border-radius:12px;
-  }
   .notifications-head{padding:12px 14px}
   .notification-row{min-height:48px;padding:10px 10px;gap:10px}
   .notification-avatar{width:30px;height:30px}

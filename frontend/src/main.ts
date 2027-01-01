@@ -54,13 +54,29 @@ function setBottomNavActive(id: string): void {
   });
 }
 
+function getAccountMenu(): HTMLDetailsElement | null {
+  return $("#top-user-menu") as HTMLDetailsElement | null;
+}
+
+function syncAccountMenuUi(): void {
+  const open = getAccountMenu()?.open ?? false;
+  $("#top-account-btn")?.setAttribute("aria-expanded", String(open));
+  $("#bottomnav-more")?.setAttribute("aria-expanded", String(open));
+}
+
+function closeAccountMenu(): void {
+  const menu = getAccountMenu();
+  if (!menu?.open) return;
+  menu.open = false;
+  syncAccountMenuUi();
+}
+
 function syncSidebarToggle(): void {
   const menuBtn = $("#mobile-menu-btn");
   const toggleBtn = $("#sidebar-toggle-btn");
   const drawerOpen = $("#sidebar")?.classList.contains("open") ?? false;
   menuBtn?.setAttribute("aria-expanded", String(drawerOpen));
   $("#bottomnav-boards")?.setAttribute("aria-expanded", String(drawerOpen));
-  $("#bottomnav-more")?.setAttribute("aria-expanded", String(drawerOpen));
   const collapsed = document.documentElement.classList.contains("sidebar-collapsed");
   toggleBtn?.setAttribute("aria-expanded", String(!collapsed));
   toggleBtn?.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
@@ -70,6 +86,7 @@ function syncSidebarToggle(): void {
 
 function openSidebar(): void {
   closeSearch();
+  closeAccountMenu();
   $("#sidebar")?.classList.add("open");
   $("#sidebar-backdrop")?.classList.add("show");
   syncSidebarToggle();
@@ -91,11 +108,7 @@ function closeSidebar(restoreFocus = false): void {
   const wasOpen = sidebar?.classList.contains("open") ?? false;
   sidebar?.classList.remove("open");
   $("#sidebar-backdrop")?.classList.remove("show");
-  const accountMenu = $("#top-user-menu") as HTMLDetailsElement | null;
-  if (accountMenu?.open) {
-    accountMenu.open = false;
-    $("#top-account-btn")?.setAttribute("aria-expanded", "false");
-  }
+  closeAccountMenu();
   syncSidebarToggle();
   if (restoreFocus && wasOpen) {
     const active = document.activeElement as HTMLElement | null;
@@ -183,6 +196,7 @@ function clearMyTasksNav(): void {
 
 function initBoardsSidebar(): void {
   syncSidebarToggle();
+  syncAccountMenuUi();
   syncMyTasksNav();
   $("#workspace-nav")?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
@@ -233,12 +247,21 @@ function initBoardsSidebar(): void {
   $("#bottomnav-more")?.addEventListener("click", (event) => {
     // Keep the document outside-click closer from undoing the panel open.
     event.stopPropagation();
-    if ($("#sidebar")?.classList.contains("open")) {
-      closeSidebar(true);
+    const menu = getAccountMenu();
+    if (!menu) {
+      openSidebar();
       return;
     }
-    setBottomNavActive("bottomnav-more");
-    openSidebar();
+    const opening = !menu.open;
+    closeSearch();
+    menu.open = opening;
+    syncAccountMenuUi();
+    if (opening) {
+      setBottomNavActive("bottomnav-more");
+    } else {
+      setBottomNavActive("bottomnav-home");
+      $("#bottomnav-more")?.focus();
+    }
   });
   $("#sidebar-toggle-btn")?.addEventListener("click", toggleDesktopSidebar);
   $("#sidebar-backdrop")?.addEventListener("click", () => closeSidebar(true));
@@ -289,16 +312,21 @@ function initBoardsSidebar(): void {
     openAnalytics();
   });
 
-  // Account menu is a native <details> in the topbar: the toggle event
-  // keeps aria-expanded honest; on phones opening it also opens the
-  // drawer so the panel (anchored to the topbar) stays reachable.
-  const accountMenu = $("#top-user-menu") as HTMLDetailsElement | null;
+  // Account menu is a native <details> in the topbar. Its panel is anchored
+  // under the avatar on phones too, so opening it must not open the sidebar
+  // drawer over the top (the drawer would cover the panel).
+  const accountMenu = getAccountMenu();
   accountMenu?.addEventListener("toggle", () => {
-    $("#top-account-btn")?.setAttribute("aria-expanded", String(accountMenu.open));
-    if (!accountMenu.open) return;
-    const mobile = window.matchMedia("(max-width: 760px)").matches;
-    if (mobile) openSidebar();
-    accountMenu.querySelector<HTMLElement>(".user-panel a, .user-panel button")?.focus();
+    syncAccountMenuUi();
+    if (!accountMenu.open) {
+      if ($("#bottomnav-more")?.classList.contains("is-active")) {
+        setBottomNavActive("bottomnav-home");
+      }
+      return;
+    }
+    accountMenu
+      .querySelector<HTMLElement>(".user-panel a, .user-panel button")
+      ?.focus();
   });
 
   const wrap = $("#new-board-wrap");
@@ -389,6 +417,13 @@ function initGlobalKeys(): void {
     }
     if ($(".topbar")?.classList.contains("search-open")) {
       closeSearch();
+      return;
+    }
+    if (getAccountMenu()?.open) {
+      const openedFromMore =
+        $("#bottomnav-more")?.classList.contains("is-active") ?? false;
+      closeAccountMenu();
+      (openedFromMore ? $("#bottomnav-more") : $("#top-account-btn"))?.focus();
       return;
     }
     closeMenus();

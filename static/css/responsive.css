@@ -305,6 +305,19 @@
   .content-top .bell-btn:active{background:var(--frame-hover)}
   .content-top .notification-badge{border-color:var(--frame-bg)}
   .content-top .topbar-right{border-left:0;padding-left:0}
+  /* Notifications: full-width sheet below the app bar. Owned here (loaded
+     last) so the later shell.css popover anchor cannot override it and clip
+     the panel off the right edge. */
+  .notifications-panel{
+    position:fixed;
+    top:calc(var(--safe-top) + var(--topbar) + 6px);
+    left:calc(10px + var(--safe-left));
+    right:calc(10px + var(--safe-right));
+    width:auto;
+    max-width:none;
+    max-height:min(70dvh,480px);
+    border-radius:12px;
+  }
   .content-top .top-account-btn .avatar-top{
     border-color:var(--frame-panel);
     box-shadow:0 0 0 1px var(--frame-line);

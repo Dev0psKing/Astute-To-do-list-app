@@ -6,9 +6,9 @@
 
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6d" />
-<link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet2" />
+<link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet3" />
 <link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6h" />
-<link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=resp2" />
+<link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=resp3" />
 <script>
   // Apply the saved desktop sidebar preference before paint so the board
   // does not repaint at the expanded width first (Phase 2 shell).
@@ -185,11 +185,11 @@
           </div>
           {% endif %}
           <details class="menu user-menu top-user-menu" id="top-user-menu">
-            <summary class="top-account-btn" id="top-account-btn" aria-label="{% trans "Account menu" %}" aria-haspopup="menu" aria-expanded="false" title="{{ request.user.email }}">
+            <summary class="top-account-btn" id="top-account-btn" aria-label="{% trans "Account menu" %}" aria-haspopup="menu" aria-expanded="false" aria-controls="top-user-panel" title="{{ request.user.email }}">
               <span class="avatar avatar-top" aria-hidden="true">{% if request.user.profile_image %}<img class="avatar-top-img" src="{% url 'api_avatar' request.user.id %}?v={{ request.user.profile_image.updated_at|date:'U' }}" alt="" />{% endif %}{{ request.user.email|first|upper }}</span>
               <svg class="top-account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </summary>
-            <div class="menu-panel user-panel side-user-panel top-user-panel">
+            <div class="menu-panel user-panel side-user-panel top-user-panel" id="top-user-panel">
               <div class="user-id">
                 <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
                 <span>{{ request.user.email }}</span>
@@ -360,7 +360,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
           <span>{% trans "Search" %}</span>
         </button>
-        <button type="button" class="bottom-nav-btn" id="bottomnav-more" aria-expanded="false" aria-controls="sidebar">
+        <button type="button" class="bottom-nav-btn" id="bottomnav-more" aria-expanded="false" aria-controls="top-user-panel">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           <span>{% trans "More" %}</span>
         </button>
@@ -604,5 +604,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/app.js' %}?v=phase6g"></script>
+<script src="{% static 'js/app.js' %}?v=phase6j"></script>
 {% endblock %}
