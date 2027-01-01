@@ -1,6 +1,6 @@
 # Astute Modern Kanban - Phase 2 Implementation Specification
 
-> **Status:** FOR HUMAN REVIEW - no implementation may begin until approved. **Governing inputs:** `PHASE_1_FINAL_SPEC.md` (locked decisions, signed D1–D4), `.unslop-anything/chart.md`, Unslop review visit `2026-12-21-0819-constraints-review.md` (16/24 Outpatient, code-only). This specification contains schema/API/component/test specifications only - no production code and no migration files are created by it.
+> **Status:** FOR HUMAN REVIEW - no implementation may begin until approved. **Governing inputs:** [`phase-1-final-spec.md`](phase-1-final-spec.md) (locked decisions, signed D1–D4), [`.unslop-anything/chart.md`](../../.unslop-anything/chart.md), [Unslop review visit](../../.unslop-anything/visits/2026-12-21-0819-constraints-review.md) (16/24 Outpatient, code-only). This specification contains schema/API/component/test specifications only - no production code and no migration files are created by it.
 
 ## 0. Constraint ID registry (cited throughout)
 

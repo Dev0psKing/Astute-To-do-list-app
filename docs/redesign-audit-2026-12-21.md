@@ -14,7 +14,7 @@
 | Axis | Verdict |
 |---|---|
 | Visual implementation | Redesigned shell/board/cards/drawer present and coherent in both themes; legacy dead CSS and duplicate shell definitions remain in `theme.css`; hardcoded hex sprawl remains |
-| Functional | Preserved. Preset/pin/review implemented per signed spec (`PHASE_1_FINAL_SPEC.md`, `PHASE_2_IMPLEMENTATION_SPEC.md`); `tasks/permissions.py` untouched since Gates 0–5 |
+| Functional | Preserved. Preset/pin/review implemented per signed spec ([`architecture/phase-1-final-spec.md`](architecture/phase-1-final-spec.md), [`architecture/phase-2-implementation-spec.md`](architecture/phase-2-implementation-spec.md)); `tasks/permissions.py` untouched since Gates 0–5 |
 | Local tests (run this session) | Django full suite **230 tests OK**; layer suites 31 OK; Playwright **S1–S7 PASS** (harness exit 0) |
 | Production deployment | `static/js/app.js`, `board.css`, `theme.css` served from production are **byte-identical to local `main` (1de4880)** (CSS compared line-ending-normalised; prod uses manifest-hashed filenames). Migrations 0016–0018 success is inferred from the completed Vercel build only - DB not inspected. **Authenticated production verification: BLOCKED** (no prod credentials). Production `FEATURE_*` env state: **BLOCKED** (no `FEATURE_*` in `.env.example`; flags default OFF when `DEBUG=False`, `config/settings.py:328`) |
 | Personal boards | Implemented: compact identity (1 avatar + `+N`), review unavailable/inert, pinning, creation selector, owner-only reclassification. Defects: no density CSS beyond avatar cap; UI labels conflate preset with workspace/visibility (below) |

@@ -1,6 +1,6 @@
 # Astute Modern Kanban - Phase 1 Final Specification (Synthesized)
 
-> **Status:** Signed off at the close of the Phase 1 extension. This document consolidates the Phase 1 Product & Architecture Specification, the Phase 1 execution (spike) report, and the Phase 1 Extension Report into the definitive Phase 1 record. It is the input to `PHASE_2_IMPLEMENTATION_SPEC.md`. No production code is specified here beyond behaviour-level contracts owned by the Phase 2 document.
+> **Status:** Signed off at the close of the Phase 1 extension. This document consolidates the Phase 1 Product & Architecture Specification, the Phase 1 execution (spike) report, and the Phase 1 Extension Report into the definitive Phase 1 record. It is the input to [`phase-2-implementation-spec.md`](phase-2-implementation-spec.md). No production code is specified here beyond behaviour-level contracts owned by the Phase 2 document.
 
 ## 1. Locked product decisions (non-negotiable)
 
@@ -63,6 +63,6 @@ Sync integrity (no unnecessary revision bumps) · focus preservation + tests bef
 
 ## 8. Phase 2 readiness
 
-All Phase 1 §7 criteria met with evidence (Extension D7). **Verdict: Proceed to Phase 2** per `PHASE_2_IMPLEMENTATION_SPEC.md`, which is submitted for human review before any implementation begins.
+All Phase 1 §7 criteria met with evidence (Extension D7). **Verdict: Proceed to Phase 2** per [`phase-2-implementation-spec.md`](phase-2-implementation-spec.md), which is submitted for human review before any implementation begins.
 
 *End of Phase 1 Final Specification.*

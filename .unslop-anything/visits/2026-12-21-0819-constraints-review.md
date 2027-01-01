@@ -3,7 +3,7 @@
 Verdict: The constraints are unusually well charted for a codebase - the generic error fallback is the only
 noticeable tell left standing, and three files simply aren't there to review.
 Stack: Django 6.1.4 server-rendered shell + vanilla TypeScript (esbuild, SortableJS), hand-written CSS; web app (work surface).
-Reviewed: user-named scope `.github/ai-context.md` + `PHASE_1_FINAL_SPEC.md` (constraint validation before Phase 2 drafting),
+Reviewed: user-named scope `.github/ai-context.md` + `docs/architecture/phase-1-final-spec.md` (constraint validation before Phase 2 drafting),
 plus detector scan of `frontend/src`, `static/css`, `tasks/templates` (53 files). Code only - no screenshots this run.
 Score: 16/24 Outpatient  Task path 3 · Truth 2 · Native fit ~3 · States ~2 · Access ~2 · Specificity 4
 Performance: Not profiled. Static leads only: full-board payload grows linearly with cards; avatar URL hashing per serialisation.

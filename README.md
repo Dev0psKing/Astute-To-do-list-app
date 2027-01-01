@@ -1087,6 +1087,31 @@ All application routes are mounted from `tasks/urls.py` plus Django admin and `d
 | Delivery | Vercel WSGI function and cron; generic `build.sh` | Build runs frontend build, collectstatic, createcachetable and migrate; cron calls the reminder endpoint daily at 08:00 UTC |
 | Quality | Django test suite, GitHub Actions | Node 20 build and type check, Python 3.12 checks and tests against a PostgreSQL 16 service |
 
+### Repository structure
+
+```text
+.
+├── config/             Django settings, URLs and WSGI/ASGI entry points
+├── tasks/              Main Django app: models, views, migrations and tests
+├── frontend/src/       TypeScript application source
+├── templates/          Django HTML templates
+├── static/             Source CSS, icons, fonts and browser assets
+├── assets/             README artwork and project visuals
+├── locale/              Translation catalogs
+├── scripts/             Build and maintenance utilities
+├── tests-e2e/           Browser end-to-end tests
+├── tests-perf/          Performance checks and baselines
+├── docs/
+│   ├── architecture/    Product and implementation specifications
+│   └── security/        Security review and hardening notes
+├── .github/workflows/   CI automation
+└── manage.py            Django management entry point
+```
+
+Dependency manifests and deployment configuration stay at the repository root so the standard Python, Node and Vercel tools can discover them. Local environments and generated output (`.venv/`, `node_modules/`, `staticfiles/`, and `.vercel/`) are ignored and are not part of the tracked repository.
+
+See the [architecture specifications](docs/architecture/) and [security review](docs/security/security-review.md).
+
 ### Runtime flow
 
 ```mermaid

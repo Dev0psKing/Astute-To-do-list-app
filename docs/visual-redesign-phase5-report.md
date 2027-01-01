@@ -14,7 +14,7 @@ Unslop: scan-only per directive §19 (no remediation, no baseline edits beyond r
 
 ## 1. Preflight and drawer inventory [V]
 
-Read: Phase 4/3B reports, Phase 0 roadmap, `PHASE_1_FINAL_SPEC.md` (Personal/Team + review
+Read: Phase 4/3B reports, Phase 0 roadmap, [`architecture/phase-1-final-spec.md`](architecture/phase-1-final-spec.md) (Personal/Team + review
 contracts), `docs/build-plan.md`. Drawer implementation mapped before any change:
 
 | Feature | Current UI (`frontend/src/drawer.ts`) | Behaviour | Permission | Data/API | Phase 5 treatment |

@@ -146,7 +146,7 @@ One capture artefact was found and corrected during Phase 0: the first "personal
 
 ### 3.5 What "already implemented" does and does not mean
 
-Prior layers are real and load-bearing - theme tokens + self-hosted fonts (`c393756`), shell/board/drawer redesigns from the community-suite and Layer 2–5 work, preset/pin/review implementation (`PHASE_1_FINAL_SPEC.md`, `PHASE_2_IMPLEMENTATION_SPEC.md`, migrations 0016–0018), P0 preset/workspace/visibility labelling fix (`e3629cc`), and performance Phases 1–3 rendering work (optimistic ops, snapshot paint, incremental/keyed reconciliation, progressive rendering).
+Prior layers are real and load-bearing - theme tokens + self-hosted fonts (`c393756`), shell/board/drawer redesigns from the community-suite and Layer 2–5 work, preset/pin/review implementation ([`architecture/phase-1-final-spec.md`](architecture/phase-1-final-spec.md), [`architecture/phase-2-implementation-spec.md`](architecture/phase-2-implementation-spec.md), migrations 0016–0018), P0 preset/workspace/visibility labelling fix (`e3629cc`), and performance Phases 1–3 rendering work (optimistic ops, snapshot paint, incremental/keyed reconciliation, progressive rendering).
 
 Per the owner's framing and the evidence: **the eight-phase visual redesign roadmap in §5 has not started and no phase in it is signed off.** Prior work is the *baseline* the redesign must preserve and build on - it must not be reclassified as completed redesign phases. Where prior audits graded those layers phase-by-phase (`docs/redesign-audit-2026-12-21.md`), those grades describe the old layers, not the new roadmap.
 
@@ -176,7 +176,7 @@ Typography is self-hosted variable woff2 (Bricolage 700–800, Instrument 400–
 
 ## 5. Personal / Team implementation status
 
-Board-level experience presets - persisted, never inferred, never permissions. Verified in code [V] and browser [V]; behavioural contracts in `PHASE_1_FINAL_SPEC.md` / `PHASE_2_IMPLEMENTATION_SPEC.md` [D].
+Board-level experience presets - persisted, never inferred, never permissions. Verified in code [V] and browser [V]; behavioural contracts in [`architecture/phase-1-final-spec.md`](architecture/phase-1-final-spec.md) / [`architecture/phase-2-implementation-spec.md`](architecture/phase-2-implementation-spec.md) [D].
 
 | Requirement | Status |
 |---|---|
@@ -376,7 +376,7 @@ No `record.js` visit was written; prior untracked visits preserved. Detector re-
 - Fresh browser captures + DOM evidence: `%TEMP%\astute-phase0-shots\` (10 PNGs, `evidence.json`, `personal-mobile-evidence.json`) - TEMP DB fixture, repo DB/data untouched. [V]
 - Prior audit + screenshots (2026-12-21, pre-Phase-3-rendering code; CSS/templates materially unchanged since, verified by diff): `docs/redesign-audit-2026-12-21.md`, `%TEMP%\opencode\astute-audit\`. [D]
 - Performance constitution: `docs/performance-phase6-report.md` (§3/§8 ratified), `docs/performance-phase5-report.md` (identity lock), `docs/performance-production-validation-report.md`, `tests-perf/baseline.json`, `tests-perf/check-gates.mjs`, `tests-perf/restoration.spec.mjs`, `.github/workflows/ci.yml`. [V reads; statuses D]
-- Preset contracts: `PHASE_1_FINAL_SPEC.md`, `PHASE_2_IMPLEMENTATION_SPEC.md`, `tasks/models.py`, `tasks/pin_views.py`, `tasks/views.py`, `frontend/src/chips.ts|cardView.ts|sidebar.ts|boardView.ts|drawer.ts|features.ts`. [V reads]
+- Preset contracts: [`architecture/phase-1-final-spec.md`](architecture/phase-1-final-spec.md), [`architecture/phase-2-implementation-spec.md`](architecture/phase-2-implementation-spec.md), `tasks/models.py`, `tasks/pin_views.py`, `tasks/views.py`, `frontend/src/chips.ts|cardView.ts|sidebar.ts|boardView.ts|drawer.ts|features.ts`. [V reads]
 - Brand: `static/css/theme.css`, `.unslop-anything/chart.md`, `templates/base.html`. [V]
 - Test inventory [V]: Django suites (12 files under `tasks/tests*.py`), e2e S1–S8, perf harnesses (baseline/stage2/stage3/phase3 modes, query ceilings).
 
