@@ -9,12 +9,12 @@ from django.core.cache import cache
 from django.db import DatabaseError
 from django.shortcuts import render
 
+from .languages import LANGUAGE_SESSION_KEY
 from .notifications import DEVICE_COOKIE, DEVICE_COOKIE_MAX_AGE
 from .presence import touch_presence
 
 logger = logging.getLogger(__name__)
 PRESENCE_SESSION_KEY = "_astute_presence_at"
-LANGUAGE_SESSION_KEY = "_astute_language"
 
 
 def trusted_client_ip(request):

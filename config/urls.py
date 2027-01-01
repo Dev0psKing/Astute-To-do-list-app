@@ -47,6 +47,12 @@ urlpatterns = [
         task_views.EmailVerificationCodeView.as_view(),
         name="account_email_verification_sent",
     ),
+    # Stores a language choice made on the shared auth pages before login.
+    path(
+        "accounts/language/",
+        task_views.set_auth_language,
+        name="set_auth_language",
+    ),
     # Handles /accounts/login/, /accounts/signup/, /accounts/logout/, /accounts/password/reset/, and OAuth
     path("accounts/", include("allauth.urls")),
     # All application routes and JSON endpoints

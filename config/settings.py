@@ -100,6 +100,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tasks.context_processors.community_stats",
+                "tasks.context_processors.auth_language_selector",
             ],
         },
     },

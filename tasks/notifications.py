@@ -31,7 +31,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .accounts import user_full_name, user_display_name
-from .models import FeedbackReport, Invitation, KnownDevice, NotificationPreference
+from .languages import signup_language_for_request
+from .models import (
+    FeedbackReport,
+    Invitation,
+    KnownDevice,
+    NotificationPreference,
+    UserPreference,
+)
 from .presence import LOGIN_STATS_SESSION_KEY
 
 logger = logging.getLogger(__name__)
@@ -655,6 +662,14 @@ def _on_user_logged_in(sender, request, user, **kwargs):
 
 @receiver(user_signed_up, dispatch_uid="astute_welcome_email")
 def _on_user_signed_up(sender, request, user, **kwargs):
+    language = signup_language_for_request(request)
+    if language:
+        try:
+            UserPreference.objects.update_or_create(
+                user=user, defaults={"language": language}
+            )
+        except Exception:
+            logger.exception("Could not save signup language for user %s", user.pk)
     if not user.email:
         return
     try:

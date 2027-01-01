@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">
+  <rect width="12" height="20" fill="#006600"/>
+  <rect x="12" width="18" height="20" fill="#FF0000"/>
+  <g transform="translate(12 10)">
+    <circle r="4.2" fill="none" stroke="#FFE900" stroke-width="0.9"/>
+    <ellipse rx="2.2" ry="4.2" fill="none" stroke="#FFE900" stroke-width="0.7"/>
+    <path d="M-4 0h8M-3 7.5h6" stroke="#FFE900" stroke-width="0.6"/>
+    <path d="M-2.5-2.7h5v3.2c0 1.6-1.1 2.8-2.5 3.4-1.4-.6-2.5-1.8-2.5-3.4z" fill="#fff" stroke="#DA291C" stroke-width="0.8"/>
+    <g fill="#003399">
+      <circle cx="-1.4" cy="-1.4" r="0.4"/>
+      <circle cx="0" cy="-1.4" r="0.4"/>
+      <circle cx="1.4" cy="-1.4" r="0.4"/>
+      <circle cx="-0.7" cy="0" r="0.4"/>
+      <circle cx="0.7" cy="0" r="0.4"/>
+    </g>
+  </g>
+</svg>

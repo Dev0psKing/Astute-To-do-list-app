@@ -1028,6 +1028,170 @@ class TransferTests(GateTestBase):
             )
 
 
+@override_settings(
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    SITE_URL="https://astute.example.test",
+)
+class AuthLanguageSelectorTests(CommunityBaseTests):
+    def setUp(self):
+        super().setUp()
+        cache.clear()
+        mail.outbox.clear()
+        self.anon = Client()
+
+    def test_auth_pages_render_language_selector_with_flags(self):
+        from django.templatetags.static import static
+
+        for route_name in ("account_login", "account_signup"):
+            response = self.anon.get(reverse(route_name))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, reverse("set_auth_language"))
+            self.assertContains(response, 'name="next"')
+            self.assertContains(response, 'aria-current="true"')
+            codes = [
+                language["code"]
+                for language in response.context["auth_languages"]
+            ]
+            self.assertEqual(codes, ["en", "fr", "es", "pt", "sw"])
+            for code, flag in (
+                ("en", "gb"),
+                ("fr", "fr"),
+                ("es", "es"),
+                ("pt", "pt"),
+                ("sw", "tz"),
+            ):
+                self.assertContains(
+                    response, f'name="language" value="{code}"'
+                )
+                self.assertContains(response, static(f"flags/{flag}.svg"))
+
+    def test_anonymous_language_choice_sets_cookie_and_redirects_safely(self):
+        try:
+            response = self.anon.post(
+                reverse("set_auth_language"),
+                {"language": "fr", "next": "/accounts/login/?next=/"},
+            )
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response["Location"], "/accounts/login/?next=/")
+            self.assertEqual(response.cookies["django_language"].value, "fr")
+            self.assertEqual(
+                self.anon.session.get("_astute_signup_language"), "fr"
+            )
+            page = self.anon.get("/accounts/login/")
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, '<html lang="fr">')
+            self.assertEqual(
+                page.context["auth_current_language"]["code"], "fr"
+            )
+        finally:
+            translation.activate("en")
+
+    def test_language_endpoint_rejects_bad_input_and_get(self):
+        self.assertEqual(
+            self.anon.get(reverse("set_auth_language")).status_code, 405
+        )
+        bad = self.anon.post(
+            reverse("set_auth_language"), {"language": "de"}
+        )
+        self.assertEqual(bad.status_code, 400)
+        self.assertNotIn("django_language", bad.cookies)
+        external = self.anon.post(
+            reverse("set_auth_language"),
+            {"language": "es", "next": "https://evil.example/steal"},
+        )
+        self.assertEqual(external.status_code, 302)
+        self.assertEqual(external["Location"], reverse("account_login"))
+        self.assertEqual(external.cookies["django_language"].value, "es")
+
+    def test_signed_in_choice_persists_preference_and_session(self):
+        preference, _ = UserPreference.objects.get_or_create(user=self.alice)
+        preference.language = "en"
+        preference.data_saver = True
+        preference.save()
+        try:
+            response = self.client_a.post(
+                reverse("set_auth_language"),
+                {"language": "pt", "next": reverse("dashboard")},
+            )
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response["Location"], reverse("dashboard"))
+            preference.refresh_from_db()
+            self.assertEqual(preference.language, "pt")
+            self.assertTrue(preference.data_saver)
+            self.assertEqual(
+                self.client_a.session.get("_astute_language"), "pt"
+            )
+            self.assertEqual(
+                response.cookies["django_language"].value, "pt"
+            )
+            page = self.client_a.get(reverse("dashboard"))
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, '<html lang="pt">')
+        finally:
+            translation.activate("en")
+
+    def test_signup_inherits_selected_language(self):
+        try:
+            switch = self.anon.post(
+                reverse("set_auth_language"),
+                {"language": "es", "next": reverse("account_signup")},
+            )
+            self.assertEqual(switch.status_code, 302)
+            response = self.anon.post(
+                reverse("account_signup"),
+                {
+                    "name": "Lang Signup",
+                    "email": "langsignup@example.com",
+                    "password1": "NewMemberPass2026!",
+                    "password2": "NewMemberPass2026!",
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+            user = get_user_model().objects.get(
+                email="langsignup@example.com"
+            )
+            self.assertEqual(
+                UserPreference.objects.get(user=user).language, "es"
+            )
+            self.assertIsNone(
+                self.anon.session.get("_astute_signup_language")
+            )
+        finally:
+            translation.activate("en")
+
+    def test_signup_inherits_browser_language_without_selection(self):
+        browser = Client(HTTP_ACCEPT_LANGUAGE="fr")
+        try:
+            response = browser.post(
+                reverse("account_signup"),
+                {
+                    "name": "Browser Signup",
+                    "email": "langbrowser@example.com",
+                    "password1": "NewMemberPass2026!",
+                    "password2": "NewMemberPass2026!",
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+            user = get_user_model().objects.get(
+                email="langbrowser@example.com"
+            )
+            self.assertEqual(
+                UserPreference.objects.get(user=user).language, "fr"
+            )
+        finally:
+            translation.activate("en")
+
+    @override_settings(FEATURE_I18N=False)
+    def test_selector_hidden_and_endpoint_disabled_when_i18n_off(self):
+        page = self.anon.get(reverse("account_login"))
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, 'name="language"')
+        response = self.anon.post(
+            reverse("set_auth_language"), {"language": "fr"}
+        )
+        self.assertEqual(response.status_code, 404)
+
+
 class PreferenceAndI18nTests(GateTestBase):
     def test_preferences_get_patch_and_validation(self):
         url = reverse("api_my_preferences")

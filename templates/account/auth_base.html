@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=phase3" />
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=phase4" />
 {% endblock %}
 
 {% block content %}
@@ -55,6 +55,33 @@
 
     <footer class="auth-page-foot">
       <a href="{% url 'docs_hub' %}">{% trans "Help & FAQ" %}</a>
+      {% if auth_languages %}
+      <details class="auth-lang" data-lang-menu>
+        <summary class="auth-lang-trigger">
+          <span class="auth-lang-label">{% trans "Language" %}</span>
+          <img class="auth-lang-flag" src="{{ auth_current_language.flag_url }}" width="20" height="14" alt="" />
+          <span class="auth-lang-current" lang="{{ auth_current_language.code }}">{{ auth_current_language.name }}</span>
+          <svg class="auth-lang-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <form class="auth-lang-menu" method="post" action="{% url 'set_auth_language' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <ul class="auth-lang-options">
+            {% for language in auth_languages %}
+            <li>
+              <button type="submit" name="language" value="{{ language.code }}" class="auth-lang-option{% if language.current %} is-current{% endif %}"{% if language.current %} aria-current="true"{% endif %}>
+                <img class="auth-lang-flag" src="{{ language.flag_url }}" width="20" height="14" alt="" />
+                <span lang="{{ language.code }}">{{ language.name }}</span>
+                {% if language.current %}
+                <svg class="auth-lang-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="m3 8.5 3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                {% endif %}
+              </button>
+            </li>
+            {% endfor %}
+          </ul>
+        </form>
+      </details>
+      {% endif %}
     </footer>
   </main>
 </div>
@@ -100,6 +127,21 @@
         }
         var loadingLabel = button.getAttribute("data-loading-text");
         if (label && loadingLabel) label.textContent = loadingLabel;
+      });
+    });
+
+    // The language menu is a native <details>; close it on outside click or
+    // Escape and return focus to its trigger.
+    document.querySelectorAll("[data-lang-menu]").forEach(function (menu) {
+      var summary = menu.querySelector("summary");
+      document.addEventListener("click", function (event) {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
+      });
+      menu.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && menu.open) {
+          menu.open = false;
+          if (summary) summary.focus();
+        }
       });
     });
   })();

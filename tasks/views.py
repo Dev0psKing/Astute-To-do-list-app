@@ -41,11 +41,18 @@ from django.db.models import (
     When,
     prefetch_related_objects,
 )
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import (
+    Http404,
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseRedirect,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -88,11 +95,18 @@ from .models import (
     ListShare,
     TodoItem,
     TodoList,
+    UserPreference,
     UserProfile,
     Workspace,
     WorkspaceMember,
     invitation_token,
     normalize_accent_color,
+)
+from .languages import (
+    LANGUAGE_SESSION_KEY,
+    SIGNUP_LANGUAGE_SESSION_KEY,
+    allowed_language_codes,
+    normalize_language_code,
 )
 from .avatars import AvatarError, avatar_url_for, get_profile_image, process_avatar_upload
 from .covers import CoverError, cover_url_for, process_cover_upload
@@ -1475,6 +1489,56 @@ def owner_insights(request):
         "tasks/insights.html",
         {"analytics": build_analytics()},
     )
+
+
+@require_http_methods(["POST"])
+def set_auth_language(request):
+    """Persists a language choice from the auth pages and returns there."""
+    if not getattr(settings, "FEATURE_I18N", True):
+        raise Http404
+    language = normalize_language_code(request.POST.get("language"))
+    if not language or language not in allowed_language_codes():
+        return HttpResponseBadRequest("Unsupported language.")
+
+    next_url = request.POST.get("next") or ""
+    host = request.get_host()
+    if not url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={host},
+        require_https=request.is_secure(),
+    ):
+        next_url = request.META.get("HTTP_REFERER") or ""
+        if not url_has_allowed_host_and_scheme(
+            url=next_url,
+            allowed_hosts={host},
+            require_https=request.is_secure(),
+        ):
+            next_url = (
+                reverse("dashboard")
+                if request.user.is_authenticated
+                else reverse("account_login")
+            )
+
+    if request.user.is_authenticated:
+        UserPreference.objects.update_or_create(
+            user=request.user, defaults={"language": language}
+        )
+        request.session[LANGUAGE_SESSION_KEY] = language
+    else:
+        request.session[SIGNUP_LANGUAGE_SESSION_KEY] = language
+
+    response = HttpResponseRedirect(next_url)
+    response.set_cookie(
+        settings.LANGUAGE_COOKIE_NAME,
+        language,
+        max_age=settings.LANGUAGE_COOKIE_AGE,
+        path=settings.LANGUAGE_COOKIE_PATH,
+        domain=settings.LANGUAGE_COOKIE_DOMAIN,
+        secure=settings.LANGUAGE_COOKIE_SECURE,
+        httponly=settings.LANGUAGE_COOKIE_HTTPONLY,
+        samesite=settings.LANGUAGE_COOKIE_SAMESITE,
+    )
+    return response
 
 
 class AccountEmailView(AllauthEmailView):
