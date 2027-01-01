@@ -27,7 +27,7 @@ body{
 }
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
-h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.15;margin:0;overflow-wrap:anywhere}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.15;margin:0;overflow-wrap:break-word}
 p{margin:0}
 a{color:var(--text)}
 /* Base resets, selection, focus-visible, .hidden and .sr-only come from theme.css. */
@@ -96,10 +96,10 @@ kbd{
 .search-box>svg{width:15px;height:15px;flex:none}
 .search-box input{
   flex:1;min-width:0;height:100%;
-  border:0;outline:2px solid transparent;outline-offset:1px;background:transparent;
+  border:0;outline:0;background:transparent;
   font-size:13px;color:var(--text);
 }
-.search-box input:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:6px}
+.search-box input:focus-visible{outline:none}
 .search-box input::placeholder{color:var(--faint)}
 .search-box input::-webkit-search-cancel-button{filter:invert(.6)}
 html.light .search-box input::-webkit-search-cancel-button{filter:none}
@@ -759,7 +759,7 @@ html.light .sortable-ghost.card{
   font:500 .92rem/1.4 var(--body);
   letter-spacing:-.002em;
   text-wrap:pretty;
-  overflow-wrap:anywhere;
+  overflow-wrap:break-word;
 }
 .card-check{
   flex:none;width:20px;height:20px;margin:2px 0 0;
@@ -802,7 +802,7 @@ html.light .sortable-ghost.card{
 @media (hover:hover){.pin-btn:hover{background:color-mix(in srgb,var(--card-ink) 12%,transparent);color:var(--card-ink)}}
 .pin-btn:focus-visible{background:color-mix(in srgb,var(--card-ink) 12%,transparent);color:var(--card-ink);outline:2px solid var(--yellow);outline-offset:1px}
 .pin-btn[aria-pressed="true"]{background:var(--yellow);color:var(--on-yellow);border-color:var(--yellow)}
-@media (pointer:coarse){.pin-btn{width:32px;height:32px}}
+@media (pointer:coarse){.pin-btn{width:44px;height:44px}}
 .card.is-pinned{border-color:color-mix(in srgb,var(--yellow) 65%,var(--card-line));box-shadow:inset 3px 0 0 var(--yellow),var(--shadow-card)}
 .card.is-pinned:focus-visible{box-shadow:inset 3px 0 0 var(--yellow),var(--shadow-card-hover)}
 .card-tag.approval-pending{background:color-mix(in srgb,var(--yellow) 22%,transparent);color:var(--card-ink);border-color:var(--yellow);font-weight:600}
@@ -968,7 +968,7 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
 
 /* ── Overlays, drawer, modals ─────────────────────────────── */
 .overlay{
-  position:fixed;inset:0;z-index:60;
+  position:fixed;inset:0;z-index:70;
   background:color-mix(in srgb,var(--frame-bg) 55%,transparent);
   opacity:0;visibility:hidden;
   transition:opacity .2s ease-out,visibility .2s;
@@ -985,7 +985,7 @@ body.is-dragging .card-actions,.card.is-dragging .card-actions,.sortable-drag.ca
   --danger-text:var(--bad-ink); --success-text:var(--ok-ink); --link:var(--accent-text); --focus:var(--ink);
   --yellow:var(--accent); --yellow-hi:var(--accent-hi); --on-yellow:var(--accent-ink);
   color:var(--ink);
-  position:fixed;top:50%;left:50%;z-index:70;
+  position:fixed;top:50%;left:50%;z-index:75;
   width:min(1360px,calc(100vw - 48px));
   max-height:min(92dvh,calc(100dvh - 48px));
   display:flex;flex-direction:column;
@@ -1299,7 +1299,7 @@ html.light .drawer-foot .danger-text{border-color:color-mix(in srgb,var(--bad-in
 
 /* Modal: one continuous panel (head + body share the .modal surface). */
 .modal{
-  position:fixed;z-index:70;top:50%;left:50%;
+  position:fixed;z-index:75;top:50%;left:50%;
   width:min(560px,calc(100vw - 32px));
   max-height:calc(100dvh - 48px);
   display:flex;flex-direction:column;
@@ -2627,7 +2627,7 @@ html.light .notes-count.is-near{color:var(--gold-ink)}
    two lists across in portrait, three in landscape, with the board area
    scrolling vertically as one surface. Phones keep their single-column snap
    scroller (<=760px) and desktop keeps its fixed-height kanban (>1100px). */
-@media (min-width:761px) and (max-width:1100px){
+@media (min-width:761px) and (max-width:1100px) and (min-height:501px){
   /* Header + toolbar density */
   .board-header{padding:14px calc(20px + var(--safe-right)) 12px calc(20px + var(--safe-left))}
   .board-tally{min-width:48px;height:48px;padding:5px 7px;border-radius:12px}

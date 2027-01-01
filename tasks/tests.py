@@ -1825,16 +1825,17 @@ class NotificationAndPresenceTests(TestCase):
         self.assertNotContains(response, self.user.email)
         self.assertNotContains(response, self.other.email)
 
-    def test_login_shows_community_counts_notice_once_on_dashboard(self):
+    def test_login_refreshes_community_counts_without_showing_a_toast(self):
         client = Client()
         self.assertEqual(self.login(client, self.user.email).status_code, 302)
 
         page = client.get(reverse("dashboard"))
-        self.assertContains(page, 'data-login-members="2"')
-        self.assertContains(page, 'data-login-active="1"')
+        self.assertNotContains(page, "data-login-members")
+        self.assertNotContains(page, "data-login-active")
 
         again = client.get(reverse("dashboard"))
         self.assertNotContains(again, "data-login-members")
+        self.assertNotContains(again, "data-login-active")
 
     def test_presence_middleware_throttles_and_skips_excluded_accounts(self):
         staff = User.objects.create_user(

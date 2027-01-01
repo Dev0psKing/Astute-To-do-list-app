@@ -39,7 +39,7 @@ from .models import (
     NotificationPreference,
     UserPreference,
 )
-from .presence import LOGIN_STATS_SESSION_KEY
+from .presence import LOGIN_STATS_REFRESH_SESSION_KEY
 
 logger = logging.getLogger(__name__)
 
@@ -643,8 +643,7 @@ def _on_user_logged_in(sender, request, user, **kwargs):
     if request is not None:
         session = getattr(request, "session", None)
         if session is not None:
-            # The next dashboard load shows the community counts once as a toast.
-            session[LOGIN_STATS_SESSION_KEY] = True
+            session[LOGIN_STATS_REFRESH_SESSION_KEY] = True
     if request is None or not getattr(user, "is_active", False) or not user.email:
         return
     try:

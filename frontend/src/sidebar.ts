@@ -1,4 +1,4 @@
-import { $, esc, toast } from "./dom";
+import { $, esc } from "./dom";
 import { canManageWorkspace } from "./chips";
 import { api } from "./api";
 import { lowDataMode } from "./flags";
@@ -256,21 +256,4 @@ export function initStats(): void {
   window.addEventListener("offline", () => {
     $("#side-stats")?.setAttribute("hidden", "");
   });
-}
-
-export function announceLoginCommunityStats(): void {
-  const app = $("#app");
-  if (!app) return;
-  const rawMembers = app.dataset.loginMembers;
-  const rawActive = app.dataset.loginActive;
-  if (rawMembers === undefined || rawActive === undefined) return;
-  if (lowDataMode() || isNetworkOffline()) return;
-  const members = Number(rawMembers);
-  const active = Number(rawActive);
-  if (!Number.isFinite(members) || !Number.isFinite(active)) return;
-  const membersLabel =
-    members === 1
-      ? t("1 member on Astute")
-      : t("{members} members on Astute", { members });
-  toast(`${membersLabel}. ${t("{active} online now", { active })}.`, undefined, false, 6500);
 }

@@ -167,7 +167,7 @@ body:has(.profile-page, .email-page, .password-page, .mfa-page, .notifications-p
 }
 .profile-avatar-ok svg{width:14px;height:14px;stroke-width:3}
 .profile-avatar-edit{
-  position:absolute;bottom:1px;right:1px;width:34px;height:34px;border-radius:50%;
+  position:absolute;bottom:1px;right:1px;width:44px;height:44px;border-radius:50%;
   display:grid;place-items:center;background:var(--paper);color:var(--ink);
   border:1px solid rgb(23 43 64/.14);box-shadow:0 6px 14px -8px rgb(23 43 64/.5);cursor:pointer;
   transition:background .15s ease-out,transform .15s ease-out;

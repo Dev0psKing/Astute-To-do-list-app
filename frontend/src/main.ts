@@ -30,7 +30,7 @@ import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palet
 import { initPreferences, loadPreferencesBeforeBootstrap } from "./preferences";
 import { initModals } from "./modals";
 import { closeSearch, initSearch } from "./search";
-import { announceLoginCommunityStats, initStats, renderSidebar } from "./sidebar";
+import { initStats, renderSidebar } from "./sidebar";
 import { state } from "./state";
 import { initTransfer } from "./transfer";
 import { BoardVisibility } from "./types";
@@ -179,12 +179,11 @@ function syncMyTasksNav(): void {
   if (on) btn.setAttribute("aria-current", "page");
   else btn.removeAttribute("aria-current");
   btn.setAttribute("aria-pressed", String(on));
-  btn.setAttribute(
-    "aria-label",
-    on
-      ? "My Tasks: showing tasks assigned to you"
-      : "My Tasks: show tasks assigned to you"
-  );
+  const label = on
+    ? "My Tasks: showing tasks assigned to you"
+    : "My Tasks: show tasks assigned to you";
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
   const status = $("#my-tasks-status");
   if (status) status.textContent = on ? "Showing tasks assigned to you" : "";
 }
@@ -240,7 +239,6 @@ function initBoardsSidebar(): void {
     if ($("#sidebar")?.classList.contains("open")) {
       closeSidebar(true);
     } else {
-      setBottomNavActive("bottomnav-boards");
       openSidebar();
     }
   });
@@ -454,7 +452,6 @@ async function init(): Promise<void> {
   initFlags();
   initStats();
   initToast();
-  announceLoginCommunityStats();
   initDialogs();
   initModals();
   initDrawer();

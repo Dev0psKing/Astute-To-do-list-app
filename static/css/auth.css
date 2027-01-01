@@ -183,7 +183,8 @@
 .auth-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
 .auth-label-row label{margin-bottom:.5rem}
 .auth-forgot{
-  flex:none;font-size:13px;font-weight:600;color:var(--auth-primary);
+  flex:none;min-height:44px;display:inline-flex;align-items:center;
+  font-size:13px;font-weight:600;color:var(--auth-primary);
   text-decoration:none;white-space:nowrap;
 }
 @media (hover:hover){.auth-forgot:hover{color:var(--auth-primary-hover);text-decoration:underline}}
@@ -195,7 +196,7 @@
   border:1px solid var(--auth-input-border);
   border-radius:8px;
   color:var(--auth-text);
-  font-size:15px;
+  font-size:16px;
   transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
 }
 .auth-input::placeholder{color:var(--auth-text-2)}
@@ -307,6 +308,9 @@
   font-size:14px;line-height:1.6;color:var(--auth-text-2);
 }
 .auth-switch a{color:var(--auth-primary);font-weight:600;text-decoration:none}
+@media (pointer:coarse){
+  .auth-switch a{display:inline-flex;align-items:center;min-height:44px}
+}
 @media (hover:hover){
   .auth-switch a:hover{color:var(--auth-primary-hover);text-decoration:underline}
 }

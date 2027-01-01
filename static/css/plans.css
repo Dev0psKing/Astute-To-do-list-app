@@ -39,6 +39,9 @@
 .plans-nav .plans-nav-primary{
   background:var(--yellow);color:var(--on-yellow);font-weight:700;
 }
+@media (pointer:coarse){
+  .plans-nav a{min-height:44px}
+}
 .plans-main{
   width:min(100%,1200px);margin:0 auto;padding:clamp(32px,6vw,72px) clamp(18px,4vw,40px) 32px;
 }

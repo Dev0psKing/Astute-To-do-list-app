@@ -1,5 +1,5 @@
 // S10: responsive redesign acceptance - width matrix (overflow + band modes)
-// and phone interactions (column chips, bottom tab bar, add-task pill, card
+// and phone interactions (column chips, bottom tab bar, card
 // drawer, completion). Screenshots land in %TEMP%/astute-s10-shots.
 import { launchBrowser, newAppContext, login, findBoard, makeChecks, api, BASE } from './harness.mjs';
 import fs from 'node:fs';
@@ -45,6 +45,7 @@ const measure = (page) => page.evaluate(() => {
     bottomNav: vis('#bottom-nav'),
     chips: vis('#column-chips'),
     chipsCount: document.querySelectorAll('[data-column-chip]').length,
+    columnAdd: vis('#column-add-task'),
     fabVisible: vis('#new-card-btn'),
     dotsVisible: vis('#board-dots'),
     sidebarW: sidebar ? Math.round(sidebar.width) : 0,
@@ -54,6 +55,10 @@ const measure = (page) => page.evaluate(() => {
     slogan: vis('.topbar-slogan'),
     tabletPromo: vis('#tablet-promo'),
     tabletFab: vis('#tablet-fab'),
+    boardScrollHeight: Math.round(document.querySelector('#board-scroll')?.getBoundingClientRect().height ?? 0),
+    laneWidth: Math.round(document.querySelector('.board > .column')?.getBoundingClientRect().width ?? 0),
+    toastBottom: Math.round(document.querySelector('#toast')?.getBoundingClientRect().bottom ?? 0),
+    bottomNavTop: Math.round(document.querySelector('#bottom-nav')?.getBoundingClientRect().top ?? 0),
   };
 });
 
@@ -68,8 +73,10 @@ try {
     if (w <= 760) {
       check(`w${w}: bottom tab bar visible`, m.bottomNav);
       check(`w${w}: column chips visible with both lists`, m.chips && m.chipsCount === 2, `count=${m.chipsCount}`);
+      check(`w${w}: duplicate add-task pill hidden`, !m.columnAdd);
       check(`w${w}: floating FAB retired`, !m.fabVisible);
       check(`w${w}: navy top bar`, m.topbarBg === 'rgb(9, 23, 39)', m.topbarBg);
+      check(`w${w}: toast clears bottom navigation`, m.toastBottom <= m.bottomNavTop, `toast=${m.toastBottom}, nav=${m.bottomNavTop}`);
     } else {
       check(`w${w}: bottom tab bar hidden`, !m.bottomNav);
       check(`w${w}: chips hidden`, !m.chips);
@@ -97,10 +104,109 @@ try {
     }
     if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
     if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
+    if (w === 1024) {
+      check('w1024: lanes remain readable and horizontally scroll', m.laneWidth >= 260, `lane=${m.laneWidth}`);
+      check('w1024: tablet toast clears promo area', m.toastBottom < 800 - 70, `toast=${m.toastBottom}`);
+    }
     if (w === 1280) check('w1280: sidebar transform none (static)', m.sidebarTransform === 'none', m.sidebarTransform);
     if ([375, 768, 1024, 1280].includes(w)) {
       await page.screenshot({ path: path.join(outDir, `s10-${w}.png`) });
     }
+    await ctx.close();
+  }
+
+  // ── Short landscape: avoid the portrait tablet shell ──
+  for (const [w, h] of [[740, 360], [844, 390]]) {
+    const { ctx, page } = await openAt(w, h, true);
+    const m = await measure(page);
+    check(`${w}x${h}: no horizontal page overflow`, !m.overflow);
+    check(`${w}x${h}: board keeps a usable viewport`, m.boardScrollHeight >= 100, `height=${m.boardScrollHeight}`);
+    check(`${w}x${h}: readable lane width`, m.laneWidth >= 280, `lane=${m.laneWidth}`);
+    check(`${w}x${h}: promo and FAB do not crowd board`, !m.tabletPromo && !m.tabletFab);
+    if (w <= 760) {
+      check(`${w}x${h}: phone navigation remains visible`, m.bottomNav);
+      check(`${w}x${h}: duplicate add-task pill hidden`, !m.columnAdd);
+    } else {
+      check(`${w}x${h}: tablet sidebar stays a drawer`, m.sidebarX < 0 && m.sidebarTransform !== 'none', `x=${m.sidebarX}, transform=${m.sidebarTransform}`);
+    }
+    await ctx.close();
+  }
+
+  // ── Tablet touch: dialogs and card actions stay above the sidebar ──
+  {
+    const { ctx, page } = await openAt(900, 800, true);
+    await page.locator('#tablet-fab').tap();
+    await page.waitForTimeout(300);
+    const modal = await page.evaluate(() => {
+      const rect = document.querySelector('#card-modal')?.getBoundingClientRect();
+      const sidebar = document.querySelector('#sidebar')?.getBoundingClientRect();
+      return {
+        open: document.querySelector('#card-modal')?.classList.contains('open'),
+        left: rect ? Math.round(rect.left) : -1,
+        sidebarRight: sidebar ? Math.round(sidebar.right) : 0,
+        modalZ: getComputedStyle(document.querySelector('#card-modal')).zIndex,
+        overlayZ: getComputedStyle(document.querySelector('#modal-overlay')).zIndex,
+        sidebarZ: getComputedStyle(document.querySelector('#sidebar')).zIndex,
+      };
+    });
+    check('tablet composer: centered beside sidebar and above scrim',
+      modal.open && modal.left >= modal.sidebarRight && Number(modal.modalZ) > Number(modal.overlayZ)
+        && Number(modal.overlayZ) > Number(modal.sidebarZ),
+      JSON.stringify(modal));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+
+    await page.locator('.column .card').first().tap();
+    await page.waitForTimeout(300);
+    const drawer = await page.evaluate(() => {
+      const rect = document.querySelector('#card-drawer')?.getBoundingClientRect();
+      const sidebar = document.querySelector('#sidebar')?.getBoundingClientRect();
+      return {
+        open: document.querySelector('#card-drawer')?.classList.contains('open'),
+        left: rect ? Math.round(rect.left) : -1,
+        sidebarRight: sidebar ? Math.round(sidebar.right) : 0,
+        drawerZ: getComputedStyle(document.querySelector('#card-drawer')).zIndex,
+        overlayZ: getComputedStyle(document.querySelector('#drawer-overlay')).zIndex,
+        sidebarZ: getComputedStyle(document.querySelector('#sidebar')).zIndex,
+      };
+    });
+    check('tablet detail drawer: clears sidebar and sits above scrim',
+      drawer.open && drawer.left >= drawer.sidebarRight && Number(drawer.drawerZ) > Number(drawer.overlayZ)
+        && Number(drawer.overlayZ) > Number(drawer.sidebarZ),
+      JSON.stringify(drawer));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+
+    const menuButton = page.locator('.column .card-menu-btn').first();
+    check('tablet card: touch action button meets 44px target',
+      await menuButton.isVisible()
+        && await menuButton.evaluate((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.width >= 44 && rect.height >= 44;
+        }));
+    check('tablet card: title retains readable width',
+      await page.locator('.column .card').first().locator('.card-title')
+        .evaluate((el) => el.getBoundingClientRect().width >= 100));
+    await menuButton.tap();
+    await page.waitForTimeout(200);
+    check('tablet card: touch action menu discloses',
+      await page.evaluate(() => {
+        const card = document.querySelector('.column .card');
+        return card.classList.contains('is-actions-open')
+          && card.querySelector('[data-card-menu]')?.getAttribute('aria-expanded') === 'true';
+      }));
+
+    await page.locator('#board-menu > summary').tap();
+    await page.locator('#activity-btn').tap();
+    await page.waitForTimeout(300);
+    check('modal opened from a menu closes the menu',
+      await page.evaluate(() =>
+        !document.querySelector('#board-menu')?.open
+        && document.querySelector('#activity-modal')?.classList.contains('open')));
+    await page.locator('#close-activity-btn').tap();
+    await page.waitForTimeout(300);
+    check('closing modal restores focus to its menu trigger',
+      await page.evaluate(() => document.activeElement === document.querySelector('#board-menu > summary')));
     await ctx.close();
   }
 
@@ -136,17 +242,8 @@ try {
     check('scroll back: first chip active again',
       await page.evaluate(() => document.querySelector('[data-column-chip="0"]')?.getAttribute('aria-current') === 'true'));
 
-    // Add task pill opens the active column quick-add
-    await page.locator('#column-add-task').tap();
-    await page.waitForTimeout(600);
-    const quickAdd = await page.evaluate(() => {
-      const ta = document.querySelector('.column .quick-add textarea');
-      return { rendered: !!ta, focused: document.activeElement === ta };
-    });
-    check('add-task pill: quick-add opens in active column', quickAdd.rendered, JSON.stringify(quickAdd));
-    await shot('s10-375-quickadd.png');
-    await page.locator('.quick-add .btn-text').first().click().catch(() => {});
-    await page.waitForTimeout(300);
+    check('phone board: duplicate add-task pill is hidden',
+      await page.locator('#column-add-task').evaluate((el) => getComputedStyle(el).display === 'none'));
 
     // Bottom-nav + opens the full composer; Escape closes it
     await page.locator('#bottomnav-add').tap();
@@ -175,6 +272,11 @@ try {
     await page.waitForTimeout(500);
     check('bottom-nav Boards: drawer opens',
       await page.evaluate(() => document.querySelector('#sidebar')?.classList.contains('open')));
+    check('Boards opens as a panel, not the active destination',
+      await page.evaluate(() =>
+        document.querySelector('#bottomnav-home')?.getAttribute('aria-current') === 'page'
+        && !document.querySelector('#bottomnav-boards')?.hasAttribute('aria-current')
+        && document.querySelector('#bottomnav-boards')?.getAttribute('aria-expanded') === 'true'));
     await shot('s10-375-drawer.png');
     // The open drawer is modal (covers the tab bar); its close button is
     // the user path back, matching the native drawer pattern.
@@ -182,6 +284,8 @@ try {
     await page.waitForTimeout(400);
     check('drawer close button: drawer closes',
       await page.evaluate(() => !document.querySelector('#sidebar')?.classList.contains('open')));
+    check('closing Boards restores the board destination',
+      await page.evaluate(() => document.querySelector('#bottomnav-home')?.getAttribute('aria-current') === 'page'));
     await page.locator('#bottomnav-home').tap();
     await page.waitForTimeout(300);
     check('bottom-nav Home: becomes active tab',

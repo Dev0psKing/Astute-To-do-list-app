@@ -208,13 +208,16 @@ export function openModal(id: string): void {
   const el = document.getElementById(id);
   if (!el) return;
 
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const menuSummary = focused
+    ?.closest<HTMLDetailsElement>("details[open]")
+    ?.querySelector<HTMLElement>("summary") ?? null;
+  closeMenus();
+
   const existing = modalStack.indexOf(el);
   if (existing !== -1) modalStack.splice(existing, 1);
   else {
-    modalOrigins.set(
-      el,
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
-    );
+    modalOrigins.set(el, menuSummary ?? focused);
   }
   modalStack.push(el);
 

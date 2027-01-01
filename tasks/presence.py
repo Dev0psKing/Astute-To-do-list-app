@@ -17,7 +17,7 @@ from django.utils import timezone
 from .models import UserPresence
 
 STATS_CACHE_KEY = "astute:public-stats:v1"
-LOGIN_STATS_SESSION_KEY = "_astute_login_stats_notice"
+LOGIN_STATS_REFRESH_SESSION_KEY = "_astute_login_stats_refresh"
 
 
 def _excluded_domains():

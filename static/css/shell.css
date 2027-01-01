@@ -998,7 +998,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
 }
 
 /* Tablet grid band keeps base board.css wrapped lanes */
-@media (min-width:761px) and (max-width:1100px){
+@media (min-width:761px) and (max-width:1100px) and (min-height:501px){
   .board-header{
     padding:14px calc(20px + var(--safe-right)) 12px calc(20px + var(--safe-left));
   }
