@@ -87,7 +87,7 @@ interface PendingRender {
 }
 let pendingRender: PendingRender | null = null;
 let pendingRenderToken = 0;
-let pendingFocusRestore: { cardId: string; kind: "card" | "check" | "action" | "pin" } | null = null;
+let pendingFocusRestore: { cardId: string; kind: "card" | "check" | "action" | "move" | "pin" } | null = null;
 
 function cancelPendingRender(): void {
   pendingRenderToken += 1;
@@ -128,8 +128,13 @@ function boardDragDisabled(): boolean {
   );
 }
 
-function rememberCardSignature(el: HTMLElement, item: TodoItem, editable: boolean): void {
-  cardSignatures.set(el, cardSignature(item, editable));
+function rememberCardSignature(
+  el: HTMLElement,
+  item: TodoItem,
+  editable: boolean,
+  listId: string,
+): void {
+  cardSignatures.set(el, cardSignature(item, editable, listId));
 }
 
 // Column position dots: a mobile-only strip below the board scroller (a
@@ -1110,7 +1115,7 @@ function columnHTML(
         </div>
       </details>`;
 
-  const cardMarkup = renderCards.map((item) => cardHTML(item, list.can_edit)).join("");
+  const cardMarkup = renderCards.map((item) => cardHTML(item, list.can_edit, list.id)).join("");
   const addArea = !list.can_edit
     ? ""
     : state.quickAddListId === list.id
@@ -1272,22 +1277,22 @@ function highlightDropColumn(cardsEl: HTMLElement | null | undefined): void {
   column.classList.add("drop-target");
 }
 
-type CardFocusKind = "card" | "check" | "action" | "pin";
+type CardFocusKind = "card" | "check" | "action" | "move" | "pin";
 interface CardFocus {
   cardId: string;
   kind: CardFocusKind;
 }
 
 // A wholesale board repaint destroys the focused card control. Remember a
-// focused card / complete / pin / edit button so focus can be restored on
-// the replacement node instead of falling back to <body>. Form fields are
-// excluded: quick-add and inline editors manage their own focus.
+// focused card / complete / pin / edit / move control so focus can be restored
+// on the replacement node. Text fields and inline editors manage their own focus.
 function captureCardFocus(root: HTMLElement): CardFocus | null {
   const activeBefore = document.activeElement;
   if (
     !(activeBefore instanceof HTMLElement) ||
     !root.contains(activeBefore) ||
-    ["TEXTAREA", "INPUT", "SELECT"].includes(activeBefore.tagName)
+    (["TEXTAREA", "INPUT", "SELECT"].includes(activeBefore.tagName) &&
+      !activeBefore.matches("[data-card-move]"))
   ) {
     return null;
   }
@@ -1296,6 +1301,7 @@ function captureCardFocus(root: HTMLElement): CardFocus | null {
     : activeBefore.closest<HTMLElement>("[data-card-id]");
   const cardId = cardEl?.getAttribute("data-card-id");
   if (!cardId) return null;
+  if (activeBefore.matches("[data-card-move]")) return { cardId, kind: "move" };
   if (activeBefore.classList.contains("card-check")) return { cardId, kind: "check" };
   if (activeBefore.classList.contains("pin-btn")) return { cardId, kind: "pin" };
   if (activeBefore.classList.contains("card-action-btn")) return { cardId, kind: "action" };
@@ -1311,6 +1317,12 @@ function restoreCardFocus(root: HTMLElement, focus: CardFocus | null): void {
     if (pendingRender) pendingFocusRestore = focus;
     return;
   }
+  if (focus.kind === "move") {
+    card.classList.add("is-actions-open");
+    card
+      .querySelector<HTMLButtonElement>("[data-card-menu]")
+      ?.setAttribute("aria-expanded", "true");
+  }
   const target =
     focus.kind === "card"
       ? card
@@ -1319,10 +1331,13 @@ function restoreCardFocus(root: HTMLElement, focus: CardFocus | null): void {
             ? ".card-check"
             : focus.kind === "pin"
               ? ".pin-btn"
-              : ".card-action-btn"
+              : focus.kind === "move"
+                ? ".card-move-select"
+                : ".card-action-btn"
         );
   if (target && !(document.activeElement instanceof HTMLElement && root.contains(document.activeElement))) {
-    target.focus({ preventScroll: true });
+    if (focus.kind === "move") target.focus();
+    else target.focus({ preventScroll: true });
   }
 }
 
@@ -1341,8 +1356,8 @@ function parseHTMLNode(html: string): HTMLElement | null {
   return node instanceof HTMLElement ? node : null;
 }
 
-function createCardElement(item: TodoItem, editable: boolean): HTMLElement | null {
-  return parseHTMLNode(cardHTML(item, editable));
+function createCardElement(item: TodoItem, editable: boolean, listId: string): HTMLElement | null {
+  return parseHTMLNode(cardHTML(item, editable, listId));
 }
 
 function columnsStructureMatches(board: Board, root: HTMLElement): boolean {
@@ -1409,11 +1424,11 @@ function runPendingChunk(token: number): void {
     }
     container.insertAdjacentHTML(
       "beforeend",
-      nextItems.map((item) => cardHTML(item, list.can_edit)).join("")
+      nextItems.map((item) => cardHTML(item, list.can_edit, list.id)).join("")
     );
     const appended = container.querySelectorAll<HTMLElement>(".card");
     for (let i = present.length; i < appended.length; i++) {
-      rememberCardSignature(appended[i], displayed[i], list.can_edit);
+      rememberCardSignature(appended[i], displayed[i], list.can_edit, list.id);
     }
     if (
       pendingFocusRestore &&
@@ -1487,15 +1502,15 @@ function renderBoardProgressive(board: Board, root: HTMLElement): void {
       .join("") +
     (canManageBoardLists(board) ? newListHTML() : "");
 
-  const initialById = new Map<string, { item: TodoItem; editable: boolean }>();
+  const initialById = new Map<string, { item: TodoItem; editable: boolean; listId: string }>();
   board.lists.forEach((list, i) => {
     displayedByList[i].slice(0, initialCounts[i]).forEach((item) => {
-      initialById.set(item.id, { item, editable: list.can_edit });
+      initialById.set(item.id, { item, editable: list.can_edit, listId: list.id });
     });
   });
   root.querySelectorAll<HTMLElement>(".card").forEach((el) => {
     const hit = el.dataset.cardId ? initialById.get(el.dataset.cardId) : undefined;
-    if (hit) rememberCardSignature(el, hit.item, hit.editable);
+    if (hit) rememberCardSignature(el, hit.item, hit.editable, hit.listId);
   });
 
   if (pendingListIds.length) {
@@ -1617,12 +1632,12 @@ function reconcileCards(
   let cursor: HTMLElement | null = null;
   for (const item of displayed) {
     let el = existingById.get(item.id) ?? null;
-    const sig = cardSignature(item, list.can_edit);
+    const sig = cardSignature(item, list.can_edit, list.id);
     if (el && cardSignatures.get(el) !== sig) {
-      updateCardElement(item, list.can_edit);
+      updateCardElement(item, list.can_edit, list.id);
       el = container.querySelector<HTMLElement>(tHTML`[data-card-id="${item.id}"]`);
     } else if (!el) {
-      el = createCardElement(item, list.can_edit);
+      el = createCardElement(item, list.can_edit, list.id);
     }
     if (!el) continue;
     cardSignatures.set(el, sig);
@@ -2050,7 +2065,7 @@ function ensureColumnEmptyState(listId: string): void {
 
 function paintPinCard(itemId: string): void {
   const located = locateItem(itemId);
-  if (located) updateCardElement(located.item, located.list.can_edit);
+  if (located) updateCardElement(located.item, located.list.can_edit, located.list.id);
 }
 
 function applyPinLocal(itemId: string, pinned: boolean): void {
@@ -2110,7 +2125,7 @@ function applyCheckLocal(itemId: string, done: boolean): void {
   if (!located || located.parent) return;
   located.item.is_done = done;
   located.item.completed_at = done ? new Date().toISOString() : null;
-  updateCardElement(located.item, located.list.can_edit);
+  updateCardElement(located.item, located.list.can_edit, located.list.id);
   setCardBusy(itemId, checkSync.get(itemId)?.saving ?? false);
   paintCountsAfterLocalChange();
 }
@@ -2119,7 +2134,7 @@ function insertCardElement(itemId: string): HTMLElement | null {
   const located = locateItem(itemId);
   if (!located || located.parent) return null;
   if (document.querySelector(tHTML`[data-card-id="${itemId}"]`)) {
-    updateCardElement(located.item, located.list.can_edit);
+    updateCardElement(located.item, located.list.can_edit, located.list.id);
     return document.querySelector<HTMLElement>(tHTML`.card[data-card-id="${itemId}"]`);
   }
   const container = document.querySelector<HTMLElement>(
@@ -2127,7 +2142,7 @@ function insertCardElement(itemId: string): HTMLElement | null {
   );
   if (!container) return null;
   const tpl = document.createElement("template");
-  tpl.innerHTML = cardHTML(located.item, located.list.can_edit).trim();
+  tpl.innerHTML = cardHTML(located.item, located.list.can_edit, located.list.id).trim();
   const node = tpl.content.firstElementChild;
   if (node) container.appendChild(node);
   return node instanceof HTMLElement ? node : null;
@@ -2157,7 +2172,7 @@ async function flushCheck(itemId: string, sync: DesiredSync): Promise<void> {
       if (sync.desired !== target) applyCheckLocal(itemId, sync.desired);
       else {
         const located = locateItem(itemId);
-        if (located) updateCardElement(located.item, located.list.can_edit);
+        if (located) updateCardElement(located.item, located.list.can_edit, located.list.id);
       }
     } catch (error) {
       checkSync.delete(itemId);
@@ -2257,7 +2272,7 @@ async function moveCardOptimistic(
     applyMoveLocal(result);
     if (isDefaultBoardView()) {
       const located = locateItem(itemId);
-      if (located) updateCardElement(located.item, located.list.can_edit);
+      if (located) updateCardElement(located.item, located.list.can_edit, located.list.id);
       placeCardInListOrder(itemId);
       ensureColumnEmptyState(fromListId);
     } else {
@@ -2276,7 +2291,7 @@ async function moveCardOptimistic(
       );
       if (el && sourceContainer) sourceContainer.appendChild(el);
       const located = locateItem(itemId);
-      if (located) updateCardElement(located.item, located.list.can_edit);
+      if (located) updateCardElement(located.item, located.list.can_edit, located.list.id);
       placeCardInListOrder(itemId);
       ensureColumnEmptyState(toListId);
     } else {
@@ -2713,6 +2728,12 @@ export function initBoardView(): void {
   boardRoot?.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
 
+    const cardMoveSelect = target.closest<HTMLSelectElement>("[data-card-move]");
+    if (cardMoveSelect) {
+      event.stopPropagation();
+      return;
+    }
+
     const cardMenuBtn = target.closest<HTMLButtonElement>("[data-card-menu]");
     if (cardMenuBtn) {
       event.stopPropagation();
@@ -2823,6 +2844,47 @@ export function initBoardView(): void {
   });
 
   boardRoot?.addEventListener("change", (event) => {
+    const moveSelect = (event.target as HTMLElement).closest<HTMLSelectElement>(
+      "[data-card-move]",
+    );
+    if (moveSelect?.dataset.cardMove) {
+      const itemId = moveSelect.dataset.cardMove;
+      const toListId = moveSelect.value;
+      if (!toListId) return;
+      const card = moveSelect.closest<HTMLElement>(".card");
+      const fromListId = moveSelect.closest<HTMLElement>(".cards")?.dataset.cardsFor;
+      if (!card || !fromListId) {
+        moveSelect.value = "";
+        showError(new Error("The card's current list could not be found."));
+        return;
+      }
+      if (toListId === fromListId) {
+        moveSelect.value = "";
+        return;
+      }
+      const targetList = findList(toListId);
+      if (!targetList?.can_edit) {
+        moveSelect.value = "";
+        showError(new Error("That list is no longer available for moving cards."));
+        return;
+      }
+      moveSelect.disabled = true;
+      void (async () => {
+        const moved = await moveCardOptimistic(itemId, toListId, null);
+        if (!moved) {
+          moveSelect.value = "";
+          moveSelect.disabled = false;
+          return;
+        }
+        const targetIndex = state.board?.lists.findIndex((list) => list.id === toListId) ?? -1;
+        if (targetIndex >= 0 && window.matchMedia("(max-width: 760px)").matches) {
+          scrollColumnToIndex(targetIndex);
+        }
+        toast(tHTML`Moved to ${targetList.title}`);
+      })();
+      return;
+    }
+
     const input = (event.target as HTMLElement).closest<HTMLInputElement>(
       "[data-custom-list-color]"
     );

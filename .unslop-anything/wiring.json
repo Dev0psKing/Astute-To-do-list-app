@@ -1,1126 +1,21 @@
 {
   "version": 1,
   "targets": [
-    "static/css/board.css",
-    "static/css/docs.css",
-    "tasks/templates/tasks/dashboard.html",
-    "frontend/src/main.ts",
-    "frontend/src/boardView.ts",
-    "frontend/src/cardView.ts",
-    "static/css/onboarding.css",
-    "frontend/src/onboarding.ts",
-    "frontend/src/installGuide.ts"
+    "frontend\\src\\cardView.ts",
+    "frontend\\src\\boardView.ts",
+    "frontend\\src\\drawer.ts",
+    "static\\css\\board.css",
+    "static\\css\\features.css",
+    "static\\css\\shell.css",
+    "tasks\\templates\\tasks\\docs.html",
+    "tests-e2e\\s10-responsive.spec.mjs"
   ],
   "items": [
     {
       "kind": "file",
-      "value": "static/css/board.css",
-      "file": "static/css/board.css",
+      "value": "frontend/src/cardView.ts",
+      "file": "frontend/src/cardView.ts",
       "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "static/css/docs.css",
-      "file": "static/css/docs.css",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "tasks/templates/tasks/dashboard.html",
-      "file": "tasks/templates/tasks/dashboard.html",
-      "line": 1
-    },
-    {
-      "kind": "link",
-      "value": "/",
-      "line": 40,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "link",
-      "value": "/",
-      "line": 56,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "link",
-      "value": "/",
-      "line": 151,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "link",
-      "value": "/accounts/2fa/",
-      "line": 208,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "app",
-      "line": 24,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "sidebar-backdrop",
-      "line": 36,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "sidebar",
-      "line": 38,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "sidebar-toggle-btn",
-      "line": 46,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "sidebar-close-btn",
-      "line": 50,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "nav-my-tasks",
-      "line": 60,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "nav-open-count",
-      "line": 63,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "my-tasks-status",
-      "line": 65,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "nav-shared-btn",
-      "line": 66,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "nav-shared-count",
-      "line": 69,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "nav-analytics-btn",
-      "line": 71,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-workspace-btn",
-      "line": 84,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-workspace-wrap",
-      "line": 89,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-workspace-form",
-      "line": 90,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-workspace-input",
-      "line": 92,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "cancel-workspace",
-      "line": 95,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "workspace-nav",
-      "line": 100,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-btn",
-      "line": 102,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-wrap",
-      "line": 107,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-form",
-      "line": 108,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-input",
-      "line": 110,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-workspace",
-      "line": 112,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-visibility",
-      "line": 114,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-board-preset",
-      "line": 119,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "cancel-board",
-      "line": 125,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "side-stats",
-      "line": 131,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "upgrade-pro-btn",
-      "line": 141,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "mobile-menu-btn",
-      "line": 148,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "search-wrap",
-      "line": 157,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "search-input",
-      "line": 160,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "palette-hint-btn",
-      "line": 161,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "search-cancel-btn",
-      "line": 162,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "search-results",
-      "line": 163,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "mobile-search-btn",
-      "line": 167,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "notifications-btn",
-      "line": 172,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "notifications-badge",
-      "line": 174,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "notifications-panel",
-      "line": 176,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "notifications-mark-all",
-      "line": 179,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "notifications-list",
-      "line": 181,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "top-user-menu",
-      "line": 185,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "top-account-btn",
-      "line": 186,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "top-user-panel",
-      "line": 190,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "trash-btn",
-      "line": 196,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "export-btn",
-      "line": 197,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "import-btn",
-      "line": 198,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "import-file",
-      "line": 199,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "preferences-btn",
-      "line": 202,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "offline-banner",
-      "line": 220,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-open-count",
-      "line": 229,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "preset-menu",
-      "line": 234,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-pill",
-      "line": 235,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-glyph",
-      "line": 236,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-label",
-      "line": 237,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-workspace",
-      "line": 241,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-toggle",
-      "line": 242,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-note",
-      "line": 243,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-workspace-name",
-      "line": 246,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-visibility-pill",
-      "line": 247,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "guest-pill",
-      "line": 248,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-title",
-      "line": 250,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-meta",
-      "line": 252,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-presence",
-      "line": 253,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-people",
-      "line": 258,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-view-toggle",
-      "line": 259,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "share-board-btn",
-      "line": 263,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-card-btn",
-      "line": 264,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-menu",
-      "line": 265,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "filter-tabs",
-      "line": 272,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "filter-count-all",
-      "line": 273,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "filter-count-open",
-      "line": 274,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "filter-count-done",
-      "line": 275,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-feature-filters",
-      "line": 277,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "sort-priority-btn",
-      "line": 282,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "calendar-btn",
-      "line": 283,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "activity-btn",
-      "line": 284,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "add-list-btn",
-      "line": 288,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-rename-action",
-      "line": 289,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-visibility-action",
-      "line": 290,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-preset-action",
-      "line": 291,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-review-action",
-      "line": 292,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-labels-action",
-      "line": 293,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-color-picker-slot",
-      "line": 297,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-templates-action",
-      "line": 298,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-guest-links-action",
-      "line": 299,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-audit-action",
-      "line": 300,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-transfer-action",
-      "line": 301,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-archive-action",
-      "line": 303,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "column-switcher",
-      "line": 310,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "column-chips",
-      "line": 311,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "column-add-task",
-      "line": 312,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "touch-move-hint",
-      "line": 315,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "touch-move-hint-text",
-      "line": 319,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "touch-move-hint-dismiss",
-      "line": 320,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-scroll",
-      "line": 323,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board",
-      "line": 324,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-hint",
-      "line": 325,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "tablet-promo",
-      "line": 328,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "tablet-promo-btn",
-      "line": 334,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "tablet-promo-close",
-      "line": 335,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "tablet-fab",
-      "line": 337,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-dots",
-      "line": 341,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "board-dots-label",
-      "line": 342,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "bottom-nav",
-      "line": 345,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "bottomnav-home",
-      "line": 346,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "bottomnav-boards",
-      "line": 350,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "bottomnav-add",
-      "line": 354,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "bottomnav-search",
-      "line": 357,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "bottomnav-more",
-      "line": 361,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "modal-overlay",
-      "line": 370,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-overlay",
-      "line": 371,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "palette-overlay",
-      "line": 372,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "card-drawer",
-      "line": 374,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-content",
-      "line": 375,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "card-modal",
-      "line": 378,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "card-modal-title",
-      "line": 380,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-card-form",
-      "line": 386,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-item-input",
-      "line": 390,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "card-list-select",
-      "line": 394,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-item-due",
-      "line": 398,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-item-priority",
-      "line": 402,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "new-item-recurrence",
-      "line": 410,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "share-modal",
-      "line": 426,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "share-modal-title",
-      "line": 428,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "close-share-btn",
-      "line": 429,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "share-modal-body",
-      "line": 433,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "labels-modal",
-      "line": 436,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "labels-modal-title",
-      "line": 438,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "labels-modal-body",
-      "line": 443,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "workspace-modal",
-      "line": 446,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "workspace-modal-title",
-      "line": 448,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "workspace-modal-body",
-      "line": 453,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "activity-modal",
-      "line": 456,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "activity-modal-title",
-      "line": 458,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "close-activity-btn",
-      "line": 459,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "activity-list",
-      "line": 464,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "trash-modal",
-      "line": 468,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "trash-modal-title",
-      "line": 470,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "close-trash-btn",
-      "line": 471,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "empty-trash-btn",
-      "line": 478,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "trash-boards",
-      "line": 481,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "trash-lists",
-      "line": 483,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "trash-items",
-      "line": 485,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "confirm-modal",
-      "line": 489,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "confirm-title",
-      "line": 491,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "confirm-cancel",
-      "line": 492,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "confirm-desc",
-      "line": 497,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "confirm-cancel-btn",
-      "line": 499,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "confirm-ok",
-      "line": 500,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "palette-modal",
-      "line": 505,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "palette-input",
-      "line": 507,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "palette-results",
-      "line": 508,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "templates-modal",
-      "line": 517,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "templates-modal-title",
-      "line": 519,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "templates-modal-body",
-      "line": 524,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "calendar-modal",
-      "line": 529,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "calendar-modal-title",
-      "line": 531,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "calendar-modal-body",
-      "line": 536,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "guest-links-modal",
-      "line": 541,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "guest-links-modal-title",
-      "line": 543,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "guest-links-modal-body",
-      "line": 548,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "transfer-modal",
-      "line": 553,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "transfer-modal-title",
-      "line": 555,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "transfer-modal-body",
-      "line": 560,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "audit-modal",
-      "line": 565,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "audit-modal-title",
-      "line": 567,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "audit-modal-body",
-      "line": 572,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "preferences-modal",
-      "line": 577,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "preferences-modal-title",
-      "line": 579,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "preferences-modal-body",
-      "line": 584,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "analytics-modal",
-      "line": 588,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "analytics-modal-title",
-      "line": 590,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "analytics-modal-body",
-      "line": 595,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "toast",
-      "line": 598,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "toast-message",
-      "line": 599,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "id",
-      "value": "toast-action",
-      "line": 600,
-      "file": "tasks/templates/tasks/dashboard.html"
-    },
-    {
-      "kind": "file",
-      "value": "frontend/src/main.ts",
-      "file": "frontend/src/main.ts",
-      "line": 1
-    },
-    {
-      "kind": "link",
-      "value": "/",
-      "line": 231,
-      "file": "frontend/src/main.ts"
-    },
-    {
-      "kind": "link",
-      "value": "/",
-      "line": 275,
-      "file": "frontend/src/main.ts"
     },
     {
       "kind": "file",
@@ -1131,61 +26,721 @@
     {
       "kind": "id",
       "value": "board-color-label",
-      "line": 930,
+      "line": 936,
       "file": "frontend/src/boardView.ts"
     },
     {
       "kind": "id",
       "value": "new-list-form",
-      "line": 1147,
+      "line": 1153,
       "file": "frontend/src/boardView.ts"
     },
     {
       "kind": "id",
       "value": "new-list-input",
-      "line": 1149,
+      "line": 1155,
+      "file": "frontend/src/boardView.ts"
+    },
+    {
+      "kind": "id",
+      "value": "no-board-create-btn",
+      "line": 1727,
       "file": "frontend/src/boardView.ts"
     },
     {
       "kind": "file",
-      "value": "frontend/src/cardView.ts",
-      "file": "frontend/src/cardView.ts",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "static/css/onboarding.css",
-      "file": "static/css/onboarding.css",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "frontend/src/onboarding.ts",
-      "file": "frontend/src/onboarding.ts",
+      "value": "frontend/src/drawer.ts",
+      "file": "frontend/src/drawer.ts",
       "line": 1
     },
     {
       "kind": "id",
-      "value": "tour-count",
-      "line": 94,
-      "file": "frontend/src/onboarding.ts"
+      "value": "drawer-title-label",
+      "line": 584,
+      "file": "frontend/src/drawer.ts"
     },
     {
       "kind": "id",
-      "value": "tour-title",
-      "line": 98,
-      "file": "frontend/src/onboarding.ts"
+      "value": "drawer-done",
+      "line": 595,
+      "file": "frontend/src/drawer.ts"
     },
     {
       "kind": "id",
-      "value": "tour-body",
-      "line": 99,
-      "file": "frontend/src/onboarding.ts"
+      "value": "card-title-input",
+      "line": 600,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-priority",
+      "line": 609,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-priority-text",
+      "line": 609,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-due",
+      "line": 610,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-due-text",
+      "line": 610,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-repeat",
+      "line": 611,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-repeat-text",
+      "line": 611,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-meta-assignees",
+      "line": 612,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "notes-label",
+      "line": 619,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "notes-status",
+      "line": 621,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "notes-panel",
+      "line": 629,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "card-notes",
+      "line": 630,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "notes-hint",
+      "line": 634,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "notes-count",
+      "line": 639,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-label-picker-label",
+      "line": 648,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-label-picker",
+      "line": 650,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-cover-label",
+      "line": 659,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-cover-input",
+      "line": 673,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "subtask-label",
+      "line": 689,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "subtask-count",
+      "line": 690,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "subtask-meter",
+      "line": 692,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "subtask-form",
+      "line": 696,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "new-subtask",
+      "line": 698,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "comments-section",
+      "line": 707,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "comments-label",
+      "line": 709,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "comments-count",
+      "line": 710,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "comments-list",
+      "line": 712,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "comments-composer-slot",
+      "line": 713,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-approval-label",
+      "line": 723,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-board-label",
+      "line": 751,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-assignee-picker-label",
+      "line": 756,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-assignee-picker",
+      "line": 757,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "priority-label",
+      "line": 763,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-due-label",
+      "line": 777,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-due",
+      "line": 778,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-due-state",
+      "line": 781,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-repeat-label",
+      "line": 794,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-repeat",
+      "line": 795,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-list-label",
+      "line": 801,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-list",
+      "line": 802,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "move-quick-label",
+      "line": 826,
+      "file": "frontend/src/drawer.ts"
+    },
+    {
+      "kind": "id",
+      "value": "drawer-creator-label",
+      "line": 835,
+      "file": "frontend/src/drawer.ts"
     },
     {
       "kind": "file",
-      "value": "frontend/src/installGuide.ts",
-      "file": "frontend/src/installGuide.ts",
+      "value": "static/css/board.css",
+      "file": "static/css/board.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "static/css/features.css",
+      "file": "static/css/features.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "static/css/shell.css",
+      "file": "static/css/shell.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "tasks/templates/tasks/docs.html",
+      "file": "tasks/templates/tasks/docs.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#docs-main",
+      "line": 13,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-start",
+      "line": 41,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-capture",
+      "line": 42,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-move",
+      "line": 43,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-organize",
+      "line": 44,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-share",
+      "line": 45,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-reminders",
+      "line": 46,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-account",
+      "line": 47,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-offline",
+      "line": 48,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-backup",
+      "line": 49,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-faq",
+      "line": 50,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-plans",
+      "line": 51,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-contact",
+      "line": 54,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-start",
+      "line": 114,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-start",
+      "line": 130,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-share",
+      "line": 137,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-reminders",
+      "line": 144,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-share",
+      "line": 151,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-account",
+      "line": 158,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-organize",
+      "line": 169,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-offline",
+      "line": 170,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-share",
+      "line": 171,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-backup",
+      "line": 172,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-account",
+      "line": 173,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#section-contact",
+      "line": 468,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "link",
+      "value": "#top",
+      "line": 586,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "top",
+      "line": 12,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "theme-toggle",
+      "line": 24,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-main",
+      "line": 61,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-hero-title",
+      "line": 65,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-search",
+      "line": 72,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-search-clear",
+      "line": 73,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-search-hint",
+      "line": 75,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-search-status",
+      "line": 76,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-featured",
+      "line": 96,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "featured-start-title",
+      "line": 104,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "popular-title",
+      "line": 121,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "quicklinks-title",
+      "line": 167,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "support-panel-title",
+      "line": 183,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-content",
+      "line": 205,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-start",
+      "line": 206,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-start-title",
+      "line": 210,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-capture",
+      "line": 228,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-capture-title",
+      "line": 232,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-move",
+      "line": 259,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-move-title",
+      "line": 263,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-organize",
+      "line": 289,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-organize-title",
+      "line": 293,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-share",
+      "line": 305,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-share-title",
+      "line": 309,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-reminders",
+      "line": 332,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-reminders-title",
+      "line": 336,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-account",
+      "line": 348,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-account-title",
+      "line": 352,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-offline",
+      "line": 364,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-offline-title",
+      "line": 368,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-backup",
+      "line": 384,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-backup-title",
+      "line": 388,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-faq",
+      "line": 400,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-faq-title",
+      "line": 404,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-plans",
+      "line": 474,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-plans-title",
+      "line": 478,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-contact",
+      "line": 541,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "section-contact-title",
+      "line": 545,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-no-results",
+      "line": 565,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "id",
+      "value": "docs-no-results-clear",
+      "line": 568,
+      "file": "tasks/templates/tasks/docs.html"
+    },
+    {
+      "kind": "file",
+      "value": "tests-e2e/s10-responsive.spec.mjs",
+      "file": "tests-e2e/s10-responsive.spec.mjs",
       "line": 1
     }
   ]

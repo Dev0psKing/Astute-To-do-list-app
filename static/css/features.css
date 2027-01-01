@@ -85,8 +85,7 @@
 }
 /* Board experience preset (Personal/Team) - distinct axis from visibility above.
    Text carries the meaning; colour is secondary. Team gets the yellow tint;
-   Personal stays a quiet outline. Light theme uses --gold-ink because the
-   plain accent as small text on the light workspace fails AA. */
+   gold ink keeps the small label readable in both appearances. */
 .preset-pill{
   flex:none;
   padding:3px 10px;border:1px solid var(--line);border-radius:999px;
@@ -96,11 +95,6 @@
 .preset-pill[data-preset="team"]{
   border-color:color-mix(in srgb,var(--yellow) 55%,transparent);
   background:color-mix(in srgb,var(--yellow) 12%,transparent);
-  color:var(--yellow);
-}
-html.light .preset-pill[data-preset="team"]{
-  border-color:color-mix(in srgb,var(--gold-ink) 55%,transparent);
-  background:color-mix(in srgb,var(--gold-ink) 12%,transparent);
   color:var(--gold-ink);
 }
 

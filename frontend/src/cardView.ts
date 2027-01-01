@@ -17,13 +17,16 @@ export const RECURRENCE_LABEL: Record<string, string> = {
 };
 
 /**
- * Stable signature of every field that affects cardHTML output (plus the
- * pinned marker and editability). Keyed reconciliation compares it to skip
- * rebuilding unchanged card nodes; JSON keeps text fields unambiguous.
+ * Stable signature of cardHTML fields, including list context and move
+ * targets. Keyed reconciliation skips rebuilding unchanged card nodes.
  */
-export function cardSignature(item: TodoItem, editable: boolean): string {
+export function cardSignature(item: TodoItem, editable: boolean, listId: string): string {
   const pinned = state.pinnedIds.includes(item.id);
   const doneSubtasks = item.subtasks.reduce((n, s) => n + (s.is_done ? 1 : 0), 0);
+  const moveTargets =
+    state.board?.lists
+      .filter((list) => list.can_edit && list.id !== listId)
+      .map((list) => [list.id, list.title]) ?? [];
   return JSON.stringify([
     item.text,
     item.notes ?? "",
@@ -40,10 +43,12 @@ export function cardSignature(item: TodoItem, editable: boolean): string {
     (item.labels ?? []).map((l) => [l.id, l.name, l.color]),
     (item.assignees ?? []).map((a) => [a.id, a.name, a.email, a.avatar_url ?? null]),
     item.creator ? [item.creator.id, item.creator.name, item.creator.email, item.creator.avatar_url ?? null] : null,
+    listId,
+    moveTargets,
   ]);
 }
 
-export function updateCardElement(item: TodoItem, editable: boolean): void {
+export function updateCardElement(item: TodoItem, editable: boolean, listId: string): void {
   const card = document.querySelector<HTMLElement>(
     tHTML`.card[data-card-id="${item.id}"]`
   );
@@ -59,17 +64,25 @@ export function updateCardElement(item: TodoItem, editable: boolean): void {
         ? "check"
         : active.classList.contains("pin-btn")
           ? "pin"
-        : active.classList.contains("card-action-btn")
-          ? "action"
-          : active === card
-            ? "card"
-            : null
+          : active.classList.contains("card-move-select")
+            ? "move"
+            : active.classList.contains("card-action-btn")
+              ? "action"
+              : active === card
+                ? "card"
+                : null
       : null;
-  card.outerHTML = cardHTML(item, editable).trim();
+  card.outerHTML = cardHTML(item, editable, listId).trim();
   if (!restoreKind) return;
   const next = document.querySelector<HTMLElement>(
     tHTML`.card[data-card-id="${item.id}"]`
   );
+  if (restoreKind === "move") {
+    next?.classList.add("is-actions-open");
+    next
+      ?.querySelector<HTMLButtonElement>("[data-card-menu]")
+      ?.setAttribute("aria-expanded", "true");
+  }
   const target =
     restoreKind === "card"
       ? next
@@ -78,16 +91,21 @@ export function updateCardElement(item: TodoItem, editable: boolean): void {
             ? ".card-check"
             : restoreKind === "pin"
               ? ".pin-btn"
-              : ".card-action-btn"
+              : restoreKind === "move"
+                ? ".card-move-select"
+                : ".card-action-btn"
         );
-  target?.focus({ preventScroll: true });
+  if (restoreKind === "move") target?.focus();
+  else target?.focus({ preventScroll: true });
 }
 
-export function cardHTML(item: TodoItem, editable: boolean): string {
+export function cardHTML(item: TodoItem, editable: boolean, listId: string): string {
   const due = dueInfo(item);
   const total = item.subtasks.length;
   const doneSubtasks = item.subtasks.filter((subtask) => subtask.is_done).length;
   const hasNotes = Boolean(item.notes && item.notes.trim());
+  const moveTargets =
+    state.board?.lists.filter((list) => list.can_edit && list.id !== listId) ?? [];
 
   const tags: string[] = [];
   tags.push(
@@ -147,6 +165,19 @@ export function cardHTML(item: TodoItem, editable: boolean): string {
           editable
             ? tHTML`<button class="card-action-btn" type="button" data-card-action="edit" data-card-id="${esc(item.id)}" data-card-open="${esc(item.id)}"
           aria-label="Edit card: ${esc(item.text)}" title="Edit card">${ICONS.edit}</button>`
+            : ""
+        }
+        ${
+          editable && moveTargets.length
+            ? tHTML`<select class="card-move-select" data-card-move="${esc(item.id)}" aria-label="Move ${esc(item.text)} to list">
+                <option value="" selected disabled>Move to list</option>
+                ${moveTargets
+                  .map(
+                    (list) =>
+                      tHTML`<option value="${esc(list.id)}">${esc(list.title)}</option>`
+                  )
+                  .join("")}
+              </select>`
             : ""
         }
       </span>`;

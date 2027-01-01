@@ -1,7 +1,7 @@
 // S10: responsive redesign acceptance - width matrix (overflow + band modes)
 // and phone interactions (column chips, bottom tab bar, card
 // drawer, completion). Screenshots land in %TEMP%/astute-s10-shots.
-import { launchBrowser, newAppContext, login, findBoard, makeChecks, api, BASE } from './harness.mjs';
+import { launchBrowser, newAppContext, login, findBoard, cardIdByText, makeChecks, api, BASE } from './harness.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -28,6 +28,8 @@ async function openAt(w, h, touch = false) {
   }
   await page.waitForSelector('.card', { timeout: 20000 });
   await page.waitForTimeout(500);
+  const skipTour = page.locator('#onboarding-tour.is-open [data-tour-action="skip"]');
+  if (await skipTour.isVisible().catch(() => false)) await skipTour.click();
   return { ctx, page };
 }
 
@@ -57,6 +59,7 @@ const measure = (page) => page.evaluate(() => {
     tabletFab: vis('#tablet-fab'),
     boardScrollHeight: Math.round(document.querySelector('#board-scroll')?.getBoundingClientRect().height ?? 0),
     laneWidth: Math.round(document.querySelector('.board > .column')?.getBoundingClientRect().width ?? 0),
+    cardTitleWidth: Math.round(document.querySelector('.board .card-title')?.getBoundingClientRect().width ?? 0),
     toastBottom: Math.round(document.querySelector('#toast')?.getBoundingClientRect().bottom ?? 0),
     bottomNavTop: Math.round(document.querySelector('#bottom-nav')?.getBoundingClientRect().top ?? 0),
   };
@@ -64,7 +67,7 @@ const measure = (page) => page.evaluate(() => {
 
 try {
   // ── Width matrix: no horizontal overflow anywhere; band modes hold ──
-  const widths = [320, 360, 375, 390, 414, 430, 600, 768, 820, 1024, 1280, 1440];
+  const widths = [320, 360, 375, 390, 414, 430, 600, 768, 820, 1024, 1280, 1440, 1920];
   for (const w of widths) {
     const h = w <= 430 ? 812 : w <= 820 ? 1024 : 800;
     const { ctx, page } = await openAt(w, h, w <= 820);
@@ -73,6 +76,7 @@ try {
     if (w <= 760) {
       check(`w${w}: bottom tab bar visible`, m.bottomNav);
       check(`w${w}: column chips visible with both lists`, m.chips && m.chipsCount === 2, `count=${m.chipsCount}`);
+      if (w === 375) check('w375: card title retains usable width', m.cardTitleWidth >= 100, `title=${m.cardTitleWidth}`);
       check(`w${w}: duplicate add-task pill hidden`, !m.columnAdd);
       check(`w${w}: floating FAB retired`, !m.fabVisible);
       check(`w${w}: navy top bar`, m.topbarBg === 'rgb(9, 23, 39)', m.topbarBg);
@@ -104,12 +108,15 @@ try {
     }
     if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
     if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
+    if (w === 1920) {
+      check('w1920: lanes expand within a readable cap', m.laneWidth >= 400 && m.laneWidth <= 420, `lane=${m.laneWidth}`);
+    }
     if (w === 1024) {
       check('w1024: lanes remain readable and horizontally scroll', m.laneWidth >= 260, `lane=${m.laneWidth}`);
       check('w1024: tablet toast clears promo area', m.toastBottom < 800 - 70, `toast=${m.toastBottom}`);
     }
     if (w === 1280) check('w1280: sidebar transform none (static)', m.sidebarTransform === 'none', m.sidebarTransform);
-    if ([375, 768, 1024, 1280].includes(w)) {
+    if ([375, 768, 1024, 1280, 1920].includes(w)) {
       await page.screenshot({ path: path.join(outDir, `s10-${w}.png`) });
     }
     await ctx.close();
@@ -214,6 +221,46 @@ try {
   {
     const { ctx, page } = await openAt(375, 812, true);
     const shot = async (name) => page.screenshot({ path: path.join(outDir, name) });
+
+    const moveCardId = await cardIdByText(page, 'Harness card');
+    const moveCard = page.locator(`.card[data-card-id="${moveCardId}"]`);
+    const sourceListId = await moveCard.evaluate((card) => card.closest('.column')?.dataset.listId);
+    const targetListId = await page.locator('.board > .column[data-list-id]').evaluateAll(
+      (columns, source) => columns.map((column) => column.dataset.listId).find((id) => id !== source),
+      sourceListId,
+    );
+    await moveCard.locator('[data-card-menu]').tap();
+    const moveSelect = moveCard.locator('[data-card-move]');
+    await page.waitForFunction(
+      (id) => {
+        const card = document.querySelector(`.card[data-card-id="${id}"]`);
+        return !!card && getComputedStyle(card).transform === 'none';
+      },
+      moveCardId,
+    );
+    const moveBox = await moveSelect.boundingBox();
+    check('phone card menu exposes a labeled quick move control',
+      await moveSelect.isVisible()
+        && (await moveSelect.getAttribute('aria-label')) === 'Move Harness card to list');
+    check('phone quick move control meets the 44px touch target',
+      !!moveBox && moveBox.width >= 44 && moveBox.height >= 44,
+      JSON.stringify(moveBox));
+    const waitForMove = (listId) => page.waitForFunction(
+      ({ id, target }) => {
+        const card = document.querySelector(`.card[data-card-id="${id}"]`);
+        const select = card?.querySelector('[data-card-move]');
+        return card?.closest('.column')?.dataset.listId === target
+          && select && !select.disabled && select.value === '';
+      },
+      { id: moveCardId, target: listId },
+      { timeout: 10000 },
+    );
+    await moveSelect.selectOption(targetListId);
+    await waitForMove(targetListId);
+    check('quick move relocates the card without opening its editor',
+      !(await page.locator('#card-drawer.open').count()));
+    await page.locator(`[data-card-id="${moveCardId}"] [data-card-move]`).selectOption(sourceListId);
+    await waitForMove(sourceListId);
 
     // Chip tap switches the visible column and syncs the active chip
     await page.locator('[data-column-chip="1"]').tap();

@@ -87,7 +87,7 @@ function applyServerSnapshot(server: TodoItem): void {
 
 function paintCardNotes(itemId: string): void {
   const found = locateItem(itemId);
-  if (found) updateCardElement(found.item, found.list.can_edit);
+  if (found) updateCardElement(found.item, found.list.can_edit, found.list.id);
 }
 
 function paintNotesCount(itemId: string): void {
@@ -200,7 +200,7 @@ function paintPriority(itemId: string, priority: Priority): void {
     if (state.sort === "priority") {
       requestRender("board");
     } else {
-      updateCardElement(found.item, found.list.can_edit);
+      updateCardElement(found.item, found.list.can_edit, found.list.id);
     }
   }
   if (state.openCardId !== itemId) return;
@@ -935,7 +935,7 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
 
   const paintCard = (): void => {
     const found = locateItem(itemId);
-    if (found) updateCardElement(found.item, found.list.can_edit);
+    if (found) updateCardElement(found.item, found.list.can_edit, found.list.id);
   };
 
   const coverInput = content.querySelector<HTMLInputElement>("#drawer-cover-input");
