@@ -1355,9 +1355,12 @@ def _next_position(todo_list, parent=None):
 @login_required
 def dashboard(request):
     """Renders the main single-page To-Do workspace for authenticated users."""
+    from .onboarding import onboarding_state_for
+
     context = {
         "show_owner_insights": is_app_owner(request.user),
         "features": feature_flags(),
+        "onboarding": onboarding_state_for(request.user),
     }
     if request.session.pop(LOGIN_STATS_REFRESH_SESSION_KEY, False):
         clear_public_stats_cache()

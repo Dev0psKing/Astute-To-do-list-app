@@ -1,6 +1,14 @@
 from django.urls import path
 
-from . import community_views, gate2_views, gate3_views, gate4_views, pin_views, views
+from . import (
+    community_views,
+    gate2_views,
+    gate3_views,
+    gate4_views,
+    onboarding,
+    pin_views,
+    views,
+)
 
 urlpatterns = [
     # Main app shell (redirects to /accounts/login/ if signed out)
@@ -22,6 +30,8 @@ urlpatterns = [
     path("api/cron/maintenance", views.cron_maintenance, name="api_cron_maintenance"),
     # Aggregate community counts for the sidebar
     path("api/stats/", views.stats, name="api_stats"),
+    # First-run onboarding state (new account tour, replay completion)
+    path("api/me/onboarding/", onboarding.my_onboarding, name="api_my_onboarding"),
     # Private owner analytics dashboard (owner email or staff only)
     path("insights/", views.owner_insights, name="owner_insights"),
 

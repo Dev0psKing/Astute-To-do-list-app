@@ -4259,12 +4259,6 @@
     "pt": "O Standard mantém os cartões e listas eliminados durante 14 dias.",
     "sw": "Standard huhifadhi kadi na orodha zilizofutwa kwa siku 14."
   },
-  "View plans": {
-    "fr": "Voir les offres",
-    "es": "Ver planes",
-    "pt": "Ver planos",
-    "sw": "Tazama mipango"
-  },
   "{count} days": {
     "fr": "{count} jours",
     "es": "{count} días",
@@ -4306,5 +4300,233 @@
     "es": "companero@ejemplo.com",
     "pt": "colega@exemplo.com",
     "sw": "mteja@mfano.com"
+  },
+  "Replay tour": {
+    "fr": "Revoir la visite",
+    "es": "Repetir el recorrido",
+    "pt": "Repetir o tour",
+    "sw": "Rudia ziara tena"
+  },
+  "Install Astute": {
+    "fr": "Installer Astute",
+    "es": "Instalar Astute",
+    "pt": "Instalar o Astute",
+    "sw": "Sakinisha Astute"
+  },
+  "Add Astute to your home screen so it opens full screen like an app.": {
+    "fr": "Ajoutez Astute à votre écran d’accueil pour l’ouvrir en plein écran comme une application.",
+    "es": "Añade Astute a tu pantalla de inicio para abrirlo a pantalla completa como una app.",
+    "pt": "Adicione o Astute ao ecrã principal para o abrir em ecrã inteiro como uma aplicação.",
+    "sw": "Ongeza Astute kwenye skrini yako kuu ili lufunguke kama programu kwa skrini nzima."
+  },
+  "Install app": {
+    "fr": "Installer l’application",
+    "es": "Instalar la app",
+    "pt": "Instalar aplicação",
+    "sw": "Sakinisha programu"
+  },
+  "Android · Chrome": {
+    "fr": "Android · Chrome",
+    "es": "Android · Chrome",
+    "pt": "Android · Chrome",
+    "sw": "Android · Chrome"
+  },
+  "iPhone · Safari": {
+    "fr": "iPhone · Safari",
+    "es": "iPhone · Safari",
+    "pt": "iPhone · Safari",
+    "sw": "iPhone · Safari"
+  },
+  "This device": {
+    "fr": "Cet appareil",
+    "es": "Este dispositivo",
+    "pt": "Este dispositivo",
+    "sw": "Kifaa hiki"
+  },
+  "Open Astute in Chrome.": {
+    "fr": "Ouvrez Astute dans Chrome.",
+    "es": "Abre Astute en Chrome.",
+    "pt": "Abra o Astute no Chrome.",
+    "sw": "Fungua Astute kwenye Chrome."
+  },
+  "Tap the menu button in the top-right corner.": {
+    "fr": "Appuyez sur le bouton de menu en haut à droite.",
+    "es": "Toca el botón de menú en la esquina superior derecha.",
+    "pt": "Toque no botão de menu no canto superior direito.",
+    "sw": "Gusa kitufe cha menyu kwenye kona ya juu kulia."
+  },
+  "Choose Install app or Add to Home screen.": {
+    "fr": "Choisissez Installer l’application ou Ajouter à l’écran d’accueil.",
+    "es": "Elige Instalar la app o Añadir a la pantalla de inicio.",
+    "pt": "Escolha Instalar aplicação ou Adicionar ao ecrã principal.",
+    "sw": "Chagua Sakinisha programu au Ongeza kwenye skrini kuu."
+  },
+  "Tap Install to confirm.": {
+    "fr": "Appuyez sur Installer pour confirmer.",
+    "es": "Toca Instalar para confirmar.",
+    "pt": "Toque em Instalar para confirmar.",
+    "sw": "Gusa Sakinisha ili kuthibitisha."
+  },
+  "Open Astute in Safari.": {
+    "fr": "Ouvrez Astute dans Safari.",
+    "es": "Abre Astute en Safari.",
+    "pt": "Abra o Astute no Safari.",
+    "sw": "Fungua Astute kwenye Safari."
+  },
+  "Tap the Share button in the toolbar.": {
+    "fr": "Appuyez sur le bouton Partager dans la barre d’outils.",
+    "es": "Toca el botón Compartir en la barra de herramientas.",
+    "pt": "Toque no botão Partilhar na barra de ferramentas.",
+    "sw": "Gusa kitufe cha Shiriki kwenye upau wa zana."
+  },
+  "Scroll down and tap Add to Home Screen.": {
+    "fr": "Faites défiler et appuyez sur Ajouter à l’écran d’accueil.",
+    "es": "Desplázate hacia abajo y toca Añadir a pantalla de inicio.",
+    "pt": "Deslize para baixo e toque em Adicionar ao ecrã principal.",
+    "sw": "Sogeza chini na uguse Ongeza kwenye Skrini Kuu."
+  },
+  "Tap Add to finish.": {
+    "fr": "Appuyez sur Ajouter pour terminer.",
+    "es": "Toca Añadir para terminar.",
+    "pt": "Toque em Adicionar para concluir.",
+    "sw": "Gusa Ongeza ili kumaliza."
+  },
+  "On a computer? Open Astute on your phone to install it there.": {
+    "fr": "Sur un ordinateur ? Ouvrez Astute sur votre téléphone pour l’y installer.",
+    "es": "¿Estás en un ordenador? Abre Astute en tu móvil para instalarlo allí.",
+    "pt": "Está num computador? Abra o Astute no telemóvel para o instalar aí.",
+    "sw": "Uko kwenye kompyuta? Fungua Astute kwenye simu yako ili kuisakinisha huko."
+  },
+  "Create a board": {
+    "fr": "Créez un tableau",
+    "es": "Crea un tablero",
+    "pt": "Crie um quadro",
+    "sw": "Unda ubao"
+  },
+  "Add a task": {
+    "fr": "Ajoutez une tâche",
+    "es": "Añade una tarea",
+    "pt": "Adicione uma tarefa",
+    "sw": "Ongeza kazi"
+  },
+  "Move or finish a task": {
+    "fr": "Déplacez ou terminez une tâche",
+    "es": "Mueve o completa una tarea",
+    "pt": "Mova ou conclua uma tarefa",
+    "sw": "Sogeza au kamilisha kazi"
+  },
+  "Open Boards, then tap New board to start a board for a project or plan.": {
+    "fr": "Ouvrez Tableaux, puis appuyez sur Nouveau tableau pour créer un tableau pour un projet ou un plan.",
+    "es": "Abre Tableros y toca Nuevo tablero para crear un tablero para un proyecto o plan.",
+    "pt": "Abra Quadros e toque em Novo quadro para criar um quadro para um projeto ou plano.",
+    "sw": "Fungua Mbao, kisha uguse Ubao mpya ili kuanzisha ubao wa mradi au mpango."
+  },
+  "Tap New board in the sidebar to start a board for a project or plan.": {
+    "fr": "Appuyez sur Nouveau tableau dans la barre latérale pour créer un tableau pour un projet ou un plan.",
+    "es": "Toca Nuevo tablero en la barra lateral para crear un tablero para un proyecto o plan.",
+    "pt": "Toque em Novo quadro na barra lateral para criar um quadro para um projeto ou plano.",
+    "sw": "Gusa Ubao mpya kwenye upau wa pembeni ili kuanzisha ubao wa mradi au mpango."
+  },
+  "Tap the circle to mark a task done, or drag the card into Done.": {
+    "fr": "Appuyez sur le cercle pour marquer une tâche comme terminée, ou faites glisser la carte vers Terminé.",
+    "es": "Toca el círculo para marcar una tarea como hecha o arrastra la tarjeta a Hecho.",
+    "pt": "Toque no círculo para marcar uma tarefa como concluída ou arraste o cartão para Concluído.",
+    "sw": "Gusa duara ili kuweka kazi kama imekamilika, au buruta kadi hadi Imekamilika."
+  },
+  "Step {current} of {total}": {
+    "fr": "Étape {current} sur {total}",
+    "es": "Paso {current} de {total}",
+    "pt": "Passo {current} de {total}",
+    "sw": "Hatua {current} kati ya {total}"
+  },
+  "Skip tour": {
+    "fr": "Passer la visite",
+    "es": "Omitir recorrido",
+    "pt": "Ignorar o tour",
+    "sw": "Ruka ziara"
+  },
+  "Back": {
+    "fr": "Retour",
+    "es": "Atrás",
+    "pt": "Voltar",
+    "sw": "Nyuma"
+  },
+  "Next": {
+    "fr": "Suivant",
+    "es": "Siguiente",
+    "pt": "Seguinte",
+    "sw": "Endelea"
+  },
+  "Astute was installed.": {
+    "fr": "Astute a été installé.",
+    "es": "Astute se ha instalado.",
+    "pt": "O Astute foi instalado.",
+    "sw": "Astute imesakinishwa."
+  },
+  "Astute is already installed on this device.": {
+    "fr": "Astute est déjà installé sur cet appareil.",
+    "es": "Astute ya está instalado en este dispositivo.",
+    "pt": "O Astute já está instalado neste dispositivo.",
+    "sw": "Astute tayari imesakinishwa kwenye kifaa hiki."
+  },
+  "No cards match \"{query}\"": {
+    "fr": "Aucune carte ne correspond à « {query} »",
+    "es": "Ninguna tarjeta coincide con «{query}»",
+    "pt": "Nenhum cartão corresponde a «{query}»",
+    "sw": "Hakuna kadi inayolingana na \"{query}\""
+  },
+  "No cards match these filters.": {
+    "fr": "Aucune carte ne correspond à ces filtres.",
+    "es": "Ninguna tarjeta coincide con estos filtros.",
+    "pt": "Nenhum cartão corresponde a estes filtros.",
+    "sw": "Hakuna kadi inayolingana na vichujio hivi."
+  },
+  "Nothing done here yet.": {
+    "fr": "Rien de terminé ici pour le moment.",
+    "es": "Aún no hay nada hecho aquí.",
+    "pt": "Ainda nada concluído aqui.",
+    "sw": "Bado hakuna kilichokamilishwa hapa."
+  },
+  "No open tasks. Nice.": {
+    "fr": "Aucune tâche ouverte. Parfait.",
+    "es": "No hay tareas abiertas. Genial.",
+    "pt": "Sem tarefas abertas. Ótimo.",
+    "sw": "Hakuna kazi zilizo wazi. Vizuri."
+  },
+  "No tasks yet. Tap + to add your first one.": {
+    "fr": "Aucune tâche pour le moment. Appuyez sur + pour ajouter la première.",
+    "es": "Aún no hay tareas. Toca + para añadir la primera.",
+    "pt": "Ainda não há tarefas. Toque em + para adicionar a primeira.",
+    "sw": "Bado hakuna kazi. Gusa + kuongeza ya kwanza."
+  },
+  "Create your first board": {
+    "fr": "Créer votre premier tableau",
+    "es": "Crea tu primer tablero",
+    "pt": "Criar o meu primeiro quadro",
+    "sw": "Unda ubao wako wa kwanza"
+  },
+  "Open the menu, then tap New board to start a board for a project or plan.": {
+    "fr": "Ouvrez le menu, puis appuyez sur Nouveau tableau pour créer un tableau pour un projet ou un plan.",
+    "es": "Abre el menú y toca Nuevo tablero para crear un tablero para un proyecto o plan.",
+    "pt": "Abra o menu e toque em Novo quadro para criar um quadro para um projeto ou plano.",
+    "sw": "Fungua menyu, kisha uguse Ubao mpya ili kuanzisha ubao wa mradi au mpango."
+  },
+  "Create your first board to start organising tasks. It only takes a moment.": {
+    "fr": "Créez votre premier tableau pour commencer à organiser vos tâches. Cela ne prend qu’un instant.",
+    "es": "Crea tu primer tablero para empezar a organizar tus tareas. Solo tardas un momento.",
+    "pt": "Crie o seu primeiro quadro para começar a organizar tarefas. Demora apenas um momento.",
+    "sw": "Unda ubao wako wa kwanza ili kuanza kupanga kazi. Inachukua muda mfupi tu."
+  },
+  "Tap + to add a task. Give it a title and due date; you can add details later.": {
+    "fr": "Appuyez sur + pour ajouter une tâche. Donnez-lui un titre et une échéance ; vous pourrez ajouter des détails plus tard.",
+    "es": "Toca + para añadir una tarea. Ponle un título y una fecha de vencimiento; podrás añadir detalles más tarde.",
+    "pt": "Toque em + para adicionar uma tarefa. Dê-lhe um título e uma data de vencimento; pode adicionar detalhes mais tarde.",
+    "sw": "Gusa + ili kuongeza kazi. Ipe kichwa na tarehe ya mwisho; unaweza kuongeza maelezo baadaye."
+  },
+  "Tap New Task to add a task. Give it a title and due date; you can add details later.": {
+    "fr": "Appuyez sur Nouvelle tâche pour ajouter une tâche. Donnez-lui un titre et une échéance ; vous pourrez ajouter des détails plus tard.",
+    "es": "Toca Nueva tarea para añadir una tarea. Ponle un título y una fecha de vencimiento; podrás añadir detalles más tarde.",
+    "pt": "Toque em Nova tarefa para adicionar uma tarefa. Dê-lhe um título e uma data de vencimento; pode adicionar detalhes mais tarde.",
+    "sw": "Gusa Kazi mpya ili kuongeza kazi. Ipe kichwa na tarehe ya mwisho; unaweza kuongeza maelezo baadaye."
   }
 }

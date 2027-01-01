@@ -973,6 +973,27 @@ class UserPreference(models.Model):
         return f"Preferences for {self.user}"
 
 
+class UserOnboarding(models.Model):
+    """Tracks first-run state without changing existing users' boards.
+
+    Accounts that predate onboarding are migrated without a starter board and
+    with the tour available. New sign-ups get a row with both flags cleared
+    and a starter board provisioned once.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="onboarding",
+    )
+    starter_board_created = models.BooleanField(default=True)
+    tour_completed = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Onboarding for {self.user}"
+
+
 class PlanEntitlement(models.Model):
     """Staff-managed plan access until hosted billing is available."""
 

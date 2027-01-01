@@ -2130,3 +2130,111 @@ msgstr "mmiliki-mpya@mfano.com"
 
 msgid "teammate@example.com"
 msgstr "mteja@mfano.com"
+
+msgid "Replay tour"
+msgstr "Rudia ziara tena"
+
+msgid "Install Astute"
+msgstr "Sakinisha Astute"
+
+msgid "Add Astute to your home screen so it opens full screen like an app."
+msgstr "Ongeza Astute kwenye skrini yako kuu ili lufunguke kama programu kwa skrini nzima."
+
+msgid "Install app"
+msgstr "Sakinisha programu"
+
+msgid "This device"
+msgstr "Kifaa hiki"
+
+msgid "Open Astute in Chrome."
+msgstr "Fungua Astute kwenye Chrome."
+
+msgid "Tap the menu button in the top-right corner."
+msgstr "Gusa kitufe cha menyu kwenye kona ya juu kulia."
+
+msgid "Choose Install app or Add to Home screen."
+msgstr "Chagua Sakinisha programu au Ongeza kwenye skrini kuu."
+
+msgid "Tap Install to confirm."
+msgstr "Gusa Sakinisha ili kuthibitisha."
+
+msgid "Open Astute in Safari."
+msgstr "Fungua Astute kwenye Safari."
+
+msgid "Tap the Share button in the toolbar."
+msgstr "Gusa kitufe cha Shiriki kwenye upau wa zana."
+
+msgid "Scroll down and tap Add to Home Screen."
+msgstr "Sogeza chini na uguse Ongeza kwenye Skrini Kuu."
+
+msgid "Tap Add to finish."
+msgstr "Gusa Ongeza ili kumaliza."
+
+msgid "On a computer? Open Astute on your phone to install it there."
+msgstr "Uko kwenye kompyuta? Fungua Astute kwenye simu yako ili kuisakinisha huko."
+
+msgid "Create a board"
+msgstr "Unda ubao"
+
+msgid "Add a task"
+msgstr "Ongeza kazi"
+
+msgid "Move or finish a task"
+msgstr "Sogeza au kamilisha kazi"
+
+msgid "Open Boards, then tap New board to start a board for a project or plan."
+msgstr "Fungua Mbao, kisha uguse Ubao mpya ili kuanzisha ubao wa mradi au mpango."
+
+msgid "Tap New board in the sidebar to start a board for a project or plan."
+msgstr "Gusa Ubao mpya kwenye upau wa pembeni ili kuanzisha ubao wa mradi au mpango."
+
+msgid "Tap the circle to mark a task done, or drag the card into Done."
+msgstr "Gusa duara ili kuweka kazi kama imekamilika, au buruta kadi hadi Imekamilika."
+
+msgid "Step {current} of {total}"
+msgstr "Hatua {current} kati ya {total}"
+
+msgid "Skip tour"
+msgstr "Ruka ziara"
+
+msgid "Back"
+msgstr "Nyuma"
+
+msgid "Next"
+msgstr "Endelea"
+
+msgid "Astute was installed."
+msgstr "Astute imesakinishwa."
+
+msgid "Astute is already installed on this device."
+msgstr "Astute tayari imesakinishwa kwenye kifaa hiki."
+
+msgid "No cards match \"{query}\""
+msgstr "Hakuna kadi inayolingana na \"{query}\""
+
+msgid "No cards match these filters."
+msgstr "Hakuna kadi inayolingana na vichujio hivi."
+
+msgid "Nothing done here yet."
+msgstr "Bado hakuna kilichokamilishwa hapa."
+
+msgid "No open tasks. Nice."
+msgstr "Hakuna kazi zilizo wazi. Vizuri."
+
+msgid "No tasks yet. Tap + to add your first one."
+msgstr "Bado hakuna kazi. Gusa + kuongeza ya kwanza."
+
+msgid "Create your first board"
+msgstr "Unda ubao wako wa kwanza"
+
+msgid "Open the menu, then tap New board to start a board for a project or plan."
+msgstr "Fungua menyu, kisha uguse Ubao mpya ili kuanzisha ubao wa mradi au mpango."
+
+msgid "Create your first board to start organising tasks. It only takes a moment."
+msgstr "Unda ubao wako wa kwanza ili kuanza kupanga kazi. Inachukua muda mfupi tu."
+
+msgid "Tap + to add a task. Give it a title and due date; you can add details later."
+msgstr "Gusa + ili kuongeza kazi. Ipe kichwa na tarehe ya mwisho; unaweza kuongeza maelezo baadaye."
+
+msgid "Tap New Task to add a task. Give it a title and due date; you can add details later."
+msgstr "Gusa Kazi mpya ili kuongeza kazi. Ipe kichwa na tarehe ya mwisho; unaweza kuongeza maelezo baadaye."

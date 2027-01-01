@@ -263,7 +263,7 @@ html.light .docs-kicker{color:#755500}
   font:400 1rem/1.4 var(--body);color:var(--text);
 }
 .docs-search-field input::placeholder{color:var(--faint)}
-.docs-search-field input:focus,.docs-search-field input:focus-visible{outline:none}
+.docs-search-field input:focus,.docs-search-field input:focus-visible{outline:2px solid transparent;outline-offset:-2px}
 .docs-search-clear{
   flex:none;margin-right:6px;min-height:36px;padding:0 11px;
   border:1px solid var(--line);border-radius:6px;

@@ -15,6 +15,12 @@ import {
 import { closeDrawer, initDrawer, renderDrawer } from "./drawer";
 import { initFeatures, openWorkspaceModal } from "./features";
 import { initFlags } from "./flags";
+import { initInstallGuide } from "./installGuide";
+import {
+  initOnboarding,
+  isOnboardingTourOpen,
+  maybeStartOnboardingTour,
+} from "./onboarding";
 import { initCalendar } from "./calendar";
 import { initTemplates } from "./templates";
 import { initGuestLinks } from "./guestLinks";
@@ -384,10 +390,18 @@ function initBoardsSidebar(): void {
         if (submit) submit.disabled = false;
       });
   });
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (!target?.closest("#no-board-create-btn")) return;
+    if (window.matchMedia("(max-width: 760px)").matches) openSidebar();
+    setBoardFormOpen(true);
+  });
 }
 
 function initGlobalKeys(): void {
   document.addEventListener("keydown", (event) => {
+    if (isOnboardingTourOpen()) return;
     const modifier = event.ctrlKey || event.metaKey;
     if (modifier && event.key.toLowerCase() === "k") {
       event.preventDefault();
@@ -461,6 +475,8 @@ async function init(): Promise<void> {
   initPalette();
   initTransfer();
   initPreferences();
+  initOnboarding();
+  initInstallGuide();
   initTemplates();
   initCalendar();
   initGuestLinks();
@@ -485,7 +501,7 @@ async function init(): Promise<void> {
   // change reschedules sync via the astute:low-data-change listener.
   void loadPreferencesBeforeBootstrap();
   startSync();
-  void bootstrap();
+  void bootstrap().then(maybeStartOnboardingTour, maybeStartOnboardingTour);
 }
 
 if (document.readyState === "loading") {

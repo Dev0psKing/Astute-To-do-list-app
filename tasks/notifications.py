@@ -669,6 +669,12 @@ def _on_user_signed_up(sender, request, user, **kwargs):
             )
         except Exception:
             logger.exception("Could not save signup language for user %s", user.pk)
+    try:
+        from .onboarding import provision_new_user
+
+        provision_new_user(user)
+    except Exception:
+        logger.exception("Could not provision onboarding for user %s", user.pk)
     if not user.email:
         return
     try:

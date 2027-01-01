@@ -5,10 +5,11 @@
 {% block title %}{% trans "Boards · Astute" %}{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6d" />
+<link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6e" />
 <link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet3" />
 <link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6h" />
 <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=resp3" />
+<link rel="stylesheet" href="{% static 'css/onboarding.css' %}?v=onboard1" />
 <script>
   // Apply the saved desktop sidebar preference before paint so the board
   // does not repaint at the expanded width first (Phase 2 shell).
@@ -22,6 +23,7 @@
 
 {% block content %}
 <div class="app" id="app" data-user-id="{{ request.user.id }}"
+     data-onboarding-show-tour="{{ onboarding.tour_completed|yesno:'0,1' }}"
      data-feature-comments="{{ features.comments|yesno:'1,0' }}"
      data-feature-notifications="{{ features.notifications|yesno:'1,0' }}"
      data-feature-audit="{{ features.audit|yesno:'1,0' }}"
@@ -99,7 +101,7 @@
 
         <nav id="workspace-nav" class="workspace-nav" aria-label="{% trans "Workspaces and boards" %}"></nav>
 
-        <button class="side-new-board" id="new-board-btn" type="button" aria-label="{% trans "New board" %}" title="{% trans "New board" %}" aria-expanded="false" aria-controls="new-board-wrap">
+        <button class="side-new-board" id="new-board-btn" type="button" data-tour-step="board" aria-label="{% trans "New board" %}" title="{% trans "New board" %}" aria-expanded="false" aria-controls="new-board-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           <span>{% trans "New board" %}</span>
         </button>
@@ -200,6 +202,8 @@
               </div>
               {% if show_owner_insights %}<a href="{% url 'owner_insights' %}">{% trans "Owner analytics" %}</a>{% endif %}
               {% if features.low_data or features.i18n or features.offline %}<button type="button" id="preferences-btn">{% trans "Preferences" %}</button>{% endif %}
+              <button type="button" id="onboarding-tour-btn">{% trans "Replay tour" %}</button>
+              <button type="button" id="install-guide-btn">{% trans "Install Astute" %}</button>
               <a href="{% url 'profile_settings' %}">{% trans "Profile" %}</a>
               <a href="{% url 'plans' %}">{% trans "Plans & support" %}</a>
               <a href="{% url 'docs_hub' %}">{% trans "Help & FAQ" %}</a>
@@ -261,7 +265,7 @@
               <button type="button" class="list-btn" data-board-view="list" aria-pressed="false"><svg class="list-icon" viewBox="0 0 16 16" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4" /><line x1="2" y1="8" x2="14" y2="8" /><line x1="2" y1="12" x2="14" y2="12" /></svg>{% trans "List" %}</button>
             </div>
             <button class="btn-share" id="share-board-btn" type="button" aria-label="{% trans "Share" %}" title="{% trans "Share" %}"><svg class="share-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5" r="2.5" /><path d="M1.5 13a4.5 4.5 0 0 1 9 0" /><circle cx="11" cy="6" r="2" /><path d="M10 13a3.5 3.5 0 0 1 5 0" /></svg><span class="btn-label">{% trans "Share" %}</span></button>
-            <button class="btn-new-task hidden" id="new-card-btn" type="button" aria-label="{% trans "New Task" %}" title="{% trans "New Task" %}"><svg class="plus-icon" viewBox="0 0 14 14" aria-hidden="true"><line x1="7" y1="2" x2="7" y2="12" /><line x1="2" y1="7" x2="12" y2="7" /></svg><span class="btn-label">{% trans "New Task" %}</span></button>
+            <button class="btn-new-task hidden" id="new-card-btn" type="button" data-tour-step="add-task" aria-label="{% trans "New Task" %}" title="{% trans "New Task" %}"><svg class="plus-icon" viewBox="0 0 14 14" aria-hidden="true"><line x1="7" y1="2" x2="7" y2="12" /><line x1="2" y1="7" x2="12" y2="7" /></svg><span class="btn-label">{% trans "New Task" %}</span></button>
             <details class="menu board-menu hidden" id="board-menu">
               <summary class="icon-btn btn-board-menu" aria-label="{% trans "Board actions" %}">
                 <div class="dots-icon" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -347,11 +351,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M9.5 19.5v-5h5v5" /></svg>
           <span>{% trans "Home" %}</span>
         </button>
-        <button type="button" class="bottom-nav-btn" id="bottomnav-boards" aria-expanded="false" aria-controls="sidebar">
+        <button type="button" class="bottom-nav-btn" id="bottomnav-boards" data-tour-step="board" aria-expanded="false" aria-controls="sidebar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="16" rx="1.5" /><rect x="17" y="4" width="5" height="16" rx="1.5" /></svg>
           <span>{% trans "Boards" %}</span>
         </button>
-        <button type="button" class="bottom-nav-add" id="bottomnav-add" aria-label="{% trans "New task" %}">
+        <button type="button" class="bottom-nav-add" id="bottomnav-add" data-tour-step="add-task" aria-label="{% trans "New task" %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
         <button type="button" class="bottom-nav-btn" id="bottomnav-search" aria-expanded="false" aria-controls="search-wrap">
@@ -595,6 +599,45 @@
   <div class="modal-body" id="analytics-modal-body"></div>
 </div>
 
+<div id="install-modal" class="modal modal-install hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="install-modal-title">
+  <div class="modal-head">
+    <h2 id="install-modal-title">{% trans "Install Astute" %}</h2>
+    <button class="icon-btn" type="button" data-close-modal aria-label="{% trans "Close dialog" %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <p class="modal-lead">{% trans "Add Astute to your home screen so it opens full screen like an app." %}</p>
+    <p class="install-status hidden" id="install-status" role="status"></p>
+    <button class="btn btn-primary install-native-btn hidden" id="install-native-btn" type="button">{% trans "Install app" %}</button>
+    <section class="install-platform" data-install-platform="android" aria-labelledby="install-android-title">
+      <div class="install-platform-head">
+        <h3 id="install-android-title">{% trans "Android · Chrome" %}</h3>
+        <span class="install-device-badge hidden" data-install-badge>{% trans "This device" %}</span>
+      </div>
+      <ol class="install-steps">
+        <li>{% trans "Open Astute in Chrome." %}</li>
+        <li>{% trans "Tap the menu button in the top-right corner." %}</li>
+        <li>{% trans "Choose Install app or Add to Home screen." %}</li>
+        <li>{% trans "Tap Install to confirm." %}</li>
+      </ol>
+    </section>
+    <section class="install-platform" data-install-platform="ios" aria-labelledby="install-ios-title">
+      <div class="install-platform-head">
+        <h3 id="install-ios-title">{% trans "iPhone · Safari" %}</h3>
+        <span class="install-device-badge hidden" data-install-badge>{% trans "This device" %}</span>
+      </div>
+      <ol class="install-steps">
+        <li>{% trans "Open Astute in Safari." %}</li>
+        <li>{% trans "Tap the Share button in the toolbar." %}</li>
+        <li>{% trans "Scroll down and tap Add to Home Screen." %}</li>
+        <li>{% trans "Tap Add to finish." %}</li>
+      </ol>
+    </section>
+    <p class="install-note">{% trans "On a computer? Open Astute on your phone to install it there." %}</p>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite">
   <span id="toast-message"></span>
   <button id="toast-action" class="toast-action hidden" type="button">{% trans "Undo" %}</button>
@@ -602,5 +645,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/app.js' %}?v=phase6j"></script>
+<script src="{% static 'js/app.js' %}?v=phase6k"></script>
 {% endblock %}

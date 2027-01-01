@@ -481,3 +481,17 @@ export interface CreateGuestLinkPayload {
 export interface GuestLinkListResponse {
   guest_links: GuestLinkEntry[];
 }
+
+export interface UserOnboardingState {
+  starter_board_created: boolean;
+  tour_completed: boolean;
+}
+
+export interface OnboardingResponse {
+  onboarding: UserOnboardingState;
+  show_tour: boolean;
+}
+
+export interface UpdateOnboardingPayload {
+  tour_completed: boolean;
+}

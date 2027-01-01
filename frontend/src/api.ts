@@ -21,6 +21,7 @@ import {
   MemberRole,
   NotificationEntry,
   NotificationListResponse,
+  OnboardingResponse,
   Recurrence,
   SearchResult,
   StatsSummary,
@@ -30,6 +31,7 @@ import {
   TodoList,
   TrashContents,
   TransferResponse,
+  UpdateOnboardingPayload,
   UpdatePreferencesPayload,
   UserPreferences,
   Workspace,
@@ -632,6 +634,19 @@ export const api = {
     payload: UpdatePreferencesPayload
   ): Promise<{ preferences: UserPreferences }> {
     return request("/api/me/preferences/", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  getOnboarding(): Promise<OnboardingResponse> {
+    return request("/api/me/onboarding/");
+  },
+
+  updateOnboarding(
+    payload: UpdateOnboardingPayload
+  ): Promise<OnboardingResponse> {
+    return request("/api/me/onboarding/", {
       method: "PATCH",
       body: JSON.stringify(payload),
     });

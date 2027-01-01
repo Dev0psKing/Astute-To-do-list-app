@@ -1,0 +1,172 @@
+/* First-run onboarding: tour spotlight, install guide, helpful empty screens,
+   and mobile label / touch-target touches. Loaded last on the dashboard so
+   the phone refinements win without disturbing the desktop shell. No
+   gradients, no blur, tokens only. */
+
+/* ── Guided tour ─────────────────────────────────────────────────────────── */
+.onboarding-tour{
+  position:fixed;inset:0;z-index:140;pointer-events:auto;
+}
+.onboarding-tour.hidden{display:none!important}
+.onboarding-tour.is-open{pointer-events:auto}
+.onboarding-tour-spotlight{
+  position:fixed;left:0;top:0;width:0;height:0;
+  border:2px solid var(--yellow);
+  border-radius:14px;
+  background:transparent;
+  box-shadow:0 0 0 9999px color-mix(in srgb,var(--frame-bg) 72%,transparent);
+  pointer-events:none;
+}
+.onboarding-tour-spotlight.hidden{display:none!important}
+.onboarding-tour-card{
+  --text:var(--ink); --muted:var(--ink-2); --faint:var(--ink-3);
+  --line:var(--surface-line); --edge:var(--surface-line-strong);
+  --panel:var(--surface); --panel-2:var(--surface-2);
+  --well:var(--canvas);
+  --yellow:var(--accent); --yellow-hi:var(--accent-hi); --on-yellow:var(--accent-ink);
+  --shadow:var(--shadow-paper-panel);
+  position:fixed;left:0;top:0;
+  width:min(340px,calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  padding:18px;
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--surface-line);
+  box-shadow:var(--shadow-paper-panel);
+  pointer-events:auto;
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.onboarding-tour.is-open .onboarding-tour-card{opacity:1;transform:none}
+.onboarding-tour-card :focus-visible{outline-color:var(--ink)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
+.tour-count{font-size:.74rem;font-weight:600;letter-spacing:.01em;color:var(--muted)}
+.tour-skip{
+  min-height:44px;margin:-8px -8px -8px 0;padding:0 10px;
+  border:0;border-radius:10px;background:transparent;
+  color:var(--muted);font-size:.8rem;font-weight:600;
+}
+.tour-skip:active{background:var(--well)}
+@media (hover:hover){.tour-skip:hover{color:var(--ink)}}
+.tour-dots{display:flex;align-items:center;gap:5px;margin:2px 0 12px}
+.tour-dot{
+  width:18px;height:4px;border-radius:2px;background:var(--surface-3);
+}
+.tour-dot.is-active{background:var(--accent)}
+.tour-title{
+  margin:0 0 6px;
+  font:700 1.22rem/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);
+}
+.tour-body{margin:0;color:var(--ink-2);font-size:.9rem;line-height:1.55;text-wrap:pretty}
+.tour-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px}
+.tour-actions .btn{min-height:44px;padding:0 16px;border-radius:10px}
+.tour-actions .tour-back{margin-right:auto}
+
+/* ── Install guide modal ─────────────────────────────────────────────────── */
+.modal-install{width:min(520px,calc(100vw - 32px))}
+#install-modal .modal-body{display:flex;flex-direction:column;gap:14px}
+.install-status{
+  margin:0;padding:10px 12px;border-radius:10px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);
+  color:var(--accent-text);font-size:.84rem;line-height:1.45;
+}
+.install-native-btn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:10px}
+.install-platform{
+  padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--well);
+}
+.install-platform.is-current{border-color:var(--accent-line);background:var(--accent-soft)}
+.install-platform-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.install-platform-head h3{margin:0;font:700 .98rem/1.25 var(--body);color:var(--ink)}
+.install-device-badge{
+  flex:none;padding:3px 8px;border-radius:999px;
+  background:var(--accent);color:var(--accent-ink);
+  font-size:.68rem;font-weight:700;
+}
+.install-steps{
+  margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:6px;
+  color:var(--ink-2);font-size:.86rem;line-height:1.45;
+}
+.install-steps li::marker{color:var(--ink-2);font-weight:600}
+.install-note{margin:0;color:var(--muted);font-size:.78rem;line-height:1.5}
+
+/* ── Helpful empty states ────────────────────────────────────────────────── */
+.column-empty{
+  align-items:center;gap:8px;
+  color:var(--ink-2);
+  background:var(--surface);
+  border:1px dashed var(--surface-line-strong);
+  border-radius:10px;
+  font-size:.84rem;line-height:1.45;
+}
+.column-empty-icon{
+  flex:none;display:grid;place-items:center;
+  width:24px;height:24px;margin-top:0;border-radius:8px;
+  background:var(--accent-soft);color:var(--accent-text);
+}
+.column-empty-icon svg{width:14px;height:14px}
+.no-board{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  max-width:420px;margin:36px auto;padding:32px 24px;
+  text-align:center;
+  background:var(--surface);color:var(--ink-2);
+  border:1px solid var(--surface-line);border-radius:18px;
+  box-shadow:var(--shadow-paper);
+}
+.no-board-icon{
+  display:grid;place-items:center;
+  width:52px;height:52px;margin-bottom:4px;border-radius:14px;
+  background:var(--accent-soft);color:var(--accent-text);
+}
+.no-board-icon svg{
+  width:26px;height:26px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+.no-board h2{margin:0;color:var(--ink);font-size:1.35rem}
+.no-board p{margin:0;max-width:34ch;font-size:.9rem;line-height:1.55;text-wrap:pretty}
+.no-board .btn{margin-top:14px;min-height:44px;padding:0 20px;border-radius:12px}
+
+/* ── Mobile labels + touch targets ───────────────────────────────────────── */
+@media (max-width:760px){
+  /* Phone board header: the title owns the first row, then the preset pill
+     sits beside a clearly labelled Share button and the board menu. This
+     keeps "Share" readable without clipping the board name. */
+  .board-head-main{
+    grid-template-columns:minmax(0,1fr) auto auto;
+    grid-template-areas:
+      "title title title"
+      "preset share menu"
+      "context context context";
+  }
+  .board-title-block{display:contents}
+  .board-kicker{grid-area:preset;display:flex;justify-self:start}
+  .board-actions{display:contents}
+  #share-board-btn{
+    grid-area:share;justify-self:end;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    width:auto;min-width:44px;height:44px;min-height:44px;
+    padding:0 13px 0 11px;border-radius:999px;
+  }
+  #share-board-btn.btn-share{
+    background:var(--surface);border:1px solid var(--surface-line);color:var(--ink);
+  }
+  #share-board-btn.btn-share:active{background:var(--surface-2)}
+  #share-board-btn .share-icon{display:block;width:17px;height:17px;color:var(--ink-2)}
+  #share-board-btn .btn-label{
+    position:static;width:auto;height:auto;margin:0;padding:0;
+    overflow:visible;clip-path:none;white-space:nowrap;
+    font-size:.78rem;font-weight:600;
+  }
+  .board-actions .board-menu{grid-area:menu;justify-self:end}
+  #install-modal .modal-head{padding:16px 16px 12px}
+  #install-modal .modal-body{padding:16px}
+  .install-native-btn{width:100%;justify-content:center}
+  .column-empty{padding:12px 13px;font-size:.84rem}
+  .no-board{margin:24px auto;padding:28px 20px}
+  .no-board .btn{width:100%;justify-content:center}
+  .tour-actions .btn{min-height:46px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .onboarding-tour-card{transition:none;transform:none}
+}

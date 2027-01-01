@@ -2112,3 +2112,111 @@ msgstr "nouveau-proprietaire@exemple.com"
 
 msgid "teammate@example.com"
 msgstr "coequipier@exemple.com"
+
+msgid "Replay tour"
+msgstr "Revoir la visite"
+
+msgid "Install Astute"
+msgstr "Installer Astute"
+
+msgid "Add Astute to your home screen so it opens full screen like an app."
+msgstr "Ajoutez Astute à votre écran d’accueil pour l’ouvrir en plein écran comme une application."
+
+msgid "Install app"
+msgstr "Installer l’application"
+
+msgid "This device"
+msgstr "Cet appareil"
+
+msgid "Open Astute in Chrome."
+msgstr "Ouvrez Astute dans Chrome."
+
+msgid "Tap the menu button in the top-right corner."
+msgstr "Appuyez sur le bouton de menu en haut à droite."
+
+msgid "Choose Install app or Add to Home screen."
+msgstr "Choisissez Installer l’application ou Ajouter à l’écran d’accueil."
+
+msgid "Tap Install to confirm."
+msgstr "Appuyez sur Installer pour confirmer."
+
+msgid "Open Astute in Safari."
+msgstr "Ouvrez Astute dans Safari."
+
+msgid "Tap the Share button in the toolbar."
+msgstr "Appuyez sur le bouton Partager dans la barre d’outils."
+
+msgid "Scroll down and tap Add to Home Screen."
+msgstr "Faites défiler et appuyez sur Ajouter à l’écran d’accueil."
+
+msgid "Tap Add to finish."
+msgstr "Appuyez sur Ajouter pour terminer."
+
+msgid "On a computer? Open Astute on your phone to install it there."
+msgstr "Sur un ordinateur ? Ouvrez Astute sur votre téléphone pour l’y installer."
+
+msgid "Create a board"
+msgstr "Créez un tableau"
+
+msgid "Add a task"
+msgstr "Ajoutez une tâche"
+
+msgid "Move or finish a task"
+msgstr "Déplacez ou terminez une tâche"
+
+msgid "Open Boards, then tap New board to start a board for a project or plan."
+msgstr "Ouvrez Tableaux, puis appuyez sur Nouveau tableau pour créer un tableau pour un projet ou un plan."
+
+msgid "Tap New board in the sidebar to start a board for a project or plan."
+msgstr "Appuyez sur Nouveau tableau dans la barre latérale pour créer un tableau pour un projet ou un plan."
+
+msgid "Tap the circle to mark a task done, or drag the card into Done."
+msgstr "Appuyez sur le cercle pour marquer une tâche comme terminée, ou faites glisser la carte vers Terminé."
+
+msgid "Step {current} of {total}"
+msgstr "Étape {current} sur {total}"
+
+msgid "Skip tour"
+msgstr "Passer la visite"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Next"
+msgstr "Suivant"
+
+msgid "Astute was installed."
+msgstr "Astute a été installé."
+
+msgid "Astute is already installed on this device."
+msgstr "Astute est déjà installé sur cet appareil."
+
+msgid "No cards match \"{query}\""
+msgstr "Aucune carte ne correspond à « {query} »"
+
+msgid "No cards match these filters."
+msgstr "Aucune carte ne correspond à ces filtres."
+
+msgid "Nothing done here yet."
+msgstr "Rien de terminé ici pour le moment."
+
+msgid "No open tasks. Nice."
+msgstr "Aucune tâche ouverte. Parfait."
+
+msgid "No tasks yet. Tap + to add your first one."
+msgstr "Aucune tâche pour le moment. Appuyez sur + pour ajouter la première."
+
+msgid "Create your first board"
+msgstr "Créer votre premier tableau"
+
+msgid "Open the menu, then tap New board to start a board for a project or plan."
+msgstr "Ouvrez le menu, puis appuyez sur Nouveau tableau pour créer un tableau pour un projet ou un plan."
+
+msgid "Create your first board to start organising tasks. It only takes a moment."
+msgstr "Créez votre premier tableau pour commencer à organiser vos tâches. Cela ne prend qu’un instant."
+
+msgid "Tap + to add a task. Give it a title and due date; you can add details later."
+msgstr "Appuyez sur + pour ajouter une tâche. Donnez-lui un titre et une échéance ; vous pourrez ajouter des détails plus tard."
+
+msgid "Tap New Task to add a task. Give it a title and due date; you can add details later."
+msgstr "Appuyez sur Nouvelle tâche pour ajouter une tâche. Donnez-lui un titre et une échéance ; vous pourrez ajouter des détails plus tard."

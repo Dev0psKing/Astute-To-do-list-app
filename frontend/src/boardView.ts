@@ -714,11 +714,12 @@ export function renderPresence(): void {
 // ---------------------------------------------------------------------------
 
 function emptyMessage(): string {
-  if (state.query.trim()) return `No cards match “${esc(state.query.trim())}”`;
-  if (state.labelFilter || state.assignedToMe) return "No cards match these filters.";
-  if (state.filter === "done") return "Nothing done here yet.";
-  if (state.filter === "open") return "No open cards. Nice.";
-  return "No cards yet. Add the first one below.";
+  if (state.query.trim())
+    return t('No cards match "{query}"', { query: esc(state.query.trim()) });
+  if (state.labelFilter || state.assignedToMe) return t("No cards match these filters.");
+  if (state.filter === "done") return t("Nothing done here yet.");
+  if (state.filter === "open") return t("No open tasks. Nice.");
+  return t("No tasks yet. Tap + to add your first one.");
 }
 
 function quickAddHTML(list: TodoList): string {
@@ -1707,7 +1708,14 @@ export function renderBoard(): void {
     destroyAllSortables();
     renderedBoardId = null;
     renderedShellSignature = "";
-    root.innerHTML = tHTML`<div class="no-board"><h2>No boards yet</h2><p>Create a board from the sidebar to start.</p></div>`;
+    root.innerHTML = tHTML`<div class="no-board">
+      <span class="no-board-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="16" rx="1.5" /><rect x="17" y="4" width="5" height="16" rx="1.5" /></svg>
+      </span>
+      <h2>No boards yet</h2>
+      <p>Create your first board to start organising tasks. It only takes a moment.</p>
+      <button class="btn btn-primary" type="button" id="no-board-create-btn">Create your first board</button>
+    </div>`;
     root.dataset.renderState = "complete";
     updateHint();
     scheduleBoardDotsSync();
