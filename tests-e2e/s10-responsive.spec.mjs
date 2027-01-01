@@ -60,6 +60,9 @@ const measure = (page) => page.evaluate(() => {
     boardScrollHeight: Math.round(document.querySelector('#board-scroll')?.getBoundingClientRect().height ?? 0),
     laneWidth: Math.round(document.querySelector('.board > .column')?.getBoundingClientRect().width ?? 0),
     cardTitleWidth: Math.round(document.querySelector('.board .card-title')?.getBoundingClientRect().width ?? 0),
+    cardsClientHeight: document.querySelector('.board > .column .cards')?.clientHeight ?? 0,
+    cardsScrollHeight: document.querySelector('.board > .column .cards')?.scrollHeight ?? 0,
+    cardsOverflowY: getComputedStyle(document.querySelector('.board > .column .cards')).overflowY,
     toastBottom: Math.round(document.querySelector('#toast')?.getBoundingClientRect().bottom ?? 0),
     bottomNavTop: Math.round(document.querySelector('#bottom-nav')?.getBoundingClientRect().top ?? 0),
   };
@@ -76,7 +79,13 @@ try {
     if (w <= 760) {
       check(`w${w}: bottom tab bar visible`, m.bottomNav);
       check(`w${w}: column chips visible with both lists`, m.chips && m.chipsCount === 2, `count=${m.chipsCount}`);
-      if (w === 375) check('w375: card title retains usable width', m.cardTitleWidth >= 100, `title=${m.cardTitleWidth}`);
+      if (w === 375) {
+        check('w375: focused lane fills the usable width', m.laneWidth >= 340 && m.laneWidth <= 355, `lane=${m.laneWidth}`);
+        check('w375: card title retains usable width', m.cardTitleWidth >= 100, `title=${m.cardTitleWidth}`);
+        check('w375: active lane scrolls long card stacks internally',
+          m.cardsOverflowY === 'auto' && m.cardsScrollHeight > m.cardsClientHeight,
+          `content=${m.cardsScrollHeight}, viewport=${m.cardsClientHeight}, overflow=${m.cardsOverflowY}`);
+      }
       check(`w${w}: duplicate add-task pill hidden`, !m.columnAdd);
       check(`w${w}: floating FAB retired`, !m.fabVisible);
       check(`w${w}: navy top bar`, m.topbarBg === 'rgb(9, 23, 39)', m.topbarBg);
@@ -109,7 +118,7 @@ try {
     if (w === 768) check('w768: icon rail width', m.sidebarW === 72, `w=${m.sidebarW}`);
     if (w === 1024) check('w1024: full sidebar width', m.sidebarW === 232, `w=${m.sidebarW}`);
     if (w === 1920) {
-      check('w1920: lanes expand within a readable cap', m.laneWidth >= 400 && m.laneWidth <= 420, `lane=${m.laneWidth}`);
+      check('w1920: lanes expand within a readable cap', m.laneWidth >= 460 && m.laneWidth <= 480, `lane=${m.laneWidth}`);
     }
     if (w === 1024) {
       check('w1024: lanes remain readable and horizontally scroll', m.laneWidth >= 260, `lane=${m.laneWidth}`);
@@ -245,12 +254,17 @@ try {
     check('phone quick move control meets the 44px touch target',
       !!moveBox && moveBox.width >= 44 && moveBox.height >= 44,
       JSON.stringify(moveBox));
+    const titleBox = await moveCard.locator('.card-title').boundingBox();
+    check('phone quick move keeps the task title readable',
+      !!titleBox && titleBox.width >= 100,
+      JSON.stringify(titleBox));
     const waitForMove = (listId) => page.waitForFunction(
       ({ id, target }) => {
         const card = document.querySelector(`.card[data-card-id="${id}"]`);
         const select = card?.querySelector('[data-card-move]');
         return card?.closest('.column')?.dataset.listId === target
-          && select && !select.disabled && select.value === '';
+          && select && !select.disabled && select.value === ''
+          && getComputedStyle(select.closest('.card-move-row')).display !== 'none';
       },
       { id: moveCardId, target: listId },
       { timeout: 10000 },
@@ -259,7 +273,11 @@ try {
     await waitForMove(targetListId);
     check('quick move relocates the card without opening its editor',
       !(await page.locator('#card-drawer.open').count()));
-    await page.locator(`[data-card-id="${moveCardId}"] [data-card-move]`).selectOption(sourceListId);
+    const movedSelect = page.locator(`[data-card-id="${moveCardId}"] [data-card-move]`);
+    check('phone move picker stays focused and ready for another move',
+      await movedSelect.isVisible()
+        && await movedSelect.evaluate((el) => document.activeElement === el));
+    await movedSelect.selectOption(sourceListId);
     await waitForMove(sourceListId);
 
     // Chip tap switches the visible column and syncs the active chip
@@ -524,6 +542,75 @@ try {
     check('overdue: meta shows "1 overdue"', /1 overdue/.test(overdueState.meta ?? ''), overdueState.meta);
     check('overdue: card tag is the red due-over style', overdueState.overdueTag && overdueState.overdueColor === 'rgb(163, 35, 40)', JSON.stringify(overdueState));
     await shot('s10-375-overdue.png');
+
+    const taskCard = page.locator(`.card[data-card-id="${overdueId}"]`);
+    const taskColorBefore = await taskCard.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await taskCard.tap();
+    const taskColorButton = page.locator('#drawer-content [data-task-color="#4FA886"]');
+    await taskColorButton.waitFor({ state: 'visible' });
+    await shot('s10-375-task-color.png');
+    const colorTarget = await taskColorButton.boundingBox();
+    check('task color: palette target meets the 44px touch size',
+      !!colorTarget && colorTarget.width >= 44 && colorTarget.height >= 44,
+      JSON.stringify(colorTarget));
+    await taskColorButton.tap();
+    await page.waitForFunction(
+      (id) => document.querySelector(`[data-card-id="${id}"]`)?.classList.contains('has-task-color'),
+      overdueId,
+    );
+    const taskColorAfter = await page.locator(`.card[data-card-id="${overdueId}"]`)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    check('task color: selecting a swatch visibly tints the card',
+      taskColorAfter !== taskColorBefore, `${taskColorBefore} -> ${taskColorAfter}`);
+    check('task color: selected swatch is announced',
+      await taskColorButton.getAttribute('aria-pressed') === 'true');
+    const boardId = await page.locator('[data-board-id][aria-current="true"]').getAttribute('data-board-id');
+    await page.waitForFunction(async ({ boardId, itemId }) => {
+      const response = await fetch(`/api/boards/${boardId}/`);
+      const payload = await response.json();
+      return payload.board?.lists.some((list) =>
+        list.items.some((item) => item.id === itemId && item.color === '#4FA886')
+      );
+    }, { boardId, itemId: overdueId });
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() =>
+      !document.querySelector('#card-drawer')?.classList.contains('open')
+    );
+
+    const todoColumn = page.locator('.column[data-stage="todo"]');
+    const todoListId = await todoColumn.getAttribute('data-list-id');
+    const laneColorBefore = await todoColumn.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await todoColumn.locator('.column-menu > summary').tap();
+    await page.locator(`[data-list-color="#E45858"][data-list-id="${todoListId}"]`).tap();
+    const laneColorAfter = await todoColumn.evaluate((el) => getComputedStyle(el).backgroundColor);
+    check('column color: selecting a swatch visibly tints the lane',
+      laneColorAfter !== laneColorBefore, `${laneColorBefore} -> ${laneColorAfter}`);
+    const boardSnapshot = await api(page, 'GET', `/api/boards/${boardId}/`);
+    const savedColumn = boardSnapshot.data.board?.lists.find((list) => list.id === todoListId);
+    check('column color: selected color persists',
+      boardSnapshot.status === 200 && savedColumn?.color === '#E45858',
+      JSON.stringify(savedColumn?.color));
+
+    const boardHeaderBefore = await page.locator('.board-header')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    const boardScrollBefore = await page.locator('#board-scroll')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    await page.locator('#board-menu > summary').tap();
+    await page.locator('[data-board-color="#5B8DEF"]').tap();
+    await page.waitForFunction(() =>
+      document.querySelector('.main')?.classList.contains('has-board-color')
+    );
+    const boardColorAfter = await page.evaluate(() => ({
+      header: getComputedStyle(document.querySelector('.board-header')).backgroundColor,
+      surface: getComputedStyle(document.querySelector('#board-scroll')).backgroundColor,
+    }));
+    check('board color: header and board surface both reflect the selection',
+      boardColorAfter.header !== boardHeaderBefore && boardColorAfter.surface !== boardScrollBefore,
+      JSON.stringify({ before: [boardHeaderBefore, boardScrollBefore], after: boardColorAfter }));
+    const savedBoard = await api(page, 'GET', `/api/boards/${boardId}/`);
+    check('board color: selected color persists',
+      savedBoard.status === 200 && savedBoard.data.board.color === '#5B8DEF',
+      JSON.stringify(savedBoard.data.board?.color));
     await ctx.close();
   }
 

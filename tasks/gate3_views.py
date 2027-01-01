@@ -274,6 +274,9 @@ def _clean_structure(raw):
             recurrence = raw_item.get("recurrence") or "none"
             if recurrence not in VALID_RECURRENCES:
                 recurrence = "none"
+            item_color = normalize_accent_color(raw_item.get("color", ""))
+            if item_color is None:
+                return None, "Task colors must be hex values like #E45858."
             offset = raw_item.get("due_offset_days")
             if offset is not None:
                 try:
@@ -295,6 +298,7 @@ def _clean_structure(raw):
                     "notes": notes[:10000],
                     "priority": priority,
                     "recurrence": recurrence,
+                    "color": item_color,
                     "due_offset_days": offset,
                     "labels": clean_item_labels,
                 }
@@ -332,6 +336,7 @@ def snapshot_board(board):
                     "notes": item.notes,
                     "priority": item.priority,
                     "recurrence": item.recurrence,
+                    "color": item.color or "",
                     "due_offset_days": offset,
                     "labels": item_labels,
                 }
@@ -390,6 +395,7 @@ def _apply_structure(board, structure, actor):
                 position=position,
                 priority=item_data.get("priority", 2),
                 recurrence=item_data.get("recurrence", "none"),
+                color=normalize_accent_color(item_data.get("color", "")) or "",
             )
             items_created += 1
             for label_name in item_data.get("labels", []):

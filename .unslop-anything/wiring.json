@@ -1,8 +1,8 @@
 {
   "version": 1,
   "targets": [
-    "C:\\Users\\USER\\Documents\\Astute-To-do-list-app\\tasks\\templates\\tasks\\landing.html",
-    "C:\\Users\\USER\\Documents\\Astute-To-do-list-app\\static\\css\\landing.css"
+    "tasks\\templates\\tasks\\landing.html",
+    "static\\css\\landing.css"
   ],
   "items": [
     {
@@ -92,6 +92,12 @@
     {
       "kind": "id",
       "value": "theme-toggle",
+      "line": 35,
+      "file": "tasks/templates/tasks/landing.html"
+    },
+    {
+      "kind": "id",
+      "value": "theme-toggle-label",
       "line": 35,
       "file": "tasks/templates/tasks/landing.html"
     },

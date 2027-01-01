@@ -444,6 +444,7 @@ class TodoItem(models.Model):
     notes = models.TextField(blank=True, default="")
     is_done = models.BooleanField(default=False)
     due_date = models.DateField(null=True, blank=True)
+    color = models.CharField(max_length=7, blank=True, default="")
     position = models.PositiveIntegerField(default=0)
     priority = models.PositiveSmallIntegerField(
         choices=PRIORITY_CHOICES, default=PRIORITY_MEDIUM
@@ -491,6 +492,13 @@ class TodoItem(models.Model):
         indexes = [
             models.Index(fields=["todo_list", "approval_status"]),
         ]
+
+    def clean(self):
+        super().clean()
+        normalized_color = normalize_accent_color(self.color or "")
+        if normalized_color is None:
+            raise ValidationError({"color": "Invalid task color."})
+        self.color = normalized_color
 
     @property
     def is_overdue(self):

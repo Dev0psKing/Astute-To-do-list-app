@@ -1057,6 +1057,15 @@ msgstr "Cor personalizada: {0}"
 msgid "Custom column color {0}, selected"
 msgstr "Cor de coluna personalizada {0}, selecionada"
 
+msgid "Custom task color"
+msgstr "Cor personalizada da tarefa"
+
+msgid "Custom task color {0}, selected"
+msgstr "Cor personalizada da tarefa {0}, selecionada"
+
+msgid "Custom task color {0}."
+msgstr "Cor personalizada da tarefa {0}."
+
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1429,6 +1438,9 @@ msgstr "Ainda não há eventos de auditoria"
 msgid "No board selected"
 msgstr "Nenhum quadro selecionado"
 
+msgid "No task color"
+msgstr "Sem cor"
+
 msgid "No boards yet"
 msgstr "Ainda não há quadros"
 
@@ -1720,6 +1732,9 @@ msgstr "Subtarefas"
 msgid "Syncing {0} saved {1}…"
 msgstr "A sincronizar {0} {1} guardadas…"
 
+msgid "Task color"
+msgstr "Cor da tarefa"
+
 msgid "Task title"
 msgstr "Título da tarefa"
 
@@ -1962,6 +1977,12 @@ msgstr "{0} quadro, menu do tipo de quadro"
 
 msgid "{0} column color"
 msgstr "Cor da coluna {0}"
+
+msgid "{0} task color"
+msgstr "Cor da tarefa {0}"
+
+msgid "{0} task color."
+msgstr "Cor da tarefa: {0}."
 
 msgid "{0} list"
 msgstr "{0} lista"

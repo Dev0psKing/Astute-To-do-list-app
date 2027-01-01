@@ -98,6 +98,7 @@ export interface UpdateItemPayload {
   notes?: string;
   is_done?: boolean;
   due_date?: string | null;
+  color?: string;
   priority?: number;
   recurrence?: Recurrence;
   label_ids?: string[];

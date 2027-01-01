@@ -1440,7 +1440,7 @@ class TodoAppTests(TestCase):
         self.assertEqual(worker["Content-Type"], "application/javascript")
         self.assertEqual(worker["Service-Worker-Allowed"], "/")
         self.assertIn(b"addEventListener", worker.content)
-        self.assertIn(b"todo-shell-v20", worker.content)
+        self.assertIn(b"todo-shell-v21", worker.content)
         self.assertIn(b"/static/offline-app.js", worker.content)
         self.assertIn(b"Static assets: hashed files are immutable", worker.content)
         self.assertIn(

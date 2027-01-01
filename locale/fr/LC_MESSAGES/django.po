@@ -1042,6 +1042,15 @@ msgstr "Couleur personnalisée : {0}"
 msgid "Custom column color {0}, selected"
 msgstr "Couleur de colonne personnalisée {0}, sélectionnée"
 
+msgid "Custom task color"
+msgstr "Couleur personnalisée de la tâche"
+
+msgid "Custom task color {0}, selected"
+msgstr "Couleur personnalisée de la tâche {0}, sélectionnée"
+
+msgid "Custom task color {0}."
+msgstr "Couleur personnalisée de la tâche {0}."
+
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -1420,6 +1429,9 @@ msgstr "Aucun événement d'audit pour le moment"
 msgid "No board selected"
 msgstr "Aucun tableau sélectionné"
 
+msgid "No task color"
+msgstr "Aucune couleur"
+
 msgid "No boards yet"
 msgstr "Aucun tableau pour le moment"
 
@@ -1711,6 +1723,9 @@ msgstr "Sous-tâches"
 msgid "Syncing {0} saved {1}…"
 msgstr "Synchronisation de {0} {1} enregistrées…"
 
+msgid "Task color"
+msgstr "Couleur de la tâche"
+
 msgid "Task title"
 msgstr "Titre de la tâche"
 
@@ -1953,6 +1968,12 @@ msgstr "{0} tableau, menu du type de tableau"
 
 msgid "{0} column color"
 msgstr "Couleur de la colonne {0}"
+
+msgid "{0} task color"
+msgstr "Couleur de la tâche {0}"
+
+msgid "{0} task color."
+msgstr "Couleur de tâche : {0}."
 
 msgid "{0} list"
 msgstr "{0} liste"

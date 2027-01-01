@@ -457,6 +457,7 @@ def _serialize_item(item, subtasks=None, include_approval=False):
         "priority_label": item.priority_label,
         "recurrence": item.recurrence,
         "recurrence_label": item.recurrence_label,
+        "color": item.color or "",
         "completed_at": item.completed_at.isoformat() if item.completed_at else None,
         "parent_id": str(item.parent_id) if item.parent_id else None,
         "created_at": item.created_at.isoformat() if item.created_at else None,
@@ -2804,6 +2805,11 @@ def item_create(request, list_id):
     recurrence = data.get("recurrence") or "none"
     if recurrence not in VALID_RECURRENCES:
         recurrence = "none"
+    color, color_error = _validate_accent_color(
+        data.get("color", ""), label="Task color"
+    )
+    if color_error:
+        return color_error
 
     notes, notes_error = _parse_notes_payload(data)
     if notes_error:
@@ -2868,6 +2874,7 @@ def item_create(request, list_id):
                 "due_date": due_date_val,
                 "priority": priority,
                 "recurrence": recurrence,
+                "color": color,
                 "parent": parent,
                 "position": position,
             }
@@ -3018,6 +3025,16 @@ def item_update_delete(request, item_id):
             except (ValueError, TypeError):
                 return JsonResponse({"error": "Invalid due date format."}, status=400)
 
+    if "color" in data:
+        color, color_error = _validate_accent_color(
+            data["color"], label="Task color"
+        )
+        if color_error:
+            return color_error
+        if color != item.color:
+            item.color = color
+            changes.append(f'changed the color of "{item.text}"')
+
     if "priority" in data:
         priority = _parse_priority(data["priority"], None)
         if priority is None:
@@ -3107,6 +3124,7 @@ def item_update_delete(request, item_id):
             due_date=item.next_due_date(),
             priority=item.priority,
             recurrence=item.recurrence,
+            color=item.color,
             position=_next_position(todo_list),
         )
         _log(
@@ -3760,6 +3778,7 @@ def _export_item(item, subtasks):
         "due_date": item.due_date.isoformat() if item.due_date else None,
         "priority": item.priority,
         "recurrence": item.recurrence,
+        "color": item.color or "",
         "labels": labels,
         "assignees": assignees,
         "creator_email": item.created_by.email if item.created_by_id else None,
@@ -3779,6 +3798,7 @@ def _export_item(item, subtasks):
                 "is_done": child.is_done,
                 "due_date": child.due_date.isoformat() if child.due_date else None,
                 "priority": child.priority,
+                "color": child.color or "",
                 "labels": child_labels,
                 "assignees": child_assignees,
                 "creator_email": child.created_by.email if child.created_by_id else None,
@@ -4152,6 +4172,7 @@ def import_data(request):
                         due_date=due_date_val,
                         priority=priority,
                         recurrence=recurrence,
+                        color=_safe_imported_accent_color(raw_item.get("color")),
                         position=position,
                         completed_at=timezone.now() if is_done else None,
                     )
@@ -4201,6 +4222,7 @@ def import_data(request):
                             priority=_parse_priority(
                                 raw_sub.get("priority"), TodoItem.PRIORITY_MEDIUM
                             ),
+                            color=_safe_imported_accent_color(raw_sub.get("color")),
                             position=sub_index,
                             completed_at=timezone.now() if sub_done else None,
                         )

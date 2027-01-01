@@ -418,6 +418,7 @@ def _guest_serialize_item(item):
         "priority": item.priority,
         "priority_label": item.priority_label,
         "recurrence": item.recurrence,
+        "color": item.color or "",
         "parent_id": str(item.parent_id) if item.parent_id else None,
         "labels": [
             {"id": str(link.label.id), "name": link.label.name, "color": link.label.color}

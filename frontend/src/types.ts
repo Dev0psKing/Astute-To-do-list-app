@@ -70,6 +70,7 @@ export interface TodoItem {
   due_date: string | null;
   is_overdue: boolean;
   position: number;
+  color: string;
   priority: Priority;
   priority_label: string;
   recurrence: Recurrence;
@@ -266,6 +267,7 @@ export interface CreateItemPayload {
   due_date?: string | null;
   priority?: Priority;
   recurrence?: Recurrence;
+  color?: string;
   parent_id?: string | null;
   label_ids?: string[];
   assignee_ids?: number[];

@@ -21,7 +21,7 @@ async function savedBoardState(page, boardId) {
 async function waitForOfflineShell(page) {
   await page.waitForFunction(
     () => navigator.serviceWorker.controller
-      && caches.keys().then((keys) => keys.includes('todo-shell-v20')),
+      && caches.keys().then((keys) => keys.includes('todo-shell-v21')),
     null,
     { timeout: 15000 },
   );
@@ -32,6 +32,9 @@ async function prepareAccountPage() {
   const page = await context.newPage();
   await login(page, 'alice@e2e.local');
   await waitForOfflineShell(page);
+  await page.waitForTimeout(500);
+  const skipTour = page.locator('#onboarding-tour.is-open [data-tour-action="skip"]');
+  if (await skipTour.isVisible().catch(() => false)) await skipTour.click();
   const board = await findBoard(page, 'HarnessBoard');
   await openBoard(page, board.id);
   const response = await savedBoardState(page, board.id);
@@ -52,11 +55,26 @@ try {
     const page = context.pages()[0];
     const offlineTaskName = `Offline edit ${Date.now()}`;
     const offlineCreatedName = `Offline create ${Date.now()}`;
+    const offlineTaskColor = '#4FA886';
     const baselineCache = await page.evaluate(
       () => localStorage.getItem('astute-offline-cache-v1'),
     );
 
     await context.setOffline(true);
+    await page.locator(`.card[data-card-id="${item.id}"]`).click();
+    await page.locator(`#drawer-content [data-task-color="${offlineTaskColor}"]`).click();
+    await page.waitForFunction(
+      ({ itemId, color }) => {
+        const queue = JSON.parse(localStorage.getItem('astute-offline-queue-v1') || '{}');
+        return queue.entries?.some((entry) =>
+          entry.kind === 'update'
+          && entry.itemId === itemId
+          && entry.payload.color === color
+        );
+      },
+      { itemId: item.id, color: offlineTaskColor },
+      { timeout: 10000 },
+    );
     await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: board.name }).waitFor();
 
@@ -149,6 +167,7 @@ try {
       'reconnect sync sends queued updates and creates once',
       syncedItem?.text === offlineTaskName
         && syncedItem?.is_done === true
+        && syncedItem?.color === offlineTaskColor
         && syncedList.items.some((entry) => entry.text === offlineCreatedName)
         && createResponse.status() === 201,
       `synced=${JSON.stringify({ item: syncedItem, created: syncedList.items.find((entry) => entry.text === offlineCreatedName) })}, createStatus=${createResponse.status()}, queue=${JSON.stringify(await page.evaluate(() => localStorage.getItem('astute-offline-queue-v1')))}, requests=${JSON.stringify(syncRequests)}, failed=${JSON.stringify(failedSyncRequests)}`,

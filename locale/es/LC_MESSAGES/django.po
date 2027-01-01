@@ -1057,6 +1057,15 @@ msgstr "Color personalizado: {0}"
 msgid "Custom column color {0}, selected"
 msgstr "Color de columna personalizado {0}, seleccionado"
 
+msgid "Custom task color"
+msgstr "Color personalizado de la tarea"
+
+msgid "Custom task color {0}, selected"
+msgstr "Color personalizado de la tarea {0}, seleccionado"
+
+msgid "Custom task color {0}."
+msgstr "Color personalizado de la tarea {0}."
+
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -1432,6 +1441,9 @@ msgstr "Aún no hay eventos de auditoría"
 msgid "No board selected"
 msgstr "Ningún tablero seleccionado"
 
+msgid "No task color"
+msgstr "Sin color"
+
 msgid "No boards yet"
 msgstr "Aún no hay tableros"
 
@@ -1720,6 +1732,9 @@ msgstr "Subtareas"
 msgid "Syncing {0} saved {1}…"
 msgstr "Sincronizando {0} {1} guardadas…"
 
+msgid "Task color"
+msgstr "Color de la tarea"
+
 msgid "Task title"
 msgstr "Título de la tarea"
 
@@ -1962,6 +1977,12 @@ msgstr "{0} tablero, menú del tipo de tablero"
 
 msgid "{0} column color"
 msgstr "Color de la columna {0}"
+
+msgid "{0} task color"
+msgstr "Color de tarea {0}"
+
+msgid "{0} task color."
+msgstr "Color de tarea: {0}."
 
 msgid "{0} list"
 msgstr "{0} lista"

@@ -18,6 +18,7 @@ import {
   TodoItem,
   TodoList,
   Workspace,
+  normalizeAccentColor,
 } from "./types";
 
 const CACHE_KEY = "astute-offline-cache-v1";
@@ -31,6 +32,7 @@ const SUPPORTED_UPDATE_KEYS = new Set([
   "text",
   "notes",
   "due_date",
+  "color",
   "priority",
   "recurrence",
 ]);
@@ -552,6 +554,9 @@ function applyLocalPayload(item: TodoItem, payload: Record<string, unknown>): vo
         : null;
     item.due_date = due;
   }
+  if ("color" in payload) {
+    item.color = normalizeAccentColor(payload.color);
+  }
   item.is_overdue = Boolean(
     item.due_date && !item.is_done && item.due_date < isoToday()
   );
@@ -582,6 +587,7 @@ function offlineItemFromPayload(
     due_date: dueDate,
     is_overdue: Boolean(dueDate && dueDate < isoToday()),
     position,
+    color: normalizeAccentColor(payload.color),
     priority,
     priority_label: PRIORITY_LABEL[priority],
     recurrence,

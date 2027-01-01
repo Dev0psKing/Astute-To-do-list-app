@@ -1057,6 +1057,15 @@ msgstr "Rangi maalum: {0}"
 msgid "Custom column color {0}, selected"
 msgstr "Rangi maalum ya safu {0}, imechaguliwa"
 
+msgid "Custom task color"
+msgstr "Rangi maalum ya kazi"
+
+msgid "Custom task color {0}, selected"
+msgstr "Rangi maalum ya kazi {0}, imechaguliwa"
+
+msgid "Custom task color {0}."
+msgstr "Rangi maalum ya kazi {0}."
+
 msgid "Delete"
 msgstr "Futa"
 
@@ -1435,6 +1444,9 @@ msgstr "Bado hakuna matukio ya ukaguzi"
 msgid "No board selected"
 msgstr "Hakuna ubao uliochaguliwa"
 
+msgid "No task color"
+msgstr "Hakuna rangi"
+
 msgid "No boards yet"
 msgstr "Bado hakuna mbao"
 
@@ -1726,6 +1738,9 @@ msgstr "Kazi ndogo"
 msgid "Syncing {0} saved {1}…"
 msgstr "Inasawazisha {0} {1} zilizohifadhiwa…"
 
+msgid "Task color"
+msgstr "Rangi ya kazi"
+
 msgid "Task title"
 msgstr "Kichwa cha kazi"
 
@@ -1968,6 +1983,12 @@ msgstr "ubao {0}, menyu ya aina ya ubao"
 
 msgid "{0} column color"
 msgstr "Rangi ya safu {0}"
+
+msgid "{0} task color"
+msgstr "Rangi ya kazi {0}"
+
+msgid "{0} task color."
+msgstr "Rangi ya kazi: {0}."
 
 msgid "{0} list"
 msgstr "orodha {0}"

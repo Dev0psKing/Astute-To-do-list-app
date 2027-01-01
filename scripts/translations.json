@@ -2129,6 +2129,24 @@
     "pt": "Cor de coluna personalizada {0}, selecionada",
     "sw": "Rangi maalum ya safu {0}, imechaguliwa"
   },
+  "Custom task color": {
+    "fr": "Couleur personnalisée de la tâche",
+    "es": "Color personalizado de la tarea",
+    "pt": "Cor personalizada da tarefa",
+    "sw": "Rangi maalum ya kazi"
+  },
+  "Custom task color {0}, selected": {
+    "fr": "Couleur personnalisée de la tâche {0}, sélectionnée",
+    "es": "Color personalizado de la tarea {0}, seleccionado",
+    "pt": "Cor personalizada da tarefa {0}, selecionada",
+    "sw": "Rangi maalum ya kazi {0}, imechaguliwa"
+  },
+  "Custom task color {0}.": {
+    "fr": "Couleur personnalisée de la tâche {0}.",
+    "es": "Color personalizado de la tarea {0}.",
+    "pt": "Cor personalizada da tarefa {0}.",
+    "sw": "Rangi maalum ya kazi {0}."
+  },
   "Delete": {
     "fr": "Supprimer",
     "es": "Eliminar",
@@ -2897,6 +2915,12 @@
     "pt": "Nenhum quadro selecionado",
     "sw": "Hakuna ubao uliochaguliwa"
   },
+  "No task color": {
+    "fr": "Aucune couleur",
+    "es": "Sin color",
+    "pt": "Sem cor",
+    "sw": "Hakuna rangi"
+  },
   "No boards yet": {
     "fr": "Aucun tableau pour le moment",
     "es": "Aún no hay tableros",
@@ -3479,6 +3503,12 @@
     "pt": "A sincronizar {0} {1} guardadas…",
     "sw": "Inasawazisha {0} {1} zilizohifadhiwa…"
   },
+  "Task color": {
+    "fr": "Couleur de la tâche",
+    "es": "Color de la tarea",
+    "pt": "Cor da tarefa",
+    "sw": "Rangi ya kazi"
+  },
   "Task title": {
     "fr": "Titre de la tâche",
     "es": "Título de la tarea",
@@ -3976,6 +4006,18 @@
     "es": "Color de la columna {0}",
     "pt": "Cor da coluna {0}",
     "sw": "Rangi ya safu {0}"
+  },
+  "{0} task color": {
+    "fr": "Couleur de la tâche {0}",
+    "es": "Color de tarea {0}",
+    "pt": "Cor da tarefa {0}",
+    "sw": "Rangi ya kazi {0}"
+  },
+  "{0} task color.": {
+    "fr": "Couleur de tâche : {0}.",
+    "es": "Color de tarea: {0}.",
+    "pt": "Cor da tarefa: {0}.",
+    "sw": "Rangi ya kazi: {0}."
   },
   "{0} list": {
     "fr": "{0} liste",

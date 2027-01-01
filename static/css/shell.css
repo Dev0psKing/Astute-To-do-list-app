@@ -833,7 +833,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
   .board-scroll{flex:1;min-width:0;padding:18px 28px 24px;background:transparent}
   .board{display:flex;align-items:flex-start;gap:20px;height:100%}
   .board>.column{
-    flex:1 0 312px;width:312px;min-width:280px;max-width:420px;
+    flex:1 0 312px;width:312px;min-width:280px;max-width:480px;
     display:flex;flex-direction:column;max-height:100%;
     padding:0;border:1px solid var(--lane-border);border-radius:12px;
     background:var(--lane);overflow:hidden;
@@ -890,7 +890,7 @@ html.light .guest-pill{border-color:var(--accent-line);color:var(--accent-text)}
     border:1px solid var(--lane-border);color:var(--ink-2);border-radius:8px;
   }
   .column-new{
-    flex:1 0 312px;width:312px;min-width:280px;max-width:420px;
+    flex:1 0 312px;width:312px;min-width:280px;max-width:480px;
     align-self:flex-start;padding:8px;
     border:1px dashed var(--lane-border-hover);border-radius:12px;
     background:transparent;

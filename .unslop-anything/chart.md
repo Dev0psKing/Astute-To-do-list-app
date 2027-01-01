@@ -10,6 +10,10 @@
 - ❌ NO gradients, glassmorphism, blur effects, external palettes
 - ❌ NO hardcoded hex values (always use CSS variables)
 
+## ACCEPTED
+- User-selected lane colors use a restrained surface tint with a narrow header rail and progress fill; task colors tint their card surfaces without replacing priority or completion signals.
+- The gold lane-header rule is part of Astute's navy-and-gold hierarchy; a user-selected lane color replaces it.
+
 ## ARCHITECTURAL SLOP (BROWSER-PROVEN VIOLATIONS)
 - ❌ NEVER bump Board.revision for per-user pin changes ([A1])
 - ❌ NEVER embed pin state in board payload/snapshot ([A1])

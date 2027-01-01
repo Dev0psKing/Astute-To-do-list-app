@@ -974,9 +974,18 @@ function applyColumnColor(column: HTMLElement | null, color: string): void {
     });
 }
 
-/** Applies a board accent to the header underline, sidebar item and picker. */
+/** Applies a board accent to its work surface, header, sidebar item and picker. */
 function applyBoardAccent(board: Board, color?: string): void {
   const safe = normalizeAccentColor(color ?? board.color ?? "");
+  const main = document.querySelector<HTMLElement>(".main");
+  if (main) {
+    main.classList.toggle("has-board-color", Boolean(safe));
+    if (safe) {
+      main.style.setProperty("--board-color", safe);
+    } else {
+      main.style.removeProperty("--board-color");
+    }
+  }
   const header = document.querySelector<HTMLElement>(".board-header");
   if (header) {
     header.classList.toggle("has-board-color", Boolean(safe));
@@ -1024,6 +1033,9 @@ function applyBoardAccent(board: Board, color?: string): void {
 }
 
 function clearBoardAccentDOM(): void {
+  const main = document.querySelector<HTMLElement>(".main");
+  main?.classList.remove("has-board-color");
+  main?.style.removeProperty("--board-color");
   const header = document.querySelector<HTMLElement>(".board-header");
   if (!header) return;
   header.classList.remove("has-board-color");
@@ -2531,6 +2543,7 @@ export interface OptimisticCreatePayload {
   priority: Priority;
   due_date: string | null;
   recurrence?: TodoItem["recurrence"];
+  color?: string;
 }
 
 /**
@@ -2554,6 +2567,7 @@ export async function optimisticCreateCard(
     due_date: payload.due_date,
     is_overdue: false,
     position: list ? list.items.length + 1 : 0,
+    color: normalizeAccentColor(payload.color),
     priority: payload.priority,
     priority_label: PRIORITY_LABEL[payload.priority],
     recurrence: payload.recurrence ?? "none",
@@ -2868,18 +2882,35 @@ export function initBoardView(): void {
         showError(new Error("That list is no longer available for moving cards."));
         return;
       }
+      const keepActionsOpen = card.classList.contains("is-actions-open");
+      const restoreMoveControl = () => {
+        const currentCard = document.querySelector<HTMLElement>(
+          tHTML`.card[data-card-id="${itemId}"]`,
+        );
+        const currentSelect = currentCard?.querySelector<HTMLSelectElement>("[data-card-move]");
+        if (currentSelect) {
+          currentSelect.value = "";
+          currentSelect.disabled = false;
+        }
+        if (!keepActionsOpen || !currentCard || !currentSelect) return;
+        currentCard.classList.add("is-actions-open");
+        currentCard
+          .querySelector<HTMLButtonElement>("[data-card-menu]")
+          ?.setAttribute("aria-expanded", "true");
+        currentSelect.focus({ preventScroll: true });
+      };
       moveSelect.disabled = true;
       void (async () => {
         const moved = await moveCardOptimistic(itemId, toListId, null);
         if (!moved) {
-          moveSelect.value = "";
-          moveSelect.disabled = false;
+          restoreMoveControl();
           return;
         }
         const targetIndex = state.board?.lists.findIndex((list) => list.id === toListId) ?? -1;
         if (targetIndex >= 0 && window.matchMedia("(max-width: 760px)").matches) {
           scrollColumnToIndex(targetIndex);
         }
+        restoreMoveControl();
         toast(tHTML`Moved to ${targetList.title}`);
       })();
       return;

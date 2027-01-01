@@ -31,13 +31,20 @@ import {
 import { bindDrawerPickers } from "./features";
 import { featureOn } from "./flags";
 import { state } from "./state";
-import { Priority, Recurrence, TodoItem } from "./types";
+import {
+  COLUMN_COLORS,
+  normalizeAccentColor,
+  Priority,
+  Recurrence,
+  TodoItem,
+} from "./types";
 
 let lastFocused: HTMLElement | null = null;
 let focusSubtaskInput = false;
 
 const MAX_NOTES_LENGTH = 10000;
 const NOTES_DEBOUNCE_MS = 650;
+const CUSTOM_TASK_COLOR_DEFAULT = "#5B8DEF";
 
 interface PrioritySync {
   desired: Priority;
@@ -48,6 +55,14 @@ interface PrioritySync {
 // One coalescing queue per item: rapid taps always show immediately and only
 // the latest desired value is sent; older in-flight results never win.
 const prioritySync = new Map<string, PrioritySync>();
+
+interface TaskColorSync {
+  desired: string;
+  confirmed: string;
+  saving: boolean;
+}
+
+const taskColorSync = new Map<string, TaskColorSync>();
 
 interface NotesSync {
   desired: string;
@@ -70,15 +85,43 @@ function statusLabel(item: TodoItem, editable: boolean): string {
   return editable ? "Changes save automatically" : "View only";
 }
 
-// Folds a server snapshot into state without clobbering an optimistic priority
-// or notes edit that is still queued/saving for the same item.
+function taskColorPickerHTML(value: string, editable: boolean): string {
+  const selected = normalizeAccentColor(value);
+  return COLUMN_COLORS.map((preset) => {
+    const isSelected = preset.value === selected;
+    const label =
+      preset.value === "" ? tHTML`No task color` : tHTML`${preset.name} task color`;
+    const noColorMark =
+      preset.value === ""
+        ? tHTML`<span class="column-color-none" aria-hidden="true"></span>`
+        : "";
+    return `<button type="button" class="task-color-dot${preset.value === "" ? " is-none" : ""}${isSelected ? " is-selected" : ""}" style="--dot-color:${esc(preset.value || "transparent")}" data-task-color="${esc(preset.value)}" data-color-label="${esc(label)}" aria-label="${esc(isSelected ? tHTML`${label}, selected` : label)}" aria-pressed="${isSelected}" title="${esc(label)}" ${editable ? "" : "disabled"}>${noColorMark}</button>`;
+  }).join("") + taskCustomColorHTML(selected, editable);
+}
+
+function taskCustomColorHTML(selected: string, editable: boolean): string {
+  const isCustomSelected =
+    Boolean(selected) && !COLUMN_COLORS.some((preset) => preset.value === selected);
+  const value = selected || CUSTOM_TASK_COLOR_DEFAULT;
+  const label = isCustomSelected
+    ? tHTML`Custom task color ${selected}, selected`
+    : tHTML`Custom task color`;
+  return `<input type="color" class="task-color-dot is-custom${isCustomSelected ? " is-selected" : ""}" style="--dot-color:${esc(value)}" data-custom-task-color value="${esc(value.toLowerCase())}" aria-label="${esc(label)}" title="${esc(label)}" ${editable ? "" : "disabled"}>`;
+}
+
+// Folds a server snapshot into state without clobbering optimistic priority,
+// color or notes edits that are still queued/saving for the same item.
 function applyServerSnapshot(server: TodoItem): void {
   const pending = prioritySync.get(server.id);
+  const pendingColor = taskColorSync.get(server.id);
   const pendingNotes = notesSync.get(server.id);
   const found = applyItemSnapshot(server);
   if (found && pending) {
     found.item.priority = pending.desired;
     found.item.priority_label = PRIORITY_LABEL[pending.desired];
+  }
+  if (found && pendingColor) {
+    found.item.color = pendingColor.desired;
   }
   if (found && pendingNotes) {
     found.item.notes = pendingNotes.desired;
@@ -214,6 +257,95 @@ function paintPriority(itemId: string, priority: Priority): void {
   const metaText = content.querySelector<HTMLElement>("#drawer-meta-priority-text");
   if (metaPill) metaPill.dataset.priority = String(priority);
   if (metaText) metaText.textContent = tHTML`${PRIORITY_LABEL[priority]} priority`;
+}
+
+function paintTaskColor(itemId: string, color: string): void {
+  const safe = normalizeAccentColor(color);
+  const found = locateItem(itemId);
+  if (found) {
+    updateCardElement(found.item, found.list.can_edit, found.list.id);
+  }
+  if (state.openCardId !== itemId) return;
+  const content = $("#drawer-content");
+  if (!content) return;
+  $$<HTMLButtonElement>("[data-task-color]", content).forEach((button) => {
+    const isSelected = (button.dataset.taskColor ?? "") === safe;
+    button.classList.toggle("is-selected", isSelected);
+    button.setAttribute("aria-pressed", String(isSelected));
+    const label = button.dataset.colorLabel || button.getAttribute("aria-label") || "";
+    button.setAttribute("aria-label", isSelected ? tHTML`${label}, selected` : label);
+  });
+  const custom = content.querySelector<HTMLInputElement>("[data-custom-task-color]");
+  if (custom) {
+    const value = safe || CUSTOM_TASK_COLOR_DEFAULT;
+    const isCustomSelected =
+      Boolean(safe) && !COLUMN_COLORS.some((preset) => preset.value === safe);
+    custom.value = value.toLowerCase();
+    custom.style.setProperty("--dot-color", value);
+    custom.classList.toggle("is-selected", isCustomSelected);
+    custom.setAttribute(
+      "aria-label",
+      isCustomSelected
+        ? tHTML`Custom task color ${safe}, selected`
+        : tHTML`Custom task color`
+    );
+    custom.title = isCustomSelected
+      ? tHTML`Custom task color ${safe}, selected`
+      : tHTML`Custom task color`;
+  }
+}
+
+function queueTaskColor(itemId: string, color: string): void {
+  const located = locateItem(itemId);
+  if (!located) return;
+  const next = normalizeAccentColor(color);
+  let sync = taskColorSync.get(itemId);
+  if (sync?.desired === next || (!sync && normalizeAccentColor(located.item.color) === next)) {
+    return;
+  }
+  const previous = normalizeAccentColor(located.item.color);
+  located.item.color = next;
+  paintTaskColor(itemId, next);
+
+  if (!sync) {
+    sync = { desired: next, confirmed: previous, saving: false };
+    taskColorSync.set(itemId, sync);
+  } else {
+    sync.desired = next;
+  }
+  if (!sync.saving) void flushTaskColor(itemId, sync);
+}
+
+async function flushTaskColor(itemId: string, sync: TaskColorSync): Promise<void> {
+  sync.saving = true;
+  while (true) {
+    const target = sync.desired;
+    if (target === sync.confirmed) {
+      taskColorSync.delete(itemId);
+      break;
+    }
+    try {
+      const result = await api.updateItem(itemId, { color: target });
+      sync.confirmed = normalizeAccentColor(result.item.color);
+      if (sync.desired === target) {
+        taskColorSync.delete(itemId);
+        const located = locateItem(itemId);
+        if (located) located.item.color = sync.confirmed;
+        paintTaskColor(itemId, sync.confirmed);
+        break;
+      }
+    } catch (error: unknown) {
+      if (sync.desired === target) {
+        taskColorSync.delete(itemId);
+        const located = locateItem(itemId);
+        if (located) located.item.color = sync.confirmed;
+        paintTaskColor(itemId, sync.confirmed);
+        showError(error);
+        break;
+      }
+    }
+  }
+  sync.saving = false;
 }
 
 function paintApproval(itemId: string, status: string): void {
@@ -611,6 +743,15 @@ export function renderDrawer(): void {
         <span class="drawer-meta-pill" id="drawer-meta-repeat">${ICONS.repeat}<span id="drawer-meta-repeat-text">${esc(metaRepeatText)}</span></span>
         <span class="drawer-meta-pill" id="drawer-meta-assignees">${metaAssigneesHTML}</span>
       </div>
+
+      <section class="drawer-section task-color-section" aria-labelledby="drawer-task-color-label">
+        <div class="drawer-section-head">
+          <h3 id="drawer-task-color-label">Task color</h3>
+        </div>
+        <div class="task-color-dots" role="group" aria-labelledby="drawer-task-color-label">
+          ${taskColorPickerHTML(item.color ?? "", editable)}
+        </div>
+      </section>
 
       ${
         showNotesSection
@@ -1148,6 +1289,21 @@ function bindDrawer(itemId: string, listId: string, editable: boolean): void {
       queuePriority(itemId, priority);
     });
   });
+
+  $$<HTMLButtonElement>("[data-task-color]", content).forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!editable) return;
+      queueTaskColor(itemId, button.dataset.taskColor ?? "");
+    });
+  });
+
+  content
+    .querySelector<HTMLInputElement>("[data-custom-task-color]")
+    ?.addEventListener("change", (event) => {
+      if (!editable) return;
+      const input = event.currentTarget;
+      if (input instanceof HTMLInputElement) queueTaskColor(itemId, input.value);
+    });
 
   $$<HTMLButtonElement>("[data-approval-status]", content).forEach((button) => {
     button.addEventListener("click", () => {
