@@ -8,7 +8,7 @@
 <meta property="og:title" content="Astute — open-source Kanban for work you own" />
 <meta property="og:description" content="Organize tasks on a Kanban board you control. Capture quickly, share one list at a time, work offline and export your data." />
 <meta property="og:type" content="website" />
-<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=landing9" />
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=landing10" />
 {% endblock %}
 
 {% block content %}
@@ -60,11 +60,11 @@
         <div class="landing-ctas">
           <a class="landing-cta-primary" href="{% url 'account_signup' %}">Create free account</a>
           <div class="landing-demo">
+            <p class="landing-demo-caption">Want to look around first? The demo is shared; keep private details out.</p>
             <form method="post" action="{% url 'demo_login' %}">
               {% csrf_token %}
-              <button type="submit" class="landing-cta-secondary">Try the live demo</button>
+              <button type="submit" class="landing-demo-link">Try the live demo</button>
             </form>
-            <p class="landing-demo-caption">No signup. Shared demo; keep private details out.</p>
           </div>
         </div>
       </div>
@@ -275,7 +275,7 @@
         <a class="landing-cta-primary" href="{% url 'account_signup' %}">Create free account</a>
         <form method="post" action="{% url 'demo_login' %}">
           {% csrf_token %}
-          <button type="submit" class="landing-cta-secondary">Try the live demo</button>
+          <button type="submit" class="landing-demo-link">Try the live demo</button>
         </form>
       </div>
     </section>

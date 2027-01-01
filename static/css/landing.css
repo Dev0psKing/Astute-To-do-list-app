@@ -336,7 +336,7 @@ html.light .landing-footer a{color:var(--accent-text)}
   .lp-topbar{min-height:40px;padding:6px 9px}
   .lp-boardhead{padding:12px 9px 9px}
   .lp-columns{grid-template-columns:repeat(3,minmax(92px,1fr));overflow-x:auto}
-  .landing-cta-primary,.landing-cta-secondary{padding-inline:16px}
+  .landing-cta-primary{padding-inline:16px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -388,16 +388,15 @@ html.light .landing-live-pill strong{color:var(--accent-text)}
 .landing-hero h1{font-size:clamp(2.6rem,4.2vw,3.5rem);max-width:17ch}
 .landing-ctas{align-items:flex-start}
 .landing-demo form{margin:0}
-.landing-cta-secondary{
-  min-height:48px;display:inline-flex;align-items:center;justify-content:center;
-  padding:0 22px;border-radius:var(--r-md);
-  border:1px solid var(--edge);background:transparent;color:var(--text);
-  font:700 1rem/1 var(--body);cursor:pointer;
+.landing-demo-link{
+  max-width:100%;min-height:44px;display:inline-flex;align-items:center;
+  padding:0;border:0;background:transparent;color:var(--link);
+  font:600 .96rem/1.4 var(--body);text-align:left;text-decoration:underline;
+  text-underline-offset:3px;cursor:pointer;
 }
-.landing-cta-secondary:hover{border-color:var(--yellow);color:var(--yellow)}
-html.light .landing-cta-secondary:hover{color:var(--accent-text)}
+.landing-demo-link:hover{color:var(--text);text-decoration-thickness:2px}
 .landing-demo-caption{
-  margin:10px 0 0;max-width:32ch;
+  margin:0 0 4px;max-width:32ch;
   color:var(--faint);font-size:.85rem;line-height:1.5;
 }
 
@@ -501,10 +500,6 @@ html.light .landing-cta-secondary:hover{color:var(--accent-text)}
 
 .landing-final-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}
 .landing-final-actions form{margin:0}
-.landing-final .landing-cta-secondary{
-  color:var(--frame-ink);border-color:var(--frame-line);background:transparent;
-}
-.landing-final .landing-cta-secondary:hover{border-color:var(--yellow);color:var(--yellow-hi)}
 
 .landing-footer-cols{
   display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));
