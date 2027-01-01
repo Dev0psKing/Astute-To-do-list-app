@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Astute — a calm, open-source Kanban workspace{% endblock %}
+{% block title %}Astute — open-source Kanban for work you own{% endblock %}
 
 {% block extra_head %}
-<meta name="description" content="Astute is a calm, open-source Kanban workspace you actually own: boards, lists and paper cards with keyboard speed, offline PWA support and single-list guest sharing. Try the live demo or create a free account." />
-<meta property="og:title" content="Astute — a calm, open-source Kanban workspace" />
-<meta property="og:description" content="Organize boards, lists and paper cards with keyboard speed, offline PWA support and single-list guest sharing. No enterprise pricing, no lock-in." />
+<meta name="description" content="Organize tasks on a Kanban board you control. Capture quickly, share one list at a time, work offline and export your data. Astute is free to use, open source and self-hostable." />
+<meta property="og:title" content="Astute — open-source Kanban for work you own" />
+<meta property="og:description" content="Organize tasks on a Kanban board you control. Capture quickly, share one list at a time, work offline and export your data." />
 <meta property="og:type" content="website" />
-<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=landing5" />
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=landing7" />
 {% endblock %}
 
 {% block content %}
@@ -24,7 +24,7 @@
     </a>
     <nav class="landing-center-nav" aria-label="On this page">
       <a href="#features">Features</a>
-      <a href="#compare">Compare</a>
+      <a href="#compare">What’s included</a>
       <a href="#open-source">Open source</a>
       <a href="{% url 'docs_hub' %}">Help &amp; FAQ</a>
     </nav>
@@ -51,15 +51,12 @@
       <div class="landing-hero-copy">
         {% if stats.members %}
           <p class="landing-live-pill">
-            <span class="landing-live-dot" aria-hidden="true"></span>
             <span><strong>{{ stats.members }}</strong> Members</span>
-            <span class="landing-live-sep" aria-hidden="true"></span>
-            <span><strong>{{ stats.active_now }}</strong> Online now</span>
           </p>
         {% endif %}
-        <p class="landing-kicker">Board-first to-do workspace</p>
-        <h1 id="landing-title">A calm, open-source Kanban workspace you actually own.</h1>
-        <p class="landing-lede">Organize boards, lists and paper cards with keyboard speed, offline PWA support and single-list guest sharing. No enterprise pricing, no lock-in.</p>
+        <p class="landing-kicker">A board for everyday work</p>
+        <h1 id="landing-title">A clear board for work you own.</h1>
+        <p class="landing-lede">Move tasks from To do to Done with quick capture, flexible lists and guest access to one list at a time. Use Astute free, or self-host the open-source app.</p>
         <div class="landing-ctas">
           <a class="landing-cta-primary" href="{% url 'account_signup' %}">Create free account</a>
           <div class="landing-demo">
@@ -67,208 +64,150 @@
               {% csrf_token %}
               <button type="submit" class="landing-cta-secondary">Try the live demo</button>
             </form>
-            <p class="landing-demo-caption">No signup required. The demo is a shared sandbox, so keep private information out of it.</p>
+            <p class="landing-demo-caption">No signup. Shared demo; keep private details out.</p>
           </div>
         </div>
       </div>
 
-      <div class="landing-preview-wrap">
-        <p class="sr-only">Preview of an Astute board with To do, Doing and Done lists. Cards show a high-priority task due Friday, a repeating monthly task, a task in progress with subtasks three of five done, and a completed task.</p>
-        <div class="lp-board" aria-hidden="true">
-          <div class="lp-frame">
-            <div class="lp-chrome">
-              <span class="lp-win"><i></i><i></i><i></i></span>
-              <span class="lp-url">todo.uwabor.me</span>
-              <span class="lp-chrome-end"></span>
-            </div>
+      <figure class="landing-preview-wrap" aria-labelledby="lp-preview-title" aria-describedby="lp-preview-description">
+        <figcaption class="lp-caption" id="lp-preview-title"><span>Example board</span><span>Product launch</span></figcaption>
+        <span class="sr-only" id="lp-preview-description">Illustrative board with To do, Doing and Done lists. Sample cards show a due date, priority and subtask progress.</span>
+        <div class="lp-frame">
+          <aside class="lp-sidebar" aria-hidden="true">
+            <span class="lp-brand-mark"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg></span>
+            <span class="lp-sidebar-label">Boards</span>
+            <span class="lp-sidebar-item">My tasks</span>
+            <span class="lp-sidebar-item">Shared with me</span>
+            <span class="lp-sidebar-divider"></span>
+            <span class="lp-sidebar-label">Workspace</span>
+            <span class="lp-sidebar-item lp-sidebar-current">Product launch</span>
+          </aside>
+          <div class="lp-workspace" aria-hidden="true">
             <div class="lp-topbar">
-              <span class="lp-brand">
-                <span class="lp-brand-mark"><svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 7" /></svg></span>
-                <span>Astute</span>
-              </span>
               <span class="lp-search">Search tasks</span>
-              <span class="lp-avatar">AK</span>
+              <span class="lp-shortcut">Ctrl + K</span>
             </div>
             <div class="lp-boardhead">
-              <span class="lp-tally"><strong>7</strong><small>open</small></span>
-              <span class="lp-boardtitle">
+              <div>
                 <span class="lp-kicker">Project board</span>
-                <span class="lp-title">Product launch plan</span>
-              </span>
-              <span class="lp-newtask">New task</span>
+                <span class="lp-title">Product launch</span>
+              </div>
+              <span class="lp-newtask">+ New task</span>
             </div>
             <div class="lp-columns">
               <section class="lp-column">
-                <header class="lp-column-head"><span>To do</span><span class="lp-count">4</span></header>
+                <header class="lp-column-head"><span>To do</span><span class="lp-count">2</span></header>
                 <article class="lp-card lp-prio-high">
-                  <span class="lp-check"></span>
-                  <span class="lp-card-main">
-                    <span class="lp-card-title">Draft launch announcement</span>
-                    <span class="lp-tags"><span class="lp-tag lp-tag-due">Fri 12</span><span class="lp-tag">High</span></span>
-                  </span>
+                  <span class="lp-card-title">Draft launch announcement</span>
+                  <span class="lp-tags"><span class="lp-tag lp-tag-due">Due Friday</span><span class="lp-tag">High</span></span>
                 </article>
-                <article class="lp-card lp-prio-medium">
-                  <span class="lp-check"></span>
-                  <span class="lp-card-main">
-                    <span class="lp-card-title">Pay the venue deposit</span>
-                    <span class="lp-tags"><span class="lp-tag lp-tag-due">Tomorrow</span><span class="lp-tag">Monthly</span></span>
-                  </span>
+                <article class="lp-card">
+                  <span class="lp-card-title">Confirm launch checklist</span>
+                  <span class="lp-tags"><span class="lp-tag">3 subtasks</span></span>
                 </article>
               </section>
               <section class="lp-column">
-                <header class="lp-column-head"><span>Doing</span><span class="lp-count">3</span></header>
+                <header class="lp-column-head"><span>Doing</span><span class="lp-count">1</span></header>
                 <article class="lp-card lp-prio-medium">
-                  <span class="lp-check"></span>
-                  <span class="lp-card-main">
-                    <span class="lp-card-title">Prepare client presentation</span>
-                    <span class="lp-progress"><i style="width:60%"></i></span>
-                    <span class="lp-tags"><span class="lp-tag lp-tag-today">Today</span><span class="lp-tag">3 of 5</span></span>
-                  </span>
-                </article>
-                <article class="lp-card lp-prio-low">
-                  <span class="lp-check"></span>
-                  <span class="lp-card-main">
-                    <span class="lp-card-title">Review launch copy</span>
-                    <span class="lp-tags"><span class="lp-tag lp-tag-due">Wed 18</span></span>
-                  </span>
+                  <span class="lp-card-title">Prepare client presentation</span>
+                  <span class="lp-progress"><i></i></span>
+                  <span class="lp-tags"><span class="lp-tag lp-tag-due">Today</span><span class="lp-tag">3 of 5</span></span>
                 </article>
               </section>
               <section class="lp-column">
-                <header class="lp-column-head"><span>Done</span><span class="lp-count">5</span></header>
-                <article class="lp-card lp-prio-low lp-is-done">
-                  <span class="lp-check lp-is-checked"><svg viewBox="0 0 24 24"><path d="m5 12.5 4 4L19 7" /></svg></span>
-                  <span class="lp-card-main">
-                    <span class="lp-card-title">Send kickoff agenda</span>
-                    <span class="lp-tags"><span class="lp-tag">Done</span></span>
-                  </span>
+                <header class="lp-column-head"><span>Done</span><span class="lp-count">1</span></header>
+                <article class="lp-card lp-is-done">
+                  <span class="lp-card-title">Send kickoff agenda</span>
+                  <span class="lp-tags"><span class="lp-tag">Complete</span></span>
                 </article>
               </section>
             </div>
           </div>
         </div>
-      </div>
+      </figure>
     </section>
 
     <section class="landing-benefits" id="features" aria-labelledby="benefits-title">
-      <h2 id="benefits-title">Why Astute?</h2>
+      <h2 id="benefits-title">Enough structure to keep work moving</h2>
       <ul class="landing-benefit-grid">
         <li class="landing-benefit landing-benefit-high">
-          <img class="landing-benefit-img" src="{% static 'img/features/08-sharing-roles.svg' %}" alt="Illustration of Astute sharing roles: an owner, an editor, a viewer, and single-list guest access" width="1200" height="680" loading="lazy" />
-          <h3>Share one list, keep the board private</h3>
-          <p>Need a client, vendor or teammate on just one checklist? Invite them to a single list without exposing the rest of your workspace.</p>
+          <h3>Share only what needs sharing</h3>
+          <p>Give a client, vendor or teammate access to one list without opening the rest of your board.</p>
         </li>
         <li class="landing-benefit landing-benefit-medium">
-          <img class="landing-benefit-img" src="{% static 'img/features/03-quick-add.svg' %}" alt="Illustration of quick-add turning a typed line into a priority card with a due date" width="1200" height="680" loading="lazy" />
-          <h3>Built for keyboard and quick capture</h3>
-          <p>Press Ctrl+K anywhere to jump between boards, or type <code>Email venue !1 #tomorrow</code> in quick-add to set priority and due date without touching your mouse.</p>
+          <h3>Capture first. Add detail as you go.</h3>
+          <p>Use Ctrl+K to jump between boards, or type <code>Email venue !1 #tomorrow</code> to add a task with its priority and due date.</p>
         </li>
         <li class="landing-benefit landing-benefit-low">
-          <img class="landing-benefit-img" src="{% static 'img/features/18-pwa-offline.svg' %}" alt="Illustration of the Astute offline workspace with saved boards and queued edits" width="1200" height="680" loading="lazy" />
-          <h3>Offline-ready and zero lock-in</h3>
-          <p>Install Astute as a PWA, reopen your saved boards offline, and export your entire workspace to clean JSON when you need it.</p>
+          <h3>Offline when you need it</h3>
+          <p>Reopen saved boards offline. Export a portable JSON copy whenever you need one.</p>
         </li>
       </ul>
     </section>
 
     <section class="landing-walk" aria-labelledby="walk-title">
-      <h2 id="walk-title">A closer look</h2>
+      <h2 id="walk-title">Care for the details, without the ceremony</h2>
 
-      <div class="landing-walk-row">
-        <div class="landing-walk-copy">
-          <h3>Cards open into real structure</h3>
+      <div class="landing-walk-grid">
+        <article class="landing-walk-item">
+          <h3>Card details stay together</h3>
           <ul>
-            <li>Auto-saving card drawer for title, notes, priority, due date and repeat rule</li>
-            <li>One-level subtask checklists with a progress count on the card</li>
-            <li>Daily, weekly and monthly repeats that schedule their next occurrence</li>
+            <li>Set a due date, priority and repeat rule in the card drawer</li>
+            <li>Track subtasks and see progress on the card</li>
+            <li>Repeat tasks daily, weekly or monthly</li>
           </ul>
-        </div>
-        <figure class="landing-walk-figure">
-          <img src="{% static 'img/features/02-card-drawer.svg' %}" alt="Illustration of the Astute card drawer editing a launch-notes card" width="1200" height="680" loading="lazy" />
-        </figure>
-      </div>
-
-      <div class="landing-walk-row">
-        <div class="landing-walk-copy">
-          <h3>Mistakes are recoverable</h3>
+        </article>
+        <article class="landing-walk-item">
+          <h3>Undo, then restore if needed</h3>
           <ul>
-            <li>Undo toasts straight after a delete</li>
-            <li>Soft-delete Trash for cards, lists and archived boards, kept 14 days on Standard</li>
-            <li>Restore exactly what you removed, or delete it forever when you mean it</li>
+            <li>Undo a deletion straight from its toast</li>
+            <li>Restore cards, lists and archived boards from Trash</li>
+            <li>Standard keeps Trash for 14 days</li>
           </ul>
-        </div>
-        <figure class="landing-walk-figure">
-          <img src="{% static 'img/features/12-undo-trash.svg' %}" alt="Illustration of the Astute trash dialog grouped by archived boards, lists and cards" width="1200" height="680" loading="lazy" />
-        </figure>
-      </div>
-
-      <div class="landing-walk-row">
-        <div class="landing-walk-copy">
-          <h3>Security is not a paid extra</h3>
+        </article>
+        <article class="landing-walk-item">
+          <h3>Security is not an upgrade</h3>
           <ul>
-            <li>TOTP authenticator two-factor login with one-time recovery codes</li>
+            <li>TOTP two-factor login with one-time recovery codes</li>
             <li>New-device sign-in alerts and layered login throttling</li>
-            <li>Export, account deletion and 2FA stay free on every plan</li>
+            <li>Export, account deletion and two-factor stay free</li>
           </ul>
-        </div>
-        <figure class="landing-walk-figure">
-          <img src="{% static 'img/features/16-two-factor.svg' %}" alt="Illustration of the Astute two-factor authentication setup with recovery codes" width="1200" height="680" loading="lazy" />
-        </figure>
+        </article>
       </div>
     </section>
 
     <section class="landing-compare-section" id="compare" aria-labelledby="compare-title">
-      <h2 id="compare-title">Why Astute over Trello</h2>
-      <p class="landing-section-lede">Most tools rent you a board. Astute gives you one you own: share a single list instead of a whole board, sort by priority without label gymnastics, export everything for free, and run the software yourself if you want. Side by side:</p>
-      <div class="landing-table-wrap" tabindex="0" role="region" aria-label="Astute compared with Trello">
+      <h2 id="compare-title">The essentials are already included</h2>
+      <p class="landing-section-lede">A focused workspace should cover everyday work and make it easy to take your data with you.</p>
+      <div class="landing-table-wrap">
         <table class="landing-compare">
-          <caption class="sr-only">Comparison of Astute and Trello features</caption>
+          <caption class="sr-only">Core features included with Astute</caption>
           <thead>
             <tr>
-              <th scope="col">Feature</th>
-              <th scope="col">Astute</th>
-              <th scope="col">Trello</th>
+              <th scope="col">Built in</th>
+              <th scope="col">What it does for you</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Share one list, keep the board private</th>
-              <td><strong>Included free</strong> on Standard (up to 3 active single-list shares). Guests edit their list and see nothing else</td>
-              <td>Guests join whole boards. There is no list-only access</td>
+              <th scope="row">Quick capture</th>
+              <td>Turn a short line into a task with its priority and due date.</td>
             </tr>
             <tr>
-              <th scope="row">Priorities and sorting built in</th>
-              <td><strong>P1 to P3 priority on every card</strong>, with one-click sort by priority or due date. Free, no labels to maintain</td>
-              <td>Priority is a label you create yourself; there is no priority field on a card</td>
+              <th scope="row">Focused sharing</th>
+              <td>Invite a guest to one list without exposing the rest of your board.</td>
             </tr>
             <tr>
-              <th scope="row">Capture and jump at keyboard speed</th>
-              <td><strong>Quick-add codes</strong> like <code>!1 #tomorrow</code> set priority and due date as you type, and <strong>Ctrl+K</strong> jumps to any board or action</td>
-              <td>No command palette. Fast capture workflows live in automations</td>
+              <th scope="row">Offline access</th>
+              <td>Reopen saved boards offline and queue supported task edits until you reconnect.</td>
             </tr>
             <tr>
-              <th scope="row">You own the software</th>
-              <td><strong>Open source under AGPL-3.0</strong>. Run it on our cloud at todo.uwabor.me or on your own server</td>
-              <td>Closed-source hosted service. Your boards live on their servers</td>
+              <th scope="row">Portable data</th>
+              <td>Export your workspace as JSON and keep a copy you control.</td>
             </tr>
             <tr>
-              <th scope="row">Take everything with you</th>
-              <td><strong>Export every board you own in one JSON file</strong>, and import it back, free on every plan</td>
-              <td>JSON export is board by board</td>
-            </tr>
-            <tr>
-              <th scope="row">Offline without an app store</th>
-              <td><strong>Installable PWA</strong>: saved boards reopen offline and supported task edits queue until you are back</td>
-              <td>Offline work means the mobile or desktop apps</td>
-            </tr>
-            <tr>
-              <th scope="row">Security included, not upsold</th>
-              <td><strong>TOTP two-factor with recovery codes, free</strong>, plus undo and a Trash bin that restores deleted cards, lists and boards</td>
-              <td>Two-factor runs through your Atlassian account</td>
-            </tr>
-            <tr>
-              <th scope="row">Pricing that stays out of the way</th>
-              <td><strong>Free Standard plan</strong> with the core workspace, sharing, security and export included (Pro is still in preview)</td>
-              <td><strong>$5 to $17.50 per user, per month</strong> on paid plans</td>
+              <th scope="row">Open source</th>
+              <td>Self-host the AGPL-licensed app, or use the hosted workspace.</td>
             </tr>
           </tbody>
         </table>
@@ -355,7 +294,7 @@
     <nav class="landing-foot-col" aria-label="Product">
       <h3>Product</h3>
       <a href="#features">Features</a>
-      <a href="#compare">Why Astute over Trello</a>
+      <a href="#compare">What’s included</a>
       <a href="{% url 'plans' %}">Standard vs. Pro</a>
       <form method="post" action="{% url 'demo_login' %}">
         {% csrf_token %}

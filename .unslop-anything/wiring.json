@@ -1,746 +1,206 @@
 {
   "version": 1,
   "targets": [
-    "frontend\\src\\cardView.ts",
-    "frontend\\src\\boardView.ts",
-    "frontend\\src\\drawer.ts",
-    "static\\css\\board.css",
-    "static\\css\\features.css",
-    "static\\css\\shell.css",
-    "tasks\\templates\\tasks\\docs.html",
-    "tests-e2e\\s10-responsive.spec.mjs"
+    "C:\\Users\\USER\\Documents\\Astute-To-do-list-app\\tasks\\templates\\tasks\\landing.html",
+    "C:\\Users\\USER\\Documents\\Astute-To-do-list-app\\static\\css\\landing.css"
   ],
   "items": [
     {
       "kind": "file",
-      "value": "frontend/src/cardView.ts",
-      "file": "frontend/src/cardView.ts",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "frontend/src/boardView.ts",
-      "file": "frontend/src/boardView.ts",
-      "line": 1
-    },
-    {
-      "kind": "id",
-      "value": "board-color-label",
-      "line": 936,
-      "file": "frontend/src/boardView.ts"
-    },
-    {
-      "kind": "id",
-      "value": "new-list-form",
-      "line": 1153,
-      "file": "frontend/src/boardView.ts"
-    },
-    {
-      "kind": "id",
-      "value": "new-list-input",
-      "line": 1155,
-      "file": "frontend/src/boardView.ts"
-    },
-    {
-      "kind": "id",
-      "value": "no-board-create-btn",
-      "line": 1727,
-      "file": "frontend/src/boardView.ts"
-    },
-    {
-      "kind": "file",
-      "value": "frontend/src/drawer.ts",
-      "file": "frontend/src/drawer.ts",
-      "line": 1
-    },
-    {
-      "kind": "id",
-      "value": "drawer-title-label",
-      "line": 584,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-done",
-      "line": 595,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "card-title-input",
-      "line": 600,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-priority",
-      "line": 609,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-priority-text",
-      "line": 609,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-due",
-      "line": 610,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-due-text",
-      "line": 610,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-repeat",
-      "line": 611,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-repeat-text",
-      "line": 611,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-meta-assignees",
-      "line": 612,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "notes-label",
-      "line": 619,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "notes-status",
-      "line": 621,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "notes-panel",
-      "line": 629,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "card-notes",
-      "line": 630,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "notes-hint",
-      "line": 634,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "notes-count",
-      "line": 639,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-label-picker-label",
-      "line": 648,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-label-picker",
-      "line": 650,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-cover-label",
-      "line": 659,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-cover-input",
-      "line": 673,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "subtask-label",
-      "line": 689,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "subtask-count",
-      "line": 690,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "subtask-meter",
-      "line": 692,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "subtask-form",
-      "line": 696,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "new-subtask",
-      "line": 698,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "comments-section",
-      "line": 707,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "comments-label",
-      "line": 709,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "comments-count",
-      "line": 710,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "comments-list",
-      "line": 712,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "comments-composer-slot",
-      "line": 713,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-approval-label",
-      "line": 723,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-board-label",
-      "line": 751,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-assignee-picker-label",
-      "line": 756,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-assignee-picker",
-      "line": 757,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "priority-label",
-      "line": 763,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-due-label",
-      "line": 777,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-due",
-      "line": 778,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-due-state",
-      "line": 781,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-repeat-label",
-      "line": 794,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-repeat",
-      "line": 795,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-list-label",
-      "line": 801,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-list",
-      "line": 802,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "move-quick-label",
-      "line": 826,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "id",
-      "value": "drawer-creator-label",
-      "line": 835,
-      "file": "frontend/src/drawer.ts"
-    },
-    {
-      "kind": "file",
-      "value": "static/css/board.css",
-      "file": "static/css/board.css",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "static/css/features.css",
-      "file": "static/css/features.css",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "static/css/shell.css",
-      "file": "static/css/shell.css",
-      "line": 1
-    },
-    {
-      "kind": "file",
-      "value": "tasks/templates/tasks/docs.html",
-      "file": "tasks/templates/tasks/docs.html",
+      "value": "tasks/templates/tasks/landing.html",
+      "file": "tasks/templates/tasks/landing.html",
       "line": 1
     },
     {
       "kind": "link",
-      "value": "#docs-main",
-      "line": 13,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#landing-main",
+      "line": 16,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-start",
-      "line": 41,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#features",
+      "line": 26,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-capture",
-      "line": 42,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#compare",
+      "line": 27,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-move",
-      "line": 43,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#open-source",
+      "line": 28,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-organize",
-      "line": 44,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "https://github.com/Dev0psKing/Astute-To-do-list-app",
+      "line": 32,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-share",
-      "line": 45,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "https://github.com/Dev0psKing/Astute-To-do-list-app",
+      "line": 232,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-reminders",
-      "line": 46,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "https://github.com/Dev0psKing/Astute-To-do-list-app",
+      "line": 258,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-account",
-      "line": 47,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#features",
+      "line": 296,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-offline",
-      "line": 48,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#compare",
+      "line": 297,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-backup",
-      "line": 49,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "#open-source",
+      "line": 307,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
-      "value": "#section-faq",
-      "line": 50,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-plans",
-      "line": 51,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-contact",
-      "line": 54,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-start",
-      "line": 114,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-start",
-      "line": 130,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-share",
-      "line": 137,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-reminders",
-      "line": 144,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-share",
-      "line": 151,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-account",
-      "line": 158,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-organize",
-      "line": 169,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-offline",
-      "line": 170,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-share",
-      "line": 171,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-backup",
-      "line": 172,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-account",
-      "line": 173,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "link",
-      "value": "#section-contact",
-      "line": 468,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "https://github.com/Dev0psKing/Astute-To-do-list-app",
+      "line": 308,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "link",
       "value": "#top",
-      "line": 586,
-      "file": "tasks/templates/tasks/docs.html"
+      "line": 315,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
       "value": "top",
-      "line": 12,
-      "file": "tasks/templates/tasks/docs.html"
+      "line": 15,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
       "value": "theme-toggle",
-      "line": 24,
-      "file": "tasks/templates/tasks/docs.html"
+      "line": 35,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-main",
-      "line": 61,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "landing-main",
+      "line": 41,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-hero-title",
-      "line": 65,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "landing-title",
+      "line": 58,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-search",
-      "line": 72,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "docs-search-clear",
+      "value": "lp-preview-title",
       "line": 73,
-      "file": "tasks/templates/tasks/docs.html"
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-search-hint",
-      "line": 75,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "lp-preview-description",
+      "line": 74,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-search-status",
-      "line": 76,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "features",
+      "line": 130,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-featured",
-      "line": 96,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "benefits-title",
+      "line": 131,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "featured-start-title",
-      "line": 104,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "walk-title",
+      "line": 149,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "popular-title",
-      "line": 121,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "compare",
+      "line": 179,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "quicklinks-title",
-      "line": 167,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "compare-title",
+      "line": 180,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "support-panel-title",
-      "line": 183,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "open-source",
+      "line": 217,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "docs-content",
-      "line": 205,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "opensource-title",
+      "line": 218,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "section-start",
-      "line": 206,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "clone-command",
+      "line": 229,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "section-start-title",
-      "line": 210,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "clone-copy",
+      "line": 230,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "section-capture",
-      "line": 228,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "clone-status",
+      "line": 234,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "section-capture-title",
-      "line": 232,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "faq-title",
+      "line": 238,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "section-move",
-      "line": 259,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "final-title",
+      "line": 269,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "id",
-      "value": "section-move-title",
-      "line": 263,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-organize",
-      "line": 289,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-organize-title",
-      "line": 293,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-share",
-      "line": 305,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-share-title",
-      "line": 309,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-reminders",
-      "line": 332,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-reminders-title",
-      "line": 336,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-account",
-      "line": 348,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-account-title",
-      "line": 352,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-offline",
-      "line": 364,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-offline-title",
-      "line": 368,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-backup",
-      "line": 384,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-backup-title",
-      "line": 388,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-faq",
-      "line": 400,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-faq-title",
-      "line": 404,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-plans",
-      "line": 474,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-plans-title",
-      "line": 478,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-contact",
-      "line": 541,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "section-contact-title",
-      "line": 545,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "docs-no-results",
-      "line": 565,
-      "file": "tasks/templates/tasks/docs.html"
-    },
-    {
-      "kind": "id",
-      "value": "docs-no-results-clear",
-      "line": 568,
-      "file": "tasks/templates/tasks/docs.html"
+      "value": "final-title",
+      "line": 271,
+      "file": "tasks/templates/tasks/landing.html"
     },
     {
       "kind": "file",
-      "value": "tests-e2e/s10-responsive.spec.mjs",
-      "file": "tests-e2e/s10-responsive.spec.mjs",
+      "value": "static/css/landing.css",
+      "file": "static/css/landing.css",
       "line": 1
     }
   ]
