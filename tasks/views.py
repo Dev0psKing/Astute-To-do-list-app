@@ -105,7 +105,7 @@ from .notifications import (
     unsubscribe_already_applied,
     user_from_unsubscribe_token,
 )
-from .presence import clear_public_stats_cache, public_stats
+from .presence import LOGIN_STATS_SESSION_KEY, clear_public_stats_cache, public_stats
 from .plans import (
     PRO_TRASH_RETENTION_DAYS,
     activity_purge_after,
@@ -1341,14 +1341,16 @@ def _next_position(todo_list, parent=None):
 @login_required
 def dashboard(request):
     """Renders the main single-page To-Do workspace for authenticated users."""
-    return render(
-        request,
-        "tasks/dashboard.html",
-        {
-            "show_owner_insights": is_app_owner(request.user),
-            "features": feature_flags(),
-        },
-    )
+    context = {
+        "show_owner_insights": is_app_owner(request.user),
+        "features": feature_flags(),
+    }
+    if request.session.pop(LOGIN_STATS_SESSION_KEY, False):
+        # Refresh the cached counter so the just-signed-in user is counted as
+        # online in the one-time welcome notice.
+        clear_public_stats_cache()
+        context["login_community_stats"] = public_stats()
+    return render(request, "tasks/dashboard.html", context)
 
 
 @require_http_methods(["GET"])

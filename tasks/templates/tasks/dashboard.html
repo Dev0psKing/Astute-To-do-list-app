@@ -7,7 +7,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'css/board.css' %}?v=phase6d" />
 <link rel="stylesheet" href="{% static 'css/features.css' %}?v=quiet2" />
-<link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6g" />
+<link rel="stylesheet" href="{% static 'css/shell.css' %}?v=phase6h" />
 <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v=resp2" />
 <script>
   // Apply the saved desktop sidebar preference before paint so the board
@@ -21,7 +21,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="app" id="app" data-user-id="{{ request.user.id }}"
+<div class="app" id="app" data-user-id="{{ request.user.id }}"{% if login_community_stats %}
+     data-login-members="{{ login_community_stats.members }}"
+     data-login-active="{{ login_community_stats.active_now }}"{% endif %}
      data-feature-comments="{{ features.comments|yesno:'1,0' }}"
      data-feature-notifications="{{ features.notifications|yesno:'1,0' }}"
      data-feature-audit="{{ features.audit|yesno:'1,0' }}"
@@ -128,6 +130,8 @@
         </div>
       </section>
 
+      <div class="side-stats" id="side-stats" role="group" aria-label="{% trans "Community activity" %}" hidden></div>
+
       <section class="side-promo" aria-label="{% trans "Plans and support" %}">
         <div class="side-promo-head">
           <span class="side-promo-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg></span>
@@ -209,9 +213,6 @@
                 {% csrf_token %}
                 <button type="submit">{% trans "Log out" %}</button>
               </form>
-              <div class="side-account-foot">
-                <p class="side-stats" id="side-stats" aria-label="{% trans "Community activity" %}" hidden></p>
-              </div>
             </div>
           </details>
         </div>
@@ -603,5 +604,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/app.js' %}?v=phase6e"></script>
+<script src="{% static 'js/app.js' %}?v=phase6g"></script>
 {% endblock %}

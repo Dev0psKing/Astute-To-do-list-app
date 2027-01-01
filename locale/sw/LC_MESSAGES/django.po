@@ -943,6 +943,9 @@ msgstr "Mabadiliko yataonekana hapa timu yako inapofanya kazi."
 msgid "Clear done cards"
 msgstr "Futa kadi zilizokamilika"
 
+msgid "Clear offline data"
+msgstr "Futa data ya nje ya mtandao"
+
 msgid "Cleared {0} done {1}"
 msgstr "{0} {1} zilizokamilika zimefutwa"
 
@@ -1089,6 +1092,9 @@ msgstr "Maelezo"
 
 msgid "Dismiss upgrade banner"
 msgstr "Funga bango la kuboresha"
+
+msgid "Do not keep boards or pending changes on this device after you leave."
+msgstr "Usihifadhi mbao wala mabadiliko yanayosubiri kwenye kifaa hiki baada ya kuondoka."
 
 msgid "Does not repeat"
 msgstr "Hairudii"
@@ -1258,6 +1264,9 @@ msgstr "Jina la lebo"
 msgid "Labels"
 msgstr "Lebo"
 
+msgid "Language"
+msgstr "Lugha"
+
 msgid "Labels are managed by the board owner or an admin."
 msgstr "Lebo husimamiwa na mmiliki au msimamizi wa ubao."
 
@@ -1326,6 +1335,9 @@ msgstr "Inapakia nafasi ya kazi…"
 
 msgid "Loading…"
 msgstr "Inapakia…"
+
+msgid "Low-data mode"
+msgstr "Hali ya data ndogo"
 
 msgid "Make personal board"
 msgstr "Fanya ubao wa kibinafsi"
@@ -1449,6 +1461,15 @@ msgstr "Arifa, {0} hazijasomwa"
 
 msgid "Offline data cleared"
 msgstr "Data ya nje ya mtandao imefutwa"
+
+msgid "Offline data on this device"
+msgstr "Data ya nje ya mtandao kwenye kifaa hiki"
+
+msgid "Online now"
+msgstr "Mtandaoni sasa"
+
+msgid "1 member on Astute"
+msgstr "Mwanachama 1 kwenye Astute"
 
 msgid "on the board"
 msgstr "kwenye ubao"
@@ -1654,6 +1675,9 @@ msgstr "Shiriki na nafasi ya kazi"
 msgid "Shared board"
 msgstr "Ubao ulioshirikiwa"
 
+msgid "Shared device"
+msgstr "Kifaa kinachoshirikiwa"
+
 msgid "Shared list:"
 msgstr "Orodha iliyoshirikiwa:"
 
@@ -1674,6 +1698,9 @@ msgstr "Inaingia…"
 
 msgid "Single-list access"
 msgstr "Ufikiaji wa orodha moja"
+
+msgid "Slows background sync and pauses live stats and notification polling."
+msgstr "Hupunguza usawazishaji wa chinichini na kusimamisha masasisho ya takwimu za moja kwa moja na arifa."
 
 msgid "Some saved data could not be removed from this browser."
 msgstr "Baadhi ya data iliyohifadhiwa haikuweza kufutwa kwenye kivinjari hiki."
@@ -1995,6 +2022,12 @@ msgstr "{0}, imechaguliwa"
 
 msgid "{1} active now"
 msgstr "{1} wapo mtandaoni sasa"
+
+msgid "{active} online now"
+msgstr "{active} wapo mtandaoni sasa"
+
+msgid "{members} members on Astute"
+msgstr "Wanachama {members} kwenye Astute"
 
 msgid "{1} of {2} subtasks done"
 msgstr "{1} kati ya {2} kazi ndogo zimekamilika"

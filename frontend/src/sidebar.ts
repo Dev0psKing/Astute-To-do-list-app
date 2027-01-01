@@ -1,4 +1,4 @@
-import { $, esc } from "./dom";
+import { $, esc, toast } from "./dom";
 import { canManageWorkspace } from "./chips";
 import { api } from "./api";
 import { lowDataMode } from "./flags";
@@ -228,8 +228,11 @@ async function refreshStats(): Promise<void> {
   }
   try {
     const stats = await api.getStats();
-    const members = tHTML`${stats.members} ${stats.members === 1 ? "member" : "members"}`;
-    statsEl.innerHTML = tHTML`<span>${esc(members)}</span><span>${esc(String(stats.active_now))} active now</span>`;
+    const statItem = (count: number, label: string) =>
+      `<span class="side-stats-item"><strong>${esc(String(count))}</strong> ${esc(t(label))}</span>`;
+    statsEl.innerHTML =
+      statItem(stats.members, stats.members === 1 ? "Member" : "Members") +
+      statItem(stats.active_now, "Online now");
     statsEl.title = tHTML`${stats.members} registered members. ${stats.active_now} active in the last few minutes. Names are never shown.`;
     statsEl.removeAttribute("hidden");
   } catch {
@@ -253,4 +256,21 @@ export function initStats(): void {
   window.addEventListener("offline", () => {
     $("#side-stats")?.setAttribute("hidden", "");
   });
+}
+
+export function announceLoginCommunityStats(): void {
+  const app = $("#app");
+  if (!app) return;
+  const rawMembers = app.dataset.loginMembers;
+  const rawActive = app.dataset.loginActive;
+  if (rawMembers === undefined || rawActive === undefined) return;
+  if (lowDataMode() || isNetworkOffline()) return;
+  const members = Number(rawMembers);
+  const active = Number(rawActive);
+  if (!Number.isFinite(members) || !Number.isFinite(active)) return;
+  const membersLabel =
+    members === 1
+      ? t("1 member on Astute")
+      : t("{members} members on Astute", { members });
+  toast(`${membersLabel}. ${t("{active} online now", { active })}.`, undefined, false, 6500);
 }

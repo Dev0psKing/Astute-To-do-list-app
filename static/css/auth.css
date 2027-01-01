@@ -141,6 +141,19 @@
   font-size:16px;line-height:1.7;color:var(--auth-text-2);
   text-wrap:pretty;
 }
+.auth-community{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:.6rem .85rem;
+  margin-top:1.35rem;padding:.55rem .85rem;
+  border:1px solid var(--auth-border);border-radius:12px;
+  background:var(--auth-surface);
+  color:var(--auth-text-2);font-size:13px;line-height:1.4;
+}
+.auth-community-stat{
+  display:inline-flex;align-items:center;gap:.35rem;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.auth-community-stat strong{color:var(--auth-text);font-weight:700;font-size:14px}
+.auth-community-divider{width:1px;height:14px;flex:none;background:var(--auth-border)}
 
 /* ── Authentication panel ──────────────────────────────────── */
 .auth-card{

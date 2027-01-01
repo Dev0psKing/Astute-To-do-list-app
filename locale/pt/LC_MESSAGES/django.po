@@ -943,6 +943,9 @@ msgstr "As alterações aparecerão aqui à medida que a sua equipa trabalha."
 msgid "Clear done cards"
 msgstr "Limpar cartões concluídos"
 
+msgid "Clear offline data"
+msgstr "Limpar dados offline"
+
 msgid "Cleared {0} done {1}"
 msgstr "{0} {1} concluídos limpos"
 
@@ -1089,6 +1092,9 @@ msgstr "Descrição"
 
 msgid "Dismiss upgrade banner"
 msgstr "Fechar o banner de atualização"
+
+msgid "Do not keep boards or pending changes on this device after you leave."
+msgstr "Não guarde quadros nem alterações pendentes neste dispositivo depois de sair."
 
 msgid "Does not repeat"
 msgstr "Não se repete"
@@ -1252,6 +1258,9 @@ msgstr "Nome da etiqueta"
 msgid "Labels"
 msgstr "Etiquetas"
 
+msgid "Language"
+msgstr "Idioma"
+
 msgid "Labels are managed by the board owner or an admin."
 msgstr "As etiquetas são geridas pelo proprietário ou por um administrador do quadro."
 
@@ -1320,6 +1329,9 @@ msgstr "A carregar espaço de trabalho…"
 
 msgid "Loading…"
 msgstr "A carregar…"
+
+msgid "Low-data mode"
+msgstr "Modo de poupança de dados"
 
 msgid "Make personal board"
 msgstr "Tornar quadro pessoal"
@@ -1443,6 +1455,15 @@ msgstr "Notificações, {0} não lidas"
 
 msgid "Offline data cleared"
 msgstr "Dados offline limpos"
+
+msgid "Offline data on this device"
+msgstr "Dados offline neste dispositivo"
+
+msgid "Online now"
+msgstr "Online agora"
+
+msgid "1 member on Astute"
+msgstr "1 membro no Astute"
 
 msgid "on the board"
 msgstr "no quadro"
@@ -1648,6 +1669,9 @@ msgstr "Partilhar com o espaço de trabalho"
 msgid "Shared board"
 msgstr "Quadro partilhado"
 
+msgid "Shared device"
+msgstr "Dispositivo partilhado"
+
 msgid "Shared list:"
 msgstr "Lista partilhada:"
 
@@ -1668,6 +1692,9 @@ msgstr "A entrar…"
 
 msgid "Single-list access"
 msgstr "Acesso a uma única lista"
+
+msgid "Slows background sync and pauses live stats and notification polling."
+msgstr "Abranda a sincronização em segundo plano e pausa a atualização de estatísticas em direto e notificações."
 
 msgid "Some saved data could not be removed from this browser."
 msgstr "Alguns dados guardados não puderam ser removidos deste navegador."
@@ -1989,6 +2016,12 @@ msgstr "{0}, selecionado"
 
 msgid "{1} active now"
 msgstr "{1} ativos agora"
+
+msgid "{active} online now"
+msgstr "{active} online agora"
+
+msgid "{members} members on Astute"
+msgstr "{members} membros no Astute"
 
 msgid "{1} of {2} subtasks done"
 msgstr "{1} de {2} subtarefas concluídas"

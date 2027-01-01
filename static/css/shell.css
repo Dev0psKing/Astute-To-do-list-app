@@ -237,6 +237,16 @@ html.light .sidebar .board-item[aria-current="true"] .board-item-count{
   }
 }
 
+/* Persistent community counters pinned above the plans promo. */
+.sidebar > .side-stats{
+  flex:none;display:flex;flex-wrap:wrap;gap:4px 12px;
+  padding:10px 4px 0;border-top:1px solid var(--frame-line);
+  color:var(--frame-muted);font-size:11.5px;line-height:1.4;
+}
+.sidebar > .side-stats[hidden]{display:none}
+.side-stats-item{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.side-stats-item strong{color:var(--frame-ink);font-weight:700;font-variant-numeric:tabular-nums}
+
 /* Promo card: fills the sidebar void above the account footer (target). */
 .side-promo{
   margin-top:auto;padding:13px 14px 14px;

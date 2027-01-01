@@ -1793,6 +1793,49 @@ class NotificationAndPresenceTests(TestCase):
         fresh = client.get(reverse("api_stats")).json()
         self.assertEqual(fresh, {"members": 3, "active_now": 1})
 
+    def test_auth_pages_show_community_counts_without_identities(self):
+        User.objects.create_user(
+            username="staff3",
+            email="staff3@example.com",
+            password="StrongPassword123!",
+            is_staff=True,
+        )
+        User.objects.create_user(
+            username="judge3",
+            email="judge3@todoapp.demo",
+            password="StrongPassword123!",
+        )
+        User.objects.create_user(
+            username="inactive",
+            email="inactive@example.com",
+            password="StrongPassword123!",
+            is_active=False,
+        )
+        UserPresence.objects.update_or_create(
+            user=self.other, defaults={"last_seen_at": timezone.now()}
+        )
+
+        response = Client().get(reverse("account_login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="auth-community"')
+        self.assertContains(response, 'data-community-members="2"')
+        self.assertContains(response, 'data-community-active="1"')
+        self.assertContains(response, "Online now")
+        self.assertNotContains(response, self.user.email)
+        self.assertNotContains(response, self.other.email)
+
+    def test_login_shows_community_counts_notice_once_on_dashboard(self):
+        client = Client()
+        self.assertEqual(self.login(client, self.user.email).status_code, 302)
+
+        page = client.get(reverse("dashboard"))
+        self.assertContains(page, 'data-login-members="2"')
+        self.assertContains(page, 'data-login-active="1"')
+
+        again = client.get(reverse("dashboard"))
+        self.assertNotContains(again, "data-login-members")
+
     def test_presence_middleware_throttles_and_skips_excluded_accounts(self):
         staff = User.objects.create_user(
             username="staff2",

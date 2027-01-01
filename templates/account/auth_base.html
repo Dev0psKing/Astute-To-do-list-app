@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=phase2" />
+<link rel="stylesheet" href="{% static 'css/auth.css' %}?v=phase3" />
 {% endblock %}
 
 {% block content %}
@@ -19,6 +19,21 @@
       </a>
       <h1 class="auth-headline">{% block auth_headline %}{% endblock %}</h1>
       <p class="auth-support">{% block auth_support %}{% endblock %}</p>
+      {% if community_stats %}
+      <div class="auth-community" role="group" aria-label="{% trans "Community activity" %}"
+           data-community-members="{{ community_stats.members }}"
+           data-community-active="{{ community_stats.active_now }}">
+        <span class="auth-community-stat">
+          <strong>{{ community_stats.members }}</strong>
+          <span>{% trans "Members" %}</span>
+        </span>
+        <span class="auth-community-divider" aria-hidden="true"></span>
+        <span class="auth-community-stat">
+          <strong>{{ community_stats.active_now }}</strong>
+          <span>{% trans "Online now" %}</span>
+        </span>
+      </div>
+      {% endif %}
     </section>
 
     <section class="auth-panel-wrap" aria-label="{% block auth_panel_label %}{% trans "Authentication" %}{% endblock %}">

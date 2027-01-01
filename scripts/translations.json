@@ -1889,6 +1889,12 @@
     "pt": "Limpar cartões concluídos",
     "sw": "Futa kadi zilizokamilika"
   },
+  "Clear offline data": {
+    "fr": "Effacer les données hors ligne",
+    "es": "Borrar datos sin conexión",
+    "pt": "Limpar dados offline",
+    "sw": "Futa data ya nje ya mtandao"
+  },
   "Cleared {0} done {1}": {
     "fr": "{0} {1} terminées effacées",
     "es": "{0} {1} hechas borradas",
@@ -2194,6 +2200,12 @@
     "es": "Cerrar el banner de mejora",
     "pt": "Fechar o banner de atualização",
     "sw": "Funga bango la kuboresha"
+  },
+  "Do not keep boards or pending changes on this device after you leave.": {
+    "fr": "Ne conservez pas les tableaux ni les modifications en attente sur cet appareil après votre départ.",
+    "es": "No guardes tableros ni cambios pendientes en este dispositivo después de salir.",
+    "pt": "Não guarde quadros nem alterações pendentes neste dispositivo depois de sair.",
+    "sw": "Usihifadhi mbao wala mabadiliko yanayosubiri kwenye kifaa hiki baada ya kuondoka."
   },
   "Does not repeat": {
     "fr": "Ne se répète pas",
@@ -2543,6 +2555,12 @@
     "pt": "Etiquetas",
     "sw": "Lebo"
   },
+  "Language": {
+    "fr": "Langue",
+    "es": "Idioma",
+    "pt": "Idioma",
+    "sw": "Lugha"
+  },
   "Labels are managed by the board owner or an admin.": {
     "fr": "Les étiquettes sont gérées par le propriétaire ou un administrateur du tableau.",
     "es": "Las etiquetas las gestiona el propietario o un administrador del tablero.",
@@ -2680,6 +2698,12 @@
     "es": "Cargando…",
     "pt": "A carregar…",
     "sw": "Inapakia…"
+  },
+  "Low-data mode": {
+    "fr": "Mode économie de données",
+    "es": "Modo de bajo consumo de datos",
+    "pt": "Modo de poupança de dados",
+    "sw": "Hali ya data ndogo"
   },
   "Make personal board": {
     "fr": "Rendre le tableau personnel",
@@ -2926,6 +2950,24 @@
     "es": "Datos sin conexión borrados",
     "pt": "Dados offline limpos",
     "sw": "Data ya nje ya mtandao imefutwa"
+  },
+  "Offline data on this device": {
+    "fr": "Données hors ligne sur cet appareil",
+    "es": "Datos sin conexión en este dispositivo",
+    "pt": "Dados offline neste dispositivo",
+    "sw": "Data ya nje ya mtandao kwenye kifaa hiki"
+  },
+  "Online now": {
+    "fr": "En ligne maintenant",
+    "es": "En línea ahora",
+    "pt": "Online agora",
+    "sw": "Mtandaoni sasa"
+  },
+  "1 member on Astute": {
+    "fr": "1 membre sur Astute",
+    "es": "1 miembro en Astute",
+    "pt": "1 membro no Astute",
+    "sw": "Mwanachama 1 kwenye Astute"
   },
   "on the board": {
     "fr": "sur le tableau",
@@ -3335,6 +3377,12 @@
     "pt": "Quadro partilhado",
     "sw": "Ubao ulioshirikiwa"
   },
+  "Shared device": {
+    "fr": "Appareil partagé",
+    "es": "Dispositivo compartido",
+    "pt": "Dispositivo partilhado",
+    "sw": "Kifaa kinachoshirikiwa"
+  },
   "Shared list:": {
     "fr": "Liste partagée :",
     "es": "Lista compartida:",
@@ -3376,6 +3424,12 @@
     "es": "Acceso a una sola lista",
     "pt": "Acesso a uma única lista",
     "sw": "Ufikiaji wa orodha moja"
+  },
+  "Slows background sync and pauses live stats and notification polling.": {
+    "fr": "Ralentit la synchronisation en arrière-plan et suspend l'actualisation des statistiques en direct et des notifications.",
+    "es": "Ralentiza la sincronización en segundo plano y pausa la actualización de estadísticas en vivo y notificaciones.",
+    "pt": "Abranda a sincronização em segundo plano e pausa a atualização de estatísticas em direto e notificações.",
+    "sw": "Hupunguza usawazishaji wa chinichini na kusimamisha masasisho ya takwimu za moja kwa moja na arifa."
   },
   "Some saved data could not be removed from this browser.": {
     "fr": "Certaines données enregistrées n'ont pas pu être supprimées de ce navigateur.",
@@ -4030,6 +4084,18 @@
     "es": "{1} activos ahora",
     "pt": "{1} ativos agora",
     "sw": "{1} wapo mtandaoni sasa"
+  },
+  "{active} online now": {
+    "fr": "{active} en ligne maintenant",
+    "es": "{active} en línea ahora",
+    "pt": "{active} online agora",
+    "sw": "{active} wapo mtandaoni sasa"
+  },
+  "{members} members on Astute": {
+    "fr": "{members} membres sur Astute",
+    "es": "{members} miembros en Astute",
+    "pt": "{members} membros no Astute",
+    "sw": "Wanachama {members} kwenye Astute"
   },
   "{1} of {2} subtasks done": {
     "fr": "{1} sur {2} sous-tâches terminées",

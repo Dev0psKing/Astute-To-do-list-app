@@ -32,6 +32,7 @@ from django.utils import timezone
 
 from .accounts import user_full_name, user_display_name
 from .models import FeedbackReport, Invitation, KnownDevice, NotificationPreference
+from .presence import LOGIN_STATS_SESSION_KEY
 
 logger = logging.getLogger(__name__)
 
@@ -632,6 +633,11 @@ def send_feedback_email(report):
 
 @receiver(user_logged_in, dispatch_uid="astute_login_device_alert")
 def _on_user_logged_in(sender, request, user, **kwargs):
+    if request is not None:
+        session = getattr(request, "session", None)
+        if session is not None:
+            # The next dashboard load shows the community counts once as a toast.
+            session[LOGIN_STATS_SESSION_KEY] = True
     if request is None or not getattr(user, "is_active", False) or not user.email:
         return
     try:

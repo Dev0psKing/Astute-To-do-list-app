@@ -141,7 +141,12 @@ export function showError(error: unknown, actionLabel?: string): void {
   toast(message, undefined, true);
 }
 
-export function toast(message: string, action?: ToastAction, error = false): void {
+export function toast(
+  message: string,
+  action?: ToastAction,
+  error = false,
+  duration?: number
+): void {
   const root = $("#toast");
   const label = $("#toast-message");
   const button = $("#toast-action");
@@ -161,7 +166,7 @@ export function toast(message: string, action?: ToastAction, error = false): voi
 
   root.classList.toggle("error", error);
   root.classList.add("show");
-  toastTimer = window.setTimeout(hideToast, action ? 6200 : 3600);
+  toastTimer = window.setTimeout(hideToast, duration ?? (action ? 6200 : 3600));
 }
 
 export function hideToast(): void {

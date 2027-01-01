@@ -30,7 +30,7 @@ import { initPalette, isPaletteOpen, closePalette, togglePalette } from "./palet
 import { initPreferences, loadPreferencesBeforeBootstrap } from "./preferences";
 import { initModals } from "./modals";
 import { closeSearch, initSearch } from "./search";
-import { initStats, renderSidebar } from "./sidebar";
+import { announceLoginCommunityStats, initStats, renderSidebar } from "./sidebar";
 import { state } from "./state";
 import { initTransfer } from "./transfer";
 import { BoardVisibility } from "./types";
@@ -419,6 +419,7 @@ async function init(): Promise<void> {
   initFlags();
   initStats();
   initToast();
+  announceLoginCommunityStats();
   initDialogs();
   initModals();
   initDrawer();
