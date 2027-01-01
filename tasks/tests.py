@@ -142,13 +142,63 @@ class TodoAppTests(TestCase):
     # ------------------------------------------------------------------
 
     def test_anonymous_user_redirected_to_login(self):
+        # Anonymous root is now the public landing page (it links to
+        # signup/login); signed-in users still get the dashboard there.
         anon = Client()
         res_dash = anon.get(reverse("dashboard"))
-        self.assertEqual(res_dash.status_code, 302)
-        self.assertIn("/accounts/login/", res_dash.url)
+        self.assertEqual(res_dash.status_code, 200)
+        self.assertContains(res_dash, 'href="%s"' % reverse("account_signup"))
+        self.assertContains(res_dash, 'href="%s"' % reverse("account_login"))
+        self.assertTemplateUsed(res_dash, "tasks/landing.html")
 
         res_api = anon.get(reverse("api_lists"))
         self.assertEqual(res_api.status_code, 302)
+
+    def test_landing_shows_live_stats_and_demo_form(self):
+        cache.delete(STATS_CACHE_KEY)
+        anon = Client()
+        res = anon.get(reverse("dashboard"))
+        self.assertContains(res, 'action="%s"' % reverse("demo_login"))
+        self.assertContains(res, "<strong>2</strong> Members")
+        self.assertContains(res, 'href="#compare"')
+        self.assertContains(res, 'href="#open-source"')
+
+    def test_demo_login_signs_in_demo_user_and_get_is_rejected(self):
+        cache.clear()
+        judge = User.objects.create_user(
+            username="judge_demo",
+            email="judge@todoapp.demo",
+            password="JudgeDemoPassword2026!",
+        )
+        anon = Client()
+        with override_settings(
+            DEMO_LOGIN_EMAIL="judge@todoapp.demo",
+            DEMO_LOGIN_PASSWORD="JudgeDemoPassword2026!",
+        ):
+            self.assertEqual(anon.get(reverse("demo_login")).status_code, 405)
+            res = anon.post(reverse("demo_login"))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(res.url, reverse("dashboard"))
+        self.assertEqual(int(anon.session["_auth_user_id"]), judge.pk)
+
+    def test_demo_login_unavailable_without_demo_user(self):
+        cache.clear()
+        anon = Client()
+        with override_settings(
+            DEMO_LOGIN_EMAIL="judge@todoapp.demo",
+            DEMO_LOGIN_PASSWORD="JudgeDemoPassword2026!",
+        ):
+            res = anon.post(reverse("demo_login"))
+        self.assertEqual(res.status_code, 302)
+        self.assertNotIn("_auth_user_id", anon.session)
+        landing = anon.get(reverse("dashboard"))
+        self.assertContains(landing, "live demo is unavailable")
+
+    def test_demo_login_keeps_signed_in_user(self):
+        cache.clear()
+        res = self.client_a.post(reverse("demo_login"))
+        self.assertEqual(res.status_code, 302)
+        self.assertEqual(int(self.client_a.session["_auth_user_id"]), self.user_a.pk)
 
     def test_list_crud_and_open_count(self):
         list_id = self.make_list("Groceries")

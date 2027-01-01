@@ -4,6 +4,7 @@ import base64
 import hmac
 import io
 import json
+import logging
 import uuid
 from datetime import date, timedelta
 from urllib.parse import urlencode
@@ -23,6 +24,7 @@ from allauth.mfa.utils import is_mfa_enabled
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth import login as auth_login
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -133,6 +135,8 @@ from .plans import (
 )
 
 User = get_user_model()
+
+logger = logging.getLogger(__name__)
 
 VALID_PRIORITIES = {TodoItem.PRIORITY_HIGH, TodoItem.PRIORITY_MEDIUM, TodoItem.PRIORITY_LOW}
 VALID_RECURRENCES = {choice[0] for choice in TodoItem.RECURRENCE_CHOICES}
@@ -1352,9 +1356,16 @@ def _next_position(todo_list, parent=None):
     return (aggregate["max_position"] if aggregate["max_position"] is not None else -1) + 1
 
 
-@login_required
 def dashboard(request):
-    """Renders the main single-page To-Do workspace for authenticated users."""
+    """Anonymous visitors get the public landing page at the root;
+    signed-in users get the main single-page To-Do workspace."""
+    if not request.user.is_authenticated:
+        try:
+            landing_stats = public_stats()
+        except Exception:
+            logger.exception("Could not load public stats for the landing page")
+            landing_stats = {"members": 0, "active_now": 0}
+        return render(request, "tasks/landing.html", {"stats": landing_stats})
     from .onboarding import onboarding_state_for
 
     context = {
@@ -1365,6 +1376,46 @@ def dashboard(request):
     if request.session.pop(LOGIN_STATS_REFRESH_SESSION_KEY, False):
         clear_public_stats_cache()
     return render(request, "tasks/dashboard.html", context)
+
+
+@require_http_methods(["POST"])
+def demo_login(request):
+    """One-click sign-in to the shared public demo sandbox from the landing
+    page. POST-only (with CSRF) so the shared session cannot be created by a
+    bare link; throttled per client IP like password login. Refuses when the
+    demo account is missing, disabled, has a different password, or has
+    two-factor authentication enabled, so this never bypasses a real login
+    challenge."""
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
+    client_ip = request.META.get("REMOTE_ADDR") or "unknown"
+    throttle_key = f"demo-login:{client_ip}"
+    limit = max(1, int(getattr(settings, "LOGIN_RATE_LIMIT", 10)))
+    window = max(1, int(getattr(settings, "LOGIN_RATE_WINDOW", 300)))
+    if int(cache.get(throttle_key, 0)) >= limit:
+        messages.error(request, "The live demo is busy right now. Please try again shortly, or create a free account.")
+        return redirect("dashboard")
+    cache.set(throttle_key, int(cache.get(throttle_key, 0)) + 1, window)
+
+    demo_email = (getattr(settings, "DEMO_LOGIN_EMAIL", "") or "").strip()
+    demo_password = getattr(settings, "DEMO_LOGIN_PASSWORD", "") or ""
+    user = (
+        User.objects.filter(email__iexact=demo_email, is_active=True)
+        .order_by("pk")
+        .first()
+    )
+    if (
+        user is None
+        or not demo_password
+        or not user.check_password(demo_password)
+        or is_mfa_enabled(user)
+    ):
+        messages.error(request, "The live demo is unavailable right now. Create a free account to explore Astute.")
+        return redirect("dashboard")
+
+    auth_login(request, user, backend="allauth.account.auth_backends.AuthenticationBackend")
+    return redirect("dashboard")
 
 
 @require_http_methods(["GET"])

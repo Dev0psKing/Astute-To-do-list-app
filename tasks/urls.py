@@ -11,11 +11,14 @@ from . import (
 )
 
 urlpatterns = [
-    # Main app shell (redirects to /accounts/login/ if signed out)
+    # Root: public landing page when signed out, main app shell when signed in
     path("", views.dashboard, name="dashboard"),
 
     # Public health probe (no login required)
     path("health", views.health, name="health"),
+
+    # One-click public demo sandbox from the landing page (POST only)
+    path("demo/", views.demo_login, name="demo_login"),
 
     # Public help and FAQ hub (no login required)
     path("docs/", views.docs_hub, name="docs_hub"),

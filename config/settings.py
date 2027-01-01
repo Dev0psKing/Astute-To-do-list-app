@@ -335,6 +335,12 @@ STATS_EXCLUDED_EMAIL_DOMAINS = [
     for domain in os.getenv("STATS_EXCLUDED_EMAIL_DOMAINS", "todoapp.demo").split(",")
     if domain.strip()
 ]
+# Public one-click demo sandbox on the landing page. The defaults match the
+# seeded bench account from `manage.py seed_judge`; override both variables
+# (and reseed) to rotate the demo credentials. Never point these at a real
+# account: anyone can sign in to it from the landing page.
+DEMO_LOGIN_EMAIL = os.getenv("DEMO_LOGIN_EMAIL", "judge@todoapp.demo")
+DEMO_LOGIN_PASSWORD = os.getenv("DEMO_LOGIN_PASSWORD", "JudgeDemoPassword2026!")
 
 # The app owner can open /insights/ to see real vs test members and workspace
 # activity. Staff accounts can open it too. Comma-separated emails.
